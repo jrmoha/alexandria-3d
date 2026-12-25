@@ -4,3 +4,9 @@ body,
   height: 100%;
   margin: 0;
 }
+
+.message {
+  margin: 0;
+  padding: 2rem;
+  font: 1.125rem/1.5 system-ui, sans-serif;
+}

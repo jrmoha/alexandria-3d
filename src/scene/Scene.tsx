@@ -1,0 +1,14 @@
+import type { Area } from '../shared/schema.ts';
+import { Ground } from './Ground.tsx';
+import { Lighting } from './Lighting.tsx';
+import { Streets } from './Streets.tsx';
+
+export function Scene({ area }: { area: Area }) {
+  return (
+    <>
+      <Lighting />
+      <Ground area={area} />
+      <Streets streets={area.streets} />
+    </>
+  );
+}
