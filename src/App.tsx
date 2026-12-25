@@ -7,9 +7,11 @@ import { Scene } from './scene/Scene.tsx';
 import { TopCamera } from './scene/TopCamera.tsx';
 import type { Area } from './shared/schema.ts';
 import { loadArea } from './state/loadArea.ts';
+import { Attribution } from './ui/Attribution.tsx';
 import { Clock } from './ui/Clock.tsx';
 import { Minimap } from './ui/Minimap.tsx';
 import { SoundButton } from './ui/SoundButton.tsx';
+import { StartScreen } from './ui/StartScreen.tsx';
 
 const params = new URLSearchParams(globalThis.location?.search);
 
@@ -47,13 +49,12 @@ function World() {
           <Scene area={area} />
           {topView ? <TopCamera bounds={area.bounds} /> : <Player area={area} />}
         </Canvas>
+        {!topView && <StartScreen />}
       </div>
       <Clock />
       <SoundButton />
       {!topView && <Minimap area={area} />}
-      {!topView && (
-        <p className="hint">Click to look around. WASD or arrows to walk, Shift to run, Esc to release the mouse.</p>
-      )}
+      <Attribution />
     </>
   );
 }

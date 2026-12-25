@@ -2,9 +2,11 @@
 
 Walk in first person around Raml Station, Alexandria, in the browser. Stylized low-poly, built from OpenStreetMap data.
 
-**Status:** in progress. You can walk around, with a moving tram, Arabic signs, and day and night.
+**[Walk around now](https://jrmoha.github.io/alexandria-3d/)** (needs a keyboard and a mouse)
 
-![Saad Zaghloul Street at dusk](docs/screenshots/t3-dusk.jpeg)
+There is a moving tram, traffic, people, Arabic shop signs, sound, and day and night.
+
+![The Corniche in the afternoon](docs/screenshots/v3-corniche.jpeg)
 
 ## Run it
 
@@ -22,10 +24,10 @@ npm run dev
 | `npm run audit` | Reports what the raw map data contains |
 | `npm run data` | Rebuilds `public/data/raml.json` and `docs/audit/built-map.svg` |
 
-The plan and architecture are in [HANDOFF.md](HANDOFF.md).
+The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measurements in [docs/performance.md](docs/performance.md). Every push to `main` is tested and published to GitHub Pages.
 
 ## Map data
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). This covers `data/raw/`, `public/data/` and the maps in `docs/audit/`.
 
-Some buildings, all trees and all street lamps are generated, not real. Generated buildings have ids that start with `gen/`. See [the decision](docs/decisions/001-generated-filler.md).
+Some buildings, all trees and all street lamps are generated, not real. Generated buildings have ids that start with `gen/`. See [the decision](docs/decisions/001-generated-filler.md). Balconies, shop windows, sidewalks, cars, people and other small details are [decoration](docs/decisions/002-decorative-detail.md) and don't show what is really there.
