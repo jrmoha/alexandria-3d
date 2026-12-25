@@ -6,6 +6,8 @@ import type { Area } from '../shared/schema.ts';
 import { createCollider } from './collision.ts';
 import { EYE_HEIGHT, MOVE_KEYS, velocity } from './motion.ts';
 
+/** Clicking inside this element captures the mouse. The clock and map stay clickable. */
+export const SCENE_ID = 'scene';
 /** After a long pause, such as a hidden tab, move at most this much time. */
 const MAX_FRAME_S = 0.5;
 
@@ -17,6 +19,8 @@ export function Player({ area }: { area: Area }) {
   useEffect(() => {
     const held = keys.current;
     const down = (e: KeyboardEvent) => {
+      // Arrow keys belong to the clock slider while it is focused.
+      if (e.target instanceof HTMLInputElement && e.code.startsWith('Arrow')) return;
       if (!MOVE_KEYS.has(e.code) || e.metaKey || e.ctrlKey || e.altKey) return;
       held.add(e.code);
       if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -45,5 +49,5 @@ export function Player({ area }: { area: Area }) {
     camera.position.set(x, EYE_HEIGHT, z);
   });
 
-  return <PointerLockControls />;
+  return <PointerLockControls selector={`#${SCENE_ID}`} />;
 }

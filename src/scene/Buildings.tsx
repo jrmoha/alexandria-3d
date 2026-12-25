@@ -7,5 +7,7 @@ const material = createBuildingMaterial();
 
 export function Buildings({ buildings }: { buildings: Area['buildings'] }) {
   const tiles = useMemo(() => buildingTiles(buildings), [buildings]);
-  return tiles.map((geometry) => <mesh key={geometry.uuid} geometry={geometry} material={material} />);
+  return tiles.map((geometry) => (
+    <mesh key={geometry.uuid} geometry={geometry} material={material} castShadow receiveShadow />
+  ));
 }

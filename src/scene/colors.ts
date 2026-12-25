@@ -1,5 +1,4 @@
 export const COLORS = {
-  sky: '#bfe3f2',
   land: '#d9c9a3',
   sea: '#3f93b5',
   square: '#dcc48f',

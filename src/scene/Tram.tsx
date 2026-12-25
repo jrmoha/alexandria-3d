@@ -1,10 +1,13 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import { BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, type Group } from 'three';
+import {
+  BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, type Group, MeshLambertMaterial,
+} from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { flatGeometry, ribbon } from './geometry/flat.ts';
+import { night } from './night.ts';
 import { createTimetable, createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
 
 const CAR = 13;
@@ -30,6 +33,7 @@ const body = mergeGeometries([
   box(0.08, 0.9, 1.6, 0, 3.85, 0, '#3a3d40'),
 ]);
 const glass = new BoxGeometry(2.4, 1, CAR - 0.2).translate(0, 2.4, 0);
+const glassMaterial = new MeshLambertMaterial({ color: '#22343d', emissive: '#ffdca0' });
 
 function useTram(area: Area, line: Pt[]) {
   return useMemo(() => {
@@ -57,6 +61,7 @@ export function Tram({ area, line }: { area: Area; line: Pt[] }) {
   const seconds = useRef(0);
 
   useFrame((_, delta) => {
+    glassMaterial.emissiveIntensity = night.value * 0.8;
     seconds.current += Math.min(delta, 0.5);
     const middle = timetable.positionAt(seconds.current);
     cars.current?.children.forEach((car, i) => {
@@ -82,9 +87,7 @@ export function Tram({ area, line }: { area: Area; line: Pt[] }) {
             <mesh geometry={body} castShadow>
               <meshLambertMaterial vertexColors />
             </mesh>
-            <mesh geometry={glass}>
-              <meshLambertMaterial color="#22343d" />
-            </mesh>
+            <mesh geometry={glass} material={glassMaterial} />
           </group>
         ))}
       </group>

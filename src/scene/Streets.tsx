@@ -21,7 +21,7 @@ export function Streets({ streets }: { streets: Area['streets'] }) {
     [streets],
   );
   return layers.map(({ kind, y, geometry }) => (
-    <mesh key={kind} geometry={geometry} position-y={y}>
+    <mesh key={kind} geometry={geometry} position-y={y} receiveShadow>
       <meshLambertMaterial color={COLORS[kind]} />
     </mesh>
   ));

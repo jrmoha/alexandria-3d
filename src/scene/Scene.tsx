@@ -2,6 +2,7 @@ import type { Area } from '../shared/schema.ts';
 import { Buildings } from './Buildings.tsx';
 import { Ground } from './Ground.tsx';
 import { Labels } from './Labels.tsx';
+import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
 import { Sea } from './Sea.tsx';
 import { Streets } from './Streets.tsx';
@@ -17,6 +18,7 @@ export function Scene({ area }: { area: Area }) {
       <Streets streets={area.streets} />
       <Buildings buildings={area.buildings} />
       <Trees area={area} />
+      <Lamps area={area} />
       <Labels area={area} />
       {area.tram && <Tram area={area} line={area.tram.line} />}
     </>

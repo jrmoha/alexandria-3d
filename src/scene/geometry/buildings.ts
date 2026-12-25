@@ -22,7 +22,8 @@ const wind = (ring: Pt[], positive: boolean) => (signedArea(ring) > 0 === positi
 /**
  * One geometry per 125 m tile, holding the walls and roofs of its buildings.
  * The `facade` attribute counts window bays along the wall and floors up it,
- * so a wall always holds a whole number of windows.
+ * so a wall always holds a whole number of windows. Its third value numbers the
+ * walls, which lets the shader light different windows on each one.
  */
 export function buildingTiles(buildings: readonly Building[]): BufferGeometry[] {
   const tiles = new Map<string, Building[]>();
@@ -40,6 +41,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
   const color: number[] = [];
   const facade: number[] = [];
   const paint = new Color();
+  let wallNumber = 0;
 
   for (const b of buildings) {
     paint.setHex(b.color);
@@ -54,6 +56,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
         const [bx, bz] = ring[(i + 1) % ring.length]!;
         const length = Math.hypot(bx - ax, bz - az);
         if (length < 0.01) return;
+        wallNumber++;
         const bays = length < 2 ? 0 : Math.max(1, Math.round(length / BAY));
         const corners: [Pt, number, number, number][] = [
           [[ax, az], 0, 0, 0], [[bx, bz], b.height, bays, floors], [[bx, bz], 0, bays, 0],
@@ -63,7 +66,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
           position.push(x, y, z);
           normal.push((bz - az) / length, 0, -(bx - ax) / length);
           color.push(...wall);
-          facade.push(bays ? bay : PLAIN, bays ? floor : PLAIN);
+          facade.push(bays ? bay : PLAIN, bays ? floor : PLAIN, wallNumber);
         }
       });
     }
@@ -71,13 +74,13 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
       position.push(x, b.height, z);
       normal.push(0, 1, 0);
       color.push(...roof);
-      facade.push(PLAIN, PLAIN);
+      facade.push(PLAIN, PLAIN, 0);
     }
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new Float32BufferAttribute(normal, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(color, 3));
-  geometry.setAttribute('facade', new Float32BufferAttribute(facade, 2));
+  geometry.setAttribute('facade', new Float32BufferAttribute(facade, 3));
   return geometry;
 }

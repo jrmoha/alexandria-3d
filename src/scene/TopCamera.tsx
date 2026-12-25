@@ -12,7 +12,7 @@ export function TopCamera({ bounds }: { bounds: Area['bounds'] }) {
       zoom={zoom}
       near={1}
       far={500}
-      position={[(bounds.minX + bounds.maxX) / 2, 300, (bounds.minZ + bounds.maxZ) / 2]}
+      position={[(bounds.minX + bounds.maxX) / 2, 190, (bounds.minZ + bounds.maxZ) / 2]}
       rotation={[-Math.PI / 2, 0, 0]}
     />
   );

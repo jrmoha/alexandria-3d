@@ -1,13 +1,53 @@
-import { COLORS } from './colors.ts';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { type DirectionalLight, Object3D } from 'three';
+import { useClock } from '../state/clock.ts';
+import { night } from './night.ts';
+import { skyAt, snapToShadowPixel } from './sun.ts';
 
-/** Fixed daylight, with haze that hides the edge of the world. T3.2 replaces it with day and night. */
+const SHADOW_HALF = 75;
+const SHADOW_PIXELS = 2048;
+const LIGHT_DISTANCE = 200;
+
+/** Sun or moon, sky color and haze for the time on the clock. The only light that casts shadows. */
 export function Lighting() {
+  const hour = useClock((s) => s.hour);
+  const sky = useMemo(() => skyAt(hour), [hour]);
+  const light = useRef<DirectionalLight>(null);
+  const target = useMemo(() => new Object3D(), []);
+
+  useEffect(() => {
+    night.value = sky.night;
+  }, [sky]);
+
+  useFrame(({ camera }) => {
+    if (!light.current) return;
+    const center = snapToShadowPixel(camera.position, sky.direction, (SHADOW_HALF * 2) / SHADOW_PIXELS);
+    target.position.copy(center);
+    light.current.position.copy(center).addScaledVector(sky.direction, LIGHT_DISTANCE);
+  });
+
   return (
     <>
-      <color attach="background" args={[COLORS.sky]} />
-      <fog attach="fog" args={[COLORS.sky, 200, 1000]} />
-      <hemisphereLight args={['#eaf6ff', '#b59d74', 1.6]} />
-      <directionalLight position={[-120, 200, 90]} intensity={2.2} color="#fff1d6" />
+      <color attach="background" args={[sky.sky]} />
+      <fog attach="fog" args={[sky.sky, 200, 1000]} />
+      <hemisphereLight args={['#eaf6ff', '#b59d74']} intensity={sky.ambient} />
+      <primitive object={target} />
+      <directionalLight
+        ref={light}
+        target={target}
+        color={sky.color}
+        intensity={sky.intensity}
+        castShadow
+        shadow-mapSize={[SHADOW_PIXELS, SHADOW_PIXELS]}
+        shadow-normalBias={0.12}
+        shadow-bias={-0.0004}
+      >
+        <orthographicCamera
+          attach="shadow-camera"
+          args={[-SHADOW_HALF, SHADOW_HALF, SHADOW_HALF, -SHADOW_HALF, 1, LIGHT_DISTANCE * 2]}
+        />
+      </directionalLight>
     </>
   );
 }

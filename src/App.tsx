@@ -1,12 +1,13 @@
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
-import { Player } from './player/Player.tsx';
+import { Player, SCENE_ID } from './player/Player.tsx';
 import { EYE_HEIGHT } from './player/motion.ts';
 import { ArabicCheck } from './scene/ArabicCheck.tsx';
 import { Scene } from './scene/Scene.tsx';
 import { TopCamera } from './scene/TopCamera.tsx';
 import type { Area } from './shared/schema.ts';
 import { loadArea } from './state/loadArea.ts';
+import { Clock } from './ui/Clock.tsx';
 
 const params = new URLSearchParams(globalThis.location?.search);
 
@@ -27,21 +28,25 @@ function World() {
   const topView = params.get('view') === 'top';
   return (
     <>
-      <Canvas
-        onCreated={(state) => {
-          if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
-        }}
-        camera={{
-          position: [at[0], EYE_HEIGHT, at[1]],
-          rotation: [0, (-headingDeg * Math.PI) / 180, 0, 'YXZ'],
-          fov: 70,
-          near: 0.1,
-          far: 2500,
-        }}
-      >
-        <Scene area={area} />
-        {topView ? <TopCamera bounds={area.bounds} /> : <Player area={area} />}
-      </Canvas>
+      <div id={SCENE_ID} className="scene">
+        <Canvas
+          shadows="percentage"
+          onCreated={(state) => {
+            if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
+          }}
+          camera={{
+            position: [at[0], EYE_HEIGHT, at[1]],
+            rotation: [0, (-headingDeg * Math.PI) / 180, 0, 'YXZ'],
+            fov: 70,
+            near: 0.1,
+            far: 2500,
+          }}
+        >
+          <Scene area={area} />
+          {topView ? <TopCamera bounds={area.bounds} /> : <Player area={area} />}
+        </Canvas>
+      </div>
+      <Clock />
       {!topView && (
         <p className="hint">Click to look around. WASD or arrows to walk, Shift to run, Esc to release the mouse.</p>
       )}

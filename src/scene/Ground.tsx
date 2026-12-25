@@ -16,14 +16,14 @@ export function Ground({ area }: { area: Area }) {
   );
   return (
     <>
-      <mesh rotation-x={-Math.PI / 2}>
+      <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[REACH * 2, REACH * 2]} />
         <meshLambertMaterial color={COLORS.land} />
       </mesh>
-      <mesh geometry={layers.squares} position-y={0.02}>
+      <mesh geometry={layers.squares} position-y={0.02} receiveShadow>
         <meshLambertMaterial color={COLORS.square} />
       </mesh>
-      <mesh geometry={layers.greens} position-y={0.06}>
+      <mesh geometry={layers.greens} position-y={0.06} receiveShadow>
         <meshLambertMaterial color={COLORS.green} />
       </mesh>
     </>

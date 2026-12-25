@@ -1,4 +1,4 @@
-# 001: Generated filler buildings and trees
+# 001: Generated filler buildings, trees and street lamps
 
 Date: 2026-12-25. Approved by Mostafa at Gate A.
 
@@ -13,3 +13,7 @@ Date: 2026-12-25. Approved by Mostafa at Gate A.
 **Rejected:** a smaller area (shorter walk), and mapping the buildings in OSM first (most manual work).
 
 **To undo:** turn off the generator in the build script.
+
+## Update, 2026-12-25: street lamps
+
+Approved by Mostafa with the T3 plan. OSM has no street lamps in this export, so the app places them by rule along the main streets, about every 25 m. They are made when the app loads and are not in `raml.json`.
