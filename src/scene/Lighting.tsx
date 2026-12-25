@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { type DirectionalLight, Object3D } from 'three';
 import { useClock } from '../state/clock.ts';
 import { night } from './night.ts';
+import { skyLight } from './skyLight.ts';
 import { skyAt, snapToShadowPixel } from './sun.ts';
 
 const SHADOW_HALF = 75;
@@ -18,6 +19,11 @@ export function Lighting() {
 
   useEffect(() => {
     night.value = sky.night;
+    skyLight.uHorizon.value.copy(sky.sky);
+    skyLight.uZenith.value.copy(sky.zenith);
+    skyLight.uSunColor.value.copy(sky.color);
+    skyLight.uSunDir.value.copy(sky.direction);
+    skyLight.uSunUp.value = Math.min(1, Math.max(0, sky.direction.y + 0.05) * 8);
   }, [sky]);
 
   useFrame(({ camera }) => {

@@ -4,6 +4,9 @@ const { smoothstep, lerp } = MathUtils;
 const DAY = new Color('#bfe3f2');
 const DUSK = new Color('#eda678');
 const NIGHT = new Color('#0d1631');
+const DAY_TOP = new Color('#3f8fce');
+const DUSK_TOP = new Color('#5d6396');
+const NIGHT_TOP = new Color('#050a1d');
 const SUN = new Color('#fff1d6');
 const LOW_SUN = new Color('#ff9d57');
 const MOON = new Color('#9db8ff');
@@ -13,7 +16,10 @@ export type Sky = {
   direction: Vector3;
   intensity: number;
   color: Color;
+  /** At the horizon, and the color of the haze. */
   sky: Color;
+  /** Straight up. */
+  zenith: Color;
   ambient: number;
   night: number;
 };
@@ -31,6 +37,7 @@ export function skyAt(hour: number): Sky {
     intensity: height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.45 * smoothstep(-height, 0, 0.25),
     color: height >= 0 ? LOW_SUN.clone().lerp(SUN, smoothstep(height, 0.05, 0.5)) : MOON.clone(),
     sky: DUSK.clone().lerp(DAY, day).lerp(NIGHT, dark),
+    zenith: DUSK_TOP.clone().lerp(DAY_TOP, day).lerp(NIGHT_TOP, dark),
     ambient: lerp(lerp(0.9, 1.5, day), 0.4, dark),
     night: 1 - smoothstep(height, -0.1, 0.15),
   };

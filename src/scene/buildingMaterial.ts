@@ -71,6 +71,8 @@ if (vFacade.x < 0.0) {
   wall *= 1.0 - 0.22 * smoothstep(0.55, 0.95, streaks) * (0.4 + style * 0.6);
   wall *= mix(1.0, 0.93 + 0.14 * fxNoise(meters * 14.0), near);
   wall *= 0.74 + 0.26 * smoothstep(0.0, 0.45, vFacade.y);
+  // Soft shade under the ledge above the shops.
+  wall *= 1.0 - 0.3 * smoothstep(0.88, 1.05, vFacade.y) * (1.0 - smoothstep(1.05, 1.07, vFacade.y));
 
   float halfWidth = mix(0.15 + 0.06 * fract(style * 3.7), 0.40, ground);
   vec2 lo = vec2(0.5 - halfWidth, mix(0.22, 0.0, ground));
@@ -140,6 +142,8 @@ if (vFacade.x < 0.0) {
   float lit = step(dice, share) * (1.0 - max(closed, rolled)) * (1.0 - bars * 0.7);
   vec3 warm = mix(vec3(1.0, 0.5, 0.16), vec3(1.0, 0.7, 0.34), fract(dice * 17.0));
   windowLight = warm * mix(glass * lit, share * 0.7 * cover, far) * uNight * 0.75;
+  // Inside a lit shop the shelves stay visible.
+  windowLight *= mix(vec3(1.0), clamp(pane * 3.2, 0.0, 1.2), ground * (1.0 - far));
 }`,
       )
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += windowLight;');

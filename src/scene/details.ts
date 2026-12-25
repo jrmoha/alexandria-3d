@@ -3,6 +3,7 @@ import { hash, pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { bayCount, FLOOR } from './geometry/buildings.ts';
 import type { Label } from './labels.ts';
+import { shoreEdges } from './shore.ts';
 
 /** A box standing at x, z with its middle at y. `turn` is around y, and `tilt` tips its front down. */
 export type Box = {
@@ -174,24 +175,12 @@ export function awnings(signs: readonly Label[]): Box[] {
 
 /** A low wall on the water's edge. It stands on the sea side, so the walkway keeps its width. */
 export function seaWall(area: Area): Box[] {
-  const { minX, maxX, minZ, maxZ } = area.bounds;
-  const onEdge = ([x, z]: Pt) =>
-    [x - minX, x - maxX, z - minZ, z - maxZ].some((d) => Math.abs(d) < 0.02);
-  return area.sea.flatMap((ring) =>
-    ring.flatMap((a, i): Box[] => {
-      const b = ring[(i + 1) % ring.length]!;
-      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if ((onEdge(a) && onEdge(b)) || length < 0.05) return [];
-      const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-      const probe: Pt = [(a[0] + b[0]) / 2 - uz * 0.1, (a[1] + b[1]) / 2 + ux * 0.1];
-      const toSea = inRing(probe, ring) ? 1 : -1;
-      const n: Pt = [-uz * toSea, ux * toSea];
-      const at = (up: number): Box['at'] => [(a[0] + b[0]) / 2 + n[0] * 0.2, up, (a[1] + b[1]) / 2 + n[1] * 0.2];
-      const turn = Math.atan2(n[0], n[1]);
-      return [
-        { at: at(0.3), size: [length + 0.2, 0.8, 0.5], turn, color: 0xcabd9f },
-        { at: at(0.74), size: [length + 0.3, 0.1, 0.66], turn, color: 0xe2d8bf },
-      ];
-    }),
-  );
+  return shoreEdges(area).flatMap(({ a, b, length, toSea: n }): Box[] => {
+    const at = (up: number): Box['at'] => [(a[0] + b[0]) / 2 + n[0] * 0.2, up, (a[1] + b[1]) / 2 + n[1] * 0.2];
+    const turn = Math.atan2(n[0], n[1]);
+    return [
+      { at: at(0.3), size: [length + 0.2, 0.8, 0.5], turn, color: 0xcabd9f },
+      { at: at(0.74), size: [length + 0.3, 0.1, 0.66], turn, color: 0xe2d8bf },
+    ];
+  });
 }

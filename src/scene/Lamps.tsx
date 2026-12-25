@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending, CircleGeometry, Color, CylinderGeometry, type InstancedMesh, type Material, Matrix4,
-  MeshBasicMaterial, MeshLambertMaterial, type PointLight, ShaderMaterial, SphereGeometry, type BufferGeometry,
+  Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
@@ -44,6 +44,31 @@ const poolMaterial = new ShaderMaterial({
   depthWrite: false,
 });
 
+/** A glow around every bulb: one draw call instead of a screen-wide bloom effect. */
+const glowMaterial = new ShaderMaterial({
+  uniforms: { uNight: night },
+  vertexShader: /* glsl */ `
+    varying float vFade;
+    void main() {
+      vec4 at = modelViewMatrix * vec4(position, 1.0);
+      // Toward the camera, so the bulb doesn't cover its own glow.
+      at.xyz *= 1.0 - 0.5 / max(-at.z, 1.0);
+      vFade = 1.0 - smoothstep(60.0, 260.0, -at.z);
+      gl_Position = projectionMatrix * at;
+      gl_PointSize = min(1.0 * projectionMatrix[1][1] * 1800.0 / -at.z, 900.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform float uNight;
+    varying float vFade;
+    void main() {
+      float d = 1.0 - min(length(gl_PointCoord - 0.5) * 2.0, 1.0);
+      gl_FragColor = vec4(vec3(1.0, 0.74, 0.42) * (pow(d, 5.0) * 0.6 + d * d * 0.12) * uNight * vFade, 1.0);
+    }`,
+  blending: AdditiveBlending,
+  transparent: true,
+  depthWrite: false,
+});
+
 function Instances({ at, geometry, material }: { at: Pt[]; geometry: BufferGeometry; material: Material }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -57,6 +82,10 @@ function Instances({ at, geometry, material }: { at: Pt[]; geometry: BufferGeome
 
 export function Lamps({ area }: { area: Area }) {
   const lamps = useMemo(() => lampPositions(area), [area]);
+  const glow = useMemo(() => {
+    const points = new BufferGeometry();
+    return points.setAttribute('position', new Float32BufferAttribute(lamps.flatMap(([x, z]) => [x, HEIGHT + 0.15, z]), 3));
+  }, [lamps]);
   const lights = useRef<(PointLight | null)[]>([]);
   const wait = useRef(0);
 
@@ -79,6 +108,7 @@ export function Lamps({ area }: { area: Area }) {
       <Instances at={lamps} geometry={pole} material={poleMaterial} />
       <Instances at={lamps} geometry={bulb} material={bulbMaterial} />
       <Instances at={lamps} geometry={pool} material={poolMaterial} />
+      <points geometry={glow} material={glowMaterial} />
       {Array.from({ length: REAL_LIGHTS }, (_, i) => (
         <pointLight
           // oxlint-disable-next-line react/no-array-index-key -- a fixed set of lights

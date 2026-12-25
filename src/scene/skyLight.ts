@@ -1,0 +1,13 @@
+import { Color, Vector3 } from 'three';
+
+/** Sky values shared by the sky dome and the water. Lighting.tsx updates them when the clock changes. */
+export const skyLight = {
+  uHorizon: { value: new Color() },
+  uZenith: { value: new Color() },
+  uSunColor: { value: new Color() },
+  uSunDir: { value: new Vector3(0, 1, 0) },
+  /** 0 when the sun or moon sits on the horizon, 1 when it is up. */
+  uSunUp: { value: 1 },
+};
+/** Seconds since the start, for clouds and waves. */
+export const seconds = { value: 0 };
