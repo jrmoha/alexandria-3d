@@ -31,7 +31,7 @@ export function Lighting() {
     <>
       <color attach="background" args={[sky.sky]} />
       <fog attach="fog" args={[sky.sky, 200, 1000]} />
-      <hemisphereLight args={['#eaf6ff', '#b59d74']} intensity={sky.ambient} />
+      <hemisphereLight args={['#eaf6ff', '#a59d90']} intensity={sky.ambient} />
       <primitive object={target} />
       <directionalLight
         ref={light}

@@ -1,4 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import { hash } from '../../shared/hash.ts';
 import type { Pt } from '../../shared/geometry.ts';
 import type { Area } from '../../shared/schema.ts';
 import { triangulate } from './flat.ts';
@@ -6,8 +7,9 @@ import { triangulate } from './flat.ts';
 type Building = Area['buildings'][number];
 
 const TILE = 125;
-const FLOOR = 3.2;
-const BAY = 3.4;
+export const FLOOR = 3.2;
+/** Window bays along a wall. Walls under 2 m stay plain. */
+export const bayCount = (length: number) => (length < 2 ? 0 : Math.max(1, Math.round(length / 3.4)));
 /** Marks surfaces without windows: roofs and very short walls. */
 const PLAIN = -1;
 
@@ -23,7 +25,7 @@ const wind = (ring: Pt[], positive: boolean) => (signedArea(ring) > 0 === positi
  * One geometry per 125 m tile, holding the walls and roofs of its buildings.
  * The `facade` attribute counts window bays along the wall and floors up it,
  * so a wall always holds a whole number of windows. Its third value numbers the
- * walls, which lets the shader light different windows on each one.
+ * walls, so each one lights different windows, and the fourth is the building's style.
  */
 export function buildingTiles(buildings: readonly Building[]): BufferGeometry[] {
   const tiles = new Map<string, Building[]>();
@@ -44,6 +46,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
   let wallNumber = 0;
 
   for (const b of buildings) {
+    const style = (hash(`style/${b.id}`) % 1000) / 1000;
     paint.setHex(b.color);
     const wall = paint.toArray() as [number, number, number];
     const roof = paint.multiplyScalar(0.82).toArray() as [number, number, number];
@@ -57,7 +60,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
         const length = Math.hypot(bx - ax, bz - az);
         if (length < 0.01) return;
         wallNumber++;
-        const bays = length < 2 ? 0 : Math.max(1, Math.round(length / BAY));
+        const bays = bayCount(length);
         const corners: [Pt, number, number, number][] = [
           [[ax, az], 0, 0, 0], [[bx, bz], b.height, bays, floors], [[bx, bz], 0, bays, 0],
           [[ax, az], 0, 0, 0], [[ax, az], b.height, 0, floors], [[bx, bz], b.height, bays, floors],
@@ -66,7 +69,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
           position.push(x, y, z);
           normal.push((bz - az) / length, 0, -(bx - ax) / length);
           color.push(...wall);
-          facade.push(bays ? bay : PLAIN, bays ? floor : PLAIN, wallNumber);
+          facade.push(bays ? bay : PLAIN, bays ? floor : PLAIN, wallNumber, style);
         }
       });
     }
@@ -74,13 +77,13 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
       position.push(x, b.height, z);
       normal.push(0, 1, 0);
       color.push(...roof);
-      facade.push(PLAIN, PLAIN, 0);
+      facade.push(PLAIN, PLAIN, 0, style);
     }
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new Float32BufferAttribute(normal, 3));
   geometry.setAttribute('color', new Float32BufferAttribute(color, 3));
-  geometry.setAttribute('facade', new Float32BufferAttribute(facade, 3));
+  geometry.setAttribute('facade', new Float32BufferAttribute(facade, 4));
   return geometry;
 }

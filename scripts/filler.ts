@@ -1,9 +1,10 @@
 import {
   distToLine, inRing, type Pt, ringArea, ringsOverlap, ringToLine,
 } from '../src/shared/geometry.ts';
+import { hash, pick } from '../src/shared/hash.ts';
 import type { Bounds } from '../src/shared/projection.ts';
 import type { Area } from '../src/shared/schema.ts';
-import { generatedHeight, hash, pick, wallColor } from './style.ts';
+import { generatedHeight, wallColor } from './style.ts';
 
 /** Everything generated shapes must stay away from. */
 export type KeepClear = {

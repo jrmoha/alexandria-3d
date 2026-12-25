@@ -1,0 +1,14 @@
+# 002: Decorative detail
+
+Date: 2026-12-25. Approved by Mostafa after T3.
+
+**Problem:** the map data is accurate, but the view looks plain.
+
+**Decision:** the app may add decoration that OSM does not have, in three steps:
+1. Buildings and streets: balconies, shutters, cornices, awnings, AC units, roof tanks and dishes, worn plaster, sidewalks, road paint, sea wall
+2. Light and air: sky, clouds, stars, soft shading, glow, better water
+3. Life: cars, taxis, people, benches, seagulls, sound
+
+**Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.
+
+**To undo:** remove `Details` and later decoration components from `Scene.tsx`.

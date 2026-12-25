@@ -1,9 +1,9 @@
 export const COLORS = {
-  land: '#d9c9a3',
+  land: '#c4b592',
   sea: '#3f93b5',
-  square: '#dcc48f',
-  green: '#7fa65a',
-  major: '#5d6066',
-  minor: '#74767a',
-  foot: '#c2b190',
+  square: '#d8c08c',
+  green: '#6f9a4c',
+  major: '#55585d',
+  minor: '#63656a',
+  foot: '#c0ae8c',
 };

@@ -7,7 +7,7 @@ export const SIGN_REACH = 15;
 const SIGN_SIZE = 0.46;
 const SIGN_HEIGHT = 0.72;
 const SIGN_LOW = 2.98;
-const SIGN_ROW = 0.8;
+const SIGN_ROW = 0.9;
 
 export type Label = {
   id: string;
