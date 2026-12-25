@@ -36,12 +36,17 @@ export function inRing([x, z]: Pt, ring: readonly Pt[]): boolean {
   return inside;
 }
 
-export function distToSegment(p: Pt, a: Pt, b: Pt): number {
+export function nearestOnSegment(p: Pt, a: Pt, b: Pt): Pt {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
   const len2 = dx * dx + dz * dz;
   const t = len2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2)) : 0;
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
+  return [a[0] + t * dx, a[1] + t * dz];
+}
+
+export function distToSegment(p: Pt, a: Pt, b: Pt): number {
+  const [x, z] = nearestOnSegment(p, a, b);
+  return Math.hypot(p[0] - x, p[1] - z);
 }
 
 export function distToLine(p: Pt, line: readonly Pt[]): number {
@@ -73,7 +78,16 @@ export function ringsOverlap(a: readonly Pt[], b: readonly Pt[]): boolean {
   }
   const inside = (p: Pt, ring: readonly Pt[]) =>
     inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > 1e-6;
-  return a.some((p) => inside(p, b)) || b.some((p) => inside(p, a)) || inside(ringCentroid(a), b);
+  // Edge middles and centers catch shapes whose edges lie on top of each other.
+  const probes = (ring: readonly Pt[]): Pt[] => [
+    ...ring,
+    ...ring.map(([x, z], i): Pt => {
+      const [nx, nz] = ring[(i + 1) % ring.length]!;
+      return [(x + nx) / 2, (z + nz) / 2];
+    }),
+    ringCentroid(ring),
+  ];
+  return probes(a).some((p) => inside(p, b)) || probes(b).some((p) => inside(p, a));
 }
 
 /** Shortest distance between a ring's area and a line. */
