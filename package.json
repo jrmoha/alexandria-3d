@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit": "tsx scripts/audit.ts"
   },
   "dependencies": {
     "@fontsource/cairo": "5.3.1",
