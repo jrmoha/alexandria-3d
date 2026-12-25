@@ -4,6 +4,7 @@ import { Ground } from './Ground.tsx';
 import { Lighting } from './Lighting.tsx';
 import { Sea } from './Sea.tsx';
 import { Streets } from './Streets.tsx';
+import { Trees } from './Trees.tsx';
 
 export function Scene({ area }: { area: Area }) {
   return (
@@ -13,6 +14,7 @@ export function Scene({ area }: { area: Area }) {
       <Sea area={area} />
       <Streets streets={area.streets} />
       <Buildings buildings={area.buildings} />
+      <Trees area={area} />
     </>
   );
 }

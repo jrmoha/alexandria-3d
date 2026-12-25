@@ -13,7 +13,7 @@ const waves = new MeshLambertMaterial({ color: COLORS.sea, flatShading: true });
 waves.onBeforeCompile = (shader) => {
   shader.uniforms.uTime = time;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float calm;\nuniform float uTime;')
+    .replace('#include <common>', '#include <common>\nattribute float calm;\nuniform float uTime;\nvarying float vCrest;')
     .replace(
       '#include <begin_vertex>',
       /* glsl */ `#include <begin_vertex>
@@ -22,7 +22,14 @@ float wave = 1.0
   + 0.5 * sin(position.x * 0.21 + position.z * 0.13 + uTime * 0.9)
   + 0.3 * sin(position.z * 0.34 - position.x * 0.11 + uTime * 1.3)
   + 0.2 * sin(position.x * 0.47 - position.z * 0.29 - uTime * 1.7);
-transformed.y += 0.28 * calm * wave;`,
+transformed.y += 0.28 * calm * wave;
+vCrest = calm * (wave - 1.0);`,
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vCrest;')
+    .replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + 0.3 * vCrest;\ndiffuseColor.rgb += 0.25 * smoothstep(0.55, 0.9, vCrest);',
     );
 };
 
