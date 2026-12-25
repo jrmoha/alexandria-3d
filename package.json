@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",
-    "audit": "tsx scripts/audit.ts"
+    "audit": "tsx scripts/audit.ts",
+    "data": "tsx scripts/build-area.ts"
   },
   "dependencies": {
     "@fontsource/cairo": "5.3.1",

@@ -1,0 +1,92 @@
+import { readFileSync } from 'node:fs';
+import type { FeatureCollection } from 'geojson';
+import { expect, test } from 'vitest';
+import { distToLine, inRing, type Pt } from '../src/shared/geometry.ts';
+import { buildArea, heightOf, longestTrack } from './area.ts';
+
+const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
+const area = buildArea(load(), { buildings: {} });
+const real = area.buildings.filter((b) => !b.id.startsWith('gen/'));
+const filler = area.buildings.filter((b) => b.id.startsWith('gen/'));
+
+test('height order: override, tag, levels, generated', () => {
+  const tags = { height: '20 m', levels: '5' };
+  expect(heightOf('way/1', tags, 30)).toEqual({ height: 30, heightSource: 'override' });
+  expect(heightOf('way/1', tags)).toEqual({ height: 20, heightSource: 'tag' });
+  expect(heightOf('way/1', { levels: '5' })).toEqual({ height: 16, heightSource: 'levels' });
+  for (let i = 0; i < 200; i++) {
+    const { height, heightSource } = heightOf(`way/${i}`, {});
+    expect(heightSource).toBe('generated');
+    expect(height).toBeGreaterThanOrEqual(16);
+    expect(height).toBeLessThanOrEqual(32);
+  }
+});
+
+test('longestTrack joins pieces end to end', () => {
+  expect(longestTrack([[[0, 0], [1, 0]], [[5, 5], [6, 5]], [[3, 0], [1, 0]]])).toEqual([[0, 0], [1, 0], [3, 0]]);
+});
+
+test('building twice gives the same result, whatever the input order', () => {
+  const raw = load();
+  raw.features.reverse();
+  expect(JSON.stringify(buildArea(raw, { buildings: {} }))).toBe(JSON.stringify(area));
+});
+
+test('the committed file is up to date', () => {
+  expect(readFileSync('public/data/raml.json', 'utf8')).toBe(`${JSON.stringify(area)}\n`);
+});
+
+test('ids are unique and nothing leaves the bounds', () => {
+  for (const list of [area.buildings, area.streets, area.places]) {
+    expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
+  }
+  const { minX, maxX, minZ, maxZ } = area.bounds;
+  const points: Pt[] = [
+    ...area.buildings.flatMap((b) => b.outer), ...area.streets.flatMap((s) => s.line), ...area.sea.flat(),
+    ...(area.tram?.line ?? []), ...area.trees, ...area.places.map((p) => p.at),
+  ];
+  expect(points.filter(([x, z]) => x < minX || x > maxX || z < minZ || z > maxZ)).toEqual([]);
+});
+
+test('filler stays off everything real, checked every meter', () => {
+  expect(filler.length).toBeGreaterThan(20);
+  const solid = [...real, ...area.greens, ...area.squares].map((p) => p.outer).concat(area.sea);
+  const bad: string[] = [];
+  for (const b of filler) {
+    const [o, u, , v] = b.outer as [Pt, Pt, Pt, Pt];
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      for (let j = 0; j <= steps; j++) {
+        const p: Pt = [
+          o[0] + ((u[0] - o[0]) * i + (v[0] - o[0]) * j) / steps,
+          o[1] + ((u[1] - o[1]) * i + (v[1] - o[1]) * j) / steps,
+        ];
+        const edge = i === 0 || j === 0 || i === steps || j === steps;
+        if (!edge && solid.some((r) => inRing(p, r))) bad.push(`${b.id} on a real shape`);
+        if (!edge && filler.some((f) => f !== b && inRing(p, f.outer))) bad.push(`${b.id} on other filler`);
+        if (area.streets.some((s) => distToLine(p, s.line) < s.width / 2)) bad.push(`${b.id} on a street`);
+        if (area.tram && distToLine(p, area.tram.line) < 2.5) bad.push(`${b.id} on the tram`);
+      }
+    }
+  }
+  expect([...new Set(bad)]).toEqual([]);
+});
+
+test('spawn is clear and faces the sea', () => {
+  const { at, headingDeg } = area.spawn;
+  for (const b of area.buildings) {
+    expect(inRing(at, b.outer)).toBe(false);
+    expect(distToLine(at, [...b.outer, b.outer[0]!])).toBeGreaterThan(2);
+  }
+  const rad = (headingDeg * Math.PI) / 180;
+  const ahead = Array.from({ length: 300 }, (_, m): Pt => [at[0] + Math.sin(rad) * m, at[1] - Math.cos(rad) * m]);
+  expect(ahead.some((p) => area.sea.some((s) => inRing(p, s)))).toBe(true);
+});
+
+test('trees stand on land, off streets and out of buildings', () => {
+  expect(area.trees.length).toBeGreaterThan(20);
+  for (const t of area.trees) {
+    expect([...area.sea, ...area.buildings.map((b) => b.outer)].some((r) => inRing(t, r))).toBe(false);
+    expect(area.streets.some((s) => distToLine(t, s.line) < s.width / 2)).toBe(false);
+  }
+});

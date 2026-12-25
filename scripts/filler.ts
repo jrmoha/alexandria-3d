@@ -1,0 +1,124 @@
+import {
+  distToLine, inRing, type Pt, ringArea, ringsOverlap, ringToLine,
+} from '../src/shared/geometry.ts';
+import type { Bounds } from '../src/shared/projection.ts';
+import type { Area } from '../src/shared/schema.ts';
+import { generatedHeight, hash, pick, wallColor } from './style.ts';
+
+/** Everything generated shapes must stay away from. */
+export type KeepClear = {
+  bounds: Bounds;
+  rings: Pt[][];
+  corridors: { line: Pt[]; halfWidth: number }[];
+  points: { at: Pt; radius: number }[];
+  sea: Pt[][];
+  coast: Pt[][];
+};
+type Street = Area['streets'][number];
+
+const SIDEWALK = 1.5;
+const COAST_GAP = 40;
+const NEIGHBOR_GAP = 0.2;
+
+const inside = ([x, z]: Pt, b: Bounds) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
+
+function isFree(ring: Pt[], keep: KeepClear): boolean {
+  return (
+    ring.every((p) => inside(p, keep.bounds)) &&
+    !keep.sea.some((s) => ringsOverlap(ring, s)) &&
+    keep.coast.every((c) => ringToLine(ring, c) > COAST_GAP) &&
+    keep.points.every(({ at, radius }) => !inRing(at, ring) && distToLine(at, [...ring, ring[0]!]) > radius) &&
+    keep.corridors.every((c) => ringToLine(ring, c.line) > c.halfWidth) &&
+    !keep.rings.some((r) => ringsOverlap(ring, r))
+  );
+}
+
+/** Rows of plain buildings along streets, wherever the land is empty. */
+export function fillBuildings(streets: readonly Street[], keep: KeepClear): Area['buildings'] {
+  const placed: Area['buildings'] = [];
+  const taken: KeepClear = { ...keep, rings: [...keep.rings] };
+  for (const street of streets) {
+    const setback = street.width / 2 + SIDEWALK + 0.01;
+    for (let i = 1; i < street.line.length; i++) {
+      const [a, b] = [street.line[i - 1]!, street.line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      for (const side of [1, -1]) {
+        const at = (along: number, out: number): Pt => [
+          a[0] + ux * along - uz * out * side,
+          a[1] + uz * along + ux * out * side,
+        ];
+        let along = 0;
+        while (along < length) {
+          const id = `gen/${street.id}/${i}/${side > 0 ? 'r' : 'l'}/${Math.round(along)}`;
+          const width = pick(id, 'width', 12, 20);
+          const depth = pick(id, 'depth', 12, 18);
+          const ring = [[width, depth], [width, 10], [12, depth], [12, 10]]
+            .map(([w = 0, d = 0]) => [
+              at(along, setback), at(along + w, setback), at(along + w, setback + d), at(along, setback + d),
+            ])
+            .find((r) => isFree(r, taken));
+          if (!ring) {
+            along += 2;
+            continue;
+          }
+          placed.push({
+            id, outer: ring, holes: [], height: generatedHeight(id), heightSource: 'generated', color: wallColor(id),
+          });
+          taken.rings.push(ring);
+          along += Math.hypot(ring[1]![0] - ring[0]![0], ring[1]![1] - ring[0]![1]) + NEIGHBOR_GAP;
+        }
+      }
+    }
+  }
+  return placed;
+}
+
+const PARK_SPACING = 8;
+const PALM_SPACING = 12;
+
+/** Trees inside gardens, and a row of palms on the sea side of the Corniche. */
+export function placeTrees(greens: readonly Pt[][], corniche: readonly Street[], keep: KeepClear): Pt[] {
+  const trees: Pt[] = [];
+  const free = (p: Pt) =>
+    inside(p, keep.bounds) &&
+    !keep.sea.some((s) => inRing(p, s)) &&
+    keep.coast.every((c) => distToLine(p, c) > 2) &&
+    keep.points.every(({ at, radius }) => Math.hypot(p[0] - at[0], p[1] - at[1]) > radius) &&
+    keep.corridors.every((c) => distToLine(p, c.line) > c.halfWidth) &&
+    !keep.rings.some((r) => inRing(p, r)) &&
+    trees.every((t) => Math.hypot(p[0] - t[0], p[1] - t[1]) > 4);
+
+  for (const ring of greens.filter((r) => ringArea(r) > 30)) {
+    const xs = ring.map((p) => p[0]);
+    const zs = ring.map((p) => p[1]);
+    const border = [...ring, ring[0]!];
+    for (let gx = Math.floor(Math.min(...xs) / PARK_SPACING); gx * PARK_SPACING < Math.max(...xs); gx++) {
+      for (let gz = Math.floor(Math.min(...zs) / PARK_SPACING); gz * PARK_SPACING < Math.max(...zs); gz++) {
+        const seed = `tree/${gx}/${gz}`;
+        const p: Pt = [
+          (gx + 0.2 + (0.6 * (hash(`${seed}/x`) % 1000)) / 1000) * PARK_SPACING,
+          (gz + 0.2 + (0.6 * (hash(`${seed}/z`) % 1000)) / 1000) * PARK_SPACING,
+        ];
+        if (inRing(p, ring) && distToLine(p, border) > 1 && free(p)) trees.push(p);
+      }
+    }
+  }
+  const toCoast = (p: Pt) => Math.min(...keep.coast.map((c) => distToLine(p, c)));
+  for (const { line, width } of corniche) {
+    let next = PALM_SPACING / 2;
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      for (; next < length; next += PALM_SPACING) {
+        const out = width / 2 + 2;
+        const [p, q] = [1, -1].map((s): Pt => [a[0] + ux * next - uz * out * s, a[1] + uz * next + ux * out * s]);
+        const seaSide = toCoast(p!) < toCoast(q!) ? p! : q!;
+        if (free(seaSide)) trees.push(seaSide);
+      }
+      next -= length;
+    }
+  }
+  return trees;
+}
