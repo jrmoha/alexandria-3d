@@ -24,6 +24,9 @@ function World() {
   const { at, headingDeg } = area.spawn;
   return (
     <Canvas
+      onCreated={(state) => {
+        if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
+      }}
       camera={{
         position: [at[0], 1.7, at[1]],
         rotation: [0, (-headingDeg * Math.PI) / 180, 0, 'YXZ'],
