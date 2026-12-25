@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { inRing, type Pt, ringArea } from '../src/shared/geometry.ts';
+import { inRing, type Pt, ringArea } from './geometry.ts';
 import { clipLine, clipRing, closeSea } from './clip.ts';
 
 const box = { minX: 0, maxX: 100, minZ: 0, maxZ: 100 };

@@ -1,5 +1,5 @@
-import type { Pt } from '../src/shared/geometry.ts';
-import type { Bounds } from '../src/shared/projection.ts';
+import type { Pt } from './geometry.ts';
+import type { Bounds } from './projection.ts';
 
 const same = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
 

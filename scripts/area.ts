@@ -5,7 +5,7 @@ import {
 } from '../src/shared/geometry.ts';
 import { BOUNDS, project } from '../src/shared/projection.ts';
 import { type Area, areaSchema } from '../src/shared/schema.ts';
-import { clipLine, clipRing, closeSea } from './clip.ts';
+import { clipLine, clipRing, closeSea } from '../src/shared/clip.ts';
 import { fillBuildings, type KeepClear, placeTrees } from './filler.ts';
 import { FLOOR_M, generatedHeight, wallColor } from './style.ts';
 

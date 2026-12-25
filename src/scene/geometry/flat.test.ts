@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { inRing, type Pt, ringArea } from '../../shared/geometry.ts';
 import { flatGeometry, ribbon, triangulate } from './flat.ts';
-import { extendSea } from './horizon.ts';
+import { extendSea, waveGrid } from './horizon.ts';
 
 const square: Pt[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
 const hole: Pt[] = [[4, 4], [6, 4], [6, 6], [4, 6]];
@@ -39,4 +39,15 @@ test('extended sea is the same inside the area and larger outside', () => {
   for (let x = 2.5; x < 100; x += 5) for (let z = 2.5; z < 100; z += 5) {
     expect(inRing([x, z], big)).toBe(inRing([x, z], sea));
   }
+});
+
+test('waves cover the sea and are flat along the shore', () => {
+  const b = { minX: 0, maxX: 100, minZ: 0, maxZ: 100 };
+  const sea: Pt[] = [[100, 40], [50, 30], [0, 50], [0, 0], [100, 0]];
+  const { points, calm } = waveGrid(sea, b);
+  expect(areas(points).reduce((x, y) => x + y)).toBeCloseTo(ringArea(extendSea(sea, b, 220)), 0);
+  const shore = points.flatMap(([x, z], i) => (Math.abs(x - 50) < 0.01 && Math.abs(z - 30) < 0.01 ? [calm[i]!] : []));
+  expect(shore.length).toBeGreaterThan(0);
+  expect(Math.max(...shore)).toBeLessThan(1e-6);
+  expect(Math.max(...calm)).toBe(1);
 });
