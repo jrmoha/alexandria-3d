@@ -10,3 +10,18 @@ body,
   padding: 2rem;
   font: 1.125rem/1.5 system-ui, sans-serif;
 }
+
+.hint {
+  position: fixed;
+  inset: auto 0 1rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgb(20 28 36 / 75%);
+  color: #fff;
+  font: 0.9375rem/1.4 system-ui, sans-serif;
+  pointer-events: none;
+}

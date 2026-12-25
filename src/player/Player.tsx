@@ -1,0 +1,49 @@
+import { PointerLockControls } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { Euler } from 'three';
+import type { Area } from '../shared/schema.ts';
+import { createCollider } from './collision.ts';
+import { EYE_HEIGHT, MOVE_KEYS, velocity } from './motion.ts';
+
+/** After a long pause, such as a hidden tab, move at most this much time. */
+const MAX_FRAME_S = 0.5;
+
+export function Player({ area }: { area: Area }) {
+  const collider = useMemo(() => createCollider(area), [area]);
+  const keys = useRef(new Set<string>());
+  const turn = useRef(new Euler(0, 0, 0, 'YXZ'));
+
+  useEffect(() => {
+    const held = keys.current;
+    const down = (e: KeyboardEvent) => {
+      if (!MOVE_KEYS.has(e.code) || e.metaKey || e.ctrlKey || e.altKey) return;
+      held.add(e.code);
+      if (e.code.startsWith('Arrow')) e.preventDefault();
+    };
+    const up = (e: KeyboardEvent) => {
+      // macOS sends no keyup for keys released while Cmd is held.
+      if (e.key === 'Meta') held.clear();
+      else held.delete(e.code);
+    };
+    const release = () => held.clear();
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', release);
+    };
+  }, []);
+
+  useFrame(({ camera }, delta) => {
+    const dt = Math.min(delta, MAX_FRAME_S);
+    const [vx, vz] = velocity(keys.current, turn.current.setFromQuaternion(camera.quaternion).y);
+    if (!vx && !vz) return;
+    const [x, z] = collider.move([camera.position.x, camera.position.z], [vx * dt, vz * dt]);
+    camera.position.set(x, EYE_HEIGHT, z);
+  });
+
+  return <PointerLockControls />;
+}
