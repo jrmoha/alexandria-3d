@@ -1,0 +1,66 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { areaSchema } from '../shared/schema.ts';
+import { assignSlots, MAX_LABELS, nearestLabels, SIGN_REACH, shopSigns, stationSign, streetLabels } from './labels.ts';
+
+const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
+const signs = shopSigns(area);
+const streets = streetLabels(area);
+const rings = area.buildings.map((b) => b.outer);
+
+test('almost every shop gets a sign within reach, on a wall, facing open air', () => {
+  const shops = area.places.filter((p) => p.kind !== 'square' && p.kind !== 'tram_stop');
+  expect(signs.length / shops.length).toBeGreaterThan(0.95);
+  for (const s of signs) {
+    const at: Pt = [s.at[0], s.at[2]];
+    const place = shops.find((p) => p.id === s.id)!;
+    expect(Math.hypot(at[0] - place.at[0], at[1] - place.at[1])).toBeLessThan(SIGN_REACH + 0.1);
+    expect(Math.min(...rings.map((r) => distToLine(at, [...r, r[0]!])))).toBeLessThan(0.1);
+    const ahead = (d: number): Pt => [at[0] + Math.sin(s.turn) * d, at[1] + Math.cos(s.turn) * d];
+    expect(rings.some((r) => inRing(ahead(0.5), r))).toBe(false);
+    expect(rings.some((r) => inRing(ahead(-0.3), r))).toBe(true);
+  }
+});
+
+test('signs on the same wall do not overlap', () => {
+  const clash = signs.flatMap((a, i) => signs.slice(i + 1).filter((b) =>
+    a.turn === b.turn && Math.abs(a.at[1] - b.at[1]) < 0.7 &&
+    Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) < (a.maxWidth + b.maxWidth) / 2,
+  ));
+  expect(clash).toEqual([]);
+});
+
+test('street names lie on their street and are never upside down', () => {
+  const named = new Set(area.streets.flatMap((s) => (s.name ? [s.name] : [])));
+  const shown = new Set(streets.map((l) => l.name));
+  expect([...named].filter((n) => shown.has(n)).length / named.size).toBeGreaterThan(0.85);
+  for (const l of streets) {
+    expect(Math.abs(l.turn)).toBeLessThanOrEqual(Math.PI / 2 + 1e-9);
+    const own = area.streets.filter((s) => s.name === l.name);
+    if (own.length) expect(Math.min(...own.map((s) => distToLine([l.at[0], l.at[2]], s.line)))).toBeLessThan(0.05);
+  }
+});
+
+test('the limit holds everywhere, and slots are reused', () => {
+  const all = [...signs, ...streets];
+  expect(new Set(all.map((l) => l.id)).size).toBe(all.length);
+  let slots: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
+  for (let x = -250; x <= 250; x += 25) {
+    const wanted = nearestLabels(all, [x, 0]);
+    expect(wanted.length).toBe(MAX_LABELS);
+    const next = assignSlots(slots, wanted);
+    expect(new Set(next)).toEqual(new Set(wanted));
+    next.forEach((id, i) => {
+      if (slots.includes(id) && id !== null) expect(slots[i]).toBe(id);
+    });
+    slots = next;
+  }
+});
+
+test('the station board stands clear of streets and buildings', () => {
+  const sign = stationSign(area)!;
+  expect(sign.name).toBe('محطة الرمل');
+  expect(rings.some((r) => inRing(sign.at, r))).toBe(false);
+  expect(distToLine(sign.at, area.tram!.line)).toBeGreaterThan(2);
+});
