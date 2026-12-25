@@ -2,7 +2,9 @@
 
 Walk in first person around Raml Station, Alexandria, in the browser. Stylized low-poly, built from OpenStreetMap data.
 
-**Status:** in progress. The map data is ready. The 3D scene comes next.
+**Status:** in progress. You can walk around, with a moving tram, Arabic signs, and day and night.
+
+![Saad Zaghloul Street at dusk](docs/screenshots/t3-dusk.jpeg)
 
 ## Run it
 
@@ -26,4 +28,4 @@ The plan and architecture are in [HANDOFF.md](HANDOFF.md).
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). This covers `data/raw/`, `public/data/` and the maps in `docs/audit/`.
 
-Some buildings and all trees are generated, not real. Generated buildings have ids that start with `gen/`. See [the decision](docs/decisions/001-generated-filler.md).
+Some buildings, all trees and all street lamps are generated, not real. Generated buildings have ids that start with `gen/`. See [the decision](docs/decisions/001-generated-filler.md).

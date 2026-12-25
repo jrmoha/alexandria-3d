@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Euler } from 'three';
 import type { Area } from '../shared/schema.ts';
+import { pose } from '../state/pose.ts';
 import { createCollider } from './collision.ts';
 import { EYE_HEIGHT, MOVE_KEYS, velocity } from './motion.ts';
 
@@ -43,10 +44,14 @@ export function Player({ area }: { area: Area }) {
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, MAX_FRAME_S);
-    const [vx, vz] = velocity(keys.current, turn.current.setFromQuaternion(camera.quaternion).y);
-    if (!vx && !vz) return;
-    const [x, z] = collider.move([camera.position.x, camera.position.z], [vx * dt, vz * dt]);
-    camera.position.set(x, EYE_HEIGHT, z);
+    pose.yaw = turn.current.setFromQuaternion(camera.quaternion).y;
+    const [vx, vz] = velocity(keys.current, pose.yaw);
+    if (vx || vz) {
+      const [x, z] = collider.move([camera.position.x, camera.position.z], [vx * dt, vz * dt]);
+      camera.position.set(x, EYE_HEIGHT, z);
+    }
+    pose.x = camera.position.x;
+    pose.z = camera.position.z;
   });
 
   return <PointerLockControls selector={`#${SCENE_ID}`} />;

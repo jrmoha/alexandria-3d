@@ -55,3 +55,13 @@ body,
   width: 11rem;
   accent-color: #f2b65a;
 }
+
+.minimap {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  width: clamp(9rem, 16vw, 15rem);
+  border: 2px solid rgb(255 255 255 / 85%);
+  border-radius: 0.5rem;
+  background: #d9c9a3;
+}
