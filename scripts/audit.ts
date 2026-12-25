@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Feature, FeatureCollection } from 'geojson';
-import { BOX, distToLine, inRing, project, type Pt, ringArea, selfIntersects } from './geo.ts';
+import { distToLine, inRing, type Pt, ringArea, selfIntersects } from '../src/shared/geometry.ts';
+import { BOUNDS, project } from '../src/shared/projection.ts';
 
 const TILE = 125;
 const GRID = 4;
@@ -12,8 +13,7 @@ const id = (f: Feature) => String(f.id);
 const label = (f: Feature) => `${id(f)} ${tag(f, 'name') ?? ''}`.trim();
 const pct = (n: number, total: number) => `${n} (${total ? Math.round((100 * n) / total) : 0}%)`;
 
-const [minX, maxZ] = project([BOX.west, BOX.south]);
-const [maxX, minZ] = project([BOX.east, BOX.north]);
+const { minX, maxX, minZ, maxZ } = BOUNDS;
 const inBox = ([x, z]: Pt) => x >= minX && x <= maxX && z >= minZ && z <= maxZ;
 
 /** Outer rings, without the repeated closing point. */

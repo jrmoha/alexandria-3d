@@ -1,15 +1,5 @@
 export type Pt = [x: number, z: number];
 
-export const BOX = { south: 31.198, west: 29.897, north: 31.2025, east: 29.9025 };
-const ORIGIN = { lat: 31.2003, lon: 29.8998 };
-const M_PER_DEG = 111_320;
-
-/** Meters from the origin: x east, z south. */
-export const project = ([lon = 0, lat = 0]: number[]): Pt => [
-  (lon - ORIGIN.lon) * M_PER_DEG * Math.cos((ORIGIN.lat * Math.PI) / 180),
-  -(lat - ORIGIN.lat) * M_PER_DEG,
-];
-
 export function ringArea(ring: readonly Pt[]): number {
   let sum = 0;
   ring.forEach(([x, z], i) => {
@@ -58,4 +48,42 @@ export function distToLine(p: Pt, line: readonly Pt[]): number {
   let best = Infinity;
   for (let i = 1; i < line.length; i++) best = Math.min(best, distToSegment(p, line[i - 1]!, line[i]!));
   return best;
+}
+
+export function ringCentroid(ring: readonly Pt[]): Pt {
+  let sum = 0;
+  let cx = 0;
+  let cz = 0;
+  ring.forEach(([x, z], i) => {
+    const [nx, nz] = ring[(i + 1) % ring.length]!;
+    const cross = x * nz - nx * z;
+    sum += cross;
+    cx += (x + nx) * cross;
+    cz += (z + nz) * cross;
+  });
+  return sum ? [cx / (3 * sum), cz / (3 * sum)] : ring[0]!;
+}
+
+/** True when the areas overlap. Shapes that only touch don't count. */
+export function ringsOverlap(a: readonly Pt[], b: readonly Pt[]): boolean {
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) {
+      if (segmentsCross(a[i]!, a[(i + 1) % a.length]!, b[j]!, b[(j + 1) % b.length]!)) return true;
+    }
+  }
+  const inside = (p: Pt, ring: readonly Pt[]) =>
+    inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > 1e-6;
+  return a.some((p) => inside(p, b)) || b.some((p) => inside(p, a)) || inside(ringCentroid(a), b);
+}
+
+/** Shortest distance between a ring's area and a line. */
+export function ringToLine(ring: readonly Pt[], line: readonly Pt[]): number {
+  if (line.some((p) => inRing(p, ring))) return 0;
+  const closed = [...ring, ring[0]!];
+  for (let i = 1; i < closed.length; i++) {
+    for (let j = 1; j < line.length; j++) {
+      if (segmentsCross(closed[i - 1]!, closed[i]!, line[j - 1]!, line[j]!)) return 0;
+    }
+  }
+  return Math.min(...ring.map((p) => distToLine(p, line)), ...line.map((p) => distToLine(p, closed)));
 }
