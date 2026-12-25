@@ -1,0 +1,88 @@
+import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { hash } from '../shared/hash.ts';
+import type { Area } from '../shared/schema.ts';
+import { sidewalks } from '../scene/pavement.ts';
+import { shoreEdges } from '../scene/shore.ts';
+import type { Placed } from './traffic.ts';
+
+export type Walker = { a: Pt; b: Pt; length: number; speed: number; start: number; ground: number };
+
+/** People who stroll back and forth on straight, clear stretches of sidewalk and along the Corniche. */
+export function walkers(area: Area, count: number, parked: readonly Pt[][] = []): Walker[] {
+  const clear = (p: Pt) =>
+    !area.sea.some((s) => inRing(p, s)) &&
+    area.buildings.every((b) => !inRing(p, b.outer) && distToLine(p, [...b.outer, b.outer[0]!]) > 0.35) &&
+    area.trees.every((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) > 0.8) &&
+    parked.every((o) => !inRing(p, o) && distToLine(p, [...o, o[0]!]) > 0.25);
+  const paths: { a: Pt; b: Pt; length: number; ground: number }[] = [];
+  const add = (a: Pt, b: Pt, ground: number) => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 12) return;
+    const steps = Math.ceil(length);
+    for (let i = 0; i <= steps; i++) {
+      if (!clear([a[0] + ((b[0] - a[0]) * i) / steps, a[1] + ((b[1] - a[1]) * i) / steps])) return;
+    }
+    paths.push({ a, b, length, ground });
+  };
+  for (const { at, size, turn } of sidewalks(area).slabs) {
+    const [x, z] = [at[0] + Math.sin(turn) * 0.45, at[2] + Math.cos(turn) * 0.45];
+    const [dx, dz] = [(Math.cos(turn) * (size[0] - 0.6)) / 2, (-Math.sin(turn) * (size[0] - 0.6)) / 2];
+    add([x - dx, z - dz], [x + dx, z + dz], 0.16);
+  }
+  for (const { a, b, toSea } of shoreEdges(area)) {
+    for (const inland of [1.6, 3]) {
+      add([a[0] - toSea[0] * inland, a[1] - toSea[1] * inland], [b[0] - toSea[0] * inland, b[1] - toSea[1] * inland], 0.03);
+    }
+  }
+  const total = paths.reduce((sum, p) => sum + p.length, 0);
+  // Longer paths get more people.
+  return paths.length === 0 ? [] : Array.from({ length: count }, (_, i): Walker => {
+    let d = ((i + 0.5) / count) * total;
+    const path = paths.find((p) => (d -= p.length) <= 0) ?? paths[0]!;
+    const dice = hash(`walker/${i}`);
+    return { ...path, speed: 0.9 + (dice % 60) / 100, start: ((dice >>> 8) % 1000) / 1000 * path.length * 2 };
+  });
+}
+
+export function walkerAt({ a, b, length, speed, start }: Walker, seconds: number): Placed {
+  const s = (start + seconds * speed) % (length * 2);
+  const back = s > length;
+  const t = (back ? length * 2 - s : s) / length;
+  return {
+    at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+    turn: Math.atan2(b[0] - a[0], b[1] - a[1]) + (back ? Math.PI : 0),
+  };
+}
+
+/** Benches facing the sea along the Corniche, and beside the garden paths. */
+export function benches(area: Area): Placed[] {
+  const found: Placed[] = [];
+  const add = (at: Pt, turn: number) => {
+    const clear =
+      found.every((f) => Math.hypot(f.at[0] - at[0], f.at[1] - at[1]) > 9) &&
+      !area.sea.some((s) => inRing(at, s)) &&
+      area.trees.every((t) => Math.hypot(t[0] - at[0], t[1] - at[1]) > 1.3) &&
+      area.streets.every((s) => distToLine(at, s.line) > s.width / 2 + 0.25);
+    if (clear) found.push({ at, turn });
+  };
+  for (const { a, b, length, toSea } of shoreEdges(area)) {
+    for (let d = 4; d < length; d += 16) {
+      const [x, z] = [a[0] + ((b[0] - a[0]) * d) / length, a[1] + ((b[1] - a[1]) * d) / length];
+      add([x - toSea[0] * 4.6, z - toSea[1] * 4.6], Math.atan2(toSea[0], toSea[1]));
+    }
+  }
+  for (const { line, width, kind } of area.streets) {
+    if (kind !== 'foot') continue;
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const dir: Pt = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      for (let d = 3; d < length - 2; d += 12) {
+        const out = width / 2 + 0.6;
+        const at: Pt = [a[0] + dir[0] * d - dir[1] * out, a[1] + dir[1] * d + dir[0] * out];
+        if (area.greens.some((g) => inRing(at, g.outer))) add(at, Math.atan2(dir[1], -dir[0]));
+      }
+    }
+  }
+  return found;
+}

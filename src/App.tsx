@@ -9,6 +9,7 @@ import type { Area } from './shared/schema.ts';
 import { loadArea } from './state/loadArea.ts';
 import { Clock } from './ui/Clock.tsx';
 import { Minimap } from './ui/Minimap.tsx';
+import { SoundButton } from './ui/SoundButton.tsx';
 
 const params = new URLSearchParams(globalThis.location?.search);
 
@@ -48,6 +49,7 @@ function World() {
         </Canvas>
       </div>
       <Clock />
+      <SoundButton />
       {!topView && <Minimap area={area} />}
       {!topView && (
         <p className="hint">Click to look around. WASD or arrows to walk, Shift to run, Esc to release the mouse.</p>

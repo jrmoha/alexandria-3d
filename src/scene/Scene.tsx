@@ -1,4 +1,6 @@
 import type { Area } from '../shared/schema.ts';
+import { Life } from '../life/Life.tsx';
+import { Sound } from '../life/Sound.tsx';
 import { Buildings } from './Buildings.tsx';
 import { ContactShade } from './ContactShade.tsx';
 import { Details } from './Details.tsx';
@@ -25,6 +27,8 @@ export function Scene({ area }: { area: Area }) {
       <ContactShade area={area} />
       <Trees area={area} />
       <Lamps area={area} />
+      <Life area={area} />
+      <Sound area={area} />
       <Labels area={area} />
       {area.tram && <Tram area={area} line={area.tram.line} />}
     </>

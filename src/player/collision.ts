@@ -14,8 +14,8 @@ export type Collider = {
   isFree: (at: Pt) => boolean;
 };
 
-export function createCollider(area: Pick<Area, 'buildings' | 'sea' | 'bounds'>): Collider {
-  const rings = [...area.buildings.flatMap((b) => [b.outer, ...b.holes]), ...area.sea];
+export function createCollider(area: Pick<Area, 'buildings' | 'sea' | 'bounds'>, solids: readonly Pt[][] = []): Collider {
+  const rings = [...area.buildings.flatMap((b) => [b.outer, ...b.holes]), ...area.sea, ...solids];
   const edges = rings.flatMap((ring) => ring.map((a, i): [Pt, Pt] => [a, ring[(i + 1) % ring.length]!]));
   const index = edges.length ? new Flatbush(edges.length) : null;
   for (const [a, b] of edges) {

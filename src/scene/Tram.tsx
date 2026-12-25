@@ -4,6 +4,7 @@ import {
   BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, type Group, MeshLambertMaterial,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { tramNow } from '../life/shared.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { flatGeometry, ribbon } from './geometry/flat.ts';
@@ -59,15 +60,19 @@ export function Tram({ area, line }: { area: Area; line: Pt[] }) {
   const { track, timetable, bed, rails } = useTram(area, line);
   const cars = useRef<Group>(null);
   const seconds = useRef(0);
+  const last = useRef(0);
 
   useFrame((_, delta) => {
     glassMaterial.emissiveIntensity = night.value * 0.8;
     seconds.current += Math.min(delta, 0.5);
     const middle = timetable.positionAt(seconds.current);
+    tramNow.moving = Math.abs(middle - last.current) > 0.001;
+    last.current = middle;
     cars.current?.children.forEach((car, i) => {
       const center = middle + CARS[i]!;
       const back = pointAt(track, center - BOGIE);
       const front = pointAt(track, center + BOGIE);
+      tramNow.cars[i] = pointAt(track, center);
       car.position.set((back[0] + front[0]) / 2, 0.12, (back[1] + front[1]) / 2);
       car.rotation.y = Math.atan2(front[0] - back[0], front[1] - back[1]);
     });
