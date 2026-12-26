@@ -6,7 +6,7 @@ Read HANDOFF.md before any task. It holds the architecture, data contract and ta
 - Stop at gates A, B and C.
 - Don't add packages, change the data contract or change a decision without asking.
 - Never edit data/raw or public/data by hand. Fix data in overrides.json or the script.
-- Never invent map data. If something is missing in OSM, report it. Only exceptions: filler buildings, trees and street lamps, see docs/decisions/001-generated-filler.md, and decorative detail, see docs/decisions/002-decorative-detail.md.
+- Never invent map data. If something is missing in OSM, report it. Only exceptions: filler buildings, trees and street lamps, see docs/decisions/001-generated-filler.md, and decorative detail, see docs/decisions/002-decorative-detail.md. Building fronts come from free photos, for looking only, see docs/decisions/003-real-facades.md.
 - Don't copy geometry or images from Google Maps or Street View.
 - No React state updates per frame. Use refs in useFrame.
 - After each task: run typecheck, tests and build, attach a screenshot for visual work, then report PASS, FLAG or BLOCK against the "Done when" column.

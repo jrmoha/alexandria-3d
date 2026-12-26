@@ -1,11 +1,14 @@
 import { MeshLambertMaterial } from 'three';
 import { NOISE } from './glsl.ts';
+import { loaded, surface } from './surfaces.ts';
 
 /** `p` is the spot on the ground in meters, and `near` fades fine detail out with distance. */
 const PATTERNS = {
   asphalt: /* glsl */ `
     diffuseColor.rgb *= 0.80 + 0.36 * fxCloud(p * 0.13);
-    diffuseColor.rgb *= mix(1.0, 0.86 + 0.28 * fxNoise(p * 16.0), near);
+    float grit = dot(texture2D(uSurface, p * 0.29).rgb, vec3(0.333)) / 0.106;
+    diffuseColor.rgb *= mix(1.0, clamp(grit, 0.3, 1.7), uLoaded * 0.75);
+    groundRelief = (texture2D(uSurfaceRelief, p * 0.29).xy * 2.0 - 1.0) * near * uLoaded;
     float repair = smoothstep(0.70, 0.72, fxNoise(p * 0.11 + 31.0));
     diffuseColor.rgb *= 1.0 - 0.16 * repair;`,
   paving: /* glsl */ `
@@ -13,7 +16,8 @@ const PATTERNS = {
     vec2 edge = abs(fract(tile) - 0.5);
     float joint = smoothstep(0.455, 0.49, max(edge.x, edge.y));
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
-    diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(tile))) * (1.0 - 0.32 * joint), near);`,
+    diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(tile))) * (1.0 - 0.32 * joint), near);
+    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);`,
   square: /* glsl */ `
     vec2 slab = p / 1.2;
     vec2 rim = abs(fract(slab) - 0.5);
@@ -26,13 +30,19 @@ const PATTERNS = {
   grass: /* glsl */ `
     diffuseColor.rgb *= 0.66 + 0.58 * fxCloud(p * 0.4);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.1, 0.7), smoothstep(0.55, 0.8, fxNoise(p * 0.2)) * 0.5);
-    diffuseColor.rgb *= mix(1.0, 0.75 + 0.5 * fxNoise(p * vec2(22.0, 19.0)), near);`,
+    vec3 blades = texture2D(uSurface, p * 0.43).rgb / vec3(0.32, 0.235, 0.106);
+    diffuseColor.rgb *= mix(vec3(1.0), clamp(blades, 0.35, 1.8), uLoaded * 0.8);`,
 };
+
+const SURFACE = { asphalt: 'asphalt', paving: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
 
 /** A plain color with a pattern drawn from the position on the map. */
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color });
   material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'),
+    });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
@@ -42,10 +52,14 @@ vec4 groundSpot = vec4(position, 1.0);
 #endif
 vGround = (modelMatrix * groundSpot).xz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nuniform float uLoaded;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>\n{\nvec2 p = vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        '#include <normal_fragment_maps>\nnormal = normalize(normal + (viewMatrix * vec4(groundRelief.x, 0.0, -groundRelief.y, 0.0)).xyz * 0.8);',
       );
   };
   // Same shader code would otherwise be shared between patterns.

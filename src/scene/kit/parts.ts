@@ -3,6 +3,7 @@ import {
   type Material, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, Shape, SRGBColorSpace, Vector2,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { grimy } from '../grime.ts';
 
 /** Every part is modeled around a wall: x along it, y up, z out of it. */
 export type PartKind =
@@ -126,7 +127,7 @@ const wrought = drawing(256, 256, (c) => {
   }
 });
 
-const stone = new MeshLambertMaterial();
+const stone = grimy(new MeshLambertMaterial());
 const wood = new MeshLambertMaterial({ map: slats });
 const metal = new MeshLambertMaterial({ map: wrought, alphaMap: wrought, alphaTest: 0.35, side: DoubleSide });
 

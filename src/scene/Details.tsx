@@ -11,6 +11,7 @@ import type { Dressed } from './geometry/buildings.ts';
 import { groundMaterial } from './groundMaterial.ts';
 import { buildFront } from './kit/front.ts';
 import { Kit } from './kit/Kit.tsx';
+import { WallShade } from './ContactShade.tsx';
 import { shopSigns, streetLabels } from './labels.ts';
 import { roadPaint, sidewalks } from './pavement.ts';
 import type { Pt } from '../shared/geometry.ts';
@@ -46,7 +47,7 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 
 /** Decoration that is not in OSM. See docs/decisions/002-decorative-detail.md. */
 export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
-  const { parts, boxes, tanks, dishes, slabs, paint } = useMemo(() => {
+  const { parts, shades, boxes, tanks, dishes, slabs, paint } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building));
     const fronts = dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)));
     const walk = sidewalks(area);
@@ -54,6 +55,7 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
     return {
       parts: fronts.flatMap((f) => f.parts),
+      shades: fronts.flatMap((f) => f.shades),
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
         ...roof.rooms, ...awnings(shopSigns(area)), ...seaWall(area), ...walk.curbs,
@@ -67,6 +69,7 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
   return (
     <>
       <Kit parts={parts} />
+      <WallShade shades={shades} />
       <Boxes boxes={boxes} castShadow />
       <Boxes boxes={slabs} material={paving} />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />

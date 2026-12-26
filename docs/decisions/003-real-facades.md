@@ -10,6 +10,17 @@ Date: 2026-12-26. Approved by Mostafa with the realism plan.
 - Repeating CC0 surfaces (plaster, stone, asphalt) are allowed. `HANDOFF.md` excluded photo textures before.
 - Nothing comes from Google Maps or Street View.
 
+## Surfaces in `public/textures/`
+
+All from [Poly Haven](https://polyhaven.com), [CC0](https://creativecommons.org/publicdomain/zero/1.0/), 1K, about 2 MB in total.
+
+| File | Source |
+|---|---|
+| `peeling`, `peeling-relief` | [White Rough Plaster](https://polyhaven.com/a/white_rough_plaster), Rob Tuytel |
+| `plaster` | [Grey Plaster 02](https://polyhaven.com/a/grey_plaster_02), Rob Tuytel |
+| `asphalt`, `asphalt-relief` | [Asphalt 02](https://polyhaven.com/a/asphalt_02), Rob Tuytel |
+| `grass` | [Leafy Grass](https://polyhaven.com/a/leafy_grass), Charlotte Baglioni |
+
 ## How good are the satellite heights?
 
 Checked against the 14 buildings that have both a floor count in OSM and enough satellite cells, predicting each one from the other 13:

@@ -1,6 +1,7 @@
 import { MeshLambertMaterial } from 'three';
 import { NOISE } from './glsl.ts';
 import { night } from './night.ts';
+import { loaded, surface } from './surfaces.ts';
 
 /**
  * Walls with windows, shutters, shop fronts and worn plaster, drawn from the `facade`
@@ -9,7 +10,9 @@ import { night } from './night.ts';
 export function createBuildingMaterial(): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uNight = night;
+    Object.assign(shader.uniforms, {
+      uNight: night, uLoaded: loaded, uPlaster: surface('plaster'), uPeeling: surface('peeling'), uRelief: surface('peeling-relief'),
+    });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 facade;
@@ -20,8 +23,9 @@ varying vec4 vFacade;
 varying vec3 vSpot;
 flat varying vec4 vLook;
 flat varying vec4 vWood;
-flat varying vec4 vTrim;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacade = facade;\nvSpot = position;\nvLook = look;\nvWood = wood;\nvTrim = trim;');
+flat varying vec4 vTrim;
+varying vec3 vOut;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacade = facade;\nvSpot = position;\nvLook = look;\nvWood = wood;\nvTrim = trim;\nvOut = normal;');
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -31,7 +35,13 @@ varying vec3 vSpot;
 flat varying vec4 vLook;
 flat varying vec4 vWood;
 flat varying vec4 vTrim;
+varying vec3 vOut;
 uniform float uNight;
+uniform float uLoaded;
+uniform sampler2D uPlaster;
+uniform sampler2D uPeeling;
+uniform sampler2D uRelief;
+vec2 wallRelief = vec2(0.0);
 vec3 windowLight = vec3(0.0);
 ${NOISE}
 // 1 inside the box, 0 outside, with edges softened to one pixel.
@@ -86,7 +96,15 @@ if (vFacade.x < 0.0) {
   float streaks = fxNoise(vec2(meters.x * 2.2, meters.y * 0.18));
   wall *= 0.86 + 0.26 * patches;
   wall *= 1.0 - 0.22 * smoothstep(0.55, 0.95, streaks) * (0.3 + wear * 0.8);
-  wall *= mix(1.0, 0.93 + 0.14 * fxNoise(meters * 14.0), near);
+  // Real plaster: stains everywhere, and paint that has come off where the wall is worn.
+  float stains = dot(texture2D(uPlaster, meters * 0.31).rgb, vec3(0.333)) / 0.216;
+  wall *= mix(1.0, mix(0.8, 1.2, clamp(stains * 0.5, 0.0, 1.0)), uLoaded * (0.35 + 0.65 * wear));
+  vec3 flake = texture2D(uPeeling, meters * 0.42).rgb;
+  float gone = 1.0 - smoothstep(0.16, 0.36, dot(flake, vec3(0.333)));
+  float worn = smoothstep(0.82 - 0.5 * wear, 1.0 - 0.45 * wear, fxCloud(meters * 0.33 + 5.0) + 0.16 * (1.0 - smoothstep(0.0, 1.6, vFacade.y)));
+  float bareWall = gone * worn * uLoaded;
+  wall = mix(wall, wall * 0.35 + vec3(0.115, 0.095, 0.07), bareWall * 0.85);
+  wallRelief = (texture2D(uRelief, meters * 0.42).xy * 2.0 - 1.0) * (0.25 + 0.9 * worn) * near * uLoaded;
   wall *= 0.74 + 0.26 * smoothstep(0.0, 0.45, vFacade.y);
   // Soft shade under the ledge above the shops.
   wall *= 1.0 - 0.3 * smoothstep(0.88, 1.05, vFacade.y) * (1.0 - smoothstep(1.05, 1.07, vFacade.y));
@@ -154,6 +172,7 @@ if (vFacade.x < 0.0) {
   // The top of an opening is in the shade of the wall.
   pane *= 1.0 - 0.45 * smoothstep(hi.y - 0.07, hi.y, cell.y);
   detailed = mix(detailed, pane, glass);
+  wallRelief *= 1.0 - max(glass, open);
 
   // Far away a window is smaller than a pixel. Blend to the average to avoid shimmer.
   float cover = (hi.x - lo.x) * (hi.y - lo.y);
@@ -167,6 +186,14 @@ if (vFacade.x < 0.0) {
   windowLight = warm * mix(glass * lit, share * 0.7 * cover, far) * uNight * 0.75;
   // Inside a lit shop the shelves stay visible.
   windowLight *= mix(vec3(1.0), clamp(pane * 3.2, 0.0, 1.2), ground * (1.0 - far));
+}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        /* glsl */ `#include <normal_fragment_maps>
+if (abs(vOut.y) < 0.5) {
+  vec3 along = normalize(cross(vec3(0.0, 1.0, 0.0), vOut));
+  normal = normalize(normal + (viewMatrix * vec4(along * wallRelief.x + vec3(0.0, wallRelief.y, 0.0), 0.0)).xyz);
 }`,
       )
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += windowLight;');

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { BufferGeometry, Float32BufferAttribute, ShaderMaterial } from 'three';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import type { Shade } from './kit/front.ts';
 import { wallsOf } from './walls.ts';
 
 const OUT = 1.6;
@@ -19,6 +20,12 @@ const material = new ShaderMaterial({
     varying float vDark;
     void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, vDark * vDark * 0.3); }`,
 });
+
+/** The same shade, a little stronger, and drawn just in front of the wall. */
+const wallMaterial = material.clone();
+wallMaterial.fragmentShader = material.fragmentShader.replace('0.3)', '0.5)');
+wallMaterial.polygonOffset = true;
+wallMaterial.polygonOffsetFactor = -1;
 
 /** Soft shade on the ground where it meets a wall. Baked once, so it costs one draw call. */
 export function ContactShade({ area }: { area: Area }) {
@@ -44,4 +51,22 @@ export function ContactShade({ area }: { area: Area }) {
       .setAttribute('dark', new Float32BufferAttribute(dark, 1));
   }, [area]);
   return <mesh geometry={geometry} material={material} />;
+}
+
+/** Soft shade on the walls under balconies and cornices, in one draw call. */
+export function WallShade({ shades }: { shades: Shade[] }) {
+  const geometry = useMemo(() => {
+    const position: number[] = [];
+    const dark: number[] = [];
+    for (const { from: [ax, y, az], to: [bx, , bz], drop, dark: top } of shades) {
+      const low = y - drop;
+      position.push(ax, low, az, bx, y, bz, bx, low, bz, ax, low, az, ax, y, az, bx, y, bz);
+      dark.push(0, top, 0, 0, top, top);
+    }
+    const flat = new BufferGeometry();
+    flat.setAttribute('position', new Float32BufferAttribute(position, 3));
+    flat.setAttribute('dark', new Float32BufferAttribute(dark, 1));
+    return flat;
+  }, [shades]);
+  return <mesh geometry={geometry} material={wallMaterial} />;
 }

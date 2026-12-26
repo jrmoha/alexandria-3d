@@ -15,7 +15,9 @@ export type Part = {
   turn: number;
   color: number;
 };
-export type Front = { boxes: Box[]; parts: Part[] };
+/** A patch of soft shade on a wall: dark along its top edge, clear at the bottom. */
+export type Shade = { from: Box['at']; to: Box['at']; drop: number; dark: number };
+export type Front = { boxes: Box[]; parts: Part[]; shades: Shade[] };
 type Building = Area['buildings'][number];
 
 const IRON = 0x2b2f2e;
@@ -32,12 +34,12 @@ export function floorsOf(building: Building, facade: Facade) {
 
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
 export function buildFront(building: Building, facade: Facade, others: readonly Building[]): Front {
-  const front: Front = { boxes: [], parts: [] };
+  const front: Front = { boxes: [], parts: [], shades: [] };
   for (const wall of wallsOf(building, others)) dressWall(front, building, facade, wall, others);
   return front;
 }
 
-function dressWall({ boxes, parts }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[]) {
+function dressWall({ boxes, parts, shades }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[]) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -51,6 +53,8 @@ function dressWall({ boxes, parts }: Front, building: Building, facade: Facade, 
     parts.push({ kind, at: place(along, up, out), scale, turn: turn + spin, color });
   const slab = (along: number, up: number, out: number, size: Box['size'], color: number) =>
     boxes.push({ at: place(along, up, out), size, turn, color });
+  const shadow = (start: number, end: number, y: number, drop: number, dark: number) =>
+    shades.push({ from: place(start, y, 0.02), to: place(end, y, 0.02), drop, dark });
   const clear = (from: number, to: number, out: number) =>
     [0, 0.5, 1].every((t) => [0.3, out + 0.1].every((d) => {
       const [x, , z] = place(from + (to - from) * t, 0, d);
@@ -117,6 +121,7 @@ function dressWall({ boxes, parts }: Front, building: Building, facade: Facade, 
 
   function balcony(middle: number, wide: number, y: number) {
     slab(middle, y + 0.06, out / 2, [wide, 0.14, out], trim);
+    shadow(middle - wide / 2, middle + wide / 2, y, small ? 0.7 : 1.5, 1);
     const sides = [-1, 1] as const;
     if (rail === 'solid') {
       slab(middle, y + 0.55, out - 0.05, [wide, 0.85, 0.1], shade(paint, 1.03));
@@ -143,6 +148,7 @@ function dressWall({ boxes, parts }: Front, building: Building, facade: Facade, 
       slab(length / 2, height + 0.4, -0.1, [length, 0.8, 0.2], top);
       return;
     }
+    shadow(0, length, height - 0.35, 1.1, 0.9);
     // The cornice: two steps, on a row of small supports.
     slab(length / 2, height - 0.06, 0.24, [length + 0.4, 0.2, 0.52], trim);
     slab(length / 2, height - 0.26, 0.12, [length + 0.2, 0.2, 0.28], trim);

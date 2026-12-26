@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { BoxGeometry, Color, InstancedMesh, type Material, MeshLambertMaterial, Object3D } from 'three';
 import type { Box } from './details.ts';
+import { grimy } from './grime.ts';
 
 const TILE = 125;
 const geometry = new BoxGeometry();
-const plain = new MeshLambertMaterial();
+const plain = grimy(new MeshLambertMaterial());
 
 /** Many colored boxes in a few draw calls: one per map tile, so tiles out of view are skipped. */
 export function Boxes({ boxes, material = plain, castShadow = false }: { boxes: Box[]; material?: Material; castShadow?: boolean }) {

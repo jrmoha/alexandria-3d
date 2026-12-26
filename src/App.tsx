@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
+import { AgXToneMapping } from 'three';
 import { Player, SCENE_ID } from './player/Player.tsx';
 import { EYE_HEIGHT } from './player/motion.ts';
 import { ArabicCheck } from './scene/ArabicCheck.tsx';
@@ -38,6 +39,8 @@ function World() {
       <div id={SCENE_ID} className="scene">
         <Canvas
           shadows="percentage"
+          // Softer than the default, with colors close to the photos.
+          gl={{ toneMapping: AgXToneMapping, toneMappingExposure: 1.4 }}
           onCreated={(state) => {
             if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
           }}
