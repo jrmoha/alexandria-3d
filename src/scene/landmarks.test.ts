@@ -38,6 +38,15 @@ test('no shop sign covers the letters of Omar Effendi', () => {
   expect(close.map((s) => s.name)).toEqual([]);
 });
 
+test('Alexa Tower is one front over two plots, with its name above the street', () => {
+  const plots = ['gen/way/42316059/16/r/4', 'gen/way/42316059/17/r/2'].map((id) => area.buildings.find((b) => b.id === id)!);
+  expect(plots.map((b) => b.height)).toEqual([36, 36]);
+  const sign = landmarkSigns(area).find((s) => s.id === 'sign/alexa-tower')!;
+  expect(sign.at[1]).toBeGreaterThan(6);
+  const street = area.streets.filter((s) => s.name === 'شارع صفيه زغلول');
+  expect(Math.min(...street.map((s) => distToLine([sign.at[0], sign.at[2]], s.line)))).toBeLessThan(12);
+});
+
 test('the Cecil has its name over the door, on the side toward the square', () => {
   const sign = landmarkSigns(area, 5.3).find((s) => s.id === 'sign/cecil');
   const { outer } = area.buildings.find((b) => b.id === 'way/110658142')!;
@@ -48,7 +57,7 @@ test('the Cecil has its name over the door, on the side toward the square', () =
 
 test('only known landmarks get extras, and nothing hangs where people walk', () => {
   const special = dressed.filter(({ building, facade }) => landmarkDetails(building, facade).boxes.length);
-  expect(new Set(special.map((d) => d.building.id)).size).toBe(4);
+  expect(new Set(special.map((d) => d.building.id)).size).toBe(6);
   for (const { building, facade } of special) {
     const ring = [...building.outer, building.outer[0]!];
     const { boxes } = landmarkDetails(building, facade);

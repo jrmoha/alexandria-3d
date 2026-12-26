@@ -86,6 +86,14 @@ Five food shops on Al Iskandar Al Akbar Street, all in OSM. No logos are used.
 
 The outlines are generated, so where each building starts and ends is a guess. The shops between them in the photos (العمدة, نظارات لندن, عويضة, الحلبي) are not in OSM and are left out.
 
+## Alexa Tower (`gen/way/42316059/16/r/4` and `17/r/2`)
+
+A tower on Safia Zaghloul Street: black pillars two floors high, a block of white panels in a beige frame, ALEXA TOWER in gold, and blue glass above. The sides are beige with small windows.
+
+- Alexa Tower in Safeya Zaghloul Street [01](https://commons.wikimedia.org/wiki/File:Alexa_Tower_in_Safeya_Zaghloul_Street_01.jpg), [02](https://commons.wikimedia.org/wiki/File:Alexa_Tower_in_Safeya_Zaghloul_Street_02.jpg) and [03](https://commons.wikimedia.org/wiki/File:Alexa_Tower_in_Safeya_Zaghloul_Street_03.jpg), Marsupium, CC BY 4.0, 2024
+
+OSM has no outline for it, so it stands on two generated plots. Three things say so: قمر (Kamar) is right beside it in the photo and in OSM, OSM has the Carrefour from its sign on the second plot, and its front in the photos is about as wide as both. It has about 10 floors, so 36 m; the exact height is an estimate. The logo and the other shop names on the front are left out.
+
 ## Building of Dar Al Maaref (`way/1050646528`)
 
 Stone balusters on the first-floor balconies, brown-cream plaster.
@@ -190,5 +198,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
-- Shop boards have the real names, and the window shows the type of place in OSM. Twenty-five shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- Shop boards have the real names, and the window shows the type of place in OSM. Twenty-six shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.

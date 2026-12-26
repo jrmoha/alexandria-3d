@@ -13,6 +13,8 @@ type Building = Area['buildings'][number];
 const CECIL = 'way/110658142';
 const TOWER = 'way/1284300574';
 const OMAR = 'way/263558577';
+/** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
+const ALEXA = ['gen/way/42316059/16/r/4', 'gen/way/42316059/17/r/2'] as const;
 
 const between = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
@@ -55,6 +57,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   const front: Front = { boxes: [], parts: [], shades: [] };
   if (building.id === CECIL) for (const wall of wallsOf(building, [])) cecil(front, building, facade, wall);
   if (ROWS.has(building.id) && building.height === ROWS.get(building.id)!.high) tiled(front, tramSide(building));
+  if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -82,6 +85,66 @@ function tiled(front: Front, wall: Wall) {
   for (let k = 0; k < Math.floor(wall.length / 0.5); k++) slab((k + 0.5) * 0.5, 4.18, 0.42, [0.1, 0.1, 0.95], shade(TILES, 0.84), 0.42);
 }
 
+const isAlexa = (id: string) => (ALEXA as readonly string[]).includes(id);
+/** The tower's wall on Safia Zaghloul Street, to the north-east. */
+const alexaStreet = (building: Building): Wall =>
+  wallsOf(building, []).reduce((best, w) => (w.normal[0] - w.normal[1] > best.normal[0] - best.normal[1] ? w : best));
+const JUT = 1.8;
+
+/** Alexa Tower: an open front two floors high, a block of white panels standing out above it, then blue glass. */
+function alexa(front: Front, building: Building, facade: Facade, wall: Wall) {
+  const { slab } = tools(front, wall);
+  const each = building.height / 10;
+  const beige = toNumber(facade.trim);
+  const [from, to, top] = [each * 2 - 0.3, each * 4.3, building.height];
+  if (wall.a !== alexaStreet(building).a) {
+    // Plain sides, with seven rows of small windows.
+    for (let row = 0; row < 7; row++) for (const share of [0.5, 0.8]) for (const k of [-0.6, 0.6]) {
+      const along = wall.normal[0] < 0 && wall.normal[1] < 0 && wall.dir[0] > 0 ? 1 - share : share;
+      slab(wall.length * along + k, to + ((row + 0.55) * (top - to)) / 7, 0.03, [0.9, 1.5, 0.08], DARK_GLASS);
+    }
+    // On the open side the glass and the panels go a little way around the corner.
+    if (building.id !== ALEXA[0] || wall.normal[0] + wall.normal[1] > -1) return;
+    const corner = alexaStreet(building);
+    const ends: Pt[] = [corner.a, [corner.a[0] + corner.dir[0] * corner.length, corner.a[1] + corner.dir[1] * corner.length]];
+    const atStart = ends.some((p) => Math.hypot(p[0] - wall.a[0], p[1] - wall.a[1]) < 0.5);
+    const from0 = (d: number) => (atStart ? d : wall.length - d);
+    slab(from0(1.5), (to + top) / 2, 0.12, [3, top - to, 0.24], BLUE_GLASS);
+    for (const d of [1, 2]) slab(from0(d), (to + top) / 2, 0.25, [0.06, top - to, 0.05], 0x222a35);
+    for (let k = 1; k < 17; k++) slab(from0(1.5), to + (k * (top - to)) / 17, 0.25, [3, 0.05, 0.05], 0x222a35);
+    slab(from0(3.2), (from + to) / 2, 0.15, [6.4, to - from, 0.3], beige);
+    slab(from0(3.2), (from + to) / 2 + 0.28, 0.3, [5.8, to - from - 2.15, 0.06], 0xc6cbcb);
+    for (const d of [1.5, 2.7, 3.9, 5.1]) slab(from0(d), (from + to) / 2 + 0.28, 0.32, [0.05, to - from - 2.15, 0.05], 0x6c7172);
+    return;
+  }
+  // Both plots reach over the narrow gap between them, so the front is one piece.
+  const first = building.id === ALEXA[0];
+  const towardOther = wall.dir[0] > 0 === first;
+  const [start, end] = towardOther ? [0, wall.length + 0.9] : [first ? 0 : -0.9, wall.length];
+  const [middle, wide] = [(start + end) / 2, end - start];
+
+  // Black pillars, and a dark second floor behind them.
+  slab(middle, each * 1.42, 0.1, [wide, each * 0.8, 0.2], DARK_GLASS);
+  slab(middle, each * 0.93, 0.16, [wide, each * 0.17, 0.3], beige);
+  const pillars = Math.round(wide / 6);
+  for (let k = 0; k <= pillars; k++) slab(start + 0.45 + (k * (wide - 0.9)) / pillars, from / 2, 0.22, [0.9, from, 0.44], 0x151517);
+
+  slab(middle, (from + to) / 2, JUT / 2, [wide, to - from, JUT], beige);
+  const [low, high] = [from + 1.35, to - 0.8];
+  slab(middle, (low + high) / 2, JUT, [wide - 0.5, high - low, 0.06], 0xc6cbcb);
+  const lines = Math.round(wide / 1.25);
+  for (let k = 1; k < lines; k++) slab(start + (k * wide) / lines, (low + high) / 2, JUT + 0.02, [0.05, high - low, 0.05], 0x6c7172);
+  for (const k of [1, 2]) slab(middle, low + (k * (high - low)) / 3, JUT + 0.02, [wide - 0.5, 0.05, 0.05], 0x6c7172);
+
+  slab(middle, (to + top) / 2, 0.12, [wide, top - to, 0.24], BLUE_GLASS);
+  const rows = Math.round((top - to) / 1.2);
+  for (let k = 1; k < lines; k++) slab(start + (k * wide) / lines, (to + top) / 2, 0.25, [0.06, top - to, 0.05], 0x222a35);
+  for (let k = 1; k < rows; k++) slab(middle, to + (k * (top - to)) / rows, 0.25, [wide, 0.05, 0.05], 0x222a35);
+  slab(middle, top + 0.1, 0.1, [wide, 0.3, 0.5], beige);
+  // Two upright beige bands near the far end.
+  if (!first) for (const s of [2.2, 5.4]) slab(towardOther ? s : end - s, (to + top) / 2 + 0.4, 0.3, [0.5, top - to + 1.4, 0.4], beige);
+}
+
 /** Thin upright ribs between the windows. */
 function fins(front: Front, { height }: Building, { trim }: Facade, wall: Wall) {
   const { slab } = tools(front, wall);
@@ -96,6 +159,8 @@ const STONE = 0xbcc6c8;
 const WRAP = 0.95;
 const TILES = 0xa4513c;
 const IRON = 0x1f2122;
+const DARK_GLASS = 0x252b31;
+const BLUE_GLASS = 0x44546b;
 const GOLD = 0xb08d3e;
 /** Red, white and black, then plain hotel flags. Each is a stack of stripes. */
 const FLAGS = [[0xb3202a, 0xf2f0ea, 0x17181a], [0x6f9fd0, 0x6f9fd0, 0xd9c23c], [0x2a2c4a, 0x2a2c4a, 0x2a2c4a], [0xece9e2, 0xece9e2, 0xece9e2]];
@@ -108,15 +173,19 @@ const doorAlong = ({ dir, length }: Wall, bay: number) => (dir[1] < 0 ? 2 * bay 
 
 /** Lettering seen in the photos. */
 export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4): Label[] {
-  const sign = (wall: Wall, along: number, up: number) => ({
+  const sign = (wall: Wall, along: number, up: number, out = 0.14) => ({
     kind: 'shop' as const, turn: wall.turn,
-    at: [wall.a[0] + wall.dir[0] * along + wall.normal[0] * 0.14, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * 0.14] as Label['at'],
+    at: [wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out] as Label['at'],
   });
   return buildings.flatMap((building): Label[] => {
     if (building.id === CECIL) {
       const wall = squareSide(building.outer);
       const along = doorAlong(wall, wall.length / bayCount(wall.length, bay));
       return [{ ...sign(wall, along, 2.42), id: 'sign/cecil', name: 'Cecil Hotel', size: 0.4, maxWidth: 2.1 }];
+    }
+    if (building.id === ALEXA[0]) {
+      const wall = alexaStreet(building);
+      return [{ ...sign(wall, wall.length / 2, (building.height / 10) * 2 + 0.28, JUT + 0.06), id: 'sign/alexa-tower', name: 'ALEXA TOWER', size: 1.15, maxWidth: 11 }];
     }
     if (building.id === OMAR) {
       // Big blue letters over four windows of the low row.

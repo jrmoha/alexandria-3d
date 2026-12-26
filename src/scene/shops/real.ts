@@ -71,6 +71,10 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   // Omar Effendi: big blue letters on a pale wall, on the tram side and on the other side.
   'sign/omar-effendi': { bays: 4, board: '#cdc3b4', text: '#0b5a94', clad: '#cdc3b4' },
   'node/9699107062': { bays: 2, board: '#cdc3b4', text: '#0b5a94' },
+  // Big gold letters on the beige band of Alexa Tower.
+  'sign/alexa-tower': { bays: 3, board: '#c9b592', text: '#5e3f0a' },
+  // Kamar: black, with white letters, beside the tower.
+  'node/9654044404': { bays: 2, board: '#17181a', text: '#f0f0ee', shutter: 'middle' },
   // The gold letters over the door of the Cecil.
   'sign/cecil': { bays: 1, board: '#14110f', text: '#d9b45c' },
   // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
