@@ -34,6 +34,10 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/9654044394': { bays: 2, board: '#ece6d8', text: '#7d5f1c', tall: true },
   // El Ahram bookshop: dark letters on cream stone.
   'way/1050090374': { bays: 2, board: '#ddd0b4', text: '#3a2a20', clad: '#cfc3a8' },
+  // QNB: a white sign with dark blue letters around the narrow end of its building.
+  'node/3051911930': { bays: 2, board: '#f3f2ee', text: '#1f2a5a', clad: '#e9e4d2', faces: [-1, 0.35] },
+  // فوكاتشاريا: carved cream stone around a round corner.
+  'node/9656178654': { bays: 1, board: '#e3cf9c', text: '#4a3218', clad: '#dcc48c' },
   // X.Ford: a taupe front with white letters.
   'node/11907527038': { bays: 3, board: '#6e675c', text: '#f6f4ee', clad: '#5a544b' },
   // Orphanides Pharmacy: a white sign with black letters on dark grey stone.
@@ -127,8 +131,6 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
   'node/10199455928': { bays: 1, board: '#1f3a2a', text: '#e8dc5a' },
   'node/11914887976': { bays: 1, board: '#dcdedd', text: '#1f9a5a' },
-  // سينما ريو: dark brown stone, with red letters over the steps.
-  'node/9656178642': { bays: 2, board: '#4b3a33', text: '#d2452f', clad: '#3a2d28', faces: [-0.36, -0.93] },
   // جاد: black corner signs with red letters.
   'node/6254476293': { bays: 2, board: '#1b1d1c', text: '#f0372e', clad: '#232826', awning: ['#c96a4a'] },
   // Brazilian Coffee Stores: turquoise tiles with dark letters, and green and white cloth.

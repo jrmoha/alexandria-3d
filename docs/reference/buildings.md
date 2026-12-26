@@ -197,9 +197,15 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 - [By day](https://commons.wikimedia.org/wiki/File:Metro_Cinema_in_Alexandria.jpg), CC BY 4.0, 2022, and [at night](https://commons.wikimedia.org/wiki/File:شوارع_الإسكندرية.jpg), CC BY-SA 4.0, 2024: a black canopy with posters around the corner, a tall cream front with three thin columns under a round roof, red letters, and a tall upright sign
 - The outline is from OSM. The heights, about 15 m for the front and 17 m for the sign, are estimates. The upright sign really has its letters stacked one above the other; here the words are turned on their side. The posters are plain colors
 
-**Cinema Rio** (`gen/way/1050790097/1/l/8`)
-- [Front](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: worn stone, a wide curved front, small iron balconies, a stone canopy and brown stone around the steps
-- OSM has the cinema as a point only, so it stands on a generated plot. The real front is much rounder
+**Cinema Rio** (`gen/way/1050790097/1/l/8`, `src/scene/Rio.tsx`)
+- [By day](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_13.jpg), public domain, 2025, [at night](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [from the corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: a round stone front with a stepped top, three tall windows with iron balconies, a wide canopy, brown granite around the dark way in, and old light boxes on both sides
+- OSM has the cinema as a point only, so it stands on a generated plot, with its street side bent into a curve. The film board shows plain colors
+
+**QNB building** (`way/604771022`)
+- [From the west](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_14.jpg), public domain, 2025: five floors, cream walls, green shutters and bay windows around the narrow end. The photo has no position. The bank's sign and the wedge shape in OSM tell which building it is
+
+**فوكاتشاريا** (`gen/way/178199833/2/l/2`)
+- [At night](https://commons.wikimedia.org/wiki/File:Focacceria.jpg), CC BY-SA 3.0: a round corner in carved cream stone. The carving is not drawn
 
 **Statue of Sayed Darwish** (`node/9656178661`)
 - [At night](https://commons.wikimedia.org/wiki/File:Statue_of_Sayed_Darwish_at_Alexandria_Operat_House_at_night.jpg), CC BY 4.0, 2022: a bronze man on a chair with his oud, on a granite base with a white plate. The way it faces is a guess from the building behind it
@@ -222,6 +228,8 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 
 **El Ahram Building** (`way/1050090374`)
 - [Front](https://commons.wikimedia.org/wiki/File:Ahram_library_in_the_city_of_Alexandria.JPG), CC BY-SA 4.0, 2014: cream stone, round-topped windows and stone balconies. The tall columns are not drawn, and the map's edge cuts the building
+
+**The gate of كنيسة الدبانة** has a [photo](https://commons.wikimedia.org/wiki/File:Kanīsat_ad_Dabbānah_01.jpg), but its position is not exact enough to place it, so it is not drawn.
 
 **No good photo of the front was found** for the Cavafy Museum, so it has a typical one.
 

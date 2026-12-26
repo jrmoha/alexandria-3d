@@ -8,6 +8,7 @@ import type { Front, Part } from './kit/front.ts';
 import { bayCount } from './kit/layout.ts';
 import type { Label } from './labels.ts';
 import { GATE, gateBlocks, HALL_FRONT, hallBlocks } from './operaPlace.ts';
+import { RIO, rioBuilding } from './rioPlace.ts';
 import { type Wall, wallsOf } from './walls.ts';
 
 type Building = Area['buildings'][number];
@@ -18,7 +19,7 @@ const TOWER = 'way/1284300574';
 const TRIOMPHE = 'way/1050646530';
 /** The dark brown arcaded building across the side street from the hotel. It fills two generated plots. */
 const EAVES: ReadonlySet<string> = new Set(['gen/way/687668605/9/r/0', 'gen/way/97409612/1/r/6']);
-const RIO = 'gen/way/1050790097/1/l/8';
+const QNB = 'way/604771022';
 const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
@@ -51,8 +52,13 @@ export function stepped(dressed: Dressed): Dressed[] {
       { facade, building: { ...building, outer: [left, ...outer.slice(1, -1), right] } },
     ];
   }
+  if (building.id === RIO) return [{ facade, building: rioBuilding(building) }];
   if (building.id === GATE) return gateBlocks(building).map((b) => ({ facade, building: b }));
-  if (building.id === HALL_FRONT) return hallBlocks(building).map((b) => ({ facade, building: b }));
+  if (building.id === HALL_FRONT) {
+    // The photos show the front only, so the part behind it gets typical windows, far apart.
+    const rear: Facade = { ...facade, windows: 'tall', shutters: 'closed', bay: 5.5 };
+    return hallBlocks(building).map((b, i) => ({ facade: i ? facade : rear, building: b }));
+  }
   const feiter = building.id === FEITER ? feiterBlocks(building) : null;
   if (feiter) {
     const low: Facade = { ...facade, floors: 1, wall: '#ddd4c2', trim: '#e4dccb', balcony: { rail: 'iron', where: 'none', from: 1 }, roof: 'plain', heads: ['none'] };
@@ -75,7 +81,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (building.id === STALLS) stalls(front, building);
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
   if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
-  if (building.id === RIO) rio(front, building, facade);
+  if (building.id === QNB) for (const wall of wallsOf(building, [])) qnb(front, building, facade, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -190,16 +196,26 @@ function eaves(front: Front, { height }: Building, { trim }: Facade, wall: Wall)
   slab(middle, floor + 0.68, 0.8, [wall.length, 0.8, 0.12], shade(stone, 0.94));
 }
 
-/** Cinema Rio: a stone canopy over the door, and a dark film board above it. The real poster stays out of the app. */
-function rio(front: Front, building: Building, { trim }: Facade) {
-  // The entrance is on Al Horeya Road, to the north.
-  const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
+/** The QNB building ends in a narrow side with a bay window over four floors, and another one just around the corner. */
+function qnb(front: Front, building: Building, { trim, shutter }: Facade, wall: Wall) {
+  const tip = wall.normal[0] < -0.8;
+  if (!tip && wall.normal[1] < 0.8) return;
   const { slab } = tools(front, wall);
-  const [middle, stone] = [wall.length / 2, toNumber(trim)];
-  slab(middle, 4.35, 0.8, [wall.length + 1.2, 0.4, 1.6], stone);
-  slab(middle, 4.05, 0.7, [wall.length + 0.6, 0.22, 1.3], shade(stone, 0.86));
-  slab(middle, 6.2, 0.9, [wall.length * 0.9, 2.5, 0.14], 0x1c1a1b);
-  slab(middle, 6.2, 0.98, [wall.length * 0.9 - 0.3, 2.2, 0.04], 0x4a3b32);
+  const [stone, wood, each] = [toNumber(trim), toNumber(shutter), building.height / 5];
+  // The long wall starts or ends at the narrow side, which is in the west.
+  const middle = tip ? wall.length / 2 : wall.dir[0] > 0 ? 2.4 : wall.length - 2.4;
+  const top = each * (tip ? 4 : 5) - 0.3;
+  slab(middle, (each + top) / 2 + 0.15, 0.5, [2.3, top - each - 0.3, 1], stone);
+  slab(middle, (each + top) / 2 + 0.15, 0.3, [3.5, top - each - 0.3, 0.6], shade(stone, 0.95));
+  slab(middle, each + 0.05, 0.3, [2.4, 0.5, 0.6], shade(stone, 0.88));
+  slab(middle, top + 0.1, 0.5, [3.7, 0.22, 1.15], shade(stone, 0.92));
+  for (let floor = 1; floor * each < top - 1; floor++) {
+    const y = floor * each;
+    if (floor > 1) slab(middle, y + 0.1, 0.52, [3.6, 0.2, 1.1], shade(stone, 0.92));
+    slab(middle, y + 2.05, 1, [1.45, 2.1, 0.1], wood);
+    for (const s of [-1, 1]) slab(middle + s * 1.45, y + 2.05, 0.6, [0.34, 2.1, 0.1], wood);
+    for (let k = 1; k < 9; k++) slab(middle, y + 1 + k * 0.23, 1.055, [1.4, 0.04, 0.02], shade(wood, 0.7));
+  }
 }
 
 /** Thin upright ribs between the windows. */

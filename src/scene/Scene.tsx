@@ -23,6 +23,7 @@ import { Trees } from './Trees.tsx';
 import { Cinema } from './Cinema.tsx';
 import { Fuel } from './Fuel.tsx';
 import { Opera } from './Opera.tsx';
+import { Rio } from './Rio.tsx';
 import { Feiter } from './Feiter.tsx';
 import { Fort } from './Fort.tsx';
 import { Terminal } from './Terminal.tsx';
@@ -47,6 +48,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Cinema area={area} />
       <Opera area={area} />
       <Fuel area={area} />
+      <Rio area={area} />
       <Fort />
       <StreetObjects places={objects} />
       <ContactShade area={area} />

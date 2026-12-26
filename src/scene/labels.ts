@@ -9,7 +9,8 @@ import { REAL_SHOPS } from './shops/real.ts';
 import { wallsOf } from './walls.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 
-export const MAX_LABELS = 40;
+/** How many of the nearest names are drawn as sharp text. The rest are printed in one picture. */
+export const MAX_LABELS = 10;
 export const SIGN_REACH = 15;
 const SIGN_SIZE = 0.5;
 const SIGN_HEIGHT = 0.78;

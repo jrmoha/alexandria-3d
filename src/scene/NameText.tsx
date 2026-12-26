@@ -7,11 +7,11 @@ import { baseDirection, layoutRuns, type Run, splitRuns } from '../shared/script
 
 // `characters` must be set: drei otherwise preloads the word "undefined",
 // which the Arabic file lacks, and that triggers an outside font request.
-const FONTS = {
+export const FONTS = {
   arabic: { font: arabicFont, characters: 'م' },
   latin: { font: latinFont, characters: 'A' },
 };
-const SPACE_EM = 0.25;
+export const SPACE_EM = 0.25;
 
 /** Width of each piece of text at size 1, shared by all labels. */
 const widths = new Map<string, number>();
@@ -26,10 +26,12 @@ type Props = {
   position?: [number, number, number];
   /** The text shrinks to fit this width. */
   maxWidth?: number;
+  /** Called when the letters are really on screen. */
+  onShown?: () => void;
 };
 
 /** One street or shop name, centered, drawn with the local Cairo files. */
-export function NameText({ name, fontSize = 1, color = '#1d2b3a', position = [0, 0, 0], maxWidth = Infinity }: Props) {
+export function NameText({ name, fontSize = 1, color = '#1d2b3a', position = [0, 0, 0], maxWidth = Infinity, onShown }: Props) {
   const group = useRef<Group>(null);
   const runs = useMemo(() => splitRuns(name), [name]);
   const direction = baseDirection(name);
@@ -42,6 +44,7 @@ export function NameText({ name, fontSize = 1, color = '#1d2b3a', position = [0,
     const ready = known.every((w) => w !== undefined) && runs.every((run, i) => drawn[i]?.textRenderInfo?.parameters.text === run.text);
     group.current.visible = ready;
     if (!ready) return;
+    onShown?.();
     const spaces = runs.filter((r) => r.spaceBefore).length * SPACE_EM;
     const total = known.reduce((a, b) => a + b, spaces);
     const scale = Math.min(fontSize, maxWidth / total);

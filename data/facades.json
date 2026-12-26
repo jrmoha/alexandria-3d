@@ -1470,21 +1470,21 @@
     "gen/way/1050790097/1/l/8": {
       "photos": [
         "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg",
-        "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg"
+        "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg",
+        "https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_13.jpg"
       ],
-      "floors": 5,
-      "wall": "#cbbfa6",
+      "floors": 4,
+      "wall": "#cfc6b2",
       "trim": "#d8cdb6",
       "wear": 0.6,
       "windows": "tall",
       "shutters": "none",
       "balcony": {
         "rail": "iron",
-        "where": "every",
-        "from": 3
+        "where": "none",
+        "from": 1
       },
-      "roof": "cornice",
-      "corner": 2,
+      "roof": "plain",
       "shutter": "#4b4038",
       "heads": [
         "none"
@@ -1588,6 +1588,52 @@
       },
       "roof": "cornice",
       "ground": "shops"
+    },
+    "way/604771022": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_14.jpg"
+      ],
+      "floors": 5,
+      "wall": "#e3d8b4",
+      "trim": "#ece3c6",
+      "shutter": "#5c7560",
+      "wear": 0.3,
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "every",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops"
+    },
+    "gen/way/178199833/2/l/2": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Focacceria.jpg"
+      ],
+      "wall": "#cdb88c",
+      "trim": "#e3cf9c",
+      "shutter": "#5a4632",
+      "wear": 0.5,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "center",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "corner": 2.5
     }
   }
 }

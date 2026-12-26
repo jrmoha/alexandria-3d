@@ -1,11 +1,12 @@
 import { useFrame } from '@react-three/fiber';
-import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Color, type InstancedMesh, Object3D } from 'three';
 import type { Area } from '../shared/schema.ts';
 import {
   assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, signColors, stationSign, streetLabels,
 } from './labels.ts';
 import { NameText } from './NameText.tsx';
+import { facesOf, inFront, PrintedNames, textColor } from './PrintedNames.tsx';
 
 const CHECK_EVERY_S = 0.25;
 const EMPTY: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
@@ -16,6 +17,8 @@ export function Labels({ area, signs }: { area: Area; signs: Label[] }) {
     return { all: labels, byId: new Map(labels.map((l) => [l.id, l])) };
   }, [area, signs]);
   const [slots, setSlots] = useState(EMPTY);
+  /** Names whose sharp letters are on screen. Until then the printed name stays, so nothing blinks. */
+  const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const wait = useRef(0);
 
   useFrame(({ camera }, delta) => {
@@ -24,39 +27,41 @@ export function Labels({ area, signs }: { area: Area; signs: Label[] }) {
     wait.current = CHECK_EVERY_S;
     const next = assignSlots(slots, nearestLabels(all, [camera.position.x, camera.position.z]));
     // State changes only when a label enters or leaves, not on every frame.
-    if (next.some((id, i) => id !== slots[i])) setSlots(next);
+    if (!next.some((id, i) => id !== slots[i])) return;
+    setSlots(next);
+    setShown((ids) => new Set([...ids].filter((id) => next.includes(id))));
   });
+  const show = useCallback((id: string) => setShown((ids) => (ids.has(id) ? ids : new Set([...ids, id]))), []);
 
   return (
     <>
       <Boards signs={signs} />
+      <PrintedNames labels={all} sharp={shown} />
       <Suspense fallback={null}>
         <StationBoard area={area} />
         {slots.map((id, i) => {
           const label = id === null ? undefined : byId.get(id);
           // oxlint-disable-next-line react/no-array-index-key -- a slot is its index
-          return label && <LabelText key={i} label={label} />;
+          return label && <LabelText key={i} label={label} onShown={show} />;
         })}
       </Suspense>
     </>
   );
 }
 
-function LabelText({ label: { id, name, kind, at, turn, size, maxWidth } }: { label: Label }) {
-  const flat = kind === 'street';
-  // A projecting sign is read from both sides.
-  const faces = kind === 'blade' ? [0, Math.PI] : [0];
-  const front = kind === 'blade' ? 0.045 : 0.13;
+function LabelText({ label, onShown }: { label: Label; onShown: (id: string) => void }) {
+  const { id, name, kind, at, turn, size, maxWidth } = label;
   return (
     <group position={at} rotation-y={turn}>
-      {faces.map((face) => (
-        <group key={face} rotation-x={flat ? -Math.PI / 2 : 0} rotation-y={face}>
+      {facesOf(label).map((face) => (
+        <group key={face} rotation-x={kind === 'street' ? -Math.PI / 2 : 0} rotation-y={face}>
           <NameText
             name={name}
             fontSize={size}
             maxWidth={maxWidth}
-            color={flat ? '#f3efe4' : signColors(id)[1]}
-            position={[0, -size * 0.28, flat ? 0 : front]}
+            color={textColor(label)}
+            position={[0, -size * 0.28, inFront(label)]}
+            onShown={() => onShown(id)}
           />
         </group>
       ))}

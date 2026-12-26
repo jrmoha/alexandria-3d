@@ -12,6 +12,7 @@ import { streetOutlines } from '../scene/streetPlaces.ts';
 import { darwishOutline } from '../scene/cinemaPlace.ts';
 import { fuelOutlines } from '../scene/fuelPlace.ts';
 import { operaOutlines, openGate } from '../scene/operaPlace.ts';
+import { RIO, rioBuilding } from '../scene/rioPlace.ts';
 import { statueOutline } from '../scene/statuePlace.ts';
 import { HALL, terminalOutlines } from '../scene/terminal.ts';
 import { worshipOutlines } from '../scene/worshipPlace.ts';
@@ -25,7 +26,7 @@ export const SCENE_ID = 'scene';
 const MAX_FRAME_S = 0.5;
 
 export function Player({ area, facades }: { area: Area; facades: Facades }) {
-  const collider = useMemo(() => createCollider({ ...area, buildings: openGate(area.buildings.filter((b) => b.id !== HALL)) }, [
+  const collider = useMemo(() => createCollider({ ...area, buildings: openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b)) }, [
     ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...operaOutlines(area), ...fuelOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
     ...streetOutlines(arrange(area, facades).objects),
   ]), [area, facades]);
