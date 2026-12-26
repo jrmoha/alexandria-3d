@@ -15,6 +15,7 @@ import { WallShade } from './ContactShade.tsx';
 import { mayHaveAwning } from './shops/kinds.ts';
 import type { Shopfronts } from './shops/plan.ts';
 import { GATE, HALL_FRONT, passageBlock } from './operaPlace.ts';
+import { AVERINO, MUSEUM, SINIGALLIA } from './eastPlace.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 import { type Label, streetLabels } from './labels.ts';
 import { landmarkDetails } from './landmarks.ts';
@@ -24,6 +25,8 @@ import { Statue } from './Statue.tsx';
 import { manholes, roadPaint, sidewalks } from './pavement.ts';
 import type { Pt } from '../shared/geometry.ts';
 
+/** Grand buildings without water tanks and dishes on the roof. */
+const BARE_ROOFS: ReadonlySet<string> = new Set([HALL_FRONT, MUSEUM, SINIGALLIA, AVERINO]);
 const legs = [[-0.4, -0.4], [0.4, -0.4], [0.4, 0.4], [-0.4, 0.4]].map(([x = 0, z = 0]) =>
   new CylinderGeometry(0.04, 0.04, 0.7, 4).translate(x, 0.35, z));
 const tank = mergeGeometries([new CylinderGeometry(0.62, 0.62, 1.4, 12).translate(0, 1.4, 0), ...legs]);
@@ -66,7 +69,7 @@ type Props = { area: Area; dressed: Dressed[]; signs: Label[]; fronts: Shopfront
 
 export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
   const { parts, shades, boxes, rooms, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
-    const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && b.id !== HALL_FRONT));
+    const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && !BARE_ROOFS.has(b.id)));
     const around = [...area.buildings, ...area.buildings.filter((b) => b.id === GATE).map(passageBlock)];
     const fronts = dressed.flatMap((d) => [
       buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall),

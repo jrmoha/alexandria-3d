@@ -56,6 +56,32 @@
     },
     "way/604771022": {
       "height": 20
+    },
+    "way/1071216925": {
+      "height": 28
+    }
+  },
+  "yards": {
+    "way/1020043473": {
+      "outer": [
+        [
+          557.1,
+          324.25
+        ],
+        [
+          537.69,
+          332.94
+        ],
+        [
+          526.2,
+          307.4
+        ],
+        [
+          545.6,
+          298.7
+        ]
+      ],
+      "photo": "https://commons.wikimedia.org/wiki/File:Villa_Sinigallia_02.jpg"
     }
   },
   "places": {

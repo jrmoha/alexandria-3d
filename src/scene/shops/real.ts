@@ -38,6 +38,12 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/3051911930': { bays: 2, board: '#f3f2ee', text: '#1f2a5a', clad: '#e9e4d2', faces: [-1, 0.35] },
   // فوكاتشاريا: carved cream stone around a round corner.
   'node/9656178654': { bays: 1, board: '#e3cf9c', text: '#4a3218', clad: '#dcc48c' },
+  // The banks and the café in the Paraskevas Building: ADIB white on dark blue, ADCB dark on white, The Chocolate Factory all black.
+  'node/12289763999': { bays: 3, board: '#22407c', text: '#f4f4f0', clad: '#e6e8ea', faces: [-0.4, -1] },
+  'node/9349213260': { bays: 3, board: '#f2f1ec', text: '#2a2a2c', clad: '#e4e2dc', faces: [-0.4, -1] },
+  'node/9407937913': { bays: 3, board: '#17181a', text: '#e8dcc0', faces: [-0.4, -1] },
+  // Suez Canal Bank: white letters on blue, over pale tiles.
+  'node/9349221318': { bays: 3, board: '#2f6ea6', text: '#ffffff', clad: '#dfe3e2', faces: [0.4, 1], tall: true },
   // X.Ford: a taupe front with white letters.
   'node/11907527038': { bays: 3, board: '#6e675c', text: '#f6f4ee', clad: '#5a544b' },
   // Orphanides Pharmacy: a white sign with black letters on dark grey stone.

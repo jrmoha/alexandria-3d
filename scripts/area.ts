@@ -16,6 +16,8 @@ export const overridesSchema = z.strictObject({
     z.string(),
     z.strictObject({ height: z.number().positive().optional(), name: z.string().optional() }),
   ),
+  /** Yards that a free photo shows as open, by the building they belong to. No generated buildings stand there. */
+  yards: z.record(z.string(), z.strictObject({ outer: z.array(z.tuple([z.number(), z.number()])).min(3), photo: z.url() })).optional(),
   /** Shops that OSM doesn't have but a free photo shows. See docs/decisions/004-shops-from-photos.md. */
   places: z.record(
     z.string().startsWith('photo/'),
@@ -212,7 +214,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
   ];
   const keep: KeepClear = {
     bounds: BOUNDS,
-    rings: [...buildings, ...openGround].map((p) => p.outer),
+    rings: [...buildings, ...openGround, ...Object.values(overrides.yards ?? {})].map((p) => p.outer),
     corridors,
     points: squareNodes.flatMap((f) => (f.geometry.type === 'Point' ? [{ at: project(f.geometry.coordinates), radius: 20 }] : [])),
     sea,

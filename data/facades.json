@@ -1634,6 +1634,188 @@
       "roof": "cornice",
       "ground": "shops",
       "corner": 2.5
+    },
+    "way/110658139": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Fassade_des_griechisch-römischen_Museums_in_Alexandria,_Ägypten.jpg",
+        "https://commons.wikimedia.org/wiki/File:Greco-Roman_Museum,_Alexandria_under_construction_in_2022_06.jpg"
+      ],
+      "floors": 2,
+      "wall": "#ddd0b2",
+      "trim": "#e9e0c8",
+      "shutter": "#4d3f2c",
+      "wear": 0,
+      "windows": "none",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "windows"
+    },
+    "way/1071216925": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Societe_Immobiliere_Building_in_Alexandria_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Societe_Immobiliere_Building_in_Alexandria_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Societe_Immobiliere_Building_in_Alexandria_03.jpg"
+      ],
+      "floors": 7,
+      "wall": "#bfa67f",
+      "trim": "#d5c29c",
+      "shutter": "#3f7a63",
+      "wear": 0.3,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none",
+        "flat"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "stone",
+        "where": "some",
+        "from": 2
+      },
+      "roof": "cornice",
+      "ground": "shops"
+    },
+    "way/1071216938": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Adda_Building_in_Alexandria_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Adda_Building_in_Alexandria_03.jpg",
+        "https://commons.wikimedia.org/wiki/File:Adda_Building_in_Alexandria_10.jpg"
+      ],
+      "floors": 5,
+      "wall": "#9f866a",
+      "trim": "#cbbba0",
+      "shutter": "#4a7a5e",
+      "wear": 0.5,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none",
+        "flat"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "stone",
+        "where": "every",
+        "from": 1
+      },
+      "roof": "balusters",
+      "ground": "shops"
+    },
+    "way/1071216927": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Paraskevas_Building_in_Alexandria_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Paraskevas_Building_in_Alexandria_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Paraskevas_Building_in_Alexandria_04.jpg"
+      ],
+      "floors": 6,
+      "wall": "#96563f",
+      "trim": "#c4ad88",
+      "shutter": "#5d7f70",
+      "wear": 0.2,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none",
+        "flat",
+        "arch",
+        "none"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "ribs": true
+    },
+    "way/1071216936": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Suez_Canal_Bank_Building_in_Alexandria_01.jpg"
+      ],
+      "floors": 4,
+      "wall": "#a8957c",
+      "trim": "#8f7d68",
+      "shutter": "#46504d",
+      "wear": 0.2,
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 2
+      },
+      "roof": "cornice",
+      "ground": "shops"
+    },
+    "way/1020043473": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Villa_Sinigallia_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Villa_Sinigallia_02.jpg"
+      ],
+      "floors": 2,
+      "wall": "#e4dfd3",
+      "trim": "#ece8de",
+      "shutter": "#cfcabd",
+      "wear": 0.3,
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "balusters",
+      "ground": "windows"
+    },
+    "way/1071216926": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Villa_Averino_in_Alexandria_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Villa_Averino_in_Alexandria_03.jpg"
+      ],
+      "floors": 2,
+      "wall": "#e6e0d2",
+      "trim": "#d3cab8",
+      "shutter": "#7a5a48",
+      "wear": 0.8,
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "windows"
     }
   }
 }

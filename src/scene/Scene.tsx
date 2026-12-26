@@ -25,6 +25,8 @@ import { Fuel } from './Fuel.tsx';
 import { Near } from './Near.tsx';
 import { Opera } from './Opera.tsx';
 import { Rio } from './Rio.tsx';
+import { East } from './East.tsx';
+import { COLUMN, EAST } from './eastPlace.ts';
 import { Feiter } from './Feiter.tsx';
 import { Fort } from './Fort.tsx';
 import { Terminal } from './Terminal.tsx';
@@ -41,7 +43,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
   const where = useMemo(() => {
     const middle = (id: string) => area.buildings.filter((b) => b.id === id).map((b) => ringCentroid(b.outer));
     const statue = darwishAt(area);
-    return { feiter: middle(FEITER), cinema: [...middle(METRO), ...(statue ? [statue] : [])], opera: [...middle(HALL_FRONT), ...middle(GATE)], rio: middle(RIO), fuel: middle(FUEL_PLOT) };
+    return { feiter: middle(FEITER), cinema: [...middle(METRO), ...(statue ? [statue] : [])], opera: [...middle(HALL_FRONT), ...middle(GATE)], rio: middle(RIO), east: [COLUMN, ...EAST.flatMap(middle)], fuel: middle(FUEL_PLOT) };
   }, [area]);
   return (
     <>
@@ -61,6 +63,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Near at={where.opera}><Opera area={area} /></Near>
       <Near at={where.fuel}><Fuel area={area} /></Near>
       <Near at={where.rio}><Rio area={area} /></Near>
+      <Near at={where.east}><East area={area} /></Near>
       <Fort />
       <StreetObjects places={objects} />
       <ContactShade area={area} />

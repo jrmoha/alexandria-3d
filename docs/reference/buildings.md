@@ -229,6 +229,28 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 **El Ahram Building** (`way/1050090374`)
 - [Front](https://commons.wikimedia.org/wiki/File:Ahram_library_in_the_city_of_Alexandria.JPG), CC BY-SA 4.0, 2014: cream stone, round-topped windows and stone balconies. The tall columns are not drawn, and the map's edge cuts the building
 
+## East of the opera, since 2026-12-27
+
+All models are in `src/scene/East.tsx`. Photos of 2022 are CC BY 4.0.
+
+**Graeco-Roman Museum** (`way/110658139`)
+- [Temple front](https://commons.wikimedia.org/wiki/File:Fassade_des_griechisch-römischen_Museums_in_Alexandria,_Ägypten.jpg), CC BY-SA 3.0, 2003: six columns, a plain gable, ΜΟΥΣΕΙΟΝ in Greek letters. [New upper floor](https://commons.wikimedia.org/wiki/File:Greco-Roman_Museum,_Alexandria_under_construction_in_2022_06.jpg), 2022: a band of golden glass, pairs of narrow windows with lattices
+- No photo shows where along the wall the temple front stands, so it is in the middle
+
+**Société Immobilière** (`way/1071216925`): [corner](https://commons.wikimedia.org/wiki/File:Societe_Immobiliere_Building_in_Alexandria_01.jpg), [closer](https://commons.wikimedia.org/wiki/File:Societe_Immobiliere_Building_in_Alexandria_02.jpg): seven floors, a round corner under a dome, a glass roof over the door
+
+**Adda Building** (`way/1071216938`): [corner](https://commons.wikimedia.org/wiki/File:Adda_Building_in_Alexandria_01.jpg), [entrance tower](https://commons.wikimedia.org/wiki/File:Adda_Building_in_Alexandria_03.jpg), [side](https://commons.wikimedia.org/wiki/File:Adda_Building_in_Alexandria_10.jpg): brown walls, stone balconies, narrow towers with tile roofs. How many towers there are, and where, is a guess
+
+**Paraskevas Building** (`way/1071216927`): [front](https://commons.wikimedia.org/wiki/File:Paraskevas_Building_in_Alexandria_02.jpg), [corner](https://commons.wikimedia.org/wiki/File:Paraskevas_Building_in_Alexandria_04.jpg): red brick between pale upright bands, arches over the shops, a heavy ledge below the top floor
+
+**Suez Canal Bank** (`way/1071216936`): [front](https://commons.wikimedia.org/wiki/File:Suez_Canal_Bank_Building_in_Alexandria_01.jpg): two angled bays under a dark roof edge
+
+**Villa Sinigallia** (`way/1020043473`): [front](https://commons.wikimedia.org/wiki/File:Villa_Sinigallia_01.jpg), [gate](https://commons.wikimedia.org/wiki/File:Villa_Sinigallia_02.jpg): a white porch with four columns behind an open yard. The yard is in `data/overrides.json`, so no generated buildings stand there. The paintings on the wall are left out
+
+**Villa Averino** (`way/1071216926`): [side](https://commons.wikimedia.org/wiki/File:Villa_Averino_in_Alexandria_03.jpg): white, with a pointed red roof on a corner tower. The trees that hide it are left out
+
+**Column on ميدان الخرطوم** (`node/9349213310`): [column](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_column.jpg), [statue](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_column_-_statues_of_Sekhmet_01.jpg): a granite column, with a dark seated Sekhmet on two sides of its base
+
 **The gate of كنيسة الدبانة** has a [photo](https://commons.wikimedia.org/wiki/File:Kanīsat_ad_Dabbānah_01.jpg), but its position is not exact enough to place it, so it is not drawn.
 
 **No good photo of the front was found** for the Cavafy Museum, so it has a typical one.
