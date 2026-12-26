@@ -60,13 +60,15 @@
     },
     "way/263558577": {
       "photos": [
-        "https://commons.wikimedia.org/wiki/File:004_(2)_fhdr%D8%AA%D9%85%D8%AB%D8%A7%D9%84_%D8%B3%D8%B9%D8%AF_%D8%B2%D8%BA%D9%84%D9%88%D9%84_%D9%85%D8%AD%D8%B7%D9%82_%D8%A7%D9%84%D8%B1%D9%85%D9%84.jpg",
-        "https://commons.wikimedia.org/wiki/File:Flickr_-_dlisbona_-_Saad_Zaghloul_square,_Alex.jpg"
+        "https://commons.wikimedia.org/wiki/File:Omar_Effendi_in_Alexandria.jpg",
+        "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D8%B7%D8%A9_%D8%A7%D9%84%D8%B1%D9%85%D9%84.jpg"
       ],
       "windows": "tall",
       "shutters": "mixed",
       "heads": [
-        "flat"
+        "arch",
+        "arch",
+        "none"
       ],
       "round": [],
       "balcony": {
@@ -76,10 +78,10 @@
       },
       "roof": "cornice",
       "ground": "shops",
-      "wear": 0.5,
-      "wall": "#cbbfa4",
-      "trim": "#d9cfb8",
-      "shutter": "#4b5b52"
+      "wear": 0.75,
+      "wall": "#b9a797",
+      "trim": "#c6b6a7",
+      "shutter": "#55504a"
     },
     "way/1275993678": {
       "photos": [
@@ -870,6 +872,30 @@
       "wall": "#cdbf9f",
       "trim": "#d8cbac",
       "shutter": "#4a4640"
+    },
+    "way/263558576": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Omar_Effendi_in_Alexandria.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "arch",
+        "arch",
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.75,
+      "wall": "#b9a797",
+      "trim": "#c6b6a7",
+      "shutter": "#55504a"
     }
   }
 }

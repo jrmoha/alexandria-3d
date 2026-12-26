@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { facadesSchema } from '../shared/facades.ts';
-import { distToLine, ringArea } from '../shared/geometry.ts';
+import { distToLine, type Pt, ringArea } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { dress } from './dress.ts';
+import { shopSigns } from './labels.ts';
 import { landmarkDetails, landmarkSigns } from './landmarks.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
@@ -18,9 +20,26 @@ test('the stepped tower keeps its outline and its full height', () => {
   expect(Math.max(...blocks.map((b) => b.height))).toBe(real.height);
 });
 
+test('Omar Effendi and its neighbor have a low row of shops toward the tram, inside the real outline', () => {
+  for (const [id, high] of [['way/263558577', 8], ['way/263558576', 4]] as const) {
+    const real = area.buildings.find((b) => b.id === id)!;
+    const [low, tall] = dressed.filter((d) => d.building.id === id).map((d) => d.building);
+    expect([low!.height, tall!.height]).toEqual([high, real.height]);
+    expect(ringArea(low!.outer) + ringArea(tall!.outer)).toBeCloseTo(ringArea(real.outer), 3);
+    const near = (outer: Pt[]) => Math.min(...outer.map((p) => distToTram(p, area)));
+    expect(near(low!.outer)).toBeLessThan(near(tall!.outer));
+  }
+});
+
+test('no shop sign covers the letters of Omar Effendi', () => {
+  const letters = landmarkSigns(area).find((s) => s.id === 'sign/omar-effendi')!;
+  const others = shopSigns({ places: area.places, buildings: dressed.map((d) => d.building) });
+  const close = others.filter((s) => Math.abs(s.turn - letters.turn) < 0.01 && Math.hypot(s.at[0] - letters.at[0], s.at[2] - letters.at[2]) < (s.maxWidth + letters.maxWidth) / 2);
+  expect(close.map((s) => s.name)).toEqual([]);
+});
+
 test('the Cecil has its name over the door, on the side toward the square', () => {
-  const [sign, ...rest] = landmarkSigns(area, 5.3);
-  expect(rest).toEqual([]);
+  const sign = landmarkSigns(area, 5.3).find((s) => s.id === 'sign/cecil');
   const { outer } = area.buildings.find((b) => b.id === 'way/110658142')!;
   expect(distToLine([sign!.at[0], sign!.at[2]], [...outer, outer[0]!])).toBeLessThan(0.2);
   const middle = outer.reduce((sum, p) => sum + p[0] / outer.length, 0);
@@ -29,7 +48,7 @@ test('the Cecil has its name over the door, on the side toward the square', () =
 
 test('only known landmarks get extras, and nothing hangs where people walk', () => {
   const special = dressed.filter(({ building, facade }) => landmarkDetails(building, facade).boxes.length);
-  expect(new Set(special.map((d) => d.building.id)).size).toBe(2);
+  expect(new Set(special.map((d) => d.building.id)).size).toBe(4);
   for (const { building, facade } of special) {
     const ring = [...building.outer, building.outer[0]!];
     const { boxes } = landmarkDetails(building, facade);

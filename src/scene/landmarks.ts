@@ -12,12 +12,35 @@ type Building = Area['buildings'][number];
 
 const CECIL = 'way/110658142';
 const TOWER = 'way/1284300574';
+const OMAR = 'way/263558577';
 
 const between = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
-/** The tower at 43 Saad Zaghloul St has a lower block on the street side. Both together keep the real outline. */
+/** Buildings with a low row of shops in front: how deep the row is and how high, in meters. The rest stands behind it. */
+const ROWS: ReadonlyMap<string, { deep: number; high: number }> = new Map([
+  [OMAR, { deep: 7, high: 8 }],
+  ['way/263558576', { deep: 6, high: 4 }],
+]);
+
+/** The tower at 43 Saad Zaghloul St has a lower block on the street side, and so do two buildings by the tram. The blocks together keep the real outline. */
 export function stepped(dressed: Dressed): Dressed[] {
   const { building, facade } = dressed;
+  const row = ROWS.get(building.id);
+  if (row) {
+    // The street side runs from the last point to the first.
+    const { outer } = building;
+    const [first, second, before, last] = [outer[0]!, outer[1]!, outer.at(-2)!, outer.at(-1)!];
+    const inward = (a: Pt, b: Pt) => between(a, b, row.deep / Math.hypot(b[0] - a[0], b[1] - a[1]));
+    const [left, right] = [inward(first, second), inward(last, before)];
+    const low: Facade = {
+      ...facade, floors: undefined, wall: '#cdc3b4', trim: '#d9d1c4', windows: 'wide', shutters: 'none',
+      balcony: { rail: 'iron', where: 'none', from: 1 }, roof: 'plain', heads: ['none'],
+    };
+    return [
+      { facade: low, building: { ...building, outer: [first, left, right, last], height: row.high } },
+      { facade, building: { ...building, outer: [left, ...outer.slice(1, -1), right] } },
+    ];
+  }
   if (building.id !== TOWER || building.outer.length !== 4) return [dressed];
   const [a, b, c, d] = building.outer as [Pt, Pt, Pt, Pt];
   const [bc, ad] = [between(b, c, 0.45), between(a, d, 0.45)];
@@ -31,6 +54,7 @@ export function stepped(dressed: Dressed): Dressed[] {
 export function landmarkDetails(building: Building, facade: Facade): Front {
   const front: Front = { boxes: [], parts: [], shades: [] };
   if (building.id === CECIL) for (const wall of wallsOf(building, [])) cecil(front, building, facade, wall);
+  if (ROWS.has(building.id) && building.height === ROWS.get(building.id)!.high) tiled(front, tramSide(building));
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -45,6 +69,17 @@ function tools({ boxes, parts }: Front, { a, dir, normal, turn }: Wall) {
     add: (kind: Part['kind'], along: number, up: number, out: number, scale: Part['scale'], color: number) =>
       parts.push({ kind, at: place(along, up, out), scale, turn, color }),
   };
+}
+
+/** The wall toward the tram, which is north-west of these buildings. */
+const tramSide = (building: Building): Wall =>
+  wallsOf(building, []).reduce((best, w) => (w.normal[0] + w.normal[1] < best.normal[0] + best.normal[1] ? w : best));
+
+/** A narrow tile roof over the shops. */
+function tiled(front: Front, wall: Wall) {
+  const { slab } = tools(front, wall);
+  slab(wall.length / 2, 4.12, 0.42, [wall.length, 0.1, 0.95], TILES, 0.42);
+  for (let k = 0; k < Math.floor(wall.length / 0.5); k++) slab((k + 0.5) * 0.5, 4.18, 0.42, [0.1, 0.1, 0.95], shade(TILES, 0.84), 0.42);
 }
 
 /** Thin upright ribs between the windows. */
@@ -73,15 +108,27 @@ const doorAlong = ({ dir, length }: Wall, bay: number) => (dir[1] < 0 ? 2 * bay 
 
 /** Lettering seen in the photos. */
 export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4): Label[] {
-  const building = buildings.find((b) => b.id === CECIL);
-  if (!building) return [];
-  const wall = squareSide(building.outer);
-  const along = doorAlong(wall, wall.length / bayCount(wall.length, bay));
-  const spot = (out: number): Label['at'] => [
-    wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, 2.42, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out,
-  ];
-  return [{ id: 'sign/cecil', name: 'Cecil Hotel', kind: 'shop', at: spot(0.14), turn: wall.turn, size: 0.4, maxWidth: 2.1 }];
+  const sign = (wall: Wall, along: number, up: number) => ({
+    kind: 'shop' as const, turn: wall.turn,
+    at: [wall.a[0] + wall.dir[0] * along + wall.normal[0] * 0.14, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * 0.14] as Label['at'],
+  });
+  return buildings.flatMap((building): Label[] => {
+    if (building.id === CECIL) {
+      const wall = squareSide(building.outer);
+      const along = doorAlong(wall, wall.length / bayCount(wall.length, bay));
+      return [{ ...sign(wall, along, 2.42), id: 'sign/cecil', name: 'Cecil Hotel', size: 0.4, maxWidth: 2.1 }];
+    }
+    if (building.id === OMAR) {
+      // Big blue letters over four windows of the low row.
+      const wall = tramSide(building);
+      const each = wall.length / bayCount(wall.length);
+      return [{ ...sign(wall, each * 4, 3.48), id: OMAR_SIGN.id, name: OMAR_SIGN.name, size: 0.8, maxWidth: each * 4 - 0.41 }];
+    }
+    return [];
+  });
 }
+/** What the sign on Omar Effendi's tram side belongs to. OSM has the shop's name on the other side only. */
+export const OMAR_SIGN = { id: 'sign/omar-effendi', name: 'OMAR EFFENDI', kind: 'houseware', at: [7.3, -29] as Pt };
 
 /** Cecil Hotel: a block on every corner, and between them a columned top floor under a red tile roof. */
 function cecil(front: Front, { height, outer }: Building, facade: Facade, wall: Wall) {

@@ -18,12 +18,14 @@ White, 6 floors, white stone balconies at every window, pale blue-grey shutters,
 - [Cecil Hotel - Alexandria - entrance](https://commons.wikimedia.org/wiki/File:Cecil_Hotel_-_Alexandria_-_entrance.jpg), Marsupium, CC BY 4.0, 2024: the door, its gold letters and the canopy
 - [AlexCecil](https://commons.wikimedia.org/wiki/File:AlexCecil.jpg) and [Cecil Hotel, Alexandria](https://commons.wikimedia.org/wiki/File:Cecil_Hotel,_Alexandria.jpg): the whole front, with 5 windows between the corner blocks, and the corner balcony
 
-## Omar Effendi (`way/263558577`)
+## Omar Effendi (`way/263558577`) and its neighbor (`way/263558576`)
 
-Grey-cream old front with rows of tall windows and small balconies. Seen from far away only.
+Toward the tram there is a low, pale row of shops with a narrow tile roof and OMAR EFFENDI in big blue letters. The worn, sand-pink building with arched windows stands behind it, about 5 floors high.
 
-- [004 (2) fhdrتمثال سعد زغلول محطق الرمل](https://commons.wikimedia.org/wiki/File:004_%282%29_fhdr%D8%AA%D9%85%D8%AB%D8%A7%D9%84_%D8%B3%D8%B9%D8%AF_%D8%B2%D8%BA%D9%84%D9%88%D9%84_%D9%85%D8%AD%D8%B7%D9%82_%D8%A7%D9%84%D8%B1%D9%85%D9%84.jpg), Kareem mamduh Ismail, CC BY-SA 3.0, 2014
-- [Flickr - dlisbona - Saad Zaghloul square, Alex](https://commons.wikimedia.org/wiki/File:Flickr_-_dlisbona_-_Saad_Zaghloul_square,_Alex.jpg), David Lisbona from Haifa, Israel, CC BY 2.0, 2007
+- [Omar Effendi in Alexandria](https://commons.wikimedia.org/wiki/File:Omar_Effendi_in_Alexandria.jpg), Abdelrhman 1990, CC BY-SA 4.0, 2022
+- [محطة الرمل](https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D8%B7%D8%A9_%D8%A7%D9%84%D8%B1%D9%85%D9%84.jpg), Sharawy24, CC BY-SA 4.0, 2019: the same row at night, with a tram
+
+The depth of the row (7 m and 6 m) is an estimate, and so is where the first building ends and the second begins in the photo. A clinic's sign above the shops is left out.
 
 ## Building of Délices (`way/1275993678`)
 
@@ -176,6 +178,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
-- Omar Effendi was only seen from far away, so its front is mostly a guess.
 - Shop boards have the real names, and the window shows the type of place in OSM. Twenty shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.

@@ -55,8 +55,8 @@ test('fronts have different widths, some are tall, and every kind is used', () =
 
 test('shops known from photos exist on the map and get their own look', () => {
   for (const [id, real] of REAL_SHOPS) {
-    // Lettering over a hotel door, not a shop.
-    if (id === 'sign/cecil') continue;
+    // Lettering on landmarks is not placed by shopSigns.
+    if (id.startsWith('sign/')) continue;
     const board = boards.find((b) => b.id === id);
     expect(board, id).toBeDefined();
     const own = shops.filter((s) => s.turn === board!.turn && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < 0.3);
