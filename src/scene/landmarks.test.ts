@@ -57,7 +57,7 @@ test('the Cecil has its name over the door, on the side toward the square', () =
 
 test('only known landmarks get extras, and nothing hangs where people walk', () => {
   const special = dressed.filter(({ building, facade }) => landmarkDetails(building, facade).boxes.length);
-  expect(new Set(special.map((d) => d.building.id)).size).toBe(6);
+  expect(new Set(special.map((d) => d.building.id)).size).toBe(7);
   for (const { building, facade } of special) {
     const ring = [...building.outer, building.outer[0]!];
     const { boxes } = landmarkDetails(building, facade);

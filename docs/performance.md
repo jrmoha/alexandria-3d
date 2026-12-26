@@ -14,3 +14,5 @@ Measured 2026-12-26 on Mostafa's machine, in Chrome with the development server.
 **Detail distance:** window frames, shutters and railings are 3D up to 62 m away, and the smallest supports up to 40 m. Beyond that the same windows are painted on the wall. The plan said 120 m, but that went over 200 draw calls.
 
 **Limits:** the browser never goes above 60 fps here, so this doesn't show how much room is left. Slower computers were not tested.
+
+**After V1 to V3** (the food row, Alexa Tower and Safia Zaghloul Street), 160 views: 168 draw calls at most and 2.74 million triangles at most. The frame rate could not be measured, because Chrome was saving power at 14% battery and held even an empty page at 30 fps. Drawing one frame took the same time as before the change, in the same 68 views: 20.0 ms against 19.4 ms in the usual places, and 19.6 ms against 20.1 ms in the changed ones. 60 fps still has to be checked with the charger connected.

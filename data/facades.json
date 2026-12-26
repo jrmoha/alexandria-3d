@@ -1059,6 +1059,97 @@
       "wall": "#d0bd9c",
       "trim": "#c9b592",
       "shutter": "#25282c"
+    },
+    "gen/way/42316059/14/l/10": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_01.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat",
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 1,
+      "wall": "#8f7f6b",
+      "trim": "#9d8d78",
+      "shutter": "#4d4238"
+    },
+    "gen/way/42316059/15/l/4": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_01.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat",
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 1,
+      "wall": "#8f7f6b",
+      "trim": "#9d8d78",
+      "shutter": "#4d4238"
+    },
+    "gen/way/42316059/17/r/17": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Alexa_Tower_in_Safeya_Zaghloul_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat",
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 0.8,
+      "wall": "#a5957e",
+      "trim": "#b3a28a",
+      "shutter": "#2f4a3c"
+    },
+    "gen/way/42316059/15/r/16": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_05.jpg"
+      ],
+      "windows": "none",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 1,
+      "wall": "#b5ab9c",
+      "trim": "#a39a8c",
+      "shutter": "#4d4238"
     }
   }
 }

@@ -94,6 +94,18 @@ A tower on Safia Zaghloul Street: black pillars two floors high, a block of whit
 
 OSM has no outline for it, so it stands on two generated plots. Three things say so: قمر (Kamar) is right beside it in the photo and in OSM, OSM has the Carrefour from its sign on the second plot, and its front in the photos is about as wide as both. It has about 10 floors, so 36 m; the exact height is an estimate. The logo and the other shop names on the front are left out.
 
+## Around Alexa Tower (`gen/way/42316059/14/l/10`, `15/l/4`, `15/r/16`, `17/r/17`)
+
+- [Safeya Zaghloul Street 01](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_01.jpg), Marsupium, CC BY 4.0, 2024: a dark, worn row with iron balconies across from the tower. It is one long row, and the map has two generated buildings there
+- [Safeya Zaghloul Street 05](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_05.jpg), Marsupium, CC BY 4.0, 2024: cloth stalls under a metal roof, in front of a torn-down plot beside قمر. The map has a low generated building there instead of the empty plot
+- [Alexa Tower 02](https://commons.wikimedia.org/wiki/File:Alexa_Tower_in_Safeya_Zaghloul_Street_02.jpg), Marsupium, CC BY 4.0, 2024: the old stone building on the other side of the tower, 4 floors high
+
+Seen but not used:
+
+- [Safeya Zaghloul Street 02](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_02.jpg): a black two-floor koshary and liver shop. It is not in OSM
+- [Safeya Zaghloul Street 08](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_08.jpg) and [09](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_09_-_fast_food_restaurant_Fayrouz.jpg): Génoise, Rich, Mr. Sanyo and Fayrouz. The photos were taken at the edge of the map, and none of the four is in OSM
+- [Safeya Zaghloul Street 07](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_07.jpg): Cobra, which already has its colors
+
 ## Building of Dar Al Maaref (`way/1050646528`)
 
 Stone balusters on the first-floor balconies, brown-cream plaster.

@@ -57,6 +57,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   const front: Front = { boxes: [], parts: [], shades: [] };
   if (building.id === CECIL) for (const wall of wallsOf(building, [])) cecil(front, building, facade, wall);
   if (ROWS.has(building.id) && building.height === ROWS.get(building.id)!.high) tiled(front, tramSide(building));
+  if (building.id === STALLS) stalls(front, building);
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
@@ -83,6 +84,21 @@ function tiled(front: Front, wall: Wall) {
   const { slab } = tools(front, wall);
   slab(wall.length / 2, 4.12, 0.42, [wall.length, 0.1, 0.95], TILES, 0.42);
   for (let k = 0; k < Math.floor(wall.length / 0.5); k++) slab((k + 0.5) * 0.5, 4.18, 0.42, [0.1, 0.1, 0.95], shade(TILES, 0.84), 0.42);
+}
+
+/** Cloth stalls in front of a torn-down plot, between a lane and قمر. */
+const STALLS = 'gen/way/42316059/15/r/16';
+const CLOTHS = [0x8a5f45, 0x2c5a9c, 0xb9b8b2, 0x8f5a3c, 0xa7a59d, 0xb4b1a8];
+function stalls(front: Front, building: Building) {
+  // The tower and its neighbors face the same way. قمر has the half next to the tower.
+  const wall = alexaStreet(building);
+  const { slab } = tools(front, wall);
+  const half = wall.length / 2;
+  const start = wall.dir[0] > 0 ? 0 : half;
+  const each = half / CLOTHS.length;
+  CLOTHS.forEach((color, i) => slab(start + (i + 0.5) * each, 1.22, 0.28, [each - 0.06, 2.4 - (i % 2) * 0.12, 0.5], color));
+  slab(start + half / 2, 2.62, 0.5, [half, 0.06, 1.3], 0x8fa3b4, 0.16);
+  for (let k = 0; k < Math.floor(half / 0.4); k++) slab(start + (k + 0.5) * 0.4, 2.66, 0.5, [0.08, 0.06, 1.3], 0x748a9d, 0.16);
 }
 
 const isAlexa = (id: string) => (ALEXA as readonly string[]).includes(id);
