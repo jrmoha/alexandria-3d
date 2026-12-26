@@ -157,7 +157,7 @@ The camera spots are approximate, because the photo positions come from phones.
 
 | Place | Photos | What the app shows |
 |---|---|---|
-| St. Mark's Cathedral | [front](https://commons.wikimedia.org/wiki/File:AlexMarkCathedralFront.jpg) (2010, CC BY-SA 3.0), [at night](https://commons.wikimedia.org/wiki/File:Cathedral_of_St._Mark,_Alexandria_at_night.jpg) (2022, CC BY 4.0) | The round vault, porch, clock, crosses and two towers |
+| St. Mark's Cathedral | [front](https://commons.wikimedia.org/wiki/File:AlexMarkCathedralFront.jpg) (2010, CC BY-SA 3.0), [at night](https://commons.wikimedia.org/wiki/File:Cathedral_of_St._Mark,_Alexandria_at_night.jpg) (2022, CC BY 4.0) | The round vault, carved arch, porch, clock, crosses, two towers and the walls beside the steps. The night photo was taken 13 m from the entrance wall, so that side is known. The far end is still a guess |
 | Eliyahu Hanavi synagogue | [01](https://commons.wikimedia.org/wiki/File:Eliyahu_Hanavi_Synagogue_(Alexandria)_01.jpg) (2024, CC BY 4.0), [front](https://commons.wikimedia.org/wiki/File:Eliyahu_Hanavi_Synagogue_Alexandria.jpg) (2012, CC BY-SA 4.0) | The high middle part with the big window, porch and steps. The inscription is left blank |
 | As-Sahaba mosque | [entrance](https://commons.wikimedia.org/wiki/File:As-Sahaba_Mosque_in_Ibn_Zanky_Street_in_Alexandria.jpg) (2024) | A prayer room on the ground floor: a dark door and a green sign |
 | Al-Rahman mosque | [entrance](https://commons.wikimedia.org/wiki/Category:Al-Rahman_Mosque_in_Zuqaq_Shkur_in_Alexandria) (2024) | The same, with stone and brick around the door |

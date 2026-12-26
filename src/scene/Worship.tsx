@@ -54,7 +54,7 @@ const boardPosts = (x: number, z: number) => SIDES.map((s) => block(x + s * 1.6,
 type Model = { solid: BufferGeometry; glow: BufferGeometry };
 
 function cathedral(depth: number, height: number): Model {
-  const [WALL, RIM, PALE] = ['#dfc592', '#b9975f', '#e8d5a8'];
+  const [WALL, RIM, PALE] = ['#e3cda0', '#c3a877', '#ecdcb6'];
   const floor = 1.1;
   const spring = 6.6;
   const half = 8.7;
@@ -88,9 +88,38 @@ function cathedral(depth: number, height: number): Model {
       ...cross(x, 23, z, 1.5),
     ];
   });
+  /** Carved stone along the rim: flowers between small knobs. */
+  const [across, up] = [half - 0.37, height - spring - 0.32];
+  const around = 74;
+  const carved: [number, number, number][] = [
+    ...SIDES.flatMap((s) => Array.from({ length: 17 }, (_, i): [number, number, number] => [s * across, floor + 0.25 + i * 0.32, 0])),
+    ...Array.from({ length: around + 1 }, (_, i): [number, number, number] => {
+      const t = (i * Math.PI) / around;
+      return [Math.cos(t) * across, spring + Math.sin(t) * up, t];
+    }),
+  ];
+  const carving = carved.flatMap(([x, y, t], i) => {
+    const out = [Math.cos(t), Math.sin(t)] as const;
+    return [
+      painted(new CylinderGeometry(0.11, 0.15, 0.07, 6).rotateX(Math.PI / 2).rotateZ(t).translate(x, y, 0.33), i % 2 ? '#d8c193' : '#cbb283'),
+      ...SIDES.map((s) => painted(new BoxGeometry(0.13, 0.13, 0.05).rotateZ(t + Math.PI / 4).translate(x + out[0] * s * 0.34, y + out[1] * s * 0.34, 0.31), '#d2ba8c')),
+    ];
+  });
+  /** Stone walls beside the steps, with a row of openings between two posts. */
+  const parapets = SIDES.flatMap((s) => {
+    const x = s * 10.2;
+    return [
+      block(x, 0.5, 0, 0.75, 0, 3, WALL), block(x, 0.62, 1.55, 1.75, 0, 3, PALE),
+      ...[0.35, 2.7].flatMap((z) => [block(x, 0.8, 0, 1.95, z - 0.35, z + 0.35, WALL), block(x, 0.95, 1.95, 2.1, z - 0.42, z + 0.42, PALE)]),
+      ...[0.95, 1.3, 1.65, 2, 2.3].map((z) => block(x, 0.34, 0.75, 1.55, z - 0.07, z + 0.07, PALE)),
+    ];
+  });
   const solid = mergeGeometries([
     deep(front, -3.2, 0, WALL),
-    deep(arch(half - 0.15, 0, spring, height - 0.15), -depth, -3.2, WALL),
+    deep(arch(half - 0.15, 0, spring, height - 0.15), -5.2, -3.2, WALL),
+    // Behind the front, the vault steps outward twice.
+    deep(arch(half + 0.35, 0, spring, height + 0.05), -7.4, -5.2, WALL), deep(arch(half + 0.8, 0, spring, height + 0.2), -depth, -7.4, WALL),
+    ...carving, ...parapets,
     deep(rim(half + 0.2, floor, spring, height + 0.25, 1.15), 0, 0.3, RIM),
     ...SIDES.flatMap((s) => [
       block(s * (half + 1.9), 4.1, 0, 7.2, -depth, -9, WALL), block(s * (half + 1.9), 4.4, 7.2, 7.5, -depth, -8.9, PALE),
@@ -122,7 +151,7 @@ function cathedral(depth: number, height: number): Model {
     painted(new BoxGeometry(0.07, 0.38, 0.02).translate(0, 0.17, 0).rotateZ(2.1).translate(0, 12.6, 0.2), '#26221c'),
     block(0, 1.3, height, height + 0.5, -0.9, 0.2, PALE), ...cross(0, height + 0.45, -0.3, 3.6),
     ...towers,
-    ...boardPosts(11.4, 3.4),
+    ...boardPosts(11.4, 3.7),
   ]);
   const glow = mergeGeometries([
     ...[[0, 0.75, 8, 11.6], [-4.6, 0.55, 8.2, 9.9], [4.6, 0.55, 8.2, 9.9]].map(([x = 0, wide = 0, low = 0, high = 0]) => flat(arch(wide, low, high - 0.1, high + wide * 0.6), 0.03, '#3a3024', x)),

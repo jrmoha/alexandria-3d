@@ -16,12 +16,13 @@ type Place = {
   board: Pt;
 };
 /**
- * The entrance sides are an estimate: in both faiths the far end of the hall faces east,
- * and the photos show open ground in front of the entrance, so it is the western wall.
+ * The cathedral's entrance side is known: the night photo of it was taken 13 m from this wall.
+ * The synagogue's is an estimate: the far end of the hall faces east, and the photos show
+ * open ground in front of the entrance, so it is the western wall.
  */
 const PLACES: ReadonlyMap<string, Place> = new Map([
   [SYNAGOGUE, { front: [57.2, 134.5], steps: { half: 6.2, out: 4.8 }, board: [9.5, 4] }],
-  [CATHEDRAL, { front: [-44.3, 228.8], steps: { half: 9.3, out: 2.7 }, board: [11.4, 3.4] }],
+  [CATHEDRAL, { front: [-44.3, 228.8], steps: { half: 10.8, out: 3.1 }, board: [11.4, 3.7] }],
 ]);
 export const hasOwnShape = (id: string) => PLACES.has(id);
 
