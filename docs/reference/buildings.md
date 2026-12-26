@@ -253,6 +253,10 @@ All models are in `src/scene/East.tsx`. Photos of 2022 are CC BY 4.0.
 
 **Column on ميدان الخرطوم** (`node/9349213310`): [column](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_column.jpg), [statue](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_column_-_statues_of_Sekhmet_01.jpg): a granite column, with a dark seated Sekhmet on two sides of its base
 
+**Towers on ميدان الخرطوم** (`way/1181773835`, `way/1117741990`): [both, behind the column](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_residential_towers.jpg), CC BY 4.0, 2022: a tan one with stone balconies and some arched floors, and a white one with long solid balconies. Bank Audi's sign tells them apart. Heights are from counting floors, about 12 and 11; the satellite said 36 and 32 m. The white one's angled balconies are drawn straight
+
+**The crossing of شارع صفيه زغلول and شارع الشهيد صلاح مصطفى** (`gen/way/42316059/22/l/6`, `gen/way/42316059/23/r/8`): [both corners](https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_02.jpg), CC BY 4.0, 2024: فيروز's round corner with an iron balcony, and the low etisalat corner. The outlines are generated. The real etisalat corner is cut off straight, not round
+
 **The gate of كنيسة الدبانة** has a [photo](https://commons.wikimedia.org/wiki/File:Kanīsat_ad_Dabbānah_01.jpg), but its position is not exact enough to place it, so it is not drawn.
 
 **No good photo of the front was found** for the Cavafy Museum, so it has a typical one.
