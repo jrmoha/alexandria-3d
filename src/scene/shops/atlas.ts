@@ -7,7 +7,7 @@ import { FLAT, type Flat, type Room, ROOMS } from './kinds.ts';
  */
 export const COLUMNS = 4;
 /** Rows of back walls, which is also the number of rows of goods. */
-export const ROOM_ROWS = ROOMS.length / COLUMNS;
+export const ROOM_ROWS = Math.ceil(ROOMS.length / COLUMNS);
 export const ROWS = ROOM_ROWS * 2 + 1;
 const CELL = 512;
 type Pen = CanvasRenderingContext2D;
@@ -75,6 +75,44 @@ function mannequin(c: Pen, x: number, top: string, bottom: string, dress: boolea
   rect(c, skin, x - 26, 478, 18, 12);
   rect(c, skin, x + 8, 478, 18, 12);
   round(c, '#6e6a63', x, 494, 48, 8);
+}
+function wheel(c: Pen, x: number, y: number, r: number) {
+  c.strokeStyle = 'rgba(200,205,208,0.75)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  for (let k = 0; k < 9; k++) {
+    const [dx, dy] = [Math.cos((k * Math.PI) / 9) * r, Math.sin((k * Math.PI) / 9) * r];
+    c.moveTo(x - dx, y - dy);
+    c.lineTo(x + dx, y + dy);
+  }
+  c.stroke();
+  c.strokeStyle = '#1b1c1e';
+  c.lineWidth = r * 0.13;
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.stroke();
+  round(c, '#9aa0a4', x, y, r * 0.1);
+}
+/** A bicycle seen from the side, standing on `y`, with wheels of radius `r`. */
+function bicycle(c: Pen, color: string, x: number, y: number, r: number) {
+  const at = (u: number, v: number): [number, number] => [x + u * r, y - v * r];
+  const line = (stroke: string, width: number, ...points: [number, number][]) => {
+    c.strokeStyle = stroke;
+    c.lineWidth = width * r;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    points.forEach(([u, v], i) => (i ? c.lineTo(...at(u, v)) : c.moveTo(...at(u, v))));
+    c.stroke();
+  };
+  wheel(c, ...at(0, 1), r * 0.93);
+  wheel(c, ...at(2.9, 1), r * 0.93);
+  line(color, 0.1, [0, 1], [0.95, 2.25], [2.45, 2.35], [1.3, 0.95], [0, 1]);
+  line(color, 0.1, [0.85, 2.55], [1.3, 0.95]);
+  line(color, 0.1, [2.35, 2.7], [2.9, 1]);
+  line('#26282b', 0.1, [2.2, 2.95], [2.35, 2.7], [2.75, 2.85]);
+  line('#26282b', 0.2, [0.6, 2.62], [1.1, 2.62]);
+  round(c, '#3a3d40', ...at(1.3, 0.95), r * 0.22);
 }
 
 const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
@@ -280,6 +318,21 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
       return 30;
     });
   },
+  bicycles(c, roll) {
+    rect(c, '#d9d6cd', 0, 0, 512, 512);
+    rect(c, '#a81f28', 0, 0, 512, 30);
+    for (const x of [62, 160, 258, 356, 452]) {
+      wheel(c, x, 92, 42);
+      rect(c, '#6d7174', x - 2, 34, 4, 18);
+    }
+    shelves(c, [214, 282, 350], '#8f959a', (x, y) => {
+      const [w, h] = [roll(20, 44), roll(18, 42)];
+      rect(c, one(PACKS, roll), x, y - h, w, h);
+      rect(c, 'rgba(255,255,255,0.6)', x + 4, y - h * 0.65, w - 8, h * 0.25);
+      return w + roll(3, 12);
+    });
+    rect(c, '#b9b4a8', 0, 440, 512, 72);
+  },
   office(c, roll) {
     rect(c, '#cfd0c8', 0, 0, 512, 512);
     for (const [i, x] of [30, 190, 350].entries()) {
@@ -447,6 +500,10 @@ const FRONT: Record<Room, (c: Pen, roll: Dice) => void> = {
     }
     rect(c, '#a99a80', 20, 497, 472, 10);
   },
+  bicycles(c) {
+    bicycle(c, '#2f6fa8', 66, 498, 52);
+    bicycle(c, '#c2262f', 292, 502, 56);
+  },
   office(c, roll) {
     for (const x of [70, 440]) {
       shape(c, '#a5583a', [[x - 26, 440], [x + 26, 440], [x + 19, 498], [x - 19, 498]]);
@@ -517,8 +574,12 @@ export function shopAtlas(): CanvasTexture | null {
   if (!canvas || !pen) return null;
   canvas.width = COLUMNS * CELL;
   canvas.height = ROWS * CELL;
-  const sheets = [...ROOMS.map((k) => BACK[k]), ...ROOMS.map((k) => FRONT[k]), ...FLAT.map((k) => DOORS[k])];
-  sheets.forEach((draw, i) => {
+  const sheets = [
+    ...ROOMS.map((k, i) => ({ draw: BACK[k], i })),
+    ...ROOMS.map((k, i) => ({ draw: FRONT[k], i: i + ROOM_ROWS * COLUMNS })),
+    ...FLAT.map((k, i) => ({ draw: DOORS[k], i: i + ROOM_ROWS * 2 * COLUMNS })),
+  ];
+  sheets.forEach(({ draw, i }) => {
     pen.save();
     pen.translate((i % COLUMNS) * CELL, Math.floor(i / COLUMNS) * CELL);
     pen.beginPath();

@@ -4,6 +4,7 @@ import { REAL_SHOPS } from './real.ts';
 export const ROOMS = [
   'cafe', 'clothes', 'shoes', 'pharmacy', 'grocery', 'bakery', 'cases', 'office',
   'hotel', 'bank', 'books', 'cinema', 'gowns', 'food', 'bags', 'homeware',
+  'bicycles',
 ] as const;
 /** Doors and windows drawn flat, with the wall around them left open. */
 export const FLAT = ['mosque', 'garage', 'barred'] as const;
@@ -24,7 +25,8 @@ const FITS: Partial<Record<ShopKind, string[]>> = {
   bakery: ['bakery', 'pastry'],
   cases: ['mobile_phone', 'mobile_phone_accessories', 'watches', 'optician', 'electronics'],
   books: ['books', 'stationery'],
-  homeware: ['houseware', 'variety_store', 'furniture', 'bicycle'],
+  homeware: ['houseware', 'variety_store', 'furniture'],
+  bicycles: ['bicycle'],
   hotel: ['hotel'],
   bank: ['bank', 'atm'],
   cinema: ['cinema'],
