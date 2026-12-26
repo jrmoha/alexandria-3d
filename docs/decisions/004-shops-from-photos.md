@@ -22,7 +22,7 @@ Date: 2026-12-26. Approved by Mostafa.
 | العمدة | [El Saidy](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg) | Good: on the other side of El Saidy. What it sells is unknown |
 | كشرى الهرم (koshary and liver) | [Safeya Zaghloul Street 02](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_02.jpg) | Fair: only from the photo's own location. The real one is two floors high and stands alone |
 
-**Eight more, the same day:**
+**Eleven more, the same day:**
 
 | Shop | Photo | How sure is the spot |
 |---|---|---|
@@ -30,6 +30,8 @@ Date: 2026-12-26. Approved by Mostafa.
 | IBI (language school), Nasco Travel, Rocca Travel | [06](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_06.jpg) | Good order, on the likely building |
 | هنكوك (Hankook tires), K Travel two floors above | [14](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_14.jpg) | Good: the corner building beside Old street. K Travel is only lettering, in `src/scene/landmarks.ts` |
 | محمد أحمد (fava beans) | [open, 2021](https://commons.wikimedia.org/wiki/File:Fast_food_restaurant_at_Ramleh_Station,_Alexandria.jpg), [closed, 2024](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_closed_fastfood_restaurant_Foul_Mohamed_Ahmed.jpg) | Good: under the station's roof. Closed in 2024, so its metal door is down |
+| قهوة حميدو (café), a second أثار للسياحة | [15](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_15.jpg), [16](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_16.jpg), [17](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_17.jpg) | Good: between ابو ناصر and عزة, which OSM has |
+| ديفيليه Défilé (clothes) | [23](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_23.jpg) | Fair: only from the camera's place and direction |
 
 فيروز and etisalat are in [photo 02](https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_02.jpg), which looks north-east from the edge of the map, so they stand outside it.
 

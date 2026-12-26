@@ -2,6 +2,7 @@ import { type Facade, shade, toNumber } from '../shared/facades.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Box } from './details.ts';
+import { FEITER, feiterBlocks, feiterSigns } from './feiterPlace.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import type { Front, Part } from './kit/front.ts';
 import { bayCount } from './kit/layout.ts';
@@ -14,6 +15,8 @@ const CECIL = 'way/110658142';
 const TOWER = 'way/1284300574';
 /** The Triomphe Hotel is on the fifth floor here. */
 const TRIOMPHE = 'way/1050646530';
+/** The dark brown arcaded building across the side street from the hotel. It fills two generated plots. */
+const EAVES: ReadonlySet<string> = new Set(['gen/way/687668605/9/r/0', 'gen/way/97409612/1/r/6']);
 const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
@@ -46,6 +49,11 @@ export function stepped(dressed: Dressed): Dressed[] {
       { facade, building: { ...building, outer: [left, ...outer.slice(1, -1), right] } },
     ];
   }
+  const feiter = building.id === FEITER ? feiterBlocks(building) : null;
+  if (feiter) {
+    const low: Facade = { ...facade, floors: 1, wall: '#ddd4c2', trim: '#e4dccb', balcony: { rail: 'iron', where: 'none', from: 1 }, roof: 'plain', heads: ['none'] };
+    return [{ facade: low, building: feiter.low }, { facade, building: feiter.tall }];
+  }
   if (building.id !== TOWER || building.outer.length !== 4) return [dressed];
   const [a, b, c, d] = building.outer as [Pt, Pt, Pt, Pt];
   const [bc, ad] = [between(b, c, 0.45), between(a, d, 0.45)];
@@ -62,7 +70,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (ROWS.has(building.id) && building.height === ROWS.get(building.id)!.high) tiled(front, tramSide(building));
   if (building.id === STALLS) stalls(front, building);
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
-  if (building.id === TRIOMPHE) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
+  if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -210,6 +218,7 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
     at: [wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out] as Label['at'],
   });
   return buildings.flatMap((building): Label[] => {
+    if (building.id === FEITER) return feiterSigns([building]);
     if (building.id === K_TRAVEL) {
       // On the balconies two floors above هنكوك.
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
@@ -217,10 +226,10 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
       return [{ ...sign(wall, along, (building.height / 5) * 2 + 0.6, 1), id: 'sign/k-travel', name: 'K Travel', size: 0.6, maxWidth: 6 }];
     }
     if (building.id === TRIOMPHE) {
-      // The address is on the tram street, to the south.
+      // On the top floor, over the tram street to the south.
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] > best.normal[1] ? w : best));
       const bays = bayCount(wall.length, bay);
-      return [{ ...sign(wall, ((Math.floor(bays / 2) + 0.5) * wall.length) / bays, 3.48), id: 'sign/triomphe', name: 'Triomphe Hotel', size: 0.42, maxWidth: 3 }];
+      return [{ ...sign(wall, ((Math.floor(bays / 2) + 0.5) * wall.length) / bays, (building.height * 5.9) / 6, 0.3), id: 'sign/triomphe', name: 'Triomphe Hotel', size: 0.6, maxWidth: 5 }];
     }
     if (building.id === CECIL) {
       const wall = squareSide(building.outer);

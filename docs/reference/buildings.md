@@ -139,7 +139,9 @@ Venetian front: pale stone, round and pointed arches, stone balconies, crests on
 
 ## Mohammed Feiter Building (`way/1316730736`)
 
-Orange brick with cream stone, round-topped windows, scrolls on the roof edge.
+Brown brick with sand-colored stone. On the right is a wing with two round towers, crowns on the roof and a carved flower. On the left is a low white shop row with a wavy top and a lotus. Drawn in `src/scene/Feiter.tsx`. How the front divides and the sizes are estimates from the photos.
+
+- [Mohammed Feiter Building 01](https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_01.jpg) to 06, Marsupium, CC BY 4.0, 2024
 
 - [Mohamed Feiter Villa](https://commons.wikimedia.org/wiki/File:Mohamed_Feiter_Villa.jpg), Ma7ged, CC0, 2023
 
@@ -166,14 +168,17 @@ Added in X2 and X3. The photos are by Marsupium, 2024, CC BY 4.0, except the hot
 
 | Building | What the photos show | Match |
 |---|---|---|
-| Triomphe Hotel's building (`way/1050646530`) | Dark brown, arches on the ground, first and top floors, a dark roof that reaches far out | Sure: OSM has the hotel here on level 5, as فندق النصر with "Triomphe Hotel" as its English name. The [balcony photo](https://commons.wikimedia.org/wiki/File:Triomphe_Hotel_09_-_view_from_balcony.jpg) was taken here. Six floors, because of the level |
+| Triomphe Hotel's building (`way/1050646530`) | Cream, green shutters, green iron balconies, and the hotel's white signs on the top floor | Sure: [26 El Gorfa El Togaria Street](https://commons.wikimedia.org/wiki/File:26_El_Gorfa_El_Togaria_Street.jpg) (2022) shows its signs and Libyan Airlines. OSM has the hotel here on level 5, as فندق النصر |
+| Across the side street from the hotel (`gen/way/687668605/9/r/0`, `gen/way/97409612/1/r/6`) | Dark brown, arches on the ground, first and top floors, a dark roof that reaches far out | Sure of the corner: [Streets of Alexandria 02](https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_02.jpg), Slyronit, CC BY-SA 4.0, 2026. It fills two generated plots |
+| Abo Nasser and Azza (`way/1050646539`) | Pale, worn, round-topped openings on the upper floors | Sure: both shop signs in [photo 05](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_15.jpg) |
+| Défilé's corner (`gen/way/687668605/12/r/8`) | Grey-beige, round corner | Likely: where the camera stood and the way it looked |
 | Old street (`way/1050646536`) | Cream, green shutters, small iron balconies, a strip of tiles | Sure: the restaurant's sign |
 | Corner across شارع يحيي ابراهيم محمد (`way/1050646538`) | Worn yellow, round-topped windows, iron balconies | Sure: beside Old street in [photo 12](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_12.jpg) |
 | The one after it (`way/1050646537`) | Plainer, stone balconies | Likely: next in the row |
-| Rounded corner across شارع محمد طلعت نعمان (`gen/way/687668605/9/r/0`) | Pale, green shutters, a small dome (left out) | Sure: the street sign in [photo 10](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg) |
+| Rounded corner after it (`gen/way/687668605/11/r/10`) | Pale, green shutters, a small dome (left out) | Likely: the next corner in [photo 10](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg) |
 | Rivoli (`gen/way/509879164/1/r/0`) and Anatomic (`gen/way/509879164/3/r/4`) | Brown with brown shutters, and sand-colored with curved solid balconies | Sure: both signs in [photo 1](https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_01.jpg) |
 
-No photo shows the hotel's sign, so its place on the wall and its colors are a guess. Shops that only the photos show are in [decision 004](../decisions/004-shops-from-photos.md). Left out: the closed West & Middle Delta Bus office, and a suit shop whose name is hard to read. Nice Tours is in OSM (`node/12293777106`), but about 100 m from where the photo shows it and with only an English name, which the data script skips.
+Shops that only the photos show are in [decision 004](../decisions/004-shops-from-photos.md). Left out: the closed West & Middle Delta Bus office, and a suit shop whose name is hard to read. Nice Tours is in OSM (`node/12293777106`), but about 100 m from where the photo shows it and with only an English name, which the data script skips.
 
 Outlines that start with `gen/` are generated, so only the look of those fronts is real.
 

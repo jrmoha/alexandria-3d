@@ -97,8 +97,20 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'sign/k-travel': { bays: 2, board: '#4a4c4d', text: '#f6f5f0' },
   // محمد أحمد: gold letters on grey stone, under the station's roof.
   'photo/foul-ahmed': { bays: 1, board: '#5a5452', text: '#e6b84a' },
-  // The Triomphe Hotel: its English name in OSM. No photo shows the real sign, so this one is plain.
-  'sign/triomphe': { bays: 1, board: '#2b211a', text: '#e0c27a' },
+  // The Triomphe Hotel: a white board with blue letters on the top floor.
+  'sign/triomphe': { bays: 1, board: '#f0eee8', text: '#1d3f78' },
+  // Libyan Airlines: dark letters on a cream board, under the hotel.
+  'node/6641324287': { bays: 3, board: '#eadfc8', text: '#3b2a22', faces: [0.35, 1] },
+  // West end of the same street. ابو ناصر: yellow on black. عزة: white on blue, with red. حميدو: green on cream.
+  'node/6591221587': { bays: 1, board: '#1c1a16', text: '#f0c82e', faces: [-0.1, -1], tiles: true },
+  'photo/athar-2': { bays: 1, board: '#8c9094', text: '#d8401c', clad: '#f0702a', faces: [-0.1, -1] },
+  'photo/hamido': { bays: 2, board: '#e3d3b0', text: '#2a6a44', clad: '#d6c4a0', faces: [-0.1, -1] },
+  'node/9345182250': { bays: 2, board: '#22285e', text: '#f4f2ee', clad: '#c02a30', faces: [-0.1, -1] },
+  // Défilé: pale gold letters on blue, on a white corner.
+  'photo/defile': { bays: 2, board: '#1f3350', text: '#e3d3a4', clad: '#dedbd2', faces: [-1, 0] },
+  // Mohamed Feiter: old rose letters on white stone.
+  'sign/feiter-row': { bays: 4, board: '#e4dccb', text: '#8c4a48', clad: '#ddd4c2' },
+  'sign/feiter': { bays: 3, board: '#e4dccb', text: '#8c4a48', clad: '#ddd4c2' },
   // Omar Effendi: big blue letters on a pale wall, on the tram side and on the other side.
   'sign/omar-effendi': { bays: 4, board: '#cdc3b4', text: '#0b5a94', clad: '#cdc3b4' },
   'node/9699107062': { bays: 2, board: '#cdc3b4', text: '#0b5a94' },

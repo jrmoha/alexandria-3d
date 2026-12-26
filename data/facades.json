@@ -369,10 +369,16 @@
     },
     "way/1316730736": {
       "photos": [
-        "https://commons.wikimedia.org/wiki/File:Mohamed_Feiter_Villa.jpg"
+        "https://commons.wikimedia.org/wiki/File:Mohamed_Feiter_Villa.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_03.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_04.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_05.jpg",
+        "https://commons.wikimedia.org/wiki/File:Mohammed_Feiter_Building_06.jpg"
       ],
       "windows": "tall",
-      "shutters": "mixed",
+      "shutters": "closed",
       "heads": [
         "arch"
       ],
@@ -382,15 +388,16 @@
       ],
       "balcony": {
         "rail": "stone",
-        "where": "some",
+        "where": "every",
         "from": 1
       },
-      "roof": "scrolls",
+      "roof": "plain",
       "ground": "shops",
       "wear": 0.3,
-      "wall": "#bd8147",
-      "trim": "#dfc48f",
-      "shutter": "#5a4632"
+      "wall": "#a9744c",
+      "trim": "#cfa873",
+      "shutter": "#35332e",
+      "floors": 3
     },
     "way/29975351": {
       "photos": [
@@ -1153,30 +1160,29 @@
     },
     "way/1050646530": {
       "photos": [
-        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg",
+        "https://commons.wikimedia.org/wiki/File:26_El_Gorfa_El_Togaria_Street.jpg",
         "https://commons.wikimedia.org/wiki/File:Triomphe_Hotel_09_-_view_from_balcony.jpg"
       ],
       "floors": 6,
-      "wall": "#75654f",
-      "trim": "#8a7861",
-      "shutter": "#5b4a3a",
-      "wear": 0.5,
+      "wall": "#d3bd8c",
+      "trim": "#d9c9a0",
+      "shutter": "#2f8560",
+      "wear": 0.45,
       "windows": "tall",
       "shutters": "mixed",
       "heads": [
+        "flat",
         "none"
       ],
-      "round": [
-        1,
-        5
-      ],
+      "round": [],
       "balcony": {
-        "rail": "stone",
-        "where": "some",
+        "rail": "iron",
+        "where": "every",
         "from": 2
       },
-      "roof": "plain",
-      "ground": "shops"
+      "roof": "balusters",
+      "ground": "shops",
+      "corner": 3
     },
     "way/1050646536": {
       "photos": [
@@ -1259,28 +1265,32 @@
     },
     "gen/way/687668605/9/r/0": {
       "photos": [
-        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg"
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_03.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_04.jpg"
       ],
-      "floors": 5,
-      "wall": "#bdb196",
-      "trim": "#cbbfa4",
-      "shutter": "#2a7a62",
-      "wear": 0.45,
+      "floors": 6,
+      "wall": "#75654f",
+      "trim": "#8a7861",
+      "shutter": "#5b4a3a",
+      "wear": 0.5,
       "windows": "tall",
       "shutters": "mixed",
       "heads": [
-        "flat",
         "none"
       ],
-      "round": [],
+      "round": [
+        1,
+        5
+      ],
       "balcony": {
         "rail": "stone",
-        "where": "every",
-        "from": 1
+        "where": "some",
+        "from": 2
       },
-      "roof": "cornice",
-      "ground": "shops",
-      "corner": 3
+      "roof": "plain",
+      "ground": "shops"
     },
     "gen/way/509879164/1/r/0": {
       "photos": [
@@ -1327,6 +1337,113 @@
       },
       "roof": "plain",
       "ground": "shops"
+    },
+    "gen/way/97409612/1/r/6": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_03.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_04.jpg"
+      ],
+      "floors": 6,
+      "wall": "#75654f",
+      "trim": "#8a7861",
+      "shutter": "#5b4a3a",
+      "wear": 0.5,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        1,
+        5
+      ],
+      "balcony": {
+        "rail": "stone",
+        "where": "some",
+        "from": 2
+      },
+      "roof": "plain",
+      "ground": "shops"
+    },
+    "gen/way/687668605/11/r/10": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg",
+        "https://commons.wikimedia.org/wiki/File:Streets_of_Alexandria_03.jpg"
+      ],
+      "floors": 5,
+      "wall": "#bdb196",
+      "trim": "#cbbfa4",
+      "shutter": "#2a7a62",
+      "wear": 0.45,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat",
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "stone",
+        "where": "every",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "corner": 3
+    },
+    "way/1050646539": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_15.jpg",
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_16.jpg",
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_17.jpg"
+      ],
+      "floors": 4,
+      "wall": "#c9c2ac",
+      "trim": "#dcd6c4",
+      "shutter": "#2b5a48",
+      "wear": 0.6,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        2,
+        3
+      ],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops"
+    },
+    "gen/way/687668605/12/r/8": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_23.jpg"
+      ],
+      "floors": 5,
+      "wall": "#b7b09c",
+      "trim": "#c8c2b0",
+      "shutter": "#3f6a58",
+      "wear": 0.65,
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "corner": 3
     }
   }
 }

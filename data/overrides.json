@@ -41,6 +41,12 @@
     },
     "gen/way/509879164/3/r/4": {
       "height": 20
+    },
+    "gen/way/687668605/9/r/0": {
+      "height": 24
+    },
+    "gen/way/97409612/1/r/6": {
+      "height": 24
     }
   },
   "places": {
@@ -187,6 +193,33 @@
       "name": "محمد أحمد",
       "kind": "fast_food",
       "photo": "https://commons.wikimedia.org/wiki/File:Fast_food_restaurant_at_Ramleh_Station,_Alexandria.jpg"
+    },
+    "photo/hamido": {
+      "at": [
+        -255.3,
+        65.8
+      ],
+      "name": "قهوة حميدو",
+      "kind": "cafe",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_17.jpg"
+    },
+    "photo/athar-2": {
+      "at": [
+        -246.4,
+        64.8
+      ],
+      "name": "أثار للسياحة",
+      "kind": "travel_agency",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_16.jpg"
+    },
+    "photo/defile": {
+      "at": [
+        -265.4,
+        39
+      ],
+      "name": "ديفيليه Défilé",
+      "kind": "clothes",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_23.jpg"
     }
   }
 }
