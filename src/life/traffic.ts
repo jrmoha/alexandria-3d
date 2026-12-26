@@ -31,14 +31,23 @@ export function roadGraph(area: Area): Node[] {
     ids.set(key, nodes.length);
     return nodes.push({ at, next: [], edge }) - 1;
   };
+  const walls = area.buildings.map(({ outer }) => {
+    const [xs, zs] = [outer.map((p) => p[0]), outer.map((p) => p[1])];
+    return { outer, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  });
   /** Some buildings stand closer than the road is wide. There, cars keep nearer to the middle. */
   const laneFor = (a: Pt, b: Pt, wanted: number): number => {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dir: Pt = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    // Only buildings beside this piece of road can be in the way.
+    const reach = wanted + 1.2;
+    const near = walls.filter((w) =>
+      w.x1 > Math.min(a[0], b[0]) - reach && w.x0 < Math.max(a[0], b[0]) + reach &&
+      w.z1 > Math.min(a[1], b[1]) - reach && w.z0 < Math.max(a[1], b[1]) + reach);
     const blocked = (out: number) => {
       for (let d = 0; d <= length; d += Math.min(1, length / 2)) {
         const p: Pt = [a[0] + dir[0] * d - dir[1] * out, a[1] + dir[1] * d + dir[0] * out];
-        if (area.buildings.some((w) => inRing(p, w.outer))) return true;
+        if (near.some((w) => inRing(p, w.outer))) return true;
       }
       return false;
     };

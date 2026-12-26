@@ -103,7 +103,11 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
   };
   const walls = area.buildings.map((b) => boxed(b.outer));
   const open = [...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea].map(boxed);
-  const paths = area.streets.filter((s) => s.kind === 'foot');
+  const paths = area.streets.filter((s) => s.kind === 'foot').map(({ line, width }) => {
+    const [xs, zs, half] = [line.map((p) => p[0]), line.map((p) => p[1]), width / 2];
+    const [x0, x1, z0, z1] = [Math.min(...xs) - half, Math.max(...xs) + half, Math.min(...zs) - half, Math.max(...zs) + half];
+    return (p: Pt) => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1 && distToLine(p, line) < half;
+  });
   // The Corniche has its own paving.
   const walk = promenade(area);
   open.push(...Array.from({ length: walk.length / 3 }, (_, i) => boxed(walk.slice(i * 3, i * 3 + 3))));
@@ -112,7 +116,7 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
       const p: Pt = [from[0] + dir[0] * d, from[1] + dir[1] * d];
       if (walls.some((inside) => inside(p))) return d + 0.2;
       if (open.some((inside) => inside(p)) || onRoad(p, null, 0.3) || distToTram(p, area) < 1.9 ||
-        paths.some((s) => distToLine(p, s.line) < s.width / 2)) return d - FILL_STEP / 2;
+        paths.some((onPath) => onPath(p))) return d - FILL_STEP / 2;
     }
     return FILL;
   };

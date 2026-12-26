@@ -9,11 +9,18 @@ export type Walker = { a: Pt; b: Pt; length: number; speed: number; start: numbe
 
 /** People who stroll back and forth on straight, clear stretches of sidewalk and along the Corniche. */
 export function walkers(area: Area, count: number, parked: readonly Pt[][] = []): Walker[] {
+  // Shapes farther away than this from a point can't be in its way.
+  const boxed = (ring: Pt[], margin: number) => {
+    const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])];
+    const [x0, x1, z0, z1] = [Math.min(...xs) - margin, Math.max(...xs) + margin, Math.min(...zs) - margin, Math.max(...zs) + margin];
+    const closed = [...ring, ring[0]!];
+    return (p: Pt) => p[0] >= x0 && p[0] <= x1 && p[1] >= z0 && p[1] <= z1 && (inRing(p, ring) || distToLine(p, closed) <= margin);
+  };
+  const solid = [...area.buildings.map((b) => boxed(b.outer, 0.35)), ...parked.map((o) => boxed([...o], 0.25))];
   const clear = (p: Pt) =>
     !area.sea.some((s) => inRing(p, s)) &&
-    area.buildings.every((b) => !inRing(p, b.outer) && distToLine(p, [...b.outer, b.outer[0]!]) > 0.35) &&
-    area.trees.every((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) > 0.8) &&
-    parked.every((o) => !inRing(p, o) && distToLine(p, [...o, o[0]!]) > 0.25);
+    !solid.some((touches) => touches(p)) &&
+    area.trees.every((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) > 0.8);
   const paths: { a: Pt; b: Pt; length: number; ground: number }[] = [];
   const add = (a: Pt, b: Pt, ground: number) => {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
