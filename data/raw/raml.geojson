@@ -2,7 +2,7 @@
  "type": "FeatureCollection",
  "generator": "overpass-api.de, scripts/osm.ts",
  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
- "timestamp": "2026-12-26T20:44:51Z",
+ "timestamp": "2026-12-26T22:33:34Z",
  "features": [
   {
    "type": "Feature",
@@ -392,6 +392,24 @@
     "coordinates": [
      29.9007205,
      31.2005556
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/4632094889",
+   "properties": {
+    "@id": "node/4632094889",
+    "amenity": "college",
+    "name": "كلية الصيدلة",
+    "name:ar": "كلية الصيدلة",
+    "name:en": "Faculty of Pharmacy"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9068506,
+     31.2013572
     ]
    }
   },
@@ -1286,6 +1304,55 @@
   },
   {
    "type": "Feature",
+   "id": "node/6947902388",
+   "properties": {
+    "@id": "node/6947902388",
+    "name": "هريسة فولكس ستوب",
+    "name:ar": "هريسة فولكس ستوب",
+    "shop": "car_repair"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9051809,
+     31.1966792
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/6947995586",
+   "properties": {
+    "@id": "node/6947995586",
+    "name": "هريسة فولكس ستوب",
+    "name:ar": "هريسة فولكس ستوب",
+    "shop": "car_repair"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9051836,
+     31.1967009
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/6947995785",
+   "properties": {
+    "@id": "node/6947995785",
+    "amenity": "fuel"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9050327,
+     31.1964288
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/6966018404",
    "properties": {
     "@id": "node/6966018404",
@@ -1350,6 +1417,23 @@
   },
   {
    "type": "Feature",
+   "id": "node/7551782999",
+   "properties": {
+    "@id": "node/7551782999",
+    "name": "هريسة فولكس ستوب",
+    "name:ar": "هريسة فولكس ستوب",
+    "shop": "car_repair"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.905355,
+     31.1966878
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/8358435318",
    "properties": {
     "@id": "node/8358435318",
@@ -1402,6 +1486,22 @@
     "coordinates": [
      29.8980966,
      31.1997994
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9343661302",
+   "properties": {
+    "@id": "node/9343661302",
+    "artwork_type": "statue",
+    "tourism": "artwork"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9047386,
+     31.1961151
     ]
    }
   },
@@ -1653,6 +1753,202 @@
   },
   {
    "type": "Feature",
+   "id": "node/9349213256",
+   "properties": {
+    "@id": "node/9349213256",
+    "name": "مانا",
+    "name:ar": "مانا",
+    "name:en": "Manna",
+    "shop": "pastry"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9079059,
+     31.1984433
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213257",
+   "properties": {
+    "@id": "node/9349213257",
+    "amenity": "bank",
+    "name": "بنك عَوده",
+    "name:ar": "بنك عَوده",
+    "name:en": "Bank Audi",
+    "opening_hours": "Su-Th 08:30-17:00"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9078512,
+     31.2009184
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213260",
+   "properties": {
+    "@id": "node/9349213260",
+    "amenity": "bank",
+    "brand": "Abu Dhabi Commercial Bank",
+    "brand:en": "Abu Dhabi Commercial Bank",
+    "brand:wikidata": "Q4670123",
+    "check_date": "2024-10-26",
+    "name": "Abu Dhabi Commercial Bank",
+    "name:en": "Abu Dhabi Commercial Bank"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9076949,
+     31.198363
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213266",
+   "properties": {
+    "@id": "node/9349213266",
+    "natural": "tree"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9078432,
+     31.2012484
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213269",
+   "properties": {
+    "@id": "node/9349213269",
+    "natural": "tree"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9079253,
+     31.2012933
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213275",
+   "properties": {
+    "@id": "node/9349213275",
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "name": "The Truck",
+    "outdoor_seating": "yes"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.908185,
+     31.2016613
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213281",
+   "properties": {
+    "@id": "node/9349213281",
+    "amenity": "bank",
+    "name": "Bank ABC",
+    "name:en": "Bank ABC"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9080609,
+     31.2009932
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213286",
+   "properties": {
+    "@id": "node/9349213286",
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "د. هدى حامد",
+    "name:ar": "د. هدى حامد",
+    "name:en": "Hamed Hoda",
+    "wheelchair": "no"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9078797,
+     31.2009534
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213289",
+   "properties": {
+    "@id": "node/9349213289",
+    "natural": "tree"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9076607,
+     31.201168
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213298",
+   "properties": {
+    "@id": "node/9349213298",
+    "amenity": "atm",
+    "drive_through": "no",
+    "indoor": "yes",
+    "lit": "yes",
+    "manufacturer": "NCR",
+    "name": "بنك عَوده",
+    "name:ar": "بنك عَوده",
+    "name:en": "Bank Audi",
+    "wheelchair": "no"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9078196,
+     31.2009369
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213301",
+   "properties": {
+    "@id": "node/9349213301",
+    "natural": "tree"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9075422,
+     31.2011923
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/9349213309",
    "properties": {
     "@id": "node/9349213309",
@@ -1671,6 +1967,36 @@
   },
   {
    "type": "Feature",
+   "id": "node/9349213310",
+   "properties": {
+    "@id": "node/9349213310",
+    "historic": "memorial"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9077086,
+     31.2013885
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349213313",
+   "properties": {
+    "@id": "node/9349213313",
+    "natural": "tree"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9077442,
+     31.2012001
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/9349213316",
    "properties": {
     "@id": "node/9349213316",
@@ -1681,6 +2007,65 @@
     "coordinates": [
      29.897215,
      31.1965191
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349221317",
+   "properties": {
+    "@id": "node/9349221317",
+    "amenity": "atm",
+    "drive_through": "no",
+    "indoor": "yes",
+    "manufacturer": "NCR",
+    "maxwithdrawal": "8000",
+    "name": "Bank ABC",
+    "opening_hours": "24/7",
+    "wheelchair": "no"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9080413,
+     31.2010349
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349221318",
+   "properties": {
+    "@id": "node/9349221318",
+    "amenity": "bank",
+    "name": "Suez Canal Bank"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9077851,
+     31.1987079
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9349221320",
+   "properties": {
+    "@id": "node/9349221320",
+    "amenity": "atm",
+    "covered": "yes",
+    "drive_through": "no",
+    "indoor": "no",
+    "name": "البنك العربى الافريكى الدولى",
+    "name:en": "Arab African International Bank",
+    "short_name:en": "AAIB"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9072717,
+     31.2012601
     ]
    }
   },
@@ -2817,6 +3202,40 @@
   },
   {
    "type": "Feature",
+   "id": "node/9407937884",
+   "properties": {
+    "@id": "node/9407937884",
+    "name": "عزمى",
+    "name:ar": "عزمى",
+    "name:en": "Azmi",
+    "shop": "antiques"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9061481,
+     31.1979822
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9407937885",
+   "properties": {
+    "@id": "node/9407937885",
+    "amenity": "bank",
+    "name": "Attijariwafa"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9072007,
+     31.2006412
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/9407937886",
    "properties": {
     "@id": "node/9407937886",
@@ -2842,6 +3261,22 @@
     "coordinates": [
      29.9023957,
      31.2005194
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9407937888",
+   "properties": {
+    "@id": "node/9407937888",
+    "name": "Violette",
+    "shop": "florist"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9065523,
+     31.1981875
     ]
    }
   },
@@ -2961,6 +3396,28 @@
   },
   {
    "type": "Feature",
+   "id": "node/9407937901",
+   "properties": {
+    "@id": "node/9407937901",
+    "amenity": "atm",
+    "check_date": "2024-11-18",
+    "drive_through": "no",
+    "indoor": "no",
+    "lit": "yes",
+    "name": "البنك العربى الافريكى الدولى",
+    "name:ar": "البنك العربى الافريكى الدولى",
+    "name:en": "Arab African International Bank"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9067075,
+     31.2007456
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/9407937902",
    "properties": {
     "@id": "node/9407937902",
@@ -2990,6 +3447,38 @@
     "coordinates": [
      29.9029869,
      31.1994171
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9407937905",
+   "properties": {
+    "@id": "node/9407937905",
+    "artwork_type": "bust",
+    "tourism": "artwork"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9065627,
+     31.2008655
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9407937906",
+   "properties": {
+    "@id": "node/9407937906",
+    "amenity": "bank",
+    "name": "NBK"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9049055,
+     31.1972814
     ]
    }
   },
@@ -3038,6 +3527,28 @@
     "coordinates": [
      29.8977959,
      31.1995789
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9407937913",
+   "properties": {
+    "@id": "node/9407937913",
+    "amenity": "cafe",
+    "check_date": "2024-10-26",
+    "name": "The Chocolate Factory",
+    "name:ar": "ذا تشوكلت فاكتوري",
+    "name:en": "The Chocolate Factory",
+    "outdoor_seating": "yes",
+    "wikidata": "Q112660068",
+    "wikimedia_commons": "Category:The Chocolate Factory (Alexandria)"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9072321,
+     31.1981714
     ]
    }
   },
@@ -3477,6 +3988,37 @@
     "coordinates": [
      29.8974784,
      31.1993344
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9543261699",
+   "properties": {
+    "@id": "node/9543261699",
+    "addr:city": "الإسكندرية",
+    "addr:city:en": "Alexandria",
+    "addr:district": "العطارين",
+    "addr:district:en": "Al Attarin",
+    "addr:floor": "4",
+    "addr:housenumber": "40",
+    "addr:postcode": "21521",
+    "addr:street": "طريق الحريه",
+    "addr:street:en": "Al Horeya Road",
+    "addr:subdistrict": "المسله شرق",
+    "addr:subdistrict:en": "Al Masala East",
+    "amenity": "arts_centre",
+    "check_date": "2026-03-18",
+    "description": "An art space located in Alexandria, Egypt.\nWe produce music, visual arts, new media exhibitions, and good coffee.",
+    "name": "B'sarya for Arts",
+    "opening_hours": "Su-Th 15:00-22:00",
+    "website": "https://linktr.ee/bsarya"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9047756,
+     31.1975034
     ]
    }
   },
@@ -6487,6 +7029,49 @@
   },
   {
    "type": "Feature",
+   "id": "node/9837444559",
+   "properties": {
+    "@id": "node/9837444559",
+    "amenity": "arts_centre",
+    "email": "info@shelter-artspace.com",
+    "name": "Shelter Art Space",
+    "phone": "+20 3 4816486",
+    "start_date": "2020-01",
+    "wikidata": "Q112703438",
+    "wikimedia_commons": "Category:Shelter Art Space"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9062471,
+     31.1982173
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/9837444613",
+   "properties": {
+    "@id": "node/9837444613",
+    "amenity": "restaurant",
+    "check_date": "2024-10-26",
+    "cuisine": "sushi",
+    "diet:vegetarian": "yes",
+    "name": "Oak Bay",
+    "outdoor_seating": "no",
+    "wheelchair": "no",
+    "wikidata": "Q112660225"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9073686,
+     31.1982384
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/9849821430",
    "properties": {
     "@id": "node/9849821430",
@@ -7060,6 +7645,22 @@
   },
   {
    "type": "Feature",
+   "id": "node/10199455925",
+   "properties": {
+    "@id": "node/10199455925",
+    "amenity": "place_of_worship",
+    "religion": "muslim"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9074899,
+     31.200196
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10199455928",
    "properties": {
     "@id": "node/10199455928",
@@ -7097,6 +7698,23 @@
   },
   {
    "type": "Feature",
+   "id": "node/10199455935",
+   "properties": {
+    "@id": "node/10199455935",
+    "amenity": "language_school",
+    "check_date": "2024-10-26",
+    "name:en": "Kaumeya Language School"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9067227,
+     31.1998635
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10199455937",
    "properties": {
     "@id": "node/10199455937",
@@ -7108,6 +7726,23 @@
     "coordinates": [
      29.9037771,
      31.1991817
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/10199455941",
+   "properties": {
+    "@id": "node/10199455941",
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "د. خالد"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9075201,
+     31.200087
     ]
    }
   },
@@ -7211,6 +7846,42 @@
   },
   {
    "type": "Feature",
+   "id": "node/10222942508",
+   "properties": {
+    "@id": "node/10222942508",
+    "name": "Carven",
+    "shop": "beauty"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9058859,
+     31.200028
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/10222942510",
+   "properties": {
+    "@id": "node/10222942510",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9073498,
+     31.2006714
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10222942515",
    "properties": {
     "@id": "node/10222942515",
@@ -7222,6 +7893,26 @@
     "coordinates": [
      29.9029241,
      31.1967142
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/10222968721",
+   "properties": {
+    "@id": "node/10222968721",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9073354,
+     31.2006919
     ]
    }
   },
@@ -7272,6 +7963,26 @@
     "coordinates": [
      29.8997615,
      31.1977237
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/10222968734",
+   "properties": {
+    "@id": "node/10222968734",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.907345,
+     31.200678
     ]
    }
   },
@@ -7344,6 +8055,26 @@
   },
   {
    "type": "Feature",
+   "id": "node/10222968746",
+   "properties": {
+    "@id": "node/10222968746",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9073424,
+     31.200682
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10222968747",
    "properties": {
     "@id": "node/10222968747",
@@ -7390,6 +8121,26 @@
     "coordinates": [
      29.9025317,
      31.1975563
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/10222968754",
+   "properties": {
+    "@id": "node/10222968754",
+    "check_date": "2024-11-18",
+    "name": "Mokambo",
+    "payment:cash": "yes",
+    "payment:credit_cards": "yes",
+    "shop": "pastry",
+    "wheelchair": "no"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9048306,
+     31.1995864
     ]
    }
   },
@@ -7509,6 +8260,26 @@
   },
   {
    "type": "Feature",
+   "id": "node/10222968772",
+   "properties": {
+    "@id": "node/10222968772",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9073375,
+     31.2006889
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10222968777",
    "properties": {
     "@id": "node/10222968777",
@@ -7590,6 +8361,23 @@
   },
   {
    "type": "Feature",
+   "id": "node/10222968786",
+   "properties": {
+    "@id": "node/10222968786",
+    "check_date": "2024-11-18",
+    "name": "Baby Flower",
+    "shop": "florist"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9049548,
+     31.1998637
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10222968791",
    "properties": {
     "@id": "node/10222968791",
@@ -7654,6 +8442,26 @@
   },
   {
    "type": "Feature",
+   "id": "node/10222968803",
+   "properties": {
+    "@id": "node/10222968803",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9073471,
+     31.2006749
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10222968805",
    "properties": {
     "@id": "node/10222968805",
@@ -7708,6 +8516,26 @@
   },
   {
    "type": "Feature",
+   "id": "node/10222968811",
+   "properties": {
+    "@id": "node/10222968811",
+    "amenity": "bench",
+    "armrest": "yes",
+    "backrest": "yes",
+    "direction": "155",
+    "material": "metal",
+    "seats": "3"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.90734,
+     31.2006857
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10222968812",
    "properties": {
     "@id": "node/10222968812",
@@ -7718,6 +8546,21 @@
     "coordinates": [
      29.9027049,
      31.1966289
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/10222968814",
+   "properties": {
+    "@id": "node/10222968814",
+    "shop": "car_repair"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9051336,
+     31.1999308
     ]
    }
   },
@@ -7842,6 +8685,28 @@
   },
   {
    "type": "Feature",
+   "id": "node/10702295005",
+   "properties": {
+    "@id": "node/10702295005",
+    "addr:street": "طريق الحريه",
+    "amenity": "cafe",
+    "contact:facebook": "Robusta",
+    "cuisine": "breakfast;coffee_shop;ice_cream;italian",
+    "internet_access": "wlan",
+    "level": "2",
+    "name": "مقهى روبوستا",
+    "name:en": "Robusta"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9056136,
+     31.1969619
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/10820303005",
    "properties": {
     "@id": "node/10820303005",
@@ -7907,6 +8772,22 @@
   },
   {
    "type": "Feature",
+   "id": "node/11341541970",
+   "properties": {
+    "@id": "node/11341541970",
+    "amenity": "restaurant",
+    "name:en": "Sento Bene"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9050011,
+     31.1984409
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/11469182669",
    "properties": {
     "@id": "node/11469182669",
@@ -7917,6 +8798,54 @@
     "coordinates": [
      29.9009309,
      31.2016991
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/11572597831",
+   "properties": {
+    "@id": "node/11572597831",
+    "amenity": "cafe",
+    "bar": "no",
+    "capacity": "20",
+    "check_date": "2024-11-18",
+    "cuisine": "french",
+    "drive_through": "no",
+    "food": "yes",
+    "highchair": "no",
+    "level": "0",
+    "name": "Croissant D’Alexia",
+    "outdoor_seating": "no",
+    "self_service": "no",
+    "smoking": "no",
+    "takeaway": "yes",
+    "toilets": "yes",
+    "wheelchair": "no"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9077482,
+     31.2010164
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/11645472081",
+   "properties": {
+    "@id": "node/11645472081",
+    "amenity": "waste_basket",
+    "material": "metal",
+    "support": "street_furniture:street_lamp",
+    "waste": "trash"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9080637,
+     31.1985726
     ]
    }
   },
@@ -9766,6 +10695,133 @@
   },
   {
    "type": "Feature",
+   "id": "node/12289763999",
+   "properties": {
+    "@id": "node/12289763999",
+    "amenity": "bank",
+    "check_date": "2024-10-26",
+    "name": "ADIB"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9075258,
+     31.1982801
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12289764000",
+   "properties": {
+    "@id": "node/12289764000",
+    "amenity": "fast_food",
+    "brand": "ماكدونالدز",
+    "brand:ar": "ماكدونالدز",
+    "brand:en": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "check_date": "2024-10-26",
+    "cuisine": "burger",
+    "name": "ماكدونالدز",
+    "name:ar": "ماكدونالدز",
+    "name:en": "McDonald's",
+    "takeaway": "yes"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9079725,
+     31.1984892
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12289836293",
+   "properties": {
+    "@id": "node/12289836293",
+    "check_date": "2024-10-26",
+    "name:en": "Museum Gift Shop",
+    "shop": "gift"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9068482,
+     31.1993205
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12289839092",
+   "properties": {
+    "@id": "node/12289839092",
+    "amenity": "cafe",
+    "check_date": "2024-10-26",
+    "name": "The Chocolate Factory"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9067945,
+     31.1993109
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12289877500",
+   "properties": {
+    "@id": "node/12289877500",
+    "amenity": "atm",
+    "check_date": "2024-10-26",
+    "operator": "Fab Misr"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9061414,
+     31.1998501
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12289900501",
+   "properties": {
+    "@id": "node/12289900501",
+    "amenity": "hospital",
+    "check_date": "2024-10-26",
+    "healthcare": "hospital",
+    "name:en": "Main University Hospital"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9054701,
+     31.200857
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12289900502",
+   "properties": {
+    "@id": "node/12289900502",
+    "check_date": "2024-10-26",
+    "shop": "kiosk"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9053841,
+     31.2006768
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "node/12289900503",
    "properties": {
     "@id": "node/12289900503",
@@ -9860,6 +10916,39 @@
     "coordinates": [
      29.9034092,
      31.2005745
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12351433673",
+   "properties": {
+    "@id": "node/12351433673",
+    "amenity": "cafe",
+    "cuisine": "coffee_shop",
+    "name": "السلطان"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9054189,
+     31.1999867
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12351433674",
+   "properties": {
+    "@id": "node/12351433674",
+    "name": "Old Alex Market",
+    "shop": "gift"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9054491,
+     31.2000003
     ]
    }
   },
@@ -10058,6 +11147,27 @@
     "coordinates": [
      29.8993853,
      31.2010054
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/14073765064",
+   "properties": {
+    "@id": "node/14073765064",
+    "alt_name": "ميدان الخمس فوانيس",
+    "alt_name:ar": "ميدان الخمس فوانيس",
+    "alt_name:en": "Al Khamas Fawanis Square",
+    "name": "ميدان المهندس حسن عثمان",
+    "name:ar": "ميدان المهندس حسن عثمان",
+    "name:en": "Al Mohandes Hassan Othman Square",
+    "place": "square"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.9057753,
+     31.1988264
     ]
    }
   },
@@ -13987,6 +15097,186 @@
   },
   {
    "type": "Feature",
+   "id": "way/25723244",
+   "properties": {
+    "@id": "way/25723244",
+    "leisure": "park"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.908123,
+       31.2018122
+      ],
+      [
+       29.9082647,
+       31.2014645
+      ],
+      [
+       29.9088939,
+       31.2017825
+      ],
+      [
+       29.9091975,
+       31.2018982
+      ],
+      [
+       29.9103166,
+       31.2021531
+      ],
+      [
+       29.9100724,
+       31.2025564
+      ],
+      [
+       29.9099307,
+       31.2025814
+      ],
+      [
+       29.908123,
+       31.2018122
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/25723300",
+   "properties": {
+    "@id": "way/25723300",
+    "highway": "residential",
+    "name": "شارع طاغور",
+    "name:ar": "شارع طاغور",
+    "name:en": "Taghour Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076994,
+      31.2017499
+     ],
+     [
+      29.9076709,
+      31.2018694
+     ],
+     [
+      29.9076581,
+      31.2019906
+     ],
+     [
+      29.9076648,
+      31.2021122
+     ],
+     [
+      29.9077972,
+      31.2029332
+     ],
+     [
+      29.9079041,
+      31.2035365
+     ],
+     [
+      29.9078775,
+      31.20367
+     ],
+     [
+      29.9078657,
+      31.2037346
+     ],
+     [
+      29.9078611,
+      31.2037577
+     ],
+     [
+      29.9078522,
+      31.2038017
+     ],
+     [
+      29.9078501,
+      31.2038119
+     ],
+     [
+      29.9078311,
+      31.2039007
+     ],
+     [
+      29.9078269,
+      31.2039153
+     ],
+     [
+      29.9078183,
+      31.2039454
+     ],
+     [
+      29.9077899,
+      31.2040824
+     ],
+     [
+      29.9077368,
+      31.2042731
+     ],
+     [
+      29.9076567,
+      31.2045607
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/26724682",
+   "properties": {
+    "@id": "way/26724682",
+    "highway": "residential",
+    "name": "حارة الشيخ سيد درويش",
+    "name:ar": "حارة الشيخ سيد درويش",
+    "name:en": "Al Sheikh Sayed Darwish Alley",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.908705,
+      31.1977583
+     ],
+     [
+      29.9084631,
+      31.1975577
+     ],
+     [
+      29.9083791,
+      31.197487
+     ],
+     [
+      29.9083132,
+      31.1974297
+     ],
+     [
+      29.908239,
+      31.1973804
+     ],
+     [
+      29.9081664,
+      31.1973437
+     ],
+     [
+      29.9080892,
+      31.1973147
+     ],
+     [
+      29.907807,
+      31.1972087
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/26724740",
    "properties": {
     "@id": "way/26724740",
@@ -15182,6 +16472,69 @@
   },
   {
    "type": "Feature",
+   "id": "way/97409587",
+   "properties": {
+    "@id": "way/97409587",
+    "highway": "tertiary",
+    "lit": "yes",
+    "name": "شارع سيدى الخباشى",
+    "name:ar": "شارع سيدى الخباشى",
+    "name:en": "Sidi Al Khbashy Street",
+    "oneway": "yes",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9062237,
+      31.1953544
+     ],
+     [
+      29.9062412,
+      31.1953957
+     ],
+     [
+      29.9062468,
+      31.1954306
+     ],
+     [
+      29.9062481,
+      31.1954461
+     ],
+     [
+      29.9062067,
+      31.1955803
+     ],
+     [
+      29.9061405,
+      31.1957188
+     ],
+     [
+      29.9059667,
+      31.19605
+     ],
+     [
+      29.9057903,
+      31.196386
+     ],
+     [
+      29.9056971,
+      31.1965634
+     ],
+     [
+      29.9055938,
+      31.1967603
+     ],
+     [
+      29.9051993,
+      31.1975116
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/97409594",
    "properties": {
     "@id": "way/97409594",
@@ -15333,6 +16686,43 @@
   },
   {
    "type": "Feature",
+   "id": "way/97409604",
+   "properties": {
+    "@id": "way/97409604",
+    "highway": "residential",
+    "name": "شارع محمد فتحي الخولى",
+    "name:ar": "شارع محمد فتحي الخولى",
+    "name:en": "Mohamed Fathy Al Khouli Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9048445,
+      31.1978438
+     ],
+     [
+      29.9052802,
+      31.1980135
+     ],
+     [
+      29.9054763,
+      31.1980899
+     ],
+     [
+      29.9056645,
+      31.1981683
+     ],
+     [
+      29.9060838,
+      31.1983331
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/97409611",
    "properties": {
     "@id": "way/97409611",
@@ -15473,6 +16863,59 @@
   },
   {
    "type": "Feature",
+   "id": "way/97409631",
+   "properties": {
+    "@id": "way/97409631",
+    "highway": "residential",
+    "name": "شارع احمد سليمان الشيخ",
+    "name:ar": "شارع احمد سليمان الشيخ",
+    "name:en": "Ahmed Soliman Al Sheikh Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9070754,
+      31.1982428
+     ],
+     [
+      29.9072568,
+      31.1979171
+     ],
+     [
+      29.9072775,
+      31.1979027
+     ],
+     [
+      29.9073064,
+      31.1979068
+     ],
+     [
+      29.9078061,
+      31.198104
+     ],
+     [
+      29.9078451,
+      31.1981285
+     ],
+     [
+      29.9078543,
+      31.1981452
+     ],
+     [
+      29.9078475,
+      31.1981776
+     ],
+     [
+      29.9076962,
+      31.1984848
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/97409640",
    "properties": {
     "@id": "way/97409640",
@@ -15499,6 +16942,212 @@
      [
       29.8977497,
       31.2008021
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409648",
+   "properties": {
+    "@id": "way/97409648",
+    "highway": "residential",
+    "name": "شارع الفراعنه",
+    "name:ar": "شارع الفراعنه",
+    "name:en": "Al Faranah Street",
+    "name:fr": "Rue Pharaons",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9071787,
+      31.199319
+     ],
+     [
+      29.9077128,
+      31.199519
+     ],
+     [
+      29.908241,
+      31.1997164
+     ],
+     [
+      29.908338,
+      31.1997526
+     ],
+     [
+      29.9085607,
+      31.1998359
+     ],
+     [
+      29.9086586,
+      31.1998724
+     ],
+     [
+      29.9089915,
+      31.1999968
+     ],
+     [
+      29.9094107,
+      31.2001534
+     ],
+     [
+      29.9096915,
+      31.2002583
+     ],
+     [
+      29.9097728,
+      31.2002887
+     ],
+     [
+      29.9101417,
+      31.2004297
+     ],
+     [
+      29.9104086,
+      31.2005312
+     ],
+     [
+      29.9111001,
+      31.2007983
+     ],
+     [
+      29.9115101,
+      31.2009595
+     ],
+     [
+      29.9119513,
+      31.2011334
+     ],
+     [
+      29.9125187,
+      31.201357
+     ],
+     [
+      29.912755,
+      31.2014472
+     ],
+     [
+      29.913242,
+      31.2016316
+     ],
+     [
+      29.913882,
+      31.2018241
+     ],
+     [
+      29.9140804,
+      31.2018987
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409658",
+   "properties": {
+    "@id": "way/97409658",
+    "highway": "residential",
+    "name": "شارع حسين حساب",
+    "name:ar": "شارع حسين حساب",
+    "name:en": "Hussein Hasab Street",
+    "name:fr": "Rue Dr. Hussein Hassab",
+    "oneway": "yes",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9081518,
+      31.198662
+     ],
+     [
+      29.9078794,
+      31.1991805
+     ],
+     [
+      29.9077128,
+      31.199519
+     ],
+     [
+      29.9075537,
+      31.1998235
+     ],
+     [
+      29.9073972,
+      31.2001149
+     ],
+     [
+      29.907246,
+      31.2003949
+     ],
+     [
+      29.9070716,
+      31.2007177
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409661",
+   "properties": {
+    "@id": "way/97409661",
+    "highway": "residential",
+    "name": "شارع الشيخ سيد درويش",
+    "name:ar": "شارع الشيخ سيد درويش",
+    "name:en": "Al Sheikh Sayed Darwish Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9061405,
+      31.1957188
+     ],
+     [
+      29.9065218,
+      31.1958753
+     ],
+     [
+      29.906727,
+      31.1959696
+     ],
+     [
+      29.9068031,
+      31.1960109
+     ],
+     [
+      29.9069269,
+      31.1960782
+     ],
+     [
+      29.9070526,
+      31.1961442
+     ],
+     [
+      29.9071401,
+      31.1961881
+     ],
+     [
+      29.9072022,
+      31.196215
+     ],
+     [
+      29.9074405,
+      31.1963133
+     ],
+     [
+      29.9074955,
+      31.1963466
+     ],
+     [
+      29.907827,
+      31.1965936
      ]
     ]
    }
@@ -15631,6 +17280,28 @@
      [
       29.899363,
       31.2010023
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409691",
+   "properties": {
+    "@id": "way/97409691",
+    "highway": "residential",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9056729,
+      31.1976974
+     ],
+     [
+      29.9054763,
+      31.1980899
      ]
     ]
    }
@@ -15815,6 +17486,201 @@
      [
       29.8956316,
       31.199083
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409721",
+   "properties": {
+    "@id": "way/97409721",
+    "highway": "residential",
+    "name": "شارع فيكتوريا باسلي",
+    "name:ar": "شارع فيكتوريا باسلي",
+    "name:en": "Victoria Basely Street",
+    "oneway": "yes",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076276,
+      31.2009886
+     ],
+     [
+      29.9076738,
+      31.2009255
+     ],
+     [
+      29.9077074,
+      31.2008607
+     ],
+     [
+      29.9078348,
+      31.2005937
+     ],
+     [
+      29.9079569,
+      31.2003377
+     ],
+     [
+      29.908241,
+      31.1997164
+     ],
+     [
+      29.9084438,
+      31.1992859
+     ],
+     [
+      29.9086505,
+      31.198848
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409723",
+   "properties": {
+    "@id": "way/97409723",
+    "leisure": "garden",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9056376,
+       31.200652
+      ],
+      [
+       29.9060056,
+       31.2003402
+      ],
+      [
+       29.9072787,
+       31.2009832
+      ],
+      [
+       29.9073175,
+       31.2011447
+      ],
+      [
+       29.907202,
+       31.2014047
+      ],
+      [
+       29.9069161,
+       31.2012487
+      ],
+      [
+       29.9059132,
+       31.2007806
+      ],
+      [
+       29.9056671,
+       31.2006657
+      ],
+      [
+       29.9056376,
+       31.200652
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/97409726",
+   "properties": {
+    "@id": "way/97409726",
+    "highway": "residential",
+    "name": "شارع بنى العباسى",
+    "name:ar": "شارع بنى العباسى",
+    "name:en": "Bani Al Abassi Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9137906,
+      31.2021352
+     ],
+     [
+      29.9136811,
+      31.2020934
+     ],
+     [
+      29.9132217,
+      31.201939
+     ],
+     [
+      29.9131319,
+      31.2019088
+     ],
+     [
+      29.9130281,
+      31.2018847
+     ],
+     [
+      29.9129693,
+      31.201871
+     ],
+     [
+      29.9126586,
+      31.2017989
+     ],
+     [
+      29.9124203,
+      31.2017518
+     ],
+     [
+      29.9122574,
+      31.2017195
+     ],
+     [
+      29.9117676,
+      31.2016227
+     ],
+     [
+      29.9113021,
+      31.2015306
+     ],
+     [
+      29.9107856,
+      31.2014274
+     ],
+     [
+      29.9098297,
+      31.2010647
+     ],
+     [
+      29.9094361,
+      31.2009121
+     ],
+     [
+      29.9091,
+      31.2007816
+     ],
+     [
+      29.9087091,
+      31.200627
+     ],
+     [
+      29.9079569,
+      31.2003377
+     ],
+     [
+      29.9073972,
+      31.2001149
+     ],
+     [
+      29.9068419,
+      31.1999004
      ]
     ]
    }
@@ -16058,6 +17924,62 @@
   },
   {
    "type": "Feature",
+   "id": "way/110658139",
+   "properties": {
+    "@id": "way/110658139",
+    "building": "yes",
+    "check_date": "2024-10-26",
+    "fee": "yes",
+    "museum": "archaeological",
+    "name": "المتحف اليونانى الرومانى",
+    "name:ar": "المتحف اليونانى الرومانى",
+    "name:en": "Graeco-Roman Museum",
+    "name:it": "Museo greco-romano di Alessandria d'Egitto",
+    "opening_hours": "Mo-Su 09:00-17:00",
+    "tourism": "museum",
+    "website": "https://egymonuments.gov.eg/ar/museums/graeco-roman-museum",
+    "wikidata": "Q1546319",
+    "wikimedia_commons": "Category:Greco-Roman Museum, Alexandria",
+    "wikipedia": "en:Graeco-Roman Museum"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9063923,
+       31.1995042
+      ],
+      [
+       29.9067407,
+       31.1989026
+      ],
+      [
+       29.9067547,
+       31.1988784
+      ],
+      [
+       29.9068075,
+       31.1987872
+      ],
+      [
+       29.9073538,
+       31.1990079
+      ],
+      [
+       29.9069197,
+       31.1997331
+      ],
+      [
+       29.9063923,
+       31.1995042
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/110658142",
    "properties": {
     "@id": "way/110658142",
@@ -16096,6 +18018,97 @@
       [
        29.898212,
        31.2008215
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/110658153",
+   "properties": {
+    "@id": "way/110658153",
+    "area": "yes",
+    "highway": "pedestrian"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9068075,
+       31.1987872
+      ],
+      [
+       29.9070924,
+       31.198271
+      ],
+      [
+       29.9071762,
+       31.1983074
+      ],
+      [
+       29.9075813,
+       31.1984685
+      ],
+      [
+       29.9076388,
+       31.1984917
+      ],
+      [
+       29.9073538,
+       31.1990079
+      ],
+      [
+       29.9068075,
+       31.1987872
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/110658156",
+   "properties": {
+    "@id": "way/110658156",
+    "amenity": "arts_centre",
+    "name": "المركز الثقافي الامريكي",
+    "name:ar": "المركز الثقافي الامريكي",
+    "name:en": "American Cultural Centre",
+    "wikidata": "Q111530427"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9077149,
+       31.1993918
+      ],
+      [
+       29.9073372,
+       31.1992583
+      ],
+      [
+       29.9076624,
+       31.198585
+      ],
+      [
+       29.9079023,
+       31.1986698
+      ],
+      [
+       29.9077653,
+       31.1989347
+      ],
+      [
+       29.9079095,
+       31.1989887
+      ],
+      [
+       29.9077149,
+       31.1993918
       ]
      ]
     ]
@@ -16320,6 +18333,44 @@
   },
   {
    "type": "Feature",
+   "id": "way/178125338",
+   "properties": {
+    "@id": "way/178125338",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "شارع حسنى حماد",
+    "name:ar": "شارع حسنى حماد",
+    "name:en": "Hosny Hammad Street",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9100388,
+      31.2027457
+     ],
+     [
+      29.9089129,
+      31.2022629
+     ],
+     [
+      29.9079408,
+      31.201846
+     ],
+     [
+      29.9078603,
+      31.2018025
+     ],
+     [
+      29.9077733,
+      31.2017418
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/178125339",
    "properties": {
     "@id": "way/178125339",
@@ -16479,6 +18530,30 @@
      [
       29.9016013,
       31.2026009
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199796",
+   "properties": {
+    "@id": "way/178199796",
+    "highway": "residential",
+    "name": "ممر موافي",
+    "name:ar": "ممر موافي",
+    "name:en": "Passage Mouwafi"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9070113,
+      31.1996081
+     ],
+     [
+      29.9075537,
+      31.1998235
      ]
     ]
    }
@@ -16740,6 +18815,111 @@
   },
   {
    "type": "Feature",
+   "id": "way/178199807",
+   "properties": {
+    "@id": "way/178199807",
+    "alt_name": "ميدان الخمس فوانيس",
+    "alt_name:ar": "ميدان الخمس فوانيس",
+    "alt_name:en": "Al Khamas Fawanis Square",
+    "highway": "residential",
+    "junction": "roundabout",
+    "name": "ميدان المهندس حسن عثمان",
+    "name:ar": "ميدان المهندس حسن عثمان",
+    "name:en": "Al Mohandes Hassan Othman Square",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9056696,
+      31.1988396
+     ],
+     [
+      29.9056698,
+      31.1988079
+     ],
+     [
+      29.9056819,
+      31.1987801
+     ],
+     [
+      29.9057041,
+      31.1987573
+     ],
+     [
+      29.9057339,
+      31.1987421
+     ],
+     [
+      29.905768,
+      31.1987363
+     ],
+     [
+      29.9058023,
+      31.1987404
+     ],
+     [
+      29.9058331,
+      31.1987541
+     ],
+     [
+      29.9058518,
+      31.1987698
+     ],
+     [
+      29.9058653,
+      31.1987891
+     ],
+     [
+      29.9058734,
+      31.198816
+     ],
+     [
+      29.9058713,
+      31.1988437
+     ],
+     [
+      29.9058592,
+      31.1988694
+     ],
+     [
+      29.9058384,
+      31.1988907
+     ],
+     [
+      29.9058203,
+      31.1989001
+     ],
+     [
+      29.9058085,
+      31.1989062
+     ],
+     [
+      29.9057743,
+      31.1989122
+     ],
+     [
+      29.9057397,
+      31.1989081
+     ],
+     [
+      29.905707,
+      31.1988932
+     ],
+     [
+      29.9056826,
+      31.1988693
+     ],
+     [
+      29.9056696,
+      31.1988396
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/178199808",
    "properties": {
     "@id": "way/178199808",
@@ -16783,6 +18963,86 @@
      [
       29.8999872,
       31.1997958
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199810",
+   "properties": {
+    "@id": "way/178199810",
+    "highway": "residential",
+    "lane_markings": "no",
+    "name": "شارع بشاى",
+    "name:ar": "شارع بشاى",
+    "name:en": "Beshay Street",
+    "surface": "asphalt"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9051708,
+      31.1985869
+     ],
+     [
+      29.9050252,
+      31.1988372
+     ],
+     [
+      29.9049072,
+      31.1990471
+     ],
+     [
+      29.9049035,
+      31.1990632
+     ],
+     [
+      29.9049152,
+      31.1990746
+     ],
+     [
+      29.9050098,
+      31.1991102
+     ],
+     [
+      29.9051453,
+      31.1991638
+     ],
+     [
+      29.9051943,
+      31.1991832
+     ],
+     [
+      29.9052485,
+      31.1992046
+     ],
+     [
+      29.905473,
+      31.1992932
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199811",
+   "properties": {
+    "@id": "way/178199811",
+    "highway": "residential",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9053172,
+      31.198645
+     ],
+     [
+      29.9051916,
+      31.1988784
      ]
     ]
    }
@@ -16854,6 +19114,75 @@
   },
   {
    "type": "Feature",
+   "id": "way/178199815",
+   "properties": {
+    "@id": "way/178199815",
+    "highway": "residential",
+    "name": "شارع ابن الصائغ",
+    "name:ar": "شارع ابن الصائغ",
+    "name:en": "Ibn Al Saaegh Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9058331,
+      31.1987541
+     ],
+     [
+      29.9060838,
+      31.1983331
+     ],
+     [
+      29.9062975,
+      31.1979398
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199816",
+   "properties": {
+    "@id": "way/178199816",
+    "highway": "residential",
+    "name": "شارع محمود مختار",
+    "name:ar": "شارع محمود مختار",
+    "name:en": "Mahmoud Mokhtar Street",
+    "name:fr": "Rue Mahmoud Mokhtar"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9065268,
+      31.2004441
+     ],
+     [
+      29.9068326,
+      31.1999164
+     ],
+     [
+      29.9068419,
+      31.1999004
+     ],
+     [
+      29.9070113,
+      31.1996081
+     ],
+     [
+      29.9071787,
+      31.199319
+     ],
+     [
+      29.9076684,
+      31.198474
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/178199818",
    "properties": {
     "@id": "way/178199818",
@@ -16890,6 +19219,47 @@
      [
       29.9026874,
       31.1965538
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199819",
+   "properties": {
+    "@id": "way/178199819",
+    "highway": "residential",
+    "lanes": "2",
+    "name": "شارع ابن الصائغ",
+    "name:ar": "شارع ابن الصائغ",
+    "name:en": "Ibn Al Saaegh Street",
+    "oneway": "yes",
+    "sidewalk:left": "yes",
+    "sidewalk:right": "yes",
+    "surface": "asphalt"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9057397,
+      31.1989081
+     ],
+     [
+      29.9056986,
+      31.1989568
+     ],
+     [
+      29.905473,
+      31.1992932
+     ],
+     [
+      29.9053671,
+      31.1994706
+     ],
+     [
+      29.9051505,
+      31.1998333
      ]
     ]
    }
@@ -17150,6 +19520,59 @@
   },
   {
    "type": "Feature",
+   "id": "way/178199828",
+   "properties": {
+    "@id": "way/178199828",
+    "highway": "residential",
+    "name": "شارع احمد كمال الدين فهمي",
+    "name:ar": "شارع احمد كمال الدين فهمي",
+    "name:en": "Ahmed Kamal Al Din Fahmy Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.905038,
+      31.2001971
+     ],
+     [
+      29.9050639,
+      31.2001476
+     ],
+     [
+      29.9052155,
+      31.1998581
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199829",
+   "properties": {
+    "@id": "way/178199829",
+    "highway": "residential",
+    "name": "شارع المتحف الرومانى",
+    "name:ar": "شارع المتحف الرومانى",
+    "name:en": "Al Mathaf Al Romani Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9061786,
+      31.1996527
+     ],
+     [
+      29.9058912,
+      31.2001483
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/178199830",
    "properties": {
     "@id": "way/178199830",
@@ -17285,6 +19708,30 @@
      [
       29.9023181,
       31.1964139
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/178199835",
+   "properties": {
+    "@id": "way/178199835",
+    "highway": "residential",
+    "name": "شارع على امين ماهر",
+    "name:ar": "شارع على امين ماهر",
+    "name:en": "Ali Amin Maher Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9050235,
+      31.1985237
+     ],
+     [
+      29.9052802,
+      31.1980135
      ]
     ]
    }
@@ -18131,6 +20578,397 @@
   },
   {
    "type": "Feature",
+   "id": "way/235063530",
+   "properties": {
+    "@id": "way/235063530",
+    "highway": "residential",
+    "name": "شارع مخازن الشرطه",
+    "name:ar": "شارع مخازن الشرطه",
+    "name:en": "Makhazen Al Shorta Street",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9082327,
+      31.1962161
+     ],
+     [
+      29.907799,
+      31.196073
+     ],
+     [
+      29.9077829,
+      31.196059
+     ],
+     [
+      29.9077763,
+      31.1960429
+     ],
+     [
+      29.9077773,
+      31.196027
+     ],
+     [
+      29.9077939,
+      31.1959824
+     ],
+     [
+      29.9078026,
+      31.1959537
+     ],
+     [
+      29.9077939,
+      31.1959354
+     ],
+     [
+      29.9077751,
+      31.1959262
+     ],
+     [
+      29.9077148,
+      31.1959089
+     ],
+     [
+      29.9076979,
+      31.1958892
+     ],
+     [
+      29.907695,
+      31.1958656
+     ],
+     [
+      29.9077055,
+      31.1958444
+     ],
+     [
+      29.9077291,
+      31.1957961
+     ],
+     [
+      29.9077503,
+      31.1957524
+     ],
+     [
+      29.9077713,
+      31.1957095
+     ],
+     [
+      29.9078691,
+      31.1955088
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/235063665",
+   "properties": {
+    "@id": "way/235063665",
+    "highway": "residential",
+    "name": "حارة الألاتى",
+    "name:ar": "حارة الألاتى",
+    "name:en": "Ala' Laty Alley",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9083791,
+      31.197487
+     ],
+     [
+      29.9083257,
+      31.1976074
+     ],
+     [
+      29.9082653,
+      31.1977462
+     ],
+     [
+      29.9081956,
+      31.1979217
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/235063861",
+   "properties": {
+    "@id": "way/235063861",
+    "highway": "residential",
+    "name": "شارع الشيخ سيد درويش",
+    "name:ar": "شارع الشيخ سيد درويش",
+    "name:en": "Al Sheikh Sayed Darwish Street",
+    "note": "متفرع من شارع سيدى الخباشى",
+    "note:en": "From Sidi Al Khbashy Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9059667,
+      31.19605
+     ],
+     [
+      29.9063834,
+      31.1961713
+     ],
+     [
+      29.9064687,
+      31.1961901
+     ],
+     [
+      29.9066786,
+      31.1962365
+     ],
+     [
+      29.9067298,
+      31.1962418
+     ],
+     [
+      29.9068488,
+      31.1962542
+     ],
+     [
+      29.9070276,
+      31.1962643
+     ],
+     [
+      29.9070727,
+      31.1962636
+     ],
+     [
+      29.9070963,
+      31.1962512
+     ],
+     [
+      29.907114,
+      31.1962348
+     ],
+     [
+      29.9071401,
+      31.1961881
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/235063877",
+   "properties": {
+    "@id": "way/235063877",
+    "highway": "residential",
+    "name": "شارع سيدى على البدوى",
+    "name:ar": "شارع سيدى على البدوى",
+    "name:en": "Sidi Ali Al Badawy Street",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9056971,
+      31.1965634
+     ],
+     [
+      29.9062056,
+      31.1967362
+     ],
+     [
+      29.9065768,
+      31.1968623
+     ],
+     [
+      29.9067859,
+      31.1969397
+     ],
+     [
+      29.907047,
+      31.1970339
+     ],
+     [
+      29.9071476,
+      31.1970733
+     ],
+     [
+      29.9073091,
+      31.1971269
+     ],
+     [
+      29.9074955,
+      31.1971854
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/235064071",
+   "properties": {
+    "@id": "way/235064071",
+    "highway": "residential",
+    "name": "شارع ابو بكر قشطم",
+    "name:ar": "شارع ابو بكر قشطم",
+    "name:en": "Abou Bakr Qashtam Street",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9084498,
+      31.1957213
+     ],
+     [
+      29.9083336,
+      31.1959861
+     ],
+     [
+      29.9082327,
+      31.1962161
+     ],
+     [
+      29.9081607,
+      31.1963441
+     ],
+     [
+      29.9081151,
+      31.1964149
+     ],
+     [
+      29.9080709,
+      31.1964878
+     ],
+     [
+      29.9080481,
+      31.1965084
+     ],
+     [
+      29.9080293,
+      31.1965084
+     ],
+     [
+      29.9080025,
+      31.1964958
+     ],
+     [
+      29.9079488,
+      31.1964705
+     ],
+     [
+      29.9079359,
+      31.1964691
+     ],
+     [
+      29.9079233,
+      31.1964705
+     ],
+     [
+      29.9079128,
+      31.196476
+     ],
+     [
+      29.9079057,
+      31.1964826
+     ],
+     [
+      29.907827,
+      31.1965936
+     ],
+     [
+      29.907804,
+      31.1966259
+     ],
+     [
+      29.907762,
+      31.1966848
+     ],
+     [
+      29.9076812,
+      31.1967979
+     ],
+     [
+      29.9076512,
+      31.1968354
+     ],
+     [
+      29.9076162,
+      31.1968793
+     ],
+     [
+      29.9075935,
+      31.1969248
+     ],
+     [
+      29.9075908,
+      31.1969512
+     ],
+     [
+      29.9075954,
+      31.1969852
+     ],
+     [
+      29.9075921,
+      31.1970212
+     ],
+     [
+      29.9075811,
+      31.1970441
+     ],
+     [
+      29.9074955,
+      31.1971854
+     ],
+     [
+      29.9073617,
+      31.1973943
+     ],
+     [
+      29.9072223,
+      31.1975979
+     ],
+     [
+      29.907124,
+      31.1977336
+     ],
+     [
+      29.907081,
+      31.1977667
+     ],
+     [
+      29.9070286,
+      31.1977875
+     ],
+     [
+      29.9069712,
+      31.1977941
+     ],
+     [
+      29.9069211,
+      31.197803
+     ],
+     [
+      29.9068771,
+      31.1978255
+     ],
+     [
+      29.9068444,
+      31.1978592
+     ],
+     [
+      29.9067158,
+      31.198103
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/251315235",
    "properties": {
     "@id": "way/251315235",
@@ -18173,6 +21011,135 @@
      [
       29.9000533,
       31.2012004
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/251315237",
+   "properties": {
+    "@id": "way/251315237",
+    "alt_name:en": "Champelioun Street",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "شارع شامبليون",
+    "name:ar": "شارع شامبليون",
+    "name:en": "Champollion Street",
+    "name:etymology": "Jean-François Champollion",
+    "name:etymology:wikidata": "Q260",
+    "name:etymology:wikipedia": "fr:Jean-François Champollion",
+    "name:fr": "Rue Champollion",
+    "oneway": "yes",
+    "wikidata": "Q136085218",
+    "wikimedia_commons": "File:Rue_Champollion_in_Alexandria.JPG"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9075861,
+      31.201734
+     ],
+     [
+      29.9071998,
+      31.2026733
+     ],
+     [
+      29.9070279,
+      31.2031333
+     ],
+     [
+      29.9068382,
+      31.2036412
+     ],
+     [
+      29.9067761,
+      31.2038025
+     ],
+     [
+      29.9067625,
+      31.2038379
+     ],
+     [
+      29.9066588,
+      31.2041077
+     ],
+     [
+      29.9066404,
+      31.2041545
+     ],
+     [
+      29.9066266,
+      31.2041893
+     ],
+     [
+      29.9065987,
+      31.2042647
+     ],
+     [
+      29.9064961,
+      31.2045275
+     ],
+     [
+      29.9063501,
+      31.2048995
+     ],
+     [
+      29.9063335,
+      31.2049419
+     ],
+     [
+      29.9061855,
+      31.2053533
+     ],
+     [
+      29.906168,
+      31.2054
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/251315239",
+   "properties": {
+    "@id": "way/251315239",
+    "highway": "residential",
+    "name": "شارع كوم الدكه",
+    "name:ar": "شارع كوم الدكه",
+    "name:en": "Koum Al Dekh Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9055938,
+      31.1967603
+     ],
+     [
+      29.9053701,
+      31.196669
+     ],
+     [
+      29.9050052,
+      31.1965202
+     ],
+     [
+      29.9049696,
+      31.1965057
+     ],
+     [
+      29.9048932,
+      31.1964577
+     ],
+     [
+      29.9048626,
+      31.1964248
+     ],
+     [
+      29.9048241,
+      31.1963574
      ]
     ]
    }
@@ -18484,6 +21451,106 @@
       [
        29.9041967,
        31.1981318
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/303359132",
+   "properties": {
+    "@id": "way/303359132",
+    "building": "educational",
+    "building:levels": "3"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9054051,
+       31.2020278
+      ],
+      [
+       29.9049262,
+       31.2017986
+      ],
+      [
+       29.9051229,
+       31.2015207
+      ],
+      [
+       29.9050887,
+       31.2015012
+      ],
+      [
+       29.9052255,
+       31.2013086
+      ],
+      [
+       29.9052654,
+       31.2013281
+      ],
+      [
+       29.9054678,
+       31.2010526
+      ],
+      [
+       29.9059153,
+       31.2012915
+      ],
+      [
+       29.9058298,
+       31.2014061
+      ],
+      [
+       29.9054479,
+       31.2012208
+      ],
+      [
+       29.905388,
+       31.2012939
+      ],
+      [
+       29.9056987,
+       31.2014622
+      ],
+      [
+       29.905616,
+       31.2015889
+      ],
+      [
+       29.9052911,
+       31.2014353
+      ],
+      [
+       29.9052369,
+       31.2015109
+      ],
+      [
+       29.9055476,
+       31.2016621
+      ],
+      [
+       29.9054678,
+       31.201784
+      ],
+      [
+       29.9051571,
+       31.2016353
+      ],
+      [
+       29.9051001,
+       31.2017108
+      ],
+      [
+       29.9054878,
+       31.2019181
+      ],
+      [
+       29.9054051,
+       31.2020278
       ]
      ]
     ]
@@ -19153,6 +22220,79 @@
   },
   {
    "type": "Feature",
+   "id": "way/509878102",
+   "properties": {
+    "@id": "way/509878102",
+    "alt_name": "شارع السلطان حسين",
+    "alt_name:en": "Al Sultan Hussein Street",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "شارع الشهيد صلاح مصطفى",
+    "name:ar": "شارع الشهيد صلاح مصطفى",
+    "name:en": "Al Shahid Salah Moustafa Street",
+    "oneway": "yes",
+    "wikidata": "Q125959051"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9104493,
+      31.2020865
+     ],
+     [
+      29.9092775,
+      31.2018427
+     ],
+     [
+      29.9091476,
+      31.2018027
+     ],
+     [
+      29.9090231,
+      31.2017516
+     ],
+     [
+      29.9082951,
+      31.201416
+     ],
+     [
+      29.9081123,
+      31.2013245
+     ],
+     [
+      29.9075773,
+      31.2010552
+     ],
+     [
+      29.9074889,
+      31.2010132
+     ],
+     [
+      29.9073303,
+      31.2009338
+     ],
+     [
+      29.9067066,
+      31.2006293
+     ],
+     [
+      29.905852,
+      31.200212
+     ],
+     [
+      29.9058031,
+      31.2001724
+     ],
+     [
+      29.9057498,
+      31.2000989
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/509878108",
    "properties": {
     "@id": "way/509878108",
@@ -19259,6 +22399,50 @@
      [
       29.9054079,
       31.2007291
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/509878109",
+   "properties": {
+    "@id": "way/509878109",
+    "highway": "residential",
+    "name": "شارع دكتور عبد الواحد الوكيل",
+    "name:ar": "شارع دكتور عبد الواحد الوكيل",
+    "name:en": "Doctor Abd Al Wahed Al Wakil Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9054079,
+      31.2007291
+     ],
+     [
+      29.9054433,
+      31.2007202
+     ],
+     [
+      29.905475,
+      31.2007048
+     ],
+     [
+      29.9055307,
+      31.2006608
+     ],
+     [
+      29.9056884,
+      31.2004546
+     ],
+     [
+      29.905852,
+      31.200212
+     ],
+     [
+      29.9058912,
+      31.2001483
      ]
     ]
    }
@@ -19384,6 +22568,159 @@
      [
       29.9026964,
       31.1989118
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/509880460",
+   "properties": {
+    "@id": "way/509880460",
+    "alt_name": "شارع السلطان حسين",
+    "alt_name:en": "Al Sultan Hussein Street",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "شارع الشهيد صلاح مصطفى",
+    "name:ar": "شارع الشهيد صلاح مصطفى",
+    "name:en": "Al Shahid Salah Moustafa Street",
+    "oneway": "yes",
+    "wikidata": "Q125959051"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9057498,
+      31.2000989
+     ],
+     [
+      29.9058339,
+      31.2001254
+     ],
+     [
+      29.9058912,
+      31.2001483
+     ],
+     [
+      29.9065268,
+      31.2004441
+     ],
+     [
+      29.9070716,
+      31.2007177
+     ],
+     [
+      29.9076276,
+      31.2009886
+     ],
+     [
+      29.9081554,
+      31.2012461
+     ],
+     [
+      29.9083492,
+      31.2013405
+     ],
+     [
+      29.9086684,
+      31.2014925
+     ],
+     [
+      29.9090612,
+      31.2016796
+     ],
+     [
+      29.9091833,
+      31.2017263
+     ],
+     [
+      29.9093114,
+      31.201759
+     ],
+     [
+      29.9102658,
+      31.2019442
+     ],
+     [
+      29.9105132,
+      31.2019922
+     ],
+     [
+      29.9110843,
+      31.2021268
+     ],
+     [
+      29.9116078,
+      31.2022503
+     ],
+     [
+      29.9122275,
+      31.2023783
+     ],
+     [
+      29.9124934,
+      31.2024088
+     ],
+     [
+      29.9128617,
+      31.2024047
+     ],
+     [
+      29.9131119,
+      31.2024018
+     ],
+     [
+      29.9132009,
+      31.2023831
+     ],
+     [
+      29.9132855,
+      31.2023527
+     ],
+     [
+      29.9133635,
+      31.2023114
+     ],
+     [
+      29.9136811,
+      31.2020934
+     ],
+     [
+      29.9137278,
+      31.2020552
+     ],
+     [
+      29.9137671,
+      31.2020113
+     ],
+     [
+      29.913882,
+      31.2018241
+     ],
+     [
+      29.9140263,
+      31.2015429
+     ],
+     [
+      29.9141121,
+      31.2013747
+     ],
+     [
+      29.9141863,
+      31.2012037
+     ],
+     [
+      29.9142057,
+      31.201171
+     ],
+     [
+      29.9142259,
+      31.2011446
+     ],
+     [
+      29.9142904,
+      31.2010956
      ]
     ]
    }
@@ -22817,6 +26154,128 @@
   },
   {
    "type": "Feature",
+   "id": "way/604771024",
+   "properties": {
+    "@id": "way/604771024",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9055703,
+       31.1967082
+      ],
+      [
+       29.9050681,
+       31.1965052
+      ],
+      [
+       29.9051156,
+       31.1964037
+      ],
+      [
+       29.9050641,
+       31.1963428
+      ],
+      [
+       29.9053271,
+       31.1961213
+      ],
+      [
+       29.9054438,
+       31.1962075
+      ],
+      [
+       29.9057562,
+       31.1963192
+      ],
+      [
+       29.9055703,
+       31.1967082
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/604771025",
+   "properties": {
+    "@id": "way/604771025",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9057739,
+       31.1962786
+      ],
+      [
+       29.9055486,
+       31.196194
+      ],
+      [
+       29.9054497,
+       31.1961078
+      ],
+      [
+       29.9053904,
+       31.1961517
+      ],
+      [
+       29.9053251,
+       31.1960942
+      ],
+      [
+       29.9056395,
+       31.1958389
+      ],
+      [
+       29.9057581,
+       31.1959471
+      ],
+      [
+       29.9059084,
+       31.1960063
+      ],
+      [
+       29.9057739,
+       31.1962786
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/604771027",
+   "properties": {
+    "@id": "way/604771027",
+    "highway": "pedestrian",
+    "name": "شارع فوزي فهمي جندي",
+    "name:ar": "شارع فوزي فهمي جندي",
+    "name:en": "Fawzi Fahmy Gendy Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9058713,
+      31.1988437
+     ],
+     [
+      29.9065114,
+      31.1990834
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/604771028",
    "properties": {
     "@id": "way/604771028",
@@ -23978,6 +27437,319 @@
   },
   {
    "type": "Feature",
+   "id": "way/682100805",
+   "properties": {
+    "@id": "way/682100805",
+    "leisure": "park",
+    "name": "Place Khartoum",
+    "name:ar": "ميدان الخرطوم",
+    "name:etymology": "Khartoum",
+    "name:etymology:wikidata": "Q1963",
+    "name:etymology:wikipedia": "fr:Khartoum",
+    "name:fr": "Place Khartoum",
+    "wikidata": "Q112704477",
+    "wikimedia_commons": "Category:Al Khartoum Square"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9079685,
+       31.2014013
+      ],
+      [
+       29.907837,
+       31.2016399
+      ],
+      [
+       29.9077619,
+       31.2016835
+      ],
+      [
+       29.907652,
+       31.2017018
+      ],
+      [
+       29.9075366,
+       31.2016582
+      ],
+      [
+       29.9074669,
+       31.2015848
+      ],
+      [
+       29.9074629,
+       31.2014896
+      ],
+      [
+       29.9074548,
+       31.2013256
+      ],
+      [
+       29.9075017,
+       31.2012269
+      ],
+      [
+       29.9075688,
+       31.2011535
+      ],
+      [
+       29.907652,
+       31.201142
+      ],
+      [
+       29.9079524,
+       31.201298
+      ],
+      [
+       29.9079738,
+       31.2013462
+      ],
+      [
+       29.9079685,
+       31.2014013
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/682100806",
+   "properties": {
+    "@id": "way/682100806",
+    "highway": "path"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9078629,
+      31.2014566
+     ],
+     [
+      29.9080301,
+      31.2014743
+     ],
+     [
+      29.9085323,
+      31.2016894
+     ],
+     [
+      29.9088099,
+      31.2018083
+     ],
+     [
+      29.9091038,
+      31.2019415
+     ],
+     [
+      29.9097903,
+      31.2022345
+     ],
+     [
+      29.9099723,
+      31.2023136
+     ],
+     [
+      29.9102375,
+      31.2024289
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/682100807",
+   "properties": {
+    "@id": "way/682100807",
+    "highway": "path"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9079173,
+      31.2016625
+     ],
+     [
+      29.9084164,
+      31.2018779
+     ],
+     [
+      29.9087021,
+      31.2020013
+     ],
+     [
+      29.9089966,
+      31.2021243
+     ],
+     [
+      29.9097131,
+      31.2024379
+     ],
+     [
+      29.9098758,
+      31.2025082
+     ],
+     [
+      29.9101213,
+      31.2026142
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/682100810",
+   "properties": {
+    "@id": "way/682100810",
+    "highway": "footway",
+    "surface": "paving_stones"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076637,
+      31.2012153
+     ],
+     [
+      29.9075993,
+      31.2012296
+     ],
+     [
+      29.9075438,
+      31.2012611
+     ],
+     [
+      29.9075034,
+      31.2013063
+     ],
+     [
+      29.9074824,
+      31.2013603
+     ],
+     [
+      29.9074831,
+      31.2014172
+     ],
+     [
+      29.9075055,
+      31.2014708
+     ],
+     [
+      29.9075471,
+      31.2015152
+     ],
+     [
+      29.9075681,
+      31.2015266
+     ],
+     [
+      29.9076028,
+      31.2015454
+     ],
+     [
+      29.907667,
+      31.2015586
+     ],
+     [
+      29.9076685,
+      31.2015585
+     ],
+     [
+      29.9077326,
+      31.2015534
+     ],
+     [
+      29.9077928,
+      31.2015302
+     ],
+     [
+      29.907841,
+      31.2014917
+     ],
+     [
+      29.9078629,
+      31.2014566
+     ],
+     [
+      29.9078721,
+      31.2014419
+     ],
+     [
+      29.9078826,
+      31.2013862
+     ],
+     [
+      29.9078715,
+      31.2013305
+     ],
+     [
+      29.90784,
+      31.2012809
+     ],
+     [
+      29.907791,
+      31.2012425
+     ],
+     [
+      29.90773,
+      31.2012198
+     ],
+     [
+      29.9076637,
+      31.2012153
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/682100811",
+   "properties": {
+    "@id": "way/682100811",
+    "highway": "path"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076685,
+      31.2015585
+     ],
+     [
+      29.9077581,
+      31.2017447
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/682100812",
+   "properties": {
+    "@id": "way/682100812",
+    "highway": "path"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9075681,
+      31.2015266
+     ],
+     [
+      29.907416,
+      31.2016156
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/687668592",
    "properties": {
     "@id": "way/687668592",
@@ -24597,6 +28369,180 @@
   },
   {
    "type": "Feature",
+   "id": "way/693291413",
+   "properties": {
+    "@id": "way/693291413",
+    "highway": "residential",
+    "name": "شارع ابن نباته",
+    "name:ar": "شارع ابن نباته",
+    "name:en": "Ibn Nabatah Street",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.907047,
+      31.1970339
+     ],
+     [
+      29.9072945,
+      31.1966475
+     ],
+     [
+      29.9074272,
+      31.1964557
+     ],
+     [
+      29.9074754,
+      31.1963765
+     ],
+     [
+      29.9074955,
+      31.1963466
+     ],
+     [
+      29.9075291,
+      31.1963145
+     ],
+     [
+      29.9075572,
+      31.1962996
+     ],
+     [
+      29.9075814,
+      31.1962847
+     ],
+     [
+      29.9075948,
+      31.1962629
+     ],
+     [
+      29.907633,
+      31.1961191
+     ],
+     [
+      29.9076363,
+      31.1960782
+     ],
+     [
+      29.9076176,
+      31.1960484
+     ],
+     [
+      29.9075731,
+      31.1960232
+     ],
+     [
+      29.9062744,
+      31.1954576
+     ],
+     [
+      29.9062481,
+      31.1954461
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/693291414",
+   "properties": {
+    "@id": "way/693291414",
+    "highway": "residential",
+    "name": "شارع علوه الحكيم",
+    "name:ar": "شارع علوه الحكيم",
+    "name:en": "Elew Al Hakim Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9074898,
+      31.1974694
+     ],
+     [
+      29.907515,
+      31.1974301
+     ],
+     [
+      29.9075492,
+      31.1973912
+     ],
+     [
+      29.9075773,
+      31.1973676
+     ],
+     [
+      29.9076417,
+      31.1973206
+     ],
+     [
+      29.9077425,
+      31.1972601
+     ],
+     [
+      29.907774,
+      31.1972399
+     ],
+     [
+      29.907807,
+      31.1972087
+     ],
+     [
+      29.9078304,
+      31.1971747
+     ],
+     [
+      29.9079509,
+      31.1970178
+     ],
+     [
+      29.9080265,
+      31.1969248
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/693291416",
+   "properties": {
+    "@id": "way/693291416",
+    "highway": "residential",
+    "name": "حارة الست",
+    "name:ar": "حارة الست",
+    "name:en": "Al Set Alley",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9080067,
+      31.1978748
+     ],
+     [
+      29.9080646,
+      31.1977275
+     ],
+     [
+      29.9080878,
+      31.1976686
+     ],
+     [
+      29.908151,
+      31.1975263
+     ],
+     [
+      29.908239,
+      31.1973804
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/693326351",
    "properties": {
     "@id": "way/693326351",
@@ -24634,6 +28580,233 @@
      [
       29.9024011,
       31.1970627
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/693326353",
+   "properties": {
+    "@id": "way/693326353",
+    "highway": "residential",
+    "name": "شارع سيدى محرز",
+    "name:ar": "شارع سيدى محرز",
+    "name:en": "Sidi Mehrez Street",
+    "name:fr": "Rue Sidi Mehreiz",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9100425,
+      31.1985021
+     ],
+     [
+      29.9097494,
+      31.1983931
+     ],
+     [
+      29.9096573,
+      31.1983597
+     ],
+     [
+      29.9096273,
+      31.1983489
+     ],
+     [
+      29.9093603,
+      31.1982797
+     ],
+     [
+      29.9092334,
+      31.1982546
+     ],
+     [
+      29.9090816,
+      31.1982281
+     ],
+     [
+      29.9090137,
+      31.1982016
+     ],
+     [
+      29.9089118,
+      31.1981165
+     ],
+     [
+      29.9088594,
+      31.1980869
+     ],
+     [
+      29.9087763,
+      31.1980421
+     ],
+     [
+      29.9086972,
+      31.1980215
+     ],
+     [
+      29.9082948,
+      31.1979366
+     ],
+     [
+      29.9081956,
+      31.1979217
+     ],
+     [
+      29.9080067,
+      31.1978748
+     ],
+     [
+      29.9077463,
+      31.1977978
+     ],
+     [
+      29.9075226,
+      31.1977203
+     ],
+     [
+      29.907435,
+      31.19769
+     ],
+     [
+      29.9072223,
+      31.1975979
+     ],
+     [
+      29.9070166,
+      31.1975053
+     ],
+     [
+      29.9069232,
+      31.1974509
+     ],
+     [
+      29.9068599,
+      31.1974112
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/693326354",
+   "properties": {
+    "@id": "way/693326354",
+    "highway": "residential",
+    "name": "حارة عبد الباسط",
+    "name:ar": "حارة عبد الباسط",
+    "name:en": "Abd Al Baset Alley",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9071476,
+      31.1970733
+     ],
+     [
+      29.907075,
+      31.1972028
+     ],
+     [
+      29.9070733,
+      31.1972253
+     ],
+     [
+      29.9070791,
+      31.197244
+     ],
+     [
+      29.907095,
+      31.1972639
+     ],
+     [
+      29.9071562,
+      31.1972931
+     ],
+     [
+      29.9073617,
+      31.1973943
+     ],
+     [
+      29.9074764,
+      31.1974521
+     ],
+     [
+      29.9074851,
+      31.1974614
+     ],
+     [
+      29.9074898,
+      31.1974694
+     ],
+     [
+      29.9074942,
+      31.19748
+     ],
+     [
+      29.9075012,
+      31.197495
+     ],
+     [
+      29.9075108,
+      31.1975034
+     ],
+     [
+      29.9075223,
+      31.1975077
+     ],
+     [
+      29.9076036,
+      31.1975352
+     ],
+     [
+      29.9080878,
+      31.1976686
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/693326355",
+   "properties": {
+    "@id": "way/693326355",
+    "highway": "residential",
+    "name": "حارة المدبر",
+    "name:ar": "حارة المدبر",
+    "name:en": "Al Modabr Alley"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9067859,
+      31.1969397
+     ],
+     [
+      29.9070204,
+      31.1965774
+     ],
+     [
+      29.9070269,
+      31.1965668
+     ],
+     [
+      29.9070387,
+      31.1965605
+     ],
+     [
+      29.9070526,
+      31.1965601
+     ],
+     [
+      29.9072945,
+      31.1966475
      ]
     ]
    }
@@ -24684,6 +28857,111 @@
   },
   {
    "type": "Feature",
+   "id": "way/735476965",
+   "properties": {
+    "@id": "way/735476965",
+    "highway": "residential",
+    "name": "حارة الغيط",
+    "name:ar": "حارة الغيط",
+    "name:en": "Al Gheit Alley",
+    "source": "bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9080892,
+      31.1973147
+     ],
+     [
+      29.9081541,
+      31.1971378
+     ],
+     [
+      29.9081607,
+      31.1971198
+     ],
+     [
+      29.9081728,
+      31.1970946
+     ],
+     [
+      29.9081869,
+      31.1970837
+     ],
+     [
+      29.9082036,
+      31.1970768
+     ],
+     [
+      29.9082311,
+      31.197082
+     ],
+     [
+      29.9082942,
+      31.1971026
+     ],
+     [
+      29.9083069,
+      31.1971066
+     ],
+     [
+      29.9083183,
+      31.1971026
+     ],
+     [
+      29.9083384,
+      31.1970894
+     ],
+     [
+      29.9084035,
+      31.1969866
+     ],
+     [
+      29.9084524,
+      31.1969093
+     ],
+     [
+      29.9084618,
+      31.1968944
+     ],
+     [
+      29.9084712,
+      31.1968858
+     ],
+     [
+      29.9084893,
+      31.1968812
+     ],
+     [
+      29.908622,
+      31.1969284
+     ],
+     [
+      29.9086373,
+      31.1969365
+     ],
+     [
+      29.9086453,
+      31.1969503
+     ],
+     [
+      29.9086434,
+      31.1969657
+     ],
+     [
+      29.908595,
+      31.197058
+     ],
+     [
+      29.9085236,
+      31.1971956
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/735554937",
    "properties": {
     "@id": "way/735554937",
@@ -24699,6 +28977,282 @@
      [
       29.9038746,
       31.1997442
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/736208476",
+   "properties": {
+    "@id": "way/736208476",
+    "highway": "secondary_link",
+    "lit": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9053037,
+      31.196017
+     ],
+     [
+      29.9052803,
+      31.1959654
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/736208477",
+   "properties": {
+    "@id": "way/736208477",
+    "highway": "residential",
+    "name": "شارع سيدى قشطم",
+    "name:ar": "شارع سيدى قشطم",
+    "name:en": "Sidi Qashtam Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.908633,
+      31.196363
+     ],
+     [
+      29.9085664,
+      31.1964694
+     ],
+     [
+      29.9085616,
+      31.196475
+     ],
+     [
+      29.9085557,
+      31.1964794
+     ],
+     [
+      29.9085482,
+      31.19648
+     ],
+     [
+      29.9085402,
+      31.1964786
+     ],
+     [
+      29.9081607,
+      31.1963441
+     ],
+     [
+      29.9079716,
+      31.1962893
+     ],
+     [
+      29.9079422,
+      31.1962863
+     ],
+     [
+      29.9079177,
+      31.1962977
+     ],
+     [
+      29.9078974,
+      31.1963191
+     ],
+     [
+      29.9078616,
+      31.1963919
+     ],
+     [
+      29.907861,
+      31.1964031
+     ],
+     [
+      29.907865,
+      31.1964132
+     ],
+     [
+      29.9078744,
+      31.1964258
+     ],
+     [
+      29.9079233,
+      31.1964705
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/736208478",
+   "properties": {
+    "@id": "way/736208478",
+    "highway": "residential",
+    "name": "شارع 63",
+    "name:ar": "شارع 63",
+    "name:en": "Street 63"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9063834,
+      31.1961713
+     ],
+     [
+      29.9065218,
+      31.1958753
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/736208482",
+   "properties": {
+    "@id": "way/736208482",
+    "alt_name": "شارع الاعور",
+    "alt_name:en": "Al Aewr Street",
+    "highway": "residential",
+    "name": "شارع شعبان يوسف",
+    "name:ar": "شارع شعبان يوسف",
+    "name:en": "Shaaban Youssef Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9087893,
+      31.1967484
+     ],
+     [
+      29.9084235,
+      31.1966146
+     ],
+     [
+      29.9083408,
+      31.1965846
+     ],
+     [
+      29.908318,
+      31.1965751
+     ],
+     [
+      29.9083011,
+      31.1965711
+     ],
+     [
+      29.9082734,
+      31.1965694
+     ],
+     [
+      29.9082334,
+      31.1965774
+     ],
+     [
+      29.9082084,
+      31.19659
+     ],
+     [
+      29.908125,
+      31.1967007
+     ],
+     [
+      29.9081125,
+      31.19671
+     ],
+     [
+      29.908106,
+      31.1967125
+     ],
+     [
+      29.908093,
+      31.1967143
+     ],
+     [
+      29.9080781,
+      31.1967118
+     ],
+     [
+      29.90803,
+      31.1966757
+     ],
+     [
+      29.9080139,
+      31.1966713
+     ],
+     [
+      29.9080018,
+      31.1966748
+     ],
+     [
+      29.9079797,
+      31.1966914
+     ],
+     [
+      29.9078673,
+      31.1967803
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/736208483",
+   "properties": {
+    "@id": "way/736208483",
+    "highway": "residential",
+    "name": "حارة سيدى على البدوى",
+    "name:ar": "حارة سيدى على البدوى",
+    "name:en": "Sidi Ali Al Badawy Alley"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9065768,
+      31.1968623
+     ],
+     [
+      29.9066915,
+      31.1965583
+     ],
+     [
+      29.906703,
+      31.1965159
+     ],
+     [
+      29.9067086,
+      31.1964958
+     ],
+     [
+      29.9067055,
+      31.1964752
+     ],
+     [
+      29.906694,
+      31.196457
+     ],
+     [
+      29.906656,
+      31.1964395
+     ],
+     [
+      29.9066325,
+      31.1964241
+     ],
+     [
+      29.9066265,
+      31.1964034
+     ],
+     [
+      29.9066271,
+      31.1963782
+     ],
+     [
+      29.9066786,
+      31.1962365
      ]
     ]
    }
@@ -24872,6 +29426,158 @@
   },
   {
    "type": "Feature",
+   "id": "way/741842323",
+   "properties": {
+    "@id": "way/741842323",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "ميدان الخرطوم",
+    "name:ar": "ميدان الخرطوم",
+    "name:en": "Al Khartoum Square",
+    "name:etymology": "Khartoum",
+    "name:etymology:wikidata": "Q1963",
+    "name:etymology:wikipedia": "fr:Khartoum",
+    "name:fr": "Place Khartoum",
+    "oneway": "yes",
+    "wikidata": "Q112704477"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9081554,
+      31.2012461
+     ],
+     [
+      29.9081123,
+      31.2013245
+     ],
+     [
+      29.9080301,
+      31.2014743
+     ],
+     [
+      29.9079685,
+      31.2015866
+     ],
+     [
+      29.9079173,
+      31.2016625
+     ],
+     [
+      29.9078812,
+      31.2016999
+     ],
+     [
+      29.9078295,
+      31.2017251
+     ],
+     [
+      29.9077733,
+      31.2017418
+     ],
+     [
+      29.9077581,
+      31.2017447
+     ],
+     [
+      29.9076994,
+      31.2017499
+     ],
+     [
+      29.9076419,
+      31.2017463
+     ],
+     [
+      29.9075861,
+      31.201734
+     ],
+     [
+      29.9075352,
+      31.2017143
+     ],
+     [
+      29.907489,
+      31.2016874
+     ],
+     [
+      29.9074489,
+      31.2016542
+     ],
+     [
+      29.907416,
+      31.2016156
+     ],
+     [
+      29.9073817,
+      31.2015486
+     ],
+     [
+      29.907375,
+      31.2014758
+     ],
+     [
+      29.9073799,
+      31.2014341
+     ],
+     [
+      29.907384,
+      31.2013996
+     ],
+     [
+      29.9074206,
+      31.2012984
+     ],
+     [
+      29.9074587,
+      31.2012072
+     ],
+     [
+      29.9074954,
+      31.2011503
+     ],
+     [
+      29.907532,
+      31.2011048
+     ],
+     [
+      29.9075773,
+      31.2010552
+     ],
+     [
+      29.9076276,
+      31.2009886
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/741842324",
+   "properties": {
+    "@id": "way/741842324",
+    "highway": "residential",
+    "name": "شارع قرنانده عداء",
+    "name:ar": "شارع قرنانده عداء",
+    "name:en": "Qarnanda Adaa Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9056645,
+      31.1981683
+     ],
+     [
+      29.9054029,
+      31.1986786
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/741842325",
    "properties": {
     "@id": "way/741842325",
@@ -24898,6 +29604,44 @@
      [
       29.9041386,
       31.1981605
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/741844236",
+   "properties": {
+    "@id": "way/741844236",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.907489,
+      31.2016874
+     ],
+     [
+      29.9073467,
+      31.2017784
+     ],
+     [
+      29.9072179,
+      31.2018334
+     ],
+     [
+      29.906624,
+      31.2021011
+     ],
+     [
+      29.9065005,
+      31.2021617
+     ],
+     [
+      29.9064428,
+      31.2021936
      ]
     ]
    }
@@ -24938,6 +29682,27 @@
      [
       29.9001305,
       31.1964257
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/741914924",
+   "properties": {
+    "@id": "way/741914924",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9056986,
+      31.1989568
+     ],
+     [
+      29.9055201,
+      31.198883
      ]
     ]
    }
@@ -25463,6 +30228,193 @@
   },
   {
    "type": "Feature",
+   "id": "way/744565529",
+   "properties": {
+    "@id": "way/744565529",
+    "highway": "residential",
+    "name": "حارة طرفه",
+    "name:ar": "حارة طرفه",
+    "name:en": "Tarfa Alley"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076036,
+      31.1975352
+     ],
+     [
+      29.9075226,
+      31.1977203
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744565530",
+   "properties": {
+    "@id": "way/744565530",
+    "highway": "residential",
+    "name": "شارع الشيخ سيد درويش",
+    "name:ar": "شارع الشيخ سيد درويش",
+    "name:en": "Al Sheikh Sayed Darwish Street",
+    "source": "Bing"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.907762,
+      31.1966848
+     ],
+     [
+      29.9078673,
+      31.1967803
+     ],
+     [
+      29.9080265,
+      31.1969248
+     ],
+     [
+      29.9081124,
+      31.1970027
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744565532",
+   "properties": {
+    "@id": "way/744565532",
+    "highway": "residential"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9062293,
+      31.1979138
+     ],
+     [
+      29.9064186,
+      31.1975569
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744565533",
+   "properties": {
+    "@id": "way/744565533",
+    "highway": "residential",
+    "name": "حارة رزيقة",
+    "name:ar": "حارة رزيقة",
+    "name:en": "Raziqa Alley"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9062056,
+      31.1967362
+     ],
+     [
+      29.9062791,
+      31.1966174
+     ],
+     [
+      29.9062845,
+      31.1966025
+     ],
+     [
+      29.9062845,
+      31.1965864
+     ],
+     [
+      29.9062698,
+      31.196568
+     ],
+     [
+      29.9057903,
+      31.196386
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744565534",
+   "properties": {
+    "@id": "way/744565534",
+    "highway": "residential"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9067298,
+      31.1962418
+     ],
+     [
+      29.9068031,
+      31.1960109
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744565535",
+   "properties": {
+    "@id": "way/744565535",
+    "highway": "steps",
+    "name": "ممر دار الميكانيكا",
+    "name:ar": "ممر دار الميكانيكا",
+    "name:en": "Dar Al Micanica Passage"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9049733,
+      31.1974254
+     ],
+     [
+      29.9053701,
+      31.196669
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744658112",
+   "properties": {
+    "@id": "way/744658112",
+    "highway": "residential",
+    "name": "حارة علوة الحكيم",
+    "name:ar": "حارة علوة الحكيم",
+    "name:en": "Aloha Al Hakim Alley"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9079509,
+      31.1970178
+     ],
+     [
+      29.9081541,
+      31.1971378
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/744658130",
    "properties": {
     "@id": "way/744658130",
@@ -25478,6 +30430,359 @@
      [
       29.9046384,
       31.1965284
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744670465",
+   "properties": {
+    "@id": "way/744670465",
+    "highway": "residential"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9070727,
+      31.1962636
+     ],
+     [
+      29.907061,
+      31.1963988
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744860670",
+   "properties": {
+    "@id": "way/744860670",
+    "highway": "residential",
+    "name": "شارع الخازنتى",
+    "name:ar": "شارع الخازنتى",
+    "name:en": "Al Khazenty Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9079889,
+      31.1985986
+     ],
+     [
+      29.9082693,
+      31.198111
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744860671",
+   "properties": {
+    "@id": "way/744860671",
+    "highway": "residential"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9072166,
+      31.1960208
+     ],
+     [
+      29.9071401,
+      31.1961881
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744860675",
+   "properties": {
+    "@id": "way/744860675",
+    "highway": "service",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9049642,
+      31.1963312
+     ],
+     [
+      29.9049917,
+      31.1963845
+     ],
+     [
+      29.9050078,
+      31.1964396
+     ],
+     [
+      29.9050052,
+      31.1965202
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744860677",
+   "properties": {
+    "@id": "way/744860677",
+    "highway": "residential"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9075814,
+      31.1962847
+     ],
+     [
+      29.9076565,
+      31.196342
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/744860678",
+   "properties": {
+    "@id": "way/744860678",
+    "highway": "residential",
+    "name": "زقاق سيدى قشطم",
+    "name:ar": "زقاق سيدى قشطم",
+    "name:en": "Zuqaq Sidi Qashtam"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076512,
+      31.1968354
+     ],
+     [
+      29.9074861,
+      31.1967436
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/761372016",
+   "properties": {
+    "@id": "way/761372016",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9065005,
+      31.2021617
+     ],
+     [
+      29.9069578,
+      31.2024032
+     ],
+     [
+      29.9069842,
+      31.2024187
+     ],
+     [
+      29.9070094,
+      31.2024344
+     ],
+     [
+      29.9070308,
+      31.2024422
+     ],
+     [
+      29.9070533,
+      31.2024375
+     ],
+     [
+      29.9070681,
+      31.2024222
+     ],
+     [
+      29.9070891,
+      31.2023783
+     ],
+     [
+      29.9070921,
+      31.2023604
+     ],
+     [
+      29.9070847,
+      31.2023434
+     ],
+     [
+      29.9070687,
+      31.2023315
+     ],
+     [
+      29.9070392,
+      31.2023155
+     ],
+     [
+      29.9068192,
+      31.2022019
+     ],
+     [
+      29.906624,
+      31.2021011
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/761372017",
+   "properties": {
+    "@id": "way/761372017",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9064428,
+      31.2021936
+     ],
+     [
+      29.9064428,
+      31.2021202
+     ],
+     [
+      29.9064589,
+      31.2020571
+     ],
+     [
+      29.9064964,
+      31.2019825
+     ],
+     [
+      29.9066661,
+      31.2017233
+     ],
+     [
+      29.906707,
+      31.2016642
+     ],
+     [
+      29.9067472,
+      31.2016189
+     ],
+     [
+      29.9067968,
+      31.2015793
+     ],
+     [
+      29.9068398,
+      31.2015495
+     ],
+     [
+      29.9070382,
+      31.2014755
+     ],
+     [
+      29.9071321,
+      31.2014503
+     ],
+     [
+      29.9072152,
+      31.2014434
+     ],
+     [
+      29.9073799,
+      31.2014341
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/761372018",
+   "properties": {
+    "@id": "way/761372018",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9063909,
+      31.2022494
+     ],
+     [
+      29.9056928,
+      31.2018895
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/761372019",
+   "properties": {
+    "@id": "way/761372019",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9062474,
+      31.2024357
+     ],
+     [
+      29.9060149,
+      31.2023014
+     ],
+     [
+      29.9059533,
+      31.2022716
+     ],
+     [
+      29.9058928,
+      31.2022515
+     ],
+     [
+      29.9058299,
+      31.2022384
+     ],
+     [
+      29.9057682,
+      31.2022303
+     ],
+     [
+      29.9057078,
+      31.2022189
+     ],
+     [
+      29.9056522,
+      31.2022005
+     ],
+     [
+      29.9055164,
+      31.202134
+     ],
+     [
+      29.9054182,
+      31.2020858
      ]
     ]
    }
@@ -25937,6 +31242,418 @@
   },
   {
    "type": "Feature",
+   "id": "way/907678139",
+   "properties": {
+    "@id": "way/907678139",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9068192,
+      31.2022019
+     ],
+     [
+      29.9070074,
+      31.2021913
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678140",
+   "properties": {
+    "@id": "way/907678140",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9071321,
+      31.2014503
+     ],
+     [
+      29.9072243,
+      31.2012698
+     ],
+     [
+      29.9072434,
+      31.2012232
+     ],
+     [
+      29.9072514,
+      31.2011704
+     ],
+     [
+      29.9072407,
+      31.2011291
+     ],
+     [
+      29.9072112,
+      31.201097
+     ],
+     [
+      29.9071073,
+      31.2010464
+     ],
+     [
+      29.907065,
+      31.2010374
+     ],
+     [
+      29.9070173,
+      31.2010484
+     ],
+     [
+      29.906982,
+      31.2010804
+     ],
+     [
+      29.9069717,
+      31.2011199
+     ],
+     [
+      29.9069853,
+      31.2011581
+     ],
+     [
+      29.9070222,
+      31.2011874
+     ],
+     [
+      29.9072243,
+      31.2012698
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678141",
+   "properties": {
+    "@id": "way/907678141",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9066235,
+      31.2008299
+     ],
+     [
+      29.9066538,
+      31.2008338
+     ],
+     [
+      29.9066834,
+      31.2008409
+     ],
+     [
+      29.9067117,
+      31.2008509
+     ],
+     [
+      29.9067975,
+      31.2008991
+     ],
+     [
+      29.9068062,
+      31.2009152
+     ],
+     [
+      29.9068089,
+      31.2009306
+     ],
+     [
+      29.9068008,
+      31.2009513
+     ],
+     [
+      29.9067606,
+      31.2010018
+     ],
+     [
+      29.9067445,
+      31.2010098
+     ],
+     [
+      29.9067224,
+      31.2010109
+     ],
+     [
+      29.9066982,
+      31.2010046
+     ],
+     [
+      29.9065659,
+      31.2009245
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678142",
+   "properties": {
+    "@id": "way/907678142",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9064922,
+      31.2008756
+     ],
+     [
+      29.9064618,
+      31.2008815
+     ],
+     [
+      29.9064306,
+      31.2008822
+     ],
+     [
+      29.9063999,
+      31.2008776
+     ],
+     [
+      29.9063708,
+      31.200868
+     ],
+     [
+      29.906174,
+      31.2007633
+     ],
+     [
+      29.9061663,
+      31.2007538
+     ],
+     [
+      29.9061648,
+      31.2007425
+     ],
+     [
+      29.9061692,
+      31.2007316
+     ],
+     [
+      29.9062161,
+      31.2006668
+     ],
+     [
+      29.906225,
+      31.2006621
+     ],
+     [
+      29.9062379,
+      31.2006608
+     ],
+     [
+      29.9062503,
+      31.2006634
+     ],
+     [
+      29.9064682,
+      31.2007577
+     ],
+     [
+      29.9064904,
+      31.20077
+     ],
+     [
+      29.9065125,
+      31.2007858
+     ],
+     [
+      29.9065353,
+      31.200806
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678143",
+   "properties": {
+    "@id": "way/907678143",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9065845,
+      31.2008042
+     ],
+     [
+      29.9066551,
+      31.200703
+     ],
+     [
+      29.9067066,
+      31.2006293
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678144",
+   "properties": {
+    "@id": "way/907678144",
+    "access": "permissive",
+    "highway": "service",
+    "junction": "roundabout",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9064914,
+      31.2008549
+     ],
+     [
+      29.9064989,
+      31.2008345
+     ],
+     [
+      29.9065142,
+      31.2008175
+     ],
+     [
+      29.9065353,
+      31.200806
+     ],
+     [
+      29.9065597,
+      31.2008014
+     ],
+     [
+      29.9065845,
+      31.2008042
+     ],
+     [
+      29.9066067,
+      31.2008141
+     ],
+     [
+      29.9066235,
+      31.2008299
+     ],
+     [
+      29.9066331,
+      31.2008497
+     ],
+     [
+      29.9066342,
+      31.200871
+     ],
+     [
+      29.9066266,
+      31.2008914
+     ],
+     [
+      29.9066114,
+      31.2009084
+     ],
+     [
+      29.9065903,
+      31.2009199
+     ],
+     [
+      29.9065659,
+      31.2009245
+     ],
+     [
+      29.9065411,
+      31.2009217
+     ],
+     [
+      29.9065189,
+      31.2009118
+     ],
+     [
+      29.906502,
+      31.200896
+     ],
+     [
+      29.9064922,
+      31.2008756
+     ],
+     [
+      29.9064914,
+      31.2008549
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678145",
+   "properties": {
+    "@id": "way/907678145",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9049825,
+      31.2021568
+     ],
+     [
+      29.9054368,
+      31.202383
+     ],
+     [
+      29.9054499,
+      31.2023988
+     ],
+     [
+      29.9054542,
+      31.2024179
+     ],
+     [
+      29.9054489,
+      31.2024367
+     ],
+     [
+      29.9053725,
+      31.2025446
+     ],
+     [
+      29.9053473,
+      31.2025513
+     ],
+     [
+      29.905321,
+      31.2025493
+     ],
+     [
+      29.9052976,
+      31.2025387
+     ],
+     [
+      29.904875,
+      31.2023124
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/907678146",
    "properties": {
     "@id": "way/907678146",
@@ -25995,6 +31712,40 @@
   },
   {
    "type": "Feature",
+   "id": "way/907678149",
+   "properties": {
+    "@id": "way/907678149",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9051203,
+      31.2019573
+     ],
+     [
+      29.9049825,
+      31.2021568
+     ],
+     [
+      29.9049363,
+      31.2022237
+     ],
+     [
+      29.904875,
+      31.2023124
+     ],
+     [
+      29.9047286,
+      31.2025244
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/907678150",
    "properties": {
     "@id": "way/907678150",
@@ -26045,6 +31796,78 @@
      [
       29.9045036,
       31.2019966
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678152",
+   "properties": {
+    "@id": "way/907678152",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9054079,
+      31.2007291
+     ],
+     [
+      29.9053591,
+      31.2008102
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678153",
+   "properties": {
+    "@id": "way/907678153",
+    "access": "permissive",
+    "highway": "service",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9053591,
+      31.2008102
+     ],
+     [
+      29.9053612,
+      31.2008452
+     ],
+     [
+      29.9053571,
+      31.2008773
+     ],
+     [
+      29.9053444,
+      31.2009094
+     ],
+     [
+      29.9053068,
+      31.2009708
+     ],
+     [
+      29.9051794,
+      31.2011474
+     ],
+     [
+      29.9051553,
+      31.2011635
+     ],
+     [
+      29.9051204,
+      31.2011807
+     ],
+     [
+      29.9050751,
+      31.2011963
      ]
     ]
    }
@@ -26214,6 +32037,57 @@
   },
   {
    "type": "Feature",
+   "id": "way/907678159",
+   "properties": {
+    "@id": "way/907678159",
+    "access": "permissive",
+    "highway": "service",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9050751,
+      31.2011963
+     ],
+     [
+      29.9050923,
+      31.2011578
+     ],
+     [
+      29.905106,
+      31.2011297
+     ],
+     [
+      29.905125,
+      31.2011034
+     ],
+     [
+      29.9052399,
+      31.2009366
+     ],
+     [
+      29.905276,
+      31.2008836
+     ],
+     [
+      29.9053022,
+      31.2008532
+     ],
+     [
+      29.9053303,
+      31.2008285
+     ],
+     [
+      29.9053591,
+      31.2008102
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/907678160",
    "properties": {
     "@id": "way/907678160",
@@ -26292,6 +32166,160 @@
   },
   {
    "type": "Feature",
+   "id": "way/907678162",
+   "properties": {
+    "@id": "way/907678162",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9055164,
+      31.202134
+     ],
+     [
+      29.9056928,
+      31.2018895
+     ],
+     [
+      29.9057636,
+      31.2017937
+     ],
+     [
+      29.9059386,
+      31.2015565
+     ],
+     [
+      29.9059895,
+      31.2014876
+     ],
+     [
+      29.9060032,
+      31.2014771
+     ],
+     [
+      29.9060208,
+      31.2014724
+     ],
+     [
+      29.9060391,
+      31.2014744
+     ],
+     [
+      29.9060994,
+      31.2015061
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678163",
+   "properties": {
+    "@id": "way/907678163",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9059386,
+      31.2015565
+     ],
+     [
+      29.9059596,
+      31.2015762
+     ],
+     [
+      29.9059756,
+      31.2016036
+     ],
+     [
+      29.9059811,
+      31.2016338
+     ],
+     [
+      29.9058726,
+      31.2017919
+     ],
+     [
+      29.9058369,
+      31.2018042
+     ],
+     [
+      29.9057984,
+      31.2018046
+     ],
+     [
+      29.9057636,
+      31.2017937
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907678164",
+   "properties": {
+    "@id": "way/907678164",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9064428,
+      31.2021936
+     ],
+     [
+      29.9063909,
+      31.2022494
+     ],
+     [
+      29.9063462,
+      31.2023066
+     ],
+     [
+      29.9063006,
+      31.2023657
+     ],
+     [
+      29.9062474,
+      31.2024357
+     ],
+     [
+      29.9059583,
+      31.2028698
+     ],
+     [
+      29.9059519,
+      31.2028975
+     ],
+     [
+      29.9059561,
+      31.2029256
+     ],
+     [
+      29.9059705,
+      31.202951
+     ],
+     [
+      29.9059936,
+      31.2029712
+     ],
+     [
+      29.9063382,
+      31.2031503
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/907678166",
    "properties": {
     "@id": "way/907678166",
@@ -26362,6 +32390,289 @@
      [
       29.9005245,
       31.201604
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786202",
+   "properties": {
+    "@id": "way/907786202",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.90631,
+      31.1970969
+     ],
+     [
+      29.9063616,
+      31.1970252
+     ],
+     [
+      29.9063758,
+      31.1970179
+     ],
+     [
+      29.9063957,
+      31.1970126
+     ],
+     [
+      29.9064166,
+      31.1970109
+     ],
+     [
+      29.9064355,
+      31.1970083
+     ],
+     [
+      29.9064573,
+      31.1970026
+     ],
+     [
+      29.9064771,
+      31.1969936
+     ],
+     [
+      29.9064953,
+      31.1969812
+     ],
+     [
+      29.9065102,
+      31.1969663
+     ],
+     [
+      29.9065537,
+      31.1968969
+     ],
+     [
+      29.9065768,
+      31.1968623
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786208",
+   "properties": {
+    "@id": "way/907786208",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9058203,
+      31.1989001
+     ],
+     [
+      29.9058235,
+      31.1989129
+     ],
+     [
+      29.9058233,
+      31.1989261
+     ],
+     [
+      29.9058196,
+      31.1989389
+     ],
+     [
+      29.9057681,
+      31.1990494
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786209",
+   "properties": {
+    "@id": "way/907786209",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9067955,
+      31.1999
+     ],
+     [
+      29.9068202,
+      31.1999115
+     ],
+     [
+      29.9068326,
+      31.1999164
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786210",
+   "properties": {
+    "@id": "way/907786210",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9067257,
+      31.2000187
+     ],
+     [
+      29.9067955,
+      31.1999
+     ],
+     [
+      29.9068491,
+      31.1998088
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786216",
+   "properties": {
+    "@id": "way/907786216",
+    "highway": "service",
+    "layer": "-1",
+    "oneway": "yes",
+    "tunnel": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9075199,
+      31.1985642
+     ],
+     [
+      29.9075051,
+      31.1985751
+     ],
+     [
+      29.9074872,
+      31.1985815
+     ],
+     [
+      29.9074678,
+      31.1985829
+     ],
+     [
+      29.9074488,
+      31.198579
+     ],
+     [
+      29.9071625,
+      31.1984598
+     ],
+     [
+      29.9071484,
+      31.1984453
+     ],
+     [
+      29.9071387,
+      31.1984284
+     ],
+     [
+      29.9071341,
+      31.19841
+     ],
+     [
+      29.9071347,
+      31.1983912
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786217",
+   "properties": {
+    "@id": "way/907786217",
+    "highway": "service",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9079237,
+      31.1985733
+     ],
+     [
+      29.9078603,
+      31.1986375
+     ],
+     [
+      29.9078402,
+      31.1986473
+     ],
+     [
+      29.9078154,
+      31.1986542
+     ],
+     [
+      29.9077933,
+      31.1986524
+     ],
+     [
+      29.9077396,
+      31.1986289
+     ],
+     [
+      29.9077269,
+      31.1986151
+     ],
+     [
+      29.9077222,
+      31.1985968
+     ],
+     [
+      29.9077208,
+      31.198575
+     ],
+     [
+      29.9077308,
+      31.1984983
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/907786218",
+   "properties": {
+    "@id": "way/907786218",
+    "access": "permissive",
+    "highway": "service"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076122,
+      31.2005119
+     ],
+     [
+      29.9077879,
+      31.2005765
+     ],
+     [
+      29.9078348,
+      31.2005937
      ]
     ]
    }
@@ -26991,6 +33302,29 @@
   },
   {
    "type": "Feature",
+   "id": "way/1013361491",
+   "properties": {
+    "@id": "way/1013361491",
+    "highway": "service",
+    "service": "driveway",
+    "surface": "paved"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9076709,
+      31.2018694
+     ],
+     [
+      29.9077201,
+      31.2019094
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1017857916",
    "properties": {
     "@id": "way/1017857916",
@@ -27166,6 +33500,47 @@
      [
       29.902699,
       31.2000345
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1020043473",
+   "properties": {
+    "@id": "way/1020043473",
+    "architect": "Nello Sinigallia",
+    "building": "yes",
+    "building:architecture": "neo-renaissance",
+    "name": "Villa Sinigallia",
+    "name:en": "Villa Sinigallia",
+    "start_date": "1914",
+    "wikidata": "Q112624391"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9056507,
+       31.1973872
+      ],
+      [
+       29.9054469,
+       31.1973092
+      ],
+      [
+       29.9055788,
+       31.1970749
+      ],
+      [
+       29.9057835,
+       31.1971533
+      ],
+      [
+       29.9056507,
+       31.1973872
+      ]
      ]
     ]
    }
@@ -27382,6 +33757,117 @@
      [
       29.9025266,
       31.1976182
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1049880246",
+   "properties": {
+    "@id": "way/1049880246",
+    "building": "hospital"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9056149,
+       31.2024397
+      ],
+      [
+       29.9057081,
+       31.2023085
+      ],
+      [
+       29.9058874,
+       31.2024017
+      ],
+      [
+       29.9059436,
+       31.202431
+      ],
+      [
+       29.9059812,
+       31.2023781
+      ],
+      [
+       29.90615,
+       31.2024659
+      ],
+      [
+       29.905596,
+       31.2032453
+      ],
+      [
+       29.9056179,
+       31.2033306
+      ],
+      [
+       29.9054097,
+       31.2033697
+      ],
+      [
+       29.9053819,
+       31.2032614
+      ],
+      [
+       29.9047402,
+       31.2029278
+      ],
+      [
+       29.9048326,
+       31.2027978
+      ],
+      [
+       29.905448,
+       31.2031178
+      ],
+      [
+       29.9058449,
+       31.2025593
+      ],
+      [
+       29.9056149,
+       31.2024397
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1049880247",
+   "properties": {
+    "@id": "way/1049880247",
+    "building": "yes",
+    "building:levels": "5"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9069559,
+       31.2009328
+      ],
+      [
+       29.9070207,
+       31.2009684
+      ],
+      [
+       29.9069151,
+       31.2011089
+      ],
+      [
+       29.9068503,
+       31.2010733
+      ],
+      [
+       29.9069559,
+       31.2009328
+      ]
      ]
     ]
    }
@@ -29353,6 +35839,435 @@
   },
   {
    "type": "Feature",
+   "id": "way/1071216925",
+   "properties": {
+    "@id": "way/1071216925",
+    "addr:country": "EG",
+    "addr:district": "العطارين",
+    "addr:district:en": "Al Attarin",
+    "addr:housenumber": "1",
+    "addr:postcode": "21521",
+    "addr:province": "الاسكندرية",
+    "addr:province:en": "Alexandria",
+    "addr:street": "شارع ابن الصائغ",
+    "addr:street:en": "Ibn Al Saaegh Street",
+    "addr:subdistrict": "المسله شرق",
+    "addr:subdistrict:en": "Al Masala East",
+    "architect": "P. Gripari;Nicholas Paraskevas",
+    "building": "apartments",
+    "name": "Societe Immobiliere Building",
+    "name:en": "Societe Immobiliere Building",
+    "start_date": "1928"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.906143,
+       31.1983435
+      ],
+      [
+       29.9063251,
+       31.1980287
+      ],
+      [
+       29.9063445,
+       31.1980167
+      ],
+      [
+       29.9063726,
+       31.1980149
+      ],
+      [
+       29.9066204,
+       31.1981198
+      ],
+      [
+       29.9064226,
+       31.1984618
+      ],
+      [
+       29.906143,
+       31.1983435
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216926",
+   "properties": {
+    "@id": "way/1071216926",
+    "addr:country": "EG",
+    "addr:district": "العطارين",
+    "addr:district:en": "Al Attarin",
+    "addr:housenumber": "2",
+    "addr:postcode": "21521",
+    "addr:province": "الاسكندرية",
+    "addr:province:en": "Alexandria",
+    "addr:street": "شارع المتحف الرومانى",
+    "addr:street:en": "Al Mathaf Al Romani Street",
+    "addr:subdistrict": "المسله شرق",
+    "addr:subdistrict:en": "Al Masala East",
+    "building": "residential",
+    "building:architecture": "neo-renaissance",
+    "name": "Villa Averino",
+    "name:en": "Villa Averino",
+    "start_date": "1899",
+    "wikidata": "Q110522007",
+    "wikimedia_commons": "Category:Villa Averino"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9064552,
+       31.1985084
+      ],
+      [
+       29.906619,
+       31.1982314
+      ],
+      [
+       29.9068403,
+       31.1983271
+      ],
+      [
+       29.9066766,
+       31.198604
+      ],
+      [
+       29.9066044,
+       31.1985727
+      ],
+      [
+       29.9066279,
+       31.1985329
+      ],
+      [
+       29.9065554,
+       31.1985016
+      ],
+      [
+       29.9065318,
+       31.1985415
+      ],
+      [
+       29.9064552,
+       31.1985084
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216927",
+   "properties": {
+    "@id": "way/1071216927",
+    "architect": "Nicholas Paraskevas",
+    "building": "yes",
+    "building:architecture": "Nicholas Paraskevas",
+    "name": "Paraskevas Building",
+    "name:en": "Paraskevas Building",
+    "start_date": "1924",
+    "wikidata": "Q112624051",
+    "wikimedia_commons": "Category:Paraskevas Building"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9073022,
+       31.197938
+      ],
+      [
+       29.9078388,
+       31.1981448
+      ],
+      [
+       29.9077099,
+       31.1983897
+      ],
+      [
+       29.9075731,
+       31.198337
+      ],
+      [
+       29.9073083,
+       31.1982349
+      ],
+      [
+       29.9071732,
+       31.1981829
+      ],
+      [
+       29.9073022,
+       31.197938
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216928",
+   "properties": {
+    "@id": "way/1071216928",
+    "architect": "Mario Avena",
+    "building": "residential",
+    "building:architecture": "art_deco",
+    "start_date": "1925",
+    "wikidata": "Q110521949"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9077897,
+       31.1989242
+      ],
+      [
+       29.9079028,
+       31.1987104
+      ],
+      [
+       29.9080816,
+       31.1987797
+      ],
+      [
+       29.9079685,
+       31.1989934
+      ],
+      [
+       29.9077897,
+       31.1989242
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216936",
+   "properties": {
+    "@id": "way/1071216936",
+    "architect": "Mario Avena",
+    "building": "residential",
+    "building:architecture": "art_deco",
+    "name": "Suez Canal Bank Building",
+    "name:en": "Suez Canal Bank Building",
+    "start_date": "1900",
+    "wikidata": "Q110520303",
+    "wikimedia_commons": "Category:Suez Canal Bank Building in Alexandria"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9077154,
+       31.1989185
+      ],
+      [
+       29.9076573,
+       31.1988973
+      ],
+      [
+       29.9076458,
+       31.1989204
+      ],
+      [
+       29.9075756,
+       31.1988948
+      ],
+      [
+       29.9075864,
+       31.1988731
+      ],
+      [
+       29.9075397,
+       31.1988561
+      ],
+      [
+       29.9076573,
+       31.1986196
+      ],
+      [
+       29.9078324,
+       31.1986832
+      ],
+      [
+       29.9077154,
+       31.1989185
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216937",
+   "properties": {
+    "@id": "way/1071216937",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9055391,
+       31.1984902
+      ],
+      [
+       29.9056878,
+       31.1982185
+      ],
+      [
+       29.9060157,
+       31.1983498
+      ],
+      [
+       29.9058669,
+       31.1986215
+      ],
+      [
+       29.9055391,
+       31.1984902
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216938",
+   "properties": {
+    "@id": "way/1071216938",
+    "architect": "Nahman",
+    "building": "yes",
+    "building:architecture": "neo-renaissance",
+    "name": "Adda Building",
+    "name:en": "Adda Building",
+    "start_date": "1927",
+    "wikidata": "Q112633369",
+    "wikimedia_commons": "Category:Adda Building"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9055628,
+       31.1980883
+      ],
+      [
+       29.9057148,
+       31.1977918
+      ],
+      [
+       29.9062229,
+       31.1979826
+      ],
+      [
+       29.9060708,
+       31.198279
+      ],
+      [
+       29.9055628,
+       31.1980883
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216939",
+   "properties": {
+    "@id": "way/1071216939",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9049152,
+       31.1978462
+      ],
+      [
+       29.9050697,
+       31.197545
+      ],
+      [
+       29.9056176,
+       31.1977507
+      ],
+      [
+       29.905463,
+       31.1980519
+      ],
+      [
+       29.9049152,
+       31.1978462
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1071216940",
+   "properties": {
+    "@id": "way/1071216940",
+    "building": "yes",
+    "building:architecture": "neoclassicism",
+    "name": "Water Company",
+    "name:en": "Water Company",
+    "start_date": "1920s",
+    "wikidata": "Q112635109"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9068203,
+       31.1980571
+      ],
+      [
+       29.9069296,
+       31.1978483
+      ],
+      [
+       29.9071291,
+       31.1978061
+      ],
+      [
+       29.9072675,
+       31.1978591
+      ],
+      [
+       29.9071063,
+       31.1981667
+      ],
+      [
+       29.9068203,
+       31.1980571
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1071216941",
    "properties": {
     "@id": "way/1071216941",
@@ -29987,6 +36902,45 @@
   },
   {
    "type": "Feature",
+   "id": "way/1072127897",
+   "properties": {
+    "@id": "way/1072127897",
+    "building": "construction"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9083702,
+       31.1986676
+      ],
+      [
+       29.9080774,
+       31.1985504
+      ],
+      [
+       29.9082413,
+       31.1982226
+      ],
+      [
+       29.9083086,
+       31.19825
+      ],
+      [
+       29.9085309,
+       31.1983519
+      ],
+      [
+       29.9083702,
+       31.1986676
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1104033792",
    "properties": {
     "@id": "way/1104033792",
@@ -30281,6 +37235,41 @@
   },
   {
    "type": "Feature",
+   "id": "way/1115210203",
+   "properties": {
+    "@id": "way/1115210203",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9068487,
+       31.1997641
+      ],
+      [
+       29.9067189,
+       31.1999972
+      ],
+      [
+       29.9065731,
+       31.1999333
+      ],
+      [
+       29.9067027,
+       31.1997128
+      ],
+      [
+       29.9068487,
+       31.1997641
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1115210205",
    "properties": {
     "@id": "way/1115210205",
@@ -30421,6 +37410,42 @@
   },
   {
    "type": "Feature",
+   "id": "way/1117741975",
+   "properties": {
+    "@id": "way/1117741975",
+    "building": "apartments",
+    "building:levels": "4"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9050866,
+       31.1993135
+      ],
+      [
+       29.9050054,
+       31.1994516
+      ],
+      [
+       29.9049059,
+       31.1994087
+      ],
+      [
+       29.9049871,
+       31.1992707
+      ],
+      [
+       29.9050866,
+       31.1993135
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1117741978",
    "properties": {
     "@id": "way/1117741978",
@@ -30450,6 +37475,63 @@
        29.904666,
        31.198341
       ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1117741979",
+   "properties": {
+    "@id": "way/1117741979",
+    "building": "apartments"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9048992,
+       31.1996311
+      ],
+      [
+       29.9047992,
+       31.1995875
+      ],
+      [
+       29.9049059,
+       31.1994087
+      ],
+      [
+       29.9050054,
+       31.1994516
+      ],
+      [
+       29.9048992,
+       31.1996311
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1117741980",
+   "properties": {
+    "@id": "way/1117741980",
+    "highway": "service",
+    "service": "driveway"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.907246,
+      31.2003949
+     ],
+     [
+      29.9073615,
+      31.2004412
      ]
     ]
    }
@@ -30491,6 +37573,49 @@
   },
   {
    "type": "Feature",
+   "id": "way/1117741990",
+   "properties": {
+    "@id": "way/1117741990",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9080606,
+       31.2010773
+      ],
+      [
+       29.9082239,
+       31.2007831
+      ],
+      [
+       29.9082632,
+       31.2008002
+      ],
+      [
+       29.9085455,
+       31.2009235
+      ],
+      [
+       29.9085295,
+       31.200954
+      ],
+      [
+       29.9083851,
+       31.2012291
+      ],
+      [
+       29.9080606,
+       31.2010773
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1117741991",
    "properties": {
     "@id": "way/1117741991",
@@ -30506,6 +37631,116 @@
      [
       29.9029283,
       31.1963209
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1117741992",
+   "properties": {
+    "@id": "way/1117741992",
+    "building": "apartments",
+    "building:levels": "4"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9050054,
+       31.1996778
+      ],
+      [
+       29.9048992,
+       31.1996311
+      ],
+      [
+       29.9050054,
+       31.1994516
+      ],
+      [
+       29.9050614,
+       31.1994761
+      ],
+      [
+       29.9051117,
+       31.1994982
+      ],
+      [
+       29.9050054,
+       31.1996778
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1117741995",
+   "properties": {
+    "@id": "way/1117741995",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9050909,
+       31.1985093
+      ],
+      [
+       29.9052794,
+       31.1981451
+      ],
+      [
+       29.9055847,
+       31.1982659
+      ],
+      [
+       29.9053929,
+       31.1986335
+      ],
+      [
+       29.9050909,
+       31.1985093
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1117741996",
+   "properties": {
+    "@id": "way/1117741996",
+    "building": "apartments"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9073131,
+       31.2007016
+      ],
+      [
+       29.9071824,
+       31.2006471
+      ],
+      [
+       29.9073039,
+       31.2004341
+      ],
+      [
+       29.9074346,
+       31.2004886
+      ],
+      [
+       29.9073131,
+       31.2007016
+      ]
      ]
     ]
    }
@@ -30777,6 +38012,284 @@
   },
   {
    "type": "Feature",
+   "id": "way/1134104920",
+   "properties": {
+    "@id": "way/1134104920",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9079779,
+       31.1980637
+      ],
+      [
+       29.9080127,
+       31.1979611
+      ],
+      [
+       29.9082675,
+       31.1980286
+      ],
+      [
+       29.9082476,
+       31.198068
+      ],
+      [
+       29.9081581,
+       31.1981128
+      ],
+      [
+       29.9081581,
+       31.1981301
+      ],
+      [
+       29.9081149,
+       31.1981301
+      ],
+      [
+       29.9081149,
+       31.1980964
+      ],
+      [
+       29.9080824,
+       31.1980739
+      ],
+      [
+       29.9080953,
+       31.1980547
+      ],
+      [
+       29.9081494,
+       31.1980622
+      ],
+      [
+       29.9081388,
+       31.1980064
+      ],
+      [
+       29.9080398,
+       31.1980875
+      ],
+      [
+       29.9080695,
+       31.1980146
+      ],
+      [
+       29.9080326,
+       31.198028
+      ],
+      [
+       29.90801,
+       31.1980724
+      ],
+      [
+       29.9079779,
+       31.1980637
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1134104925",
+   "properties": {
+    "@id": "way/1134104925",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9080783,
+       31.197797
+      ],
+      [
+       29.9080646,
+       31.1977275
+      ],
+      [
+       29.9082083,
+       31.1977463
+      ],
+      [
+       29.9081682,
+       31.1978083
+      ],
+      [
+       29.9080783,
+       31.197797
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1134104926",
+   "properties": {
+    "@id": "way/1134104926",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9081567,
+       31.1976513
+      ],
+      [
+       29.9082425,
+       31.197651
+      ],
+      [
+       29.908199,
+       31.1977041
+      ],
+      [
+       29.9081567,
+       31.1976513
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1134104927",
+   "properties": {
+    "@id": "way/1134104927",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9075915,
+       31.1976828
+      ],
+      [
+       29.9076263,
+       31.1976047
+      ],
+      [
+       29.9080254,
+       31.1977022
+      ],
+      [
+       29.9079853,
+       31.1978055
+      ],
+      [
+       29.9075915,
+       31.1976828
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1134105380",
+   "properties": {
+    "@id": "way/1134105380",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9062616,
+       31.1987768
+      ],
+      [
+       29.90633,
+       31.1986657
+      ],
+      [
+       29.9063708,
+       31.198684
+      ],
+      [
+       29.9064518,
+       31.1985523
+      ],
+      [
+       29.9065801,
+       31.1986101
+      ],
+      [
+       29.9065639,
+       31.1986366
+      ],
+      [
+       29.9066783,
+       31.1986881
+      ],
+      [
+       29.9065147,
+       31.1989541
+      ],
+      [
+       29.9063849,
+       31.1988957
+      ],
+      [
+       29.9064155,
+       31.198846
+      ],
+      [
+       29.9062616,
+       31.1987768
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1134105381",
+   "properties": {
+    "@id": "way/1134105381",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9059347,
+       31.198673
+      ],
+      [
+       29.9061068,
+       31.1983734
+      ],
+      [
+       29.9063696,
+       31.1984839
+      ],
+      [
+       29.9061976,
+       31.1987834
+      ],
+      [
+       29.9059347,
+       31.198673
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1135526849",
    "properties": {
     "@id": "way/1135526849",
@@ -30899,6 +38412,159 @@
      [
       29.8986933,
       31.19799
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1138756356",
+   "properties": {
+    "@id": "way/1138756356",
+    "building": "office"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9067485,
+       31.2019623
+      ],
+      [
+       29.9066783,
+       31.201843
+      ],
+      [
+       29.9067109,
+       31.2018223
+      ],
+      [
+       29.9066686,
+       31.201759
+      ],
+      [
+       29.9067197,
+       31.2017313
+      ],
+      [
+       29.9067122,
+       31.2017167
+      ],
+      [
+       29.9069857,
+       31.2015906
+      ],
+      [
+       29.9070496,
+       31.2016962
+      ],
+      [
+       29.9071214,
+       31.2016651
+      ],
+      [
+       29.9071084,
+       31.2016419
+      ],
+      [
+       29.9070902,
+       31.2016485
+      ],
+      [
+       29.9070391,
+       31.2015553
+      ],
+      [
+       29.9071981,
+       31.2014905
+      ],
+      [
+       29.9073219,
+       31.2016986
+      ],
+      [
+       29.9067485,
+       31.2019623
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1138756358",
+   "properties": {
+    "@id": "way/1138756358",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9062621,
+       31.2012536
+      ],
+      [
+       29.9064049,
+       31.2010451
+      ],
+      [
+       29.9070513,
+       31.201369
+      ],
+      [
+       29.9068124,
+       31.2015294
+      ],
+      [
+       29.9062621,
+       31.2012536
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1138756359",
+   "properties": {
+    "@id": "way/1138756359",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9058157,
+       31.2019155
+      ],
+      [
+       29.9062691,
+       31.2012767
+      ],
+      [
+       29.9065739,
+       31.2014351
+      ],
+      [
+       29.9062501,
+       31.201891
+      ],
+      [
+       29.9063303,
+       31.2019327
+      ],
+      [
+       29.9062006,
+       31.2021154
+      ],
+      [
+       29.9058157,
+       31.2019155
+      ]
      ]
     ]
    }
@@ -31481,6 +39147,812 @@
   },
   {
    "type": "Feature",
+   "id": "way/1163592327",
+   "properties": {
+    "@id": "way/1163592327",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9081817,
+       31.1970049
+      ],
+      [
+       29.9082535,
+       31.1969315
+      ],
+      [
+       29.9083458,
+       31.1970012
+      ],
+      [
+       29.9083168,
+       31.1970416
+      ],
+      [
+       29.9082407,
+       31.1969948
+      ],
+      [
+       29.9082138,
+       31.1970242
+      ],
+      [
+       29.9081817,
+       31.1970049
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027047",
+   "properties": {
+    "@id": "way/1173027047",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9079274,
+       31.2005494
+      ],
+      [
+       29.9079952,
+       31.2003949
+      ],
+      [
+       29.9080325,
+       31.2003939
+      ],
+      [
+       29.9083022,
+       31.2005217
+      ],
+      [
+       29.9082088,
+       31.2006885
+      ],
+      [
+       29.9079963,
+       31.2006076
+      ],
+      [
+       29.9080103,
+       31.2005867
+      ],
+      [
+       29.9079274,
+       31.2005494
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027050",
+   "properties": {
+    "@id": "way/1173027050",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9078425,
+       31.2007685
+      ],
+      [
+       29.9079087,
+       31.2005986
+      ],
+      [
+       29.9082091,
+       31.2007264
+      ],
+      [
+       29.9081398,
+       31.2008423
+      ],
+      [
+       29.9080397,
+       31.2008002
+      ],
+      [
+       29.9080674,
+       31.200758
+      ],
+      [
+       29.9080551,
+       31.2007475
+      ],
+      [
+       29.9080012,
+       31.2008265
+      ],
+      [
+       29.9078425,
+       31.2007685
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027054",
+   "properties": {
+    "@id": "way/1173027054",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9081292,
+       31.2003325
+      ],
+      [
+       29.9082309,
+       31.2001059
+      ],
+      [
+       29.908445,
+       31.2001928
+      ],
+      [
+       29.9083264,
+       31.2003734
+      ],
+      [
+       29.9082864,
+       31.200351
+      ],
+      [
+       29.9082756,
+       31.2003813
+      ],
+      [
+       29.9081292,
+       31.2003325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027060",
+   "properties": {
+    "@id": "way/1173027060",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9077627,
+       31.200247
+      ],
+      [
+       29.9077581,
+       31.2001917
+      ],
+      [
+       29.9076764,
+       31.2001627
+      ],
+      [
+       29.9078043,
+       31.1999755
+      ],
+      [
+       29.907906,
+       31.2000045
+      ],
+      [
+       29.9080631,
+       31.2000731
+      ],
+      [
+       29.9079568,
+       31.2002944
+      ],
+      [
+       29.9079214,
+       31.2003129
+      ],
+      [
+       29.9077627,
+       31.200247
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027061",
+   "properties": {
+    "@id": "way/1173027061",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9076069,
+       31.2001788
+      ],
+      [
+       29.9074458,
+       31.2001167
+      ],
+      [
+       29.907506,
+       31.2000062
+      ],
+      [
+       29.9076688,
+       31.2000789
+      ],
+      [
+       29.9076069,
+       31.2001788
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027063",
+   "properties": {
+    "@id": "way/1173027063",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9076274,
+       31.2003546
+      ],
+      [
+       29.9076681,
+       31.200282
+      ],
+      [
+       29.9079053,
+       31.2003788
+      ],
+      [
+       29.9078433,
+       31.2004697
+      ],
+      [
+       29.9077743,
+       31.2004424
+      ],
+      [
+       29.9077902,
+       31.2004137
+      ],
+      [
+       29.9076274,
+       31.2003546
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027064",
+   "properties": {
+    "@id": "way/1173027064",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9077088,
+       31.2006604
+      ],
+      [
+       29.9076221,
+       31.2008435
+      ],
+      [
+       29.9074717,
+       31.2007966
+      ],
+      [
+       29.9074983,
+       31.2007527
+      ],
+      [
+       29.9075124,
+       31.2007103
+      ],
+      [
+       29.907493,
+       31.2007073
+      ],
+      [
+       29.9075036,
+       31.2006816
+      ],
+      [
+       29.9074699,
+       31.2006619
+      ],
+      [
+       29.9075106,
+       31.2005877
+      ],
+      [
+       29.9077088,
+       31.2006604
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027065",
+   "properties": {
+    "@id": "way/1173027065",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9077743,
+       31.200453
+      ],
+      [
+       29.9078522,
+       31.2004818
+      ],
+      [
+       29.9078239,
+       31.2005453
+      ],
+      [
+       29.9077442,
+       31.2005166
+      ],
+      [
+       29.9077743,
+       31.200453
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1173027066",
+   "properties": {
+    "@id": "way/1173027066",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9076664,
+       31.2000551
+      ],
+      [
+       29.9075028,
+       31.1999886
+      ],
+      [
+       29.9075618,
+       31.1999014
+      ],
+      [
+       29.9077335,
+       31.1999358
+      ],
+      [
+       29.9076664,
+       31.2000551
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175577290",
+   "properties": {
+    "@id": "way/1175577290",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9055822,
+       31.1999492
+      ],
+      [
+       29.9057405,
+       31.1997221
+      ],
+      [
+       29.905998,
+       31.1998482
+      ],
+      [
+       29.9058371,
+       31.2000777
+      ],
+      [
+       29.9055822,
+       31.1999492
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175579241",
+   "properties": {
+    "@id": "way/1175579241",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9057298,
+       31.1996991
+      ],
+      [
+       29.905825,
+       31.1995488
+      ],
+      [
+       29.9059202,
+       31.1993986
+      ],
+      [
+       29.9061482,
+       31.1995339
+      ],
+      [
+       29.906006,
+       31.1998161
+      ],
+      [
+       29.9058666,
+       31.1997542
+      ],
+      [
+       29.9057298,
+       31.1996991
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175579805",
+   "properties": {
+    "@id": "way/1175579805",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9053824,
+       31.1989655
+      ],
+      [
+       29.9053878,
+       31.1989472
+      ],
+      [
+       29.9055031,
+       31.1989839
+      ],
+      [
+       29.9055755,
+       31.1990298
+      ],
+      [
+       29.9054522,
+       31.1992523
+      ],
+      [
+       29.9052579,
+       31.1991885
+      ],
+      [
+       29.9053824,
+       31.1989655
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175583276",
+   "properties": {
+    "@id": "way/1175583276",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9058411,
+       31.1991904
+      ],
+      [
+       29.9058851,
+       31.1991112
+      ],
+      [
+       29.9059189,
+       31.1990504
+      ],
+      [
+       29.9059752,
+       31.198977
+      ],
+      [
+       29.906112,
+       31.1990458
+      ],
+      [
+       29.9059671,
+       31.1992408
+      ],
+      [
+       29.9058411,
+       31.1991904
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175583277",
+   "properties": {
+    "@id": "way/1175583277",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9059332,
+       31.1993669
+      ],
+      [
+       29.9061451,
+       31.1990595
+      ],
+      [
+       29.9063784,
+       31.1991375
+      ],
+      [
+       29.9061558,
+       31.1994656
+      ],
+      [
+       29.9059332,
+       31.1993669
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175584076",
+   "properties": {
+    "@id": "way/1175584076",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9049327,
+       31.1990549
+      ],
+      [
+       29.9050481,
+       31.1988576
+      ],
+      [
+       29.9051232,
+       31.1988886
+      ],
+      [
+       29.9051795,
+       31.1989585
+      ],
+      [
+       29.9051339,
+       31.1990732
+      ],
+      [
+       29.9050098,
+       31.1991102
+      ],
+      [
+       29.9049327,
+       31.1990549
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175584699",
+   "properties": {
+    "@id": "way/1175584699",
+    "building": "yes",
+    "layer": "1"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9052894,
+       31.1995
+      ],
+      [
+       29.9050078,
+       31.199399
+      ],
+      [
+       29.9051453,
+       31.1991638
+      ],
+      [
+       29.905473,
+       31.1992932
+      ],
+      [
+       29.9053163,
+       31.1995138
+      ],
+      [
+       29.9052894,
+       31.1995
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175584700",
+   "properties": {
+    "@id": "way/1175584700",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9052653,
+       31.1997822
+      ],
+      [
+       29.9056998,
+       31.1990549
+      ],
+      [
+       29.9058851,
+       31.1991112
+      ],
+      [
+       29.9058044,
+       31.199204
+      ],
+      [
+       29.905791,
+       31.1993371
+      ],
+      [
+       29.9058742,
+       31.1994105
+      ],
+      [
+       29.905673,
+       31.1997248
+      ],
+      [
+       29.9055308,
+       31.1999107
+      ],
+      [
+       29.9052653,
+       31.1997822
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175585663",
+   "properties": {
+    "@id": "way/1175585663",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9047074,
+       31.199227
+      ],
+      [
+       29.9047852,
+       31.1990824
+      ],
+      [
+       29.9049865,
+       31.1991502
+      ],
+      [
+       29.9048522,
+       31.1992935
+      ],
+      [
+       29.9047074,
+       31.199227
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1175585664",
    "properties": {
     "@id": "way/1175585664",
@@ -31509,6 +39981,76 @@
       [
        29.9048469,
        31.1993119
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175585665",
+   "properties": {
+    "@id": "way/1175585665",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9050963,
+       31.1987911
+      ],
+      [
+       29.9051312,
+       31.1987222
+      ],
+      [
+       29.9052385,
+       31.1987498
+      ],
+      [
+       29.9051982,
+       31.1988163
+      ],
+      [
+       29.9050963,
+       31.1987911
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1175585666",
+   "properties": {
+    "@id": "way/1175585666",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9052465,
+       31.1988668
+      ],
+      [
+       29.9053696,
+       31.1986825
+      ],
+      [
+       29.9055118,
+       31.1987332
+      ],
+      [
+       29.9053994,
+       31.1989218
+      ],
+      [
+       29.9052465,
+       31.1988668
       ]
      ]
     ]
@@ -32619,6 +41161,372 @@
   },
   {
    "type": "Feature",
+   "id": "way/1177182048",
+   "properties": {
+    "@id": "way/1177182048",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9051365,
+       31.2005257
+      ],
+      [
+       29.9052277,
+       31.200349
+      ],
+      [
+       29.905571,
+       31.2004661
+      ],
+      [
+       29.905445,
+       31.2006588
+      ],
+      [
+       29.9051365,
+       31.2005257
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182049",
+   "properties": {
+    "@id": "way/1177182049",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9055737,
+       31.2007781
+      ],
+      [
+       29.9056596,
+       31.2006794
+      ],
+      [
+       29.9059132,
+       31.2007806
+      ],
+      [
+       29.9058366,
+       31.2008859
+      ],
+      [
+       29.9055737,
+       31.2007781
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182050",
+   "properties": {
+    "@id": "way/1177182050",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9056671,
+       31.2006657
+      ],
+      [
+       29.9057373,
+       31.2005326
+      ],
+      [
+       29.9060109,
+       31.2006657
+      ],
+      [
+       29.9059331,
+       31.2007712
+      ],
+      [
+       29.9056671,
+       31.2006657
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182051",
+   "properties": {
+    "@id": "way/1177182051",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9058393,
+       31.2005555
+      ],
+      [
+       29.905917,
+       31.20045
+      ],
+      [
+       29.9061236,
+       31.2005601
+      ],
+      [
+       29.9060619,
+       31.2006588
+      ],
+      [
+       29.9058393,
+       31.2005555
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182054",
+   "properties": {
+    "@id": "way/1177182054",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9048059,
+       31.2001083
+      ],
+      [
+       29.9049219,
+       31.199881
+      ],
+      [
+       29.9051312,
+       31.1999131
+      ],
+      [
+       29.9050639,
+       31.2001476
+      ],
+      [
+       29.9048059,
+       31.2001083
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182055",
+   "properties": {
+    "@id": "way/1177182055",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9050936,
+       31.200177
+      ],
+      [
+       29.9051929,
+       31.1999682
+      ],
+      [
+       29.9053484,
+       31.2000324
+      ],
+      [
+       29.9053391,
+       31.2000493
+      ],
+      [
+       29.9052331,
+       31.2002412
+      ],
+      [
+       29.9050936,
+       31.200177
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182056",
+   "properties": {
+    "@id": "way/1177182056",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9052492,
+       31.200255
+      ],
+      [
+       29.9053391,
+       31.2000493
+      ],
+      [
+       29.9055201,
+       31.2001311
+      ],
+      [
+       29.9054568,
+       31.2002406
+      ],
+      [
+       29.9054074,
+       31.2003261
+      ],
+      [
+       29.9052492,
+       31.200255
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182057",
+   "properties": {
+    "@id": "way/1177182057",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9054074,
+       31.2003261
+      ],
+      [
+       29.9054568,
+       31.2002406
+      ],
+      [
+       29.9054761,
+       31.2002464
+      ],
+      [
+       29.9056847,
+       31.2003092
+      ],
+      [
+       29.9057105,
+       31.2003169
+      ],
+      [
+       29.9056327,
+       31.2003789
+      ],
+      [
+       29.9054074,
+       31.2003261
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177182058",
+   "properties": {
+    "@id": "way/1177182058",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9054761,
+       31.2002464
+      ],
+      [
+       29.905563,
+       31.2000898
+      ],
+      [
+       29.9057856,
+       31.2002045
+      ],
+      [
+       29.9056847,
+       31.2003092
+      ],
+      [
+       29.9054761,
+       31.2002464
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1177260880",
+   "properties": {
+    "@id": "way/1177260880",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9076658,
+       31.2024758
+      ],
+      [
+       29.9075559,
+       31.2024162
+      ],
+      [
+       29.9075586,
+       31.2022533
+      ],
+      [
+       29.9076363,
+       31.2022487
+      ],
+      [
+       29.9076658,
+       31.2024758
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1181222683",
    "properties": {
     "@id": "way/1181222683",
@@ -32720,6 +41628,148 @@
   },
   {
    "type": "Feature",
+   "id": "way/1181248785",
+   "properties": {
+    "@id": "way/1181248785",
+    "building": "office"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9069496,
+       31.202118
+      ],
+      [
+       29.9069513,
+       31.2021031
+      ],
+      [
+       29.9069307,
+       31.2020956
+      ],
+      [
+       29.9069339,
+       31.2020481
+      ],
+      [
+       29.9069517,
+       31.2020448
+      ],
+      [
+       29.9069527,
+       31.2020248
+      ],
+      [
+       29.9071607,
+       31.2019332
+      ],
+      [
+       29.9071646,
+       31.2019647
+      ],
+      [
+       29.9072474,
+       31.2019532
+      ],
+      [
+       29.9072629,
+       31.2019745
+      ],
+      [
+       29.9072743,
+       31.2020073
+      ],
+      [
+       29.9072805,
+       31.2020288
+      ],
+      [
+       29.9072838,
+       31.2020526
+      ],
+      [
+       29.907285,
+       31.2020939
+      ],
+      [
+       29.9072702,
+       31.202148
+      ],
+      [
+       29.9072565,
+       31.2021903
+      ],
+      [
+       29.9071653,
+       31.2021532
+      ],
+      [
+       29.9071514,
+       31.2021822
+      ],
+      [
+       29.9069496,
+       31.202118
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1181773835",
+   "properties": {
+    "@id": "way/1181773835",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9080628,
+       31.2009306
+      ],
+      [
+       29.9079596,
+       31.201123
+      ],
+      [
+       29.9076838,
+       31.2010107
+      ],
+      [
+       29.9077893,
+       31.2007764
+      ],
+      [
+       29.9078933,
+       31.2008133
+      ],
+      [
+       29.9078856,
+       31.2008371
+      ],
+      [
+       29.9080058,
+       31.2008832
+      ],
+      [
+       29.9079873,
+       31.2009069
+      ],
+      [
+       29.9080628,
+       31.2009306
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1203850096",
    "properties": {
     "@id": "way/1203850096",
@@ -32815,6 +41865,44 @@
   },
   {
    "type": "Feature",
+   "id": "way/1252848838",
+   "properties": {
+    "@id": "way/1252848838",
+    "building": "yes",
+    "building:levels": "1",
+    "check_date": "2024-10-26",
+    "shop": "ticket"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.9067547,
+       31.1988784
+      ],
+      [
+       29.9067407,
+       31.1989026
+      ],
+      [
+       29.9067043,
+       31.1988854
+      ],
+      [
+       29.9067196,
+       31.1988618
+      ],
+      [
+       29.9067547,
+       31.1988784
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1252848839",
    "properties": {
     "@id": "way/1252848839",
@@ -32831,6 +41919,79 @@
      [
       29.9004517,
       31.1996239
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1254594538",
+   "properties": {
+    "@id": "way/1254594538",
+    "highway": "residential",
+    "name": "شارع المتحف الرومانى",
+    "name:ar": "شارع المتحف الرومانى",
+    "name:en": "Al Mathaf Al Romani Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9070168,
+      31.19822
+     ],
+     [
+      29.9067458,
+      31.1986823
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1254594539",
+   "properties": {
+    "@id": "way/1254594539",
+    "highway": "pedestrian",
+    "name": "شارع المتحف الرومانى",
+    "name:ar": "شارع المتحف الرومانى",
+    "name:en": "Al Mathaf Al Romani Street"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9067458,
+      31.1986823
+     ],
+     [
+      29.9065114,
+      31.1990834
+     ],
+     [
+      29.9061786,
+      31.1996527
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1258795469",
+   "properties": {
+    "@id": "way/1258795469",
+    "highway": "residential"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9064687,
+      31.1961901
+     ],
+     [
+      29.9062698,
+      31.196568
      ]
     ]
    }
@@ -33682,6 +42843,58 @@
   },
   {
    "type": "Feature",
+   "id": "way/1283549557",
+   "properties": {
+    "@id": "way/1283549557",
+    "highway": "service",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9071347,
+      31.1983912
+     ],
+     [
+      29.9071762,
+      31.1983074
+     ],
+     [
+      29.9071867,
+      31.1982862
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1283549558",
+   "properties": {
+    "@id": "way/1283549558",
+    "highway": "service",
+    "oneway": "yes"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9075966,
+      31.1984447
+     ],
+     [
+      29.9075813,
+      31.1984685
+     ],
+     [
+      29.9075199,
+      31.1985642
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1284300564",
    "properties": {
     "@id": "way/1284300564",
@@ -33917,6 +43130,38 @@
   },
   {
    "type": "Feature",
+   "id": "way/1289028899",
+   "properties": {
+    "@id": "way/1289028899",
+    "alt_name": "شارع السلطان حسين",
+    "alt_name:en": "Al Sultan Hussein Street",
+    "highway": "secondary",
+    "lit": "yes",
+    "name": "شارع الشهيد صلاح مصطفى",
+    "name:ar": "شارع الشهيد صلاح مصطفى",
+    "name:en": "Al Shahid Salah Moustafa Street",
+    "wikidata": "Q125959051"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9057498,
+      31.2000989
+     ],
+     [
+      29.9052155,
+      31.1998581
+     ],
+     [
+      29.9051505,
+      31.1998333
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
    "id": "way/1291297325",
    "properties": {
     "@id": "way/1291297325",
@@ -33935,6 +43180,61 @@
      [
       29.901576,
       31.1954384
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1306652963",
+   "properties": {
+    "@id": "way/1306652963",
+    "building": "yes"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.907231,
+       31.2000972
+      ],
+      [
+       29.9072434,
+       31.2001024
+      ],
+      [
+       29.9072434,
+       31.2001025
+      ],
+      [
+       29.9073487,
+       31.2001472
+      ],
+      [
+       29.907265,
+       31.2002915
+      ],
+      [
+       29.9071473,
+       31.2002415
+      ],
+      [
+       29.9071769,
+       31.2001906
+      ],
+      [
+       29.9070705,
+       31.2001462
+      ],
+      [
+       29.907124,
+       31.2000525
+      ],
+      [
+       29.907231,
+       31.2000972
+      ]
      ]
     ]
    }
@@ -34179,6 +43479,27 @@
        29.8981809,
        31.199448
       ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1412121307",
+   "properties": {
+    "@id": "way/1412121307",
+    "highway": "footway"
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      29.9054182,
+      31.2020858
+     ],
+     [
+      29.9053135,
+      31.2020491
      ]
     ]
    }

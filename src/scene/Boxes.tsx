@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useMemo, useRef } from 'react';
 import { BoxGeometry, Color, InstancedMesh, type Material, MeshLambertMaterial, Object3D } from 'three';
 import type { Box } from './details.ts';
 import { grimy } from './grime.ts';
+import { HIGH } from './Near.tsx';
 
 const TILE = 250;
 const geometry = new BoxGeometry();
@@ -10,10 +12,11 @@ const plain = grimy(new MeshLambertMaterial());
 /**
  * Many colored boxes in a few draw calls: one per map tile, so tiles out of view are skipped.
  * With `whole`, all of them in one draw call, for boxes that are spread thinly.
+ * With `reach`, tiles farther away than this are skipped, for boxes too small to see from there.
  */
-type Props = { boxes: Box[]; material?: Material; castShadow?: boolean; whole?: boolean };
+type Props = { boxes: Box[]; material?: Material; castShadow?: boolean; whole?: boolean; reach?: number };
 
-export function Boxes({ boxes, material = plain, castShadow = false, whole = false }: Props) {
+export function Boxes({ boxes, material = plain, castShadow = false, whole = false, reach = Infinity }: Props) {
   const meshes = useMemo(() => {
     const tiles = new Map<string, Box[]>();
     for (const box of boxes) {
@@ -38,8 +41,29 @@ export function Boxes({ boxes, material = plain, castShadow = false, whole = fal
       mesh.computeBoundingSphere();
       mesh.castShadow = castShadow;
       mesh.receiveShadow = true;
-      return { key, mesh };
+      const [i = 0, j = 0] = whole ? [] : key.split(',').map(Number);
+      return { key, mesh, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE };
     });
   }, [boxes, material, castShadow, whole]);
-  return meshes.map(({ key, mesh }) => <primitive key={key} object={mesh} />);
+  const shown = useRef<(InstancedMesh | null)[]>([]);
+  const wait = useRef(0);
+  useFrame(({ camera: { position } }, delta) => {
+    wait.current -= delta;
+    if (reach === Infinity || wait.current > 0) return;
+    wait.current = 0.25;
+    for (const [i, { x, z }] of meshes.entries()) {
+      const away = Math.hypot(Math.max(0, Math.abs(position.x - x) - TILE / 2), Math.max(0, Math.abs(position.z - z) - TILE / 2));
+      const mesh = shown.current[i];
+      if (mesh) mesh.visible = position.y > HIGH || away < reach;
+    }
+  });
+  return meshes.map(({ key, mesh }, i) => (
+    <primitive
+      key={key}
+      object={mesh}
+      ref={(object: InstancedMesh | null) => {
+        shown.current[i] = object;
+      }}
+    />
+  ));
 }

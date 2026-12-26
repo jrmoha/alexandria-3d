@@ -36,6 +36,7 @@ const STREET: Record<string, { kind: 'major' | 'minor' | 'foot'; width: number }
   service: { kind: 'minor', width: 4 },
   pedestrian: { kind: 'foot', width: 6 },
   footway: { kind: 'foot', width: 2.5 },
+  path: { kind: 'foot', width: 2.5 },
   steps: { kind: 'foot', width: 2.5 },
 };
 /** Stops the build on a road type that isn't listed above, so a street can't go missing unseen. */

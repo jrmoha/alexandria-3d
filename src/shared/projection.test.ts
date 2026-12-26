@@ -24,7 +24,7 @@ test('matches the great-circle distance across the area', () => {
   expect(Math.abs(Math.hypot(bx - ax, bz - az) - haversine)).toBeLessThan(2);
 });
 
-test('bounds are about 730 x 720 m', () => {
-  expect(BOUNDS.maxX - BOUNDS.minX).toBeCloseTo(733.2, 0);
+test('bounds are about 1070 x 720 m', () => {
+  expect(BOUNDS.maxX - BOUNDS.minX).toBeCloseTo(1066.4, 0);
   expect(BOUNDS.maxZ - BOUNDS.minZ).toBeCloseTo(723.6, 0);
 });

@@ -1,4 +1,4 @@
-import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { distToLine, inRing, insideAny, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
@@ -95,14 +95,7 @@ function runs(line: readonly Pt[], test: (at: Pt, dir: Pt) => boolean) {
 
 /** Says how far paving can go before it meets something. It ends just inside walls, so no gap shows. */
 function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) => boolean) {
-  const boxed = (ring: Pt[]) => {
-    const xs = ring.map((p) => p[0]);
-    const zs = ring.map((p) => p[1]);
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-    return (p: Pt) => p[0] >= x0 && p[0] <= x1 && p[1] >= z0 && p[1] <= z1 && inRing(p, ring);
-  };
-  const walls = area.buildings.map((b) => boxed(b.outer));
-  const open = [...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea].map(boxed);
+  const walled = insideAny(area.buildings.map((b) => b.outer));
   const paths = area.streets.filter((s) => s.kind === 'foot').map(({ line, width }) => {
     const [xs, zs, half] = [line.map((p) => p[0]), line.map((p) => p[1]), width / 2];
     const [x0, x1, z0, z1] = [Math.min(...xs) - half, Math.max(...xs) + half, Math.min(...zs) - half, Math.max(...zs) + half];
@@ -110,12 +103,19 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
   });
   // The Corniche has its own paving.
   const walk = promenade(area);
-  open.push(...Array.from({ length: walk.length / 3 }, (_, i) => boxed(walk.slice(i * 3, i * 3 + 3))));
+  const open = insideAny([
+    ...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea,
+    ...Array.from({ length: walk.length / 3 }, (_, i) => walk.slice(i * 3, i * 3 + 3)),
+  ]);
   return (from: Pt, dir: Pt): number => {
     for (let d = FILL_STEP / 2; d <= FILL; d += FILL_STEP) {
       const p: Pt = [from[0] + dir[0] * d, from[1] + dir[1] * d];
-      if (walls.some((inside) => inside(p))) return d + 0.2;
-      if (open.some((inside) => inside(p)) || onRoad(p, null, 0.3) || distToTram(p, area) < 1.9 ||
+      if (walled(p)) {
+        // A narrow bit of garden can lie between the sidewalk and the wall.
+        const half: Pt = [from[0] + (dir[0] * (d + 0.2)) / 2, from[1] + (dir[1] * (d + 0.2)) / 2];
+        return open(half) ? 0 : d + 0.2;
+      }
+      if (open(p) || onRoad(p, null, 0.3) || distToTram(p, area) < 1.9 ||
         paths.some((onPath) => onPath(p))) return d - FILL_STEP / 2;
     }
     return FILL;

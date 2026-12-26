@@ -33,9 +33,9 @@ test('nothing stands on a road, in a building or on the tram line', () => {
 
 test('there is some of everything, but not too much', () => {
   expect(objects.kiosks.length).toBeGreaterThan(2);
-  expect(objects.kiosks.length).toBeLessThan(30);
+  expect(objects.kiosks.length).toBeLessThan(45);
   expect(objects.ads.length).toBeGreaterThan(8);
-  expect(objects.ads.length).toBeLessThan(90);
+  expect(objects.ads.length).toBeLessThan(130);
   expect(objects.tables.length).toBeGreaterThan(5);
   expect(objects.stops.map((s) => s.name)).toContain('محطة الرمل');
 });

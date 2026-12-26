@@ -19,7 +19,7 @@ A browser app where you walk in first person around Raml Station, Alexandria. St
 - Photos of real buildings as textures (repeating CC0 surfaces are allowed, see docs/decisions/003-real-facades.md), building interiors, terrain height
 - Areas outside the box below
 
-**Area:** south 31.196, west 29.897, north 31.2025, east 29.9047 (about 730 x 720 m). It was 520 x 500 m until 2026-12-26, see docs/decisions/005-larger-map.md.
+**Area:** south 31.196, west 29.897, north 31.2025, east 29.9082 (about 1070 x 720 m). It grew on 2026-12-26 and 2026-12-27, see docs/decisions/005-larger-map.md and 006-map-east.md.
 
 ## 2. What we know and don't know
 
@@ -146,7 +146,7 @@ Eye height 1.7 m, body radius 0.35 m, walk 3.5 m/s, run 7 m/s. Split long frames
 Open https://overpass-turbo.eu, run this query, then Export > GeoJSON. Save it as `data/raw/raml.geojson`. It replaces the earlier query, which had no shops, trees or tram stops. `npm run osm` now does the same thing without the website.
 
 ```
-[out:json][timeout:90][bbox:31.196,29.897,31.2025,29.9047];
+[out:json][timeout:90][bbox:31.196,29.897,31.2025,29.9082];
 (
   nwr["building"];
   nwr["building:part"];

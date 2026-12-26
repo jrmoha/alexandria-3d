@@ -22,15 +22,27 @@ import { Tram } from './Tram.tsx';
 import { Trees } from './Trees.tsx';
 import { Cinema } from './Cinema.tsx';
 import { Fuel } from './Fuel.tsx';
+import { Near } from './Near.tsx';
 import { Opera } from './Opera.tsx';
 import { Rio } from './Rio.tsx';
 import { Feiter } from './Feiter.tsx';
 import { Fort } from './Fort.tsx';
 import { Terminal } from './Terminal.tsx';
 import { Worship } from './Worship.tsx';
+import { darwishAt, METRO } from './cinemaPlace.ts';
+import { FEITER } from './feiterPlace.ts';
+import { FUEL_PLOT } from './fuelPlace.ts';
+import { GATE, HALL_FRONT } from './operaPlace.ts';
+import { RIO } from './rioPlace.ts';
+import { ringCentroid } from '../shared/geometry.ts';
 
 export function Scene({ area, facades }: { area: Area; facades: Facades }) {
   const { dressed, signs, fronts, objects } = useMemo(() => arrange(area, facades), [area, facades]);
+  const where = useMemo(() => {
+    const middle = (id: string) => area.buildings.filter((b) => b.id === id).map((b) => ringCentroid(b.outer));
+    const statue = darwishAt(area);
+    return { feiter: middle(FEITER), cinema: [...middle(METRO), ...(statue ? [statue] : [])], opera: [...middle(HALL_FRONT), ...middle(GATE)], rio: middle(RIO), fuel: middle(FUEL_PLOT) };
+  }, [area]);
   return (
     <>
       <Lighting />
@@ -44,11 +56,11 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Details area={area} dressed={dressed} signs={signs} fronts={fronts} />
       <Worship area={area} />
       <Terminal area={area} />
-      <Feiter area={area} />
-      <Cinema area={area} />
-      <Opera area={area} />
-      <Fuel area={area} />
-      <Rio area={area} />
+      <Near at={where.feiter}><Feiter area={area} /></Near>
+      <Near at={where.cinema}><Cinema area={area} /></Near>
+      <Near at={where.opera}><Opera area={area} /></Near>
+      <Near at={where.fuel}><Fuel area={area} /></Near>
+      <Near at={where.rio}><Rio area={area} /></Near>
       <Fort />
       <StreetObjects places={objects} />
       <ContactShade area={area} />

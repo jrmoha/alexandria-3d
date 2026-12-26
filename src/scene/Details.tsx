@@ -65,7 +65,7 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 type Props = { area: Area; dressed: Dressed[]; signs: Label[]; fronts: Shopfronts };
 
 export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
-  const { parts, shades, boxes, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
+  const { parts, shades, boxes, rooms, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && b.id !== HALL_FRONT));
     const around = [...area.buildings, ...area.buildings.filter((b) => b.id === GATE).map(passageBlock)];
     const fronts = dressed.flatMap((d) => [
@@ -82,9 +82,10 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       shades: fronts.flatMap((f) => f.shades),
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
-        ...roof.rooms, ...roof.lofts, ...shopfronts.boxes, ...awnings(signs.filter((s) => shaded.has(s.id))),
+        ...shopfronts.boxes, ...awnings(signs.filter((s) => shaded.has(s.id))),
         ...seaWall(area), ...seaSteps(area), ...walk.curbs, ...stop.boxes,
       ],
+      rooms: [...roof.rooms, ...roof.lofts],
       tanks: roof.tanks,
       dishes: roof.dishes,
       slabs: walk.slabs,
@@ -98,7 +99,8 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
     <>
       <Kit parts={parts} />
       <WallShade shades={shades} />
-      <Boxes boxes={boxes} castShadow />
+      <Boxes boxes={boxes} castShadow reach={260} />
+      <Boxes boxes={rooms} castShadow whole />
       <Boxes boxes={slabs} material={paving} whole />
       <Boxes boxes={fills} material={fillMaterial} whole />
       <mesh geometry={iron} position-y={0.112} material={ironMaterial} receiveShadow />

@@ -1,4 +1,4 @@
-import { distToLine, inRing, nearestOnSegment, type Pt } from '../shared/geometry.ts';
+import { distToLine, inRing, insideAny, nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
@@ -63,7 +63,9 @@ export function streetLabels({ streets, places }: Pick<Area, 'streets' | 'places
     const longest = segments.toSorted((a, b) => b.length - a.length);
     longest.filter((s, k) => k === 0 || s.length > 40).forEach((s) => add(street, s.i));
   }
-  for (const p of places.filter((q) => q.kind === 'square')) {
+  // Some squares are also mapped as a street with the same name, which already has its label.
+  const written = (name: string, at: Pt) => streets.some((s) => s.name === name && distToLine(at, s.line) < 20);
+  for (const p of places.filter((q) => q.kind === 'square' && !written(q.name, q.at))) {
     labels.push({
       id: p.id, name: p.name, kind: 'street', at: [p.at[0], 0.17, p.at[1]], turn: 0, size: 1.6, maxWidth: 16,
     });
@@ -96,7 +98,7 @@ const BLADE_WIDTH = 1.5;
  * its own window bays, or, where the boards are taken, a sign that sticks out from the wall above.
  */
 export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'buildings'>): Label[] {
-  const rings = buildings.map((b) => b.outer);
+  const built = insideAny(buildings.map((b) => b.outer));
   const walls = buildings.flatMap((b) => {
     const { each } = storeys(b.height);
     return wallsOf(b, []).filter((w) => w.length >= 1.5).map((w) => ({ ...w, key: `${b.id}/${w.seed}`, each }));
@@ -143,7 +145,7 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
           const reach = row ? [0.15, 1, BLADE_OUT + BLADE_WIDTH / 2] : [0.15, 1];
           const open = [-0.5, 0, 0.5].every((k) => {
             const [ex, ez] = along(s + k * width);
-            return reach.every((d) => !rings.some((r) => inRing([ex + normal[0] * d, ez + normal[1] * d], r)));
+            return reach.every((d) => !built([ex + normal[0] * d, ez + normal[1] * d]));
           });
           if (!open) continue;
           taken.set(wall.key, [...others, { s, width, row }]);

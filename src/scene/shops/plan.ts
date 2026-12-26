@@ -1,5 +1,5 @@
 import { type Facade, shade, toNumber } from '../../shared/facades.ts';
-import { inRing, type Pt } from '../../shared/geometry.ts';
+import { insideAny, type Pt } from '../../shared/geometry.ts';
 import { hash, pick } from '../../shared/hash.ts';
 import type { Area } from '../../shared/schema.ts';
 import type { Box } from '../details.ts';
@@ -49,7 +49,7 @@ type Unit = { first: number; count: number; kind: ShopKind; key: string; sign?: 
 export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[], places: Area['places']): Shopfronts {
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
-  const rings = dressed.map((d) => d.building.outer);
+  const taken = insideAny(dressed.map((d) => d.building.outer));
   const found: Shopfronts = { shops: [], boxes: [], tall: new Set() };
 
   for (const { building, facade } of dressed) {
@@ -60,7 +60,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
       const spot = (s: number, out: number): Pt => [
         wall.a[0] + wall.dir[0] * s + wall.normal[0] * out, wall.a[1] + wall.dir[1] * s + wall.normal[1] * out,
       ];
-      const free = Array.from({ length: bays }, (_, i) => !rings.some((r) => inRing(spot((i + 0.5) * bay, 0.6), r)));
+      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6)));
       const units: Unit[] = [];
       const own = boards.filter((l) => {
         const [dx, dz] = [l.at[0] - wall.a[0], l.at[2] - wall.a[1]];

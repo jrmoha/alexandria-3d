@@ -1,4 +1,4 @@
-import { distToLine, inRing, nearestOnSegment, type Pt } from '../shared/geometry.ts';
+import { distToLine, inRing, nearBox, nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
@@ -39,15 +39,19 @@ function createRoom(area: Area) {
     ...worshipFronts(area).map(({ spot, place }) => ({ at: spot(...place.board), r: 2.2 })),
   ];
   const { minX, maxX, minZ, maxZ } = area.bounds;
+  // Nothing placed here needs more room than this to a road's edge or a wall.
+  const FAR = 12;
+  const streets = area.streets.map((s) => ({ ...s, near: nearBox(s.line, s.width / 2 + FAR) }));
+  const buildings = area.buildings.map((b) => ({ ring: [...b.outer, b.outer[0]!], near: nearBox(b.outer, FAR) }));
   const free = (p: Pt, r: number, wall = r) =>
     p[0] > minX + r && p[0] < maxX - r && p[1] > minZ + r && p[1] < maxZ - r &&
     taken.every((t) => Math.hypot(t.at[0] - p[0], t.at[1] - p[1]) > t.r + r) &&
-    area.streets.every((s) => distToLine(p, s.line) > s.width / 2 + r) &&
+    streets.every((s) => !s.near(p) || distToLine(p, s.line) > s.width / 2 + r) &&
     distToTram(p, area) > 1.8 + r &&
     !area.sea.some((s) => inRing(p, s) || distToLine(p, [...s, s[0]!]) < 2) &&
     !area.greens.some((g) => inRing(p, g.outer)) &&
     rings.every((ring) => !inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > r) &&
-    area.buildings.every((b) => !inRing(p, b.outer) && distToLine(p, [...b.outer, b.outer[0]!]) > wall);
+    buildings.every((b) => !b.near(p) || (!inRing(p, b.ring) && distToLine(p, b.ring) > wall));
   return { free, take: (at: Pt, r: number) => taken.push({ at, r }) };
 }
 

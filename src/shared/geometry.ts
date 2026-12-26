@@ -36,6 +36,27 @@ export function inRing([x, z]: Pt, ring: readonly Pt[]): boolean {
   return inside;
 }
 
+/** Says whether a point is no farther than `margin` from the box around these points. Much quicker than looking at every edge. */
+export function nearBox(points: readonly Pt[], margin = 0): (p: Pt) => boolean {
+  let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const [x, z] of points) [x0, x1, z0, z1] = [Math.min(x0, x), Math.max(x1, x), Math.min(z0, z), Math.max(z1, z)];
+  return ([x, z]) => x >= x0 - margin && x <= x1 + margin && z >= z0 - margin && z <= z1 + margin;
+}
+
+const CELL = 24;
+/** Says whether a point is in any of these rings. It only looks at the rings in the point's square of a coarse grid. */
+export function insideAny(rings: readonly (readonly Pt[])[]): (p: Pt) => boolean {
+  const cells = new Map<string, (readonly Pt[])[]>();
+  const cell = (n: number) => Math.floor(n / CELL);
+  for (const ring of rings) {
+    const [xs, zs] = [ring.map((p) => cell(p[0])), ring.map((p) => cell(p[1]))];
+    for (let i = Math.min(...xs); i <= Math.max(...xs); i++) {
+      for (let j = Math.min(...zs); j <= Math.max(...zs); j++) cells.set(`${i},${j}`, [...(cells.get(`${i},${j}`) ?? []), ring]);
+    }
+  }
+  return (p) => cells.get(`${cell(p[0])},${cell(p[1])}`)?.some((ring) => inRing(p, ring)) ?? false;
+}
+
 export function nearestOnSegment(p: Pt, a: Pt, b: Pt): Pt {
   const dx = b[0] - a[0];
   const dz = b[1] - a[1];
