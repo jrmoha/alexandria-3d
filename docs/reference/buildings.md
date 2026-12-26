@@ -137,6 +137,15 @@ Venetian front: pale stone, round and pointed arches, stone balconies, crests on
 
 - [Alexandria historic buildings DSCF5040 (cropped)](https://commons.wikimedia.org/wiki/File:Alexandria_historic_buildings_DSCF5040_%28cropped%29.jpg), R Prazeres, CC BY-SA 4.0, 2012
 
+## The square and the bay in 2024
+
+Photos by Marsupium, 1 May 2024, CC BY 4.0:
+
+- [Saad Zaghloul square 01](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_01.jpg): the Cecil's café tables on the side toward the sea
+- [05](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_05.jpg): Qaitbay fort across the bay. It stands at Wikipedia's coordinates, almost 2 km away, outside the map. Its size is an estimate (`src/scene/Fort.tsx`)
+- [06](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_06.jpg) and [07](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_07.jpg): the monument's wide steps, the green bronze, and the woman with raised wings in front
+- [New Capry Hotel 02](https://commons.wikimedia.org/wiki/File:New_Capry_Hotel_02.jpg), 18 May 2024: the round building with the tourist office and its turquoise sign
+
 ## Mohammed Feiter Building (`way/1316730736`)
 
 Brown brick with sand-colored stone. On the right is a wing with two round towers, crowns on the roof and a carved flower. On the left is a low white shop row with a wavy top and a lotus. Drawn in `src/scene/Feiter.tsx`. How the front divides and the sizes are estimates from the photos.

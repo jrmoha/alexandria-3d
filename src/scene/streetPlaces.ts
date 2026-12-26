@@ -5,6 +5,7 @@ import { distToTram } from '../shared/tram.ts';
 import { lampPositions } from './lampPositions.ts';
 import type { Label } from './labels.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
+import { wallsOf } from './walls.ts';
 import { terminalOutlines } from './terminal.ts';
 import { worshipFronts, worshipOutlines } from './worshipPlace.ts';
 
@@ -119,6 +120,16 @@ export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces 
     for (const s of [-1, 1]) {
       add(found.pots, { at: front(s * (half - 0.2), 0.75), turn: 0, key: `${sign.id}/${s}` }, 0.32, 0, 0.3);
       add(found.tables, { at: front(s * Math.max(0.95, half - 1), 2), turn: sign.turn + s * 0.3, key: `${sign.id}/${s}` }, 0.8, 0, 0.8);
+    }
+  }
+
+  // The Cecil has tables along its wall toward the sea, as in the photo.
+  const cecil = area.buildings.find((b) => b.id === 'way/110658142');
+  if (cecil) {
+    const wall = wallsOf(cecil, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
+    for (let d = 3; d < wall.length - 2; d += 3.1) {
+      const at: Pt = [wall.a[0] + wall.dir[0] * d + wall.normal[0] * 0.85, wall.a[1] + wall.dir[1] * d + wall.normal[1] * 0.85];
+      add(found.tables, { at, turn: wall.turn + d, key: `cecil/${d}` }, 0.6, 0, 0.6);
     }
   }
 

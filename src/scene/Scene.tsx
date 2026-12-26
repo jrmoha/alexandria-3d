@@ -21,6 +21,7 @@ import { Streets } from './Streets.tsx';
 import { Tram } from './Tram.tsx';
 import { Trees } from './Trees.tsx';
 import { Feiter } from './Feiter.tsx';
+import { Fort } from './Fort.tsx';
 import { Terminal } from './Terminal.tsx';
 import { Worship } from './Worship.tsx';
 
@@ -40,6 +41,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Worship area={area} />
       <Terminal area={area} />
       <Feiter area={area} />
+      <Fort />
       <StreetObjects places={objects} />
       <ContactShade area={area} />
       <Trees area={area} />

@@ -2,7 +2,7 @@ import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 
 const NAME = 'تمثال سعد زغلول';
-export const STEPS = [5.2, 4.2, 3.3] as const;
+export const STEPS = [9, 8.1, 7.2, 6.3, 5.4, 4.5] as const;
 
 /** Where OSM puts the Saad Zaghloul statue. */
 export const statueAt = (area: Area): Pt | null => area.places.find((p) => p.kind === 'artwork' && p.name === NAME)?.at ?? null;

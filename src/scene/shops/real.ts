@@ -97,6 +97,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'sign/k-travel': { bays: 2, board: '#4a4c4d', text: '#f6f5f0' },
   // محمد أحمد: gold letters on grey stone, under the station's roof.
   'photo/foul-ahmed': { bays: 1, board: '#5a5452', text: '#e6b84a' },
+  // Egyptian Tourist Authority: white letters on turquoise.
+  'node/9388509238': { bays: 2, board: '#3aa3c0', text: '#ffffff', clad: '#b9a48a' },
   // The Triomphe Hotel: a white board with blue letters on the top floor.
   'sign/triomphe': { bays: 1, board: '#f0eee8', text: '#1d3f78' },
   // Libyan Airlines: dark letters on a cream board, under the hotel.

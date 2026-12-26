@@ -8,7 +8,7 @@ import { grimy } from './grime.ts';
 import { STATUE_TURN, statueAt, STEPS } from './statuePlace.ts';
 
 const BASE = 9.6;
-const STEP = 0.32;
+const STEP = 0.2;
 
 /** A four-sided block that gets narrower toward the top. */
 const block = (bottom: number, top: number, y0: number, y1: number) =>
@@ -17,7 +17,8 @@ const block = (bottom: number, top: number, y0: number, y1: number) =>
 const low = STEPS.length * STEP;
 const granite: BufferGeometry = mergeGeometries([
   ...STEPS.map((size, i) => block(size, size, i * STEP, (i + 1) * STEP)),
-  block(2.9, 2.75, low, low + 0.7), block(2.45, 2.2, low + 0.7, low + 3), block(2.1, 1.7, low + 3, BASE - 0.35),
+  block(3.6, 3.5, low, low + 0.6), block(2.9, 2.75, low + 0.6, low + 0.9), new BoxGeometry(1.7, 1.5, 1.1).translate(0, low + 0.75, 1.7),
+  block(2.45, 2.2, low + 0.7, low + 3), block(2.1, 1.7, low + 3, BASE - 0.35),
   block(1.85, 1.95, BASE - 0.35, BASE),
 ]);
 
@@ -35,13 +36,25 @@ const bronze: BufferGeometry = mergeGeometries([
   new SphereGeometry(0.25, 12, 10).scale(0.92, 1.15, 1).translate(0, 3.62, 0.03),
   new CylinderGeometry(0.2, 0.25, 0.32, 12).translate(0, 3.98, 0),
 ]).translate(0, BASE, 0);
-/** Two relief panels on the base. */
-const panels: BufferGeometry = mergeGeometries([0, Math.PI].map((turn) =>
-  new BoxGeometry(1.25, 1.3, 0.12).translate(0, low + 1.85, 1.14).rotateY(turn)));
+/** A relief panel on the back of the base. */
+const panel = new BoxGeometry(1.25, 1.3, 0.12).translate(0, low + 1.85, -1.14);
+/** In front, on a block of its own, a woman holds up two wings that close to a ring. */
+const winged: BufferGeometry = mergeGeometries([
+  new CylinderGeometry(0.17, 0.3, 1.1, 10).translate(0, 0.55, 0), new CapsuleGeometry(0.19, 0.4, 4, 10).translate(0, 1.32, 0),
+  new SphereGeometry(0.15, 10, 8).scale(0.9, 1.15, 1).translate(0, 1.86, 0.02),
+  ...[-1, 1].flatMap((s) => [
+    new CapsuleGeometry(0.07, 0.42, 4, 8).rotateZ(s * -1).translate(s * 0.42, 1.68, 0.04),
+    new CapsuleGeometry(0.06, 0.42, 4, 8).rotateZ(s * -0.15).translate(s * 0.65, 2.05, 0.04),
+    ...Array.from({ length: 9 }, (_, i) => {
+      const t = 0.12 + i * 0.27;
+      return new BoxGeometry(0.2, 0.5, 0.07).rotateZ(-s * t).translate(s * Math.sin(t) * 0.92, 2.05 + Math.cos(t) * 0.92, -0.06);
+    }),
+  ]),
+]).translate(0, low + 1.5, 1.75);
 
 const stone = grimy(new MeshLambertMaterial({ color: '#9a6f50' }));
-const metal = grimy(new MeshLambertMaterial({ color: '#33443c' }));
-const figure = mergeGeometries([bronze, panels]);
+const metal = grimy(new MeshLambertMaterial({ color: '#4f7364' }));
+const figure = mergeGeometries([bronze, panel, winged]);
 
 /** The Saad Zaghloul statue, at its place in OSM. Shape from photos listed in docs/reference/buildings.md. */
 export function Statue({ area }: { area: Area }) {
