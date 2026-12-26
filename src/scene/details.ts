@@ -14,7 +14,7 @@ export type Box = {
   tilt?: number;
   color: number;
 };
-export type RoofItem = { at: [number, number, number]; turn: number; scale: number };
+export type RoofItem = { at: [number, number, number]; turn: number; scale: number; color: number };
 
 type Building = Area['buildings'][number];
 
@@ -36,21 +36,59 @@ function roofSpots(building: Building, count: number, salt: string, margin: numb
   return spots;
 }
 
+/** Spots just inside the roof edge, where dishes are seen from the street. */
+function edgeSpots(b: Building): Pt[] {
+  return wallsOf(b, []).filter((w) => w.length > 5).flatMap((w): Pt[] => {
+    const key = `${b.id}/${w.seed}`;
+    return Array.from({ length: Math.floor(w.length / 6) }, (_, i) => i).filter((i) => pick(`${key}/${i}`, 'edge-dish', 0, 9) < 4)
+      .map((i): Pt => {
+        const along = (i + 0.2 + pick(`${key}/${i}`, 'edge-at', 0, 60) / 100) * 6;
+        return [w.a[0] + w.dir[0] * along - w.normal[0] * 0.75, w.a[1] + w.dir[1] * along - w.normal[1] * 0.75];
+      })
+      .filter((p) => inRing(p, b.outer) && !b.holes.some((h) => inRing(p, h)));
+  });
+}
+
+const TANKS = [0xb9c0c2, 0xa7aeb0, 0xd9dcd8, 0x3f6f94, 0xc7c1b0];
+const DISHES = [0xd9d8d2, 0xc4c3bc, 0xa8a59c];
+const WOOD = [0x7d5a3a, 0x8d6a45, 0x6a5138];
+
+/** A pigeon loft: a wooden cabin on legs, as on many roofs in Egypt. */
+function loft([x, z]: Pt, y: number, turn: number): Box[] {
+  const at = (across: number, up: number, out: number): Box['at'] => [
+    x + Math.cos(turn) * across + Math.sin(turn) * out, y + up, z - Math.sin(turn) * across + Math.cos(turn) * out,
+  ];
+  return [
+    ...[-0.9, 0.9].flatMap((a) => [-0.9, 0.9].map((b): Box => ({ at: at(a, 1, b), size: [0.12, 2, 0.12], turn, color: WOOD[2]! }))),
+    { at: at(0, 3, 0), size: [2.1, 2, 2.1], turn, color: WOOD[0]! },
+    ...[2.5, 3.1, 3.7].map((up): Box => ({ at: at(0, up, 0), size: [2.2, 0.08, 2.2], turn, color: WOOD[1]! })),
+    { at: at(0, 2, 0), size: [2.7, 0.12, 2.7], turn, color: WOOD[1]! },
+    { at: at(0, 4.05, 0), size: [2.4, 0.12, 2.4], turn, color: WOOD[2]! },
+  ];
+}
+
 export function roofItems(buildings: readonly Building[]) {
   const tanks: RoofItem[] = [];
   const dishes: RoofItem[] = [];
   const rooms: Box[] = [];
+  const lofts: Box[] = [];
   for (const b of buildings) {
-    const item = ([x, z]: Pt, i: number, salt: string): RoofItem => ({
-      at: [x, b.height, z], turn: (pick(`${b.id}/${i}`, salt, 0, 628)) / 100, scale: pick(`${b.id}/${i}`, `${salt}s`, 85, 125) / 100,
+    const item = ([x, z]: Pt, i: number, salt: string, colors: number[], up = 0): RoofItem => ({
+      color: colors[pick(`${b.id}/${i}`, `${salt}c`, 0, colors.length - 1)]!,
+      at: [x, b.height + up, z], turn: (pick(`${b.id}/${i}`, salt, 0, 628)) / 100, scale: pick(`${b.id}/${i}`, `${salt}s`, 85, 125) / 100,
     });
-    tanks.push(...roofSpots(b, pick(b.id, 'tanks', 1, 4), 'tank', 1.4).map((p, i) => item(p, i, 'tank')));
-    dishes.push(...roofSpots(b, pick(b.id, 'dishes', 1, 6), 'dish', 0.8).map((p, i) => item(p, i, 'dish')));
+    tanks.push(...roofSpots(b, pick(b.id, 'tanks', 1, 4), 'tank', 1.4).map((p, i) => item(p, i, 'tank', TANKS)));
+    dishes.push(...roofSpots(b, pick(b.id, 'dishes', 1, 6), 'dish', 0.8).map((p, i) => item(p, i, 'dish', DISHES)));
+    dishes.push(...edgeSpots(b).map((p, i) => item(p, i, 'edge', DISHES, 0.55)));
+    if (b.height < 26 && pick(b.id, 'loft', 0, 99) < 14) {
+      const turn = wallsOf(b, [])[0]?.turn ?? 0;
+      lofts.push(...roofSpots(b, 1, 'loft', 2.6).flatMap((p) => loft(p, b.height, turn)));
+    }
     rooms.push(...roofSpots(b, 1, 'room', 3).map(([x, z]): Box => ({
       at: [x, b.height + 1.3, z], size: [3.4, 2.6, 3], turn: wallsOf(b, [])[0]?.turn ?? 0, color: shade(b.color, 0.9),
     })));
   }
-  return { tanks, dishes, rooms };
+  return { tanks, dishes, rooms, lofts };
 }
 
 const AWNINGS = [0x8f2f2a, 0x2c5b46, 0x27496d, 0xb5792b, 0x6b3a5b];

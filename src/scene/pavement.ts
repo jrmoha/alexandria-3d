@@ -115,6 +115,12 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
 }
 
 const CURBS = [0xcfc8b8, 0xc3bbaa, 0xd6d0c2, 0xb9b2a4];
+/** Main streets have worn black and yellow curbs, as in the photos of the Cecil. */
+const PAINTED = [[0x3a3a38, 0x47453f], [0xc9a94a, 0xb99c4c]] as const;
+const curbColor = (road: Street, i: number) => {
+  const dice = hash(`curb/${road.id}/${i}`);
+  return road.kind === 'major' ? PAINTED[Math.floor(i / 2) % 2]![dice % 2]! : CURBS[dice % CURBS.length]!;
+};
 
 /** Raised sidewalks beside every road, left out where roads meet, with a stone curb and paving up to the walls. */
 export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[]; fills: Box[] } {
@@ -145,7 +151,7 @@ export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[]; fills: Box[
         const stones = Math.max(1, Math.round(length / 1.2));
         for (let i = 0; i < stones; i++) {
           const along = ((i + 0.5) / stones - 0.5) * length;
-          const stone = box(0.1, 0.2, SIDEWALK_TOP + 0.015, CURBS[hash(`curb/${road.id}/${i}`) % CURBS.length]!);
+          const stone = box(0.1, 0.2, SIDEWALK_TOP + 0.015, curbColor(road, i));
           const at: Box['at'] = [stone.at[0] + dir[0] * along, stone.at[1], stone.at[2] + dir[1] * along];
           if (onRoad([at[0], at[2]], null, -0.05)) continue;
           curbs.push({

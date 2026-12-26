@@ -46,7 +46,7 @@ function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
 
   for (const { building: b, facade: f } of buildings) {
     const wall = rgb(f.wall);
-    const roof = wall.map((c) => c * 0.82);
+    const roof = wall.map((c, i) => c * 0.35 + [0.27, 0.25, 0.215][i]!);
     const { floors } = floorsOf(b, f);
     const own = f.source === 'typical' ? 1 : 0;
     const [closed, open] = SHUTTER_LIMITS[f.shutters];

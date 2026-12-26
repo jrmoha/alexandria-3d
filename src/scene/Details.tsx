@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, type InstancedMesh, LineBasicMaterial, MeshLambertMaterial, Object3D, SphereGeometry,
+  BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, type InstancedMesh, LineBasicMaterial, MeshLambertMaterial, Object3D, SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
@@ -13,6 +13,7 @@ import { buildFront } from './kit/front.ts';
 import { Kit } from './kit/Kit.tsx';
 import { WallShade } from './ContactShade.tsx';
 import { shopSigns, streetLabels } from './labels.ts';
+import { landmarkDetails } from './landmarks.ts';
 import { cables } from './cables.ts';
 import { Statue } from './Statue.tsx';
 import { manholes, roadPaint, sidewalks } from './pavement.ts';
@@ -21,12 +22,12 @@ import type { Pt } from '../shared/geometry.ts';
 const legs = [[-0.4, -0.4], [0.4, -0.4], [0.4, 0.4], [-0.4, 0.4]].map(([x = 0, z = 0]) =>
   new CylinderGeometry(0.04, 0.04, 0.7, 4).translate(x, 0.35, z));
 const tank = mergeGeometries([new CylinderGeometry(0.62, 0.62, 1.4, 12).translate(0, 1.4, 0), ...legs]);
-const tankMaterial = new MeshLambertMaterial({ color: '#b9c0c2' });
+const tankMaterial = new MeshLambertMaterial({});
 const dish = mergeGeometries([
   new SphereGeometry(0.75, 10, 4, 0, Math.PI * 2, 0, 0.9).translate(0, -0.6, 0).rotateX(-2.2).translate(0, 1, 0),
   new CylinderGeometry(0.03, 0.03, 1, 4).translate(0, 0.5, 0),
 ]);
-const dishMaterial = new MeshLambertMaterial({ color: '#d9d8d2', side: DoubleSide });
+const dishMaterial = new MeshLambertMaterial({ side: DoubleSide });
 const paving = groundMaterial('#d2c8b4', 'striped');
 const wireMaterial = new LineBasicMaterial({ color: '#2a2a2a', transparent: true, opacity: 0.75 });
 const fillMaterial = groundMaterial('#c4b8a0', 'paving');
@@ -40,24 +41,29 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const place = new Object3D();
-    items.forEach(({ at, turn, scale }, i) => {
+    const paint = new Color();
+    items.forEach(({ at, turn, scale, color }, i) => {
       place.position.set(...at);
       place.rotation.y = turn;
       place.scale.setScalar(scale);
       place.updateMatrix();
       mesh.current?.setMatrixAt(i, place.matrix);
+      mesh.current?.setColorAt(i, paint.setHex(color));
     });
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current?.computeBoundingSphere();
   }, [items]);
-  return <instancedMesh ref={mesh} args={[geometry, material, items.length]} />;
+  return <instancedMesh ref={mesh} args={[geometry, material, items.length]} castShadow />;
 }
 
 /** Decoration that is not in OSM. See docs/decisions/002-decorative-detail.md. */
 export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
   const { parts, shades, boxes, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building));
-    const fronts = dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)));
+    const fronts = dressed.flatMap((d) => [
+      buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)),
+      landmarkDetails(d.building, d.facade),
+    ]);
     const walk = sidewalks(area);
     const flat = roadPaint(area, streetLabels(area)).flatMap(({ at, dir, length, width }): Pt[] =>
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
@@ -66,7 +72,7 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       shades: fronts.flatMap((f) => f.shades),
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
-        ...roof.rooms, ...awnings(shopSigns(area)), ...seaWall(area), ...walk.curbs,
+        ...roof.rooms, ...roof.lofts, ...awnings(shopSigns(area)), ...seaWall(area), ...walk.curbs,
       ],
       tanks: roof.tanks,
       dishes: roof.dishes,

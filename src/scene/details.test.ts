@@ -9,8 +9,9 @@ import { createRoads, joinRoads, manholes, roadPaint, sidewalks } from './paveme
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
 
 test('roof items stand on their roof', () => {
-  const { tanks, dishes, rooms } = roofItems(area.buildings);
-  for (const { at } of [...tanks, ...dishes, ...rooms]) {
+  const { tanks, dishes, rooms, lofts } = roofItems(area.buildings);
+  expect(lofts.length).toBeGreaterThan(20);
+  for (const { at } of [...tanks, ...dishes, ...rooms, ...lofts]) {
     expect(area.buildings.some((b) => inRing([at[0], at[2]], b.outer))).toBe(true);
   }
 });
