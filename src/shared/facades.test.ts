@@ -18,3 +18,8 @@ test('buildings without photos get a typical front that never changes', () => {
   expect(all.filter((f) => f.source === 'photo')).toHaveLength(Object.keys(facades).length);
   expect(buildings.map((b) => facadeOf(b, facades))).toEqual(all);
 });
+
+test('photographed floors are tall enough for the shop signs, so no balcony covers one', () => {
+  const low = buildings.filter((b) => b.height / (facades[b.id]?.floors ?? 1) < 3.9);
+  expect(low.map((b) => b.id)).toEqual([]);
+});

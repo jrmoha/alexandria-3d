@@ -177,7 +177,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
   };
   const frontage = streets.filter((s) => s.kind !== 'foot' || s.width > 2.5);
   const filler = fillBuildings(frontage, keep).map((b) => ({
-    ...b, ...heightOf(b.id, {}, undefined, satelliteFloors(heights, BOUNDS, b.outer)),
+    ...b, ...heightOf(b.id, {}, overrides.buildings[b.id]?.height, satelliteFloors(heights, BOUNDS, b.outer)),
   }));
   const allBuildings = [...buildings, ...filler];
   const trees = placeTrees(greens.map((g) => g.outer), streets.filter((s) => s.width === STREET.trunk!.width), {
