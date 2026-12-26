@@ -11,6 +11,7 @@ import { FEATURES } from './shared/features.ts';
 import { loadWorld, type World as WorldData } from './state/loadArea.ts';
 import { Attribution } from './ui/Attribution.tsx';
 import { Clock } from './ui/Clock.tsx';
+import { LargeMap } from './ui/LargeMap.tsx';
 import { Minimap } from './ui/Minimap.tsx';
 import { SoundButton } from './ui/SoundButton.tsx';
 import { StartScreen } from './ui/StartScreen.tsx';
@@ -61,6 +62,7 @@ function World() {
       <Clock />
       {FEATURES.sound && <SoundButton />}
       {!topView && <Minimap area={area} />}
+      {!topView && !photo && <LargeMap area={area} />}
       <Attribution />
     </>
   );

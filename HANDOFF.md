@@ -71,8 +71,8 @@ data/overrides.json  manual fixes keyed by OSM id
 scripts/             build-area.ts, audit.ts
 src/shared/          zod schema, projection, geometry helpers (no React, no Three.js)
 src/scene/           Buildings, Streets, Ground, Sea, Tram, Trees, Labels, Lighting
-src/player/          controls, collision
-src/ui/              Minimap, Clock, StartScreen, Attribution
+src/player/          controls, collision, where a map jump lands
+src/ui/              Minimap, LargeMap, Clock, StartScreen, Attribution
 src/state/           zustand store
 docs/decisions/      one short file per decision
 ```

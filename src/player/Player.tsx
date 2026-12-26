@@ -18,7 +18,9 @@ import { statueOutline } from '../scene/statuePlace.ts';
 import { HALL, terminalOutlines } from '../scene/terminal.ts';
 import { worshipOutlines } from '../scene/worshipPlace.ts';
 import { carOutline } from '../life/traffic.ts';
+import { useMap } from '../state/map.ts';
 import { createCollider } from './collision.ts';
+import { createLanding, yawTo } from './landing.ts';
 import { EYE_HEIGHT, MOVE_KEYS, velocity } from './motion.ts';
 
 /** Clicking inside this element captures the mouse. The clock and map stay clickable. */
@@ -27,10 +29,15 @@ export const SCENE_ID = 'scene';
 const MAX_FRAME_S = 0.5;
 
 export function Player({ area, facades }: { area: Area; facades: Facades }) {
-  const collider = useMemo(() => createCollider({ ...area, buildings: openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b)) }, [
-    ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...operaOutlines(area), ...fuelOutlines(area), ...eastOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
-    ...streetOutlines(arrange(area, facades).objects),
-  ]), [area, facades]);
+  const { collider, landing } = useMemo(() => {
+    const buildings = openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b));
+    const solids = [
+      ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...operaOutlines(area), ...fuelOutlines(area), ...eastOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
+      ...streetOutlines(arrange(area, facades).objects),
+    ];
+    const walls = createCollider({ ...area, buildings }, solids);
+    return { collider: walls, landing: createLanding(area, [...buildings.map((b) => b.outer), ...solids], walls) };
+  }, [area, facades]);
   const keys = useRef(new Set<string>());
   const turn = useRef(new Euler(0, 0, 0, 'YXZ'));
 
@@ -39,6 +46,7 @@ export function Player({ area, facades }: { area: Area; facades: Facades }) {
     const down = (e: KeyboardEvent) => {
       // Arrow keys belong to the clock slider while it is focused.
       if (e.target instanceof HTMLInputElement && e.code.startsWith('Arrow')) return;
+      if (useMap.getState().open) return;
       if (!MOVE_KEYS.has(e.code) || e.metaKey || e.ctrlKey || e.altKey) return;
       held.add(e.code);
       if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -60,6 +68,16 @@ export function Player({ area, facades }: { area: Area; facades: Facades }) {
   }, []);
 
   useFrame(({ camera }, delta) => {
+    const { jump, open } = useMap.getState();
+    if (open) keys.current.clear();
+    if (jump) {
+      const at = landing(jump.at);
+      if (at) {
+        camera.position.set(at[0], EYE_HEIGHT, at[1]);
+        if (jump.look) camera.rotation.set(0, yawTo(at, jump.look), 0, 'YXZ');
+      }
+      useMap.setState({ jump: null });
+    }
     const dt = Math.min(delta, MAX_FRAME_S);
     pose.yaw = turn.current.setFromQuaternion(camera.quaternion).y;
     const [vx, vz] = velocity(keys.current, pose.yaw);

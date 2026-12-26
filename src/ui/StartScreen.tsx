@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { FEATURES } from '../shared/features.ts';
+import { useMap } from '../state/map.ts';
 
 const CONTROLS = [
   ['Mouse', 'Look around'],
   ['W A S D or arrows', 'Walk'],
   ['Shift', 'Run'],
-  ...(FEATURES.sound ? [['M', 'Sound on or off']] : []),
+  ['M', 'Open the map, to jump to another place'],
+  ...(FEATURES.sound ? [['N', 'Sound on or off']] : []),
   ['Esc', 'Free the mouse, to change the time of day'],
 ];
 
@@ -14,7 +16,7 @@ const CONTROLS = [
  * It sits inside the scene element, so its click also captures the mouse.
  */
 export function StartScreen() {
-  const [started, setStarted] = useState(false);
+  const { started, start } = useMap();
   const [captured, setCaptured] = useState(false);
   useEffect(() => {
     const change = () => setCaptured(document.pointerLockElement !== null);
@@ -22,7 +24,7 @@ export function StartScreen() {
     return () => document.removeEventListener('pointerlockchange', change);
   }, []);
 
-  if (started) return captured ? null : <p className="hint">Click the street to look around</p>;
+  if (started) return captured ? null : <p className="hint">Click the street to look around, or press M for the map</p>;
   return (
     <div className="start">
       <main>
@@ -39,7 +41,7 @@ export function StartScreen() {
             </div>
           ))}
         </dl>
-        <button type="button" onClick={(e) => { e.currentTarget.blur(); setStarted(true); }}>Start walking</button>
+        <button type="button" onClick={(e) => { e.currentTarget.blur(); start(); }}>Start walking</button>
         <p className="note">
           Streets and nearly all names come from OpenStreetMap. Many buildings, and all the small details, are imagined. Needs a keyboard and a mouse.
         </p>
