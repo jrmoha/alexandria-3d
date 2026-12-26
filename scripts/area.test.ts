@@ -53,6 +53,14 @@ test('ids are unique and nothing leaves the bounds', () => {
   expect(points.filter(([x, z]) => x < minX || x > maxX || z < minZ || z > maxZ)).toEqual([]);
 });
 
+/** Whether two shapes can touch at all, going by their bounding boxes with this much room around the second one. */
+function mayTouch(a: readonly Pt[], b: readonly Pt[], room = 0): boolean {
+  return [0, 1].every((k) => {
+    const [p, q] = [a.map((c) => c[k]!), b.map((c) => c[k]!)];
+    return Math.min(...p) <= Math.max(...q) + room && Math.max(...p) >= Math.min(...q) - room;
+  });
+}
+
 test('filler stays off everything real, checked every meter', () => {
   expect(filler.length).toBeGreaterThan(20);
   const solid = [...real, ...area.greens, ...area.squares].map((p) => p.outer).concat(area.sea);
@@ -60,6 +68,10 @@ test('filler stays off everything real, checked every meter', () => {
   for (const b of filler) {
     const [o, u, , v] = b.outer as [Pt, Pt, Pt, Pt];
     const steps = 20;
+    // Shapes too far away to touch this building are skipped, which keeps the result the same.
+    const nearSolid = solid.filter((r) => mayTouch(b.outer, r));
+    const nearFiller = filler.filter((f) => f !== b && mayTouch(b.outer, f.outer));
+    const nearStreets = area.streets.filter((s) => mayTouch(b.outer, s.line, s.width / 2));
     for (let i = 0; i <= steps; i++) {
       for (let j = 0; j <= steps; j++) {
         const p: Pt = [
@@ -67,9 +79,9 @@ test('filler stays off everything real, checked every meter', () => {
           o[1] + ((u[1] - o[1]) * i + (v[1] - o[1]) * j) / steps,
         ];
         const edge = i === 0 || j === 0 || i === steps || j === steps;
-        if (!edge && solid.some((r) => inRing(p, r))) bad.push(`${b.id} on a real shape`);
-        if (!edge && filler.some((f) => f !== b && inRing(p, f.outer))) bad.push(`${b.id} on other filler`);
-        if (area.streets.some((s) => distToLine(p, s.line) < s.width / 2)) bad.push(`${b.id} on a street`);
+        if (!edge && nearSolid.some((r) => inRing(p, r))) bad.push(`${b.id} on a real shape`);
+        if (!edge && nearFiller.some((f) => inRing(p, f.outer))) bad.push(`${b.id} on other filler`);
+        if (nearStreets.some((s) => distToLine(p, s.line) < s.width / 2)) bad.push(`${b.id} on a street`);
         if (area.tram && distToLine(p, area.tram.line) < 2.5) bad.push(`${b.id} on the tram`);
       }
     }
