@@ -76,6 +76,8 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
   }
   if (facade.ground === 'columns' && length > 8 && length < 24) {
     for (const side of [-1, 1]) add('column', length / 2 + side * length * 0.16, 0, 0.2, [1.25, height * 0.8, 1.25], trim);
+    slab(length / 2, height * 0.32, 0.02, [length * 0.2, height * 0.64, 0.1], 0x2b241c);
+    slab(length / 2, height * 0.67, 0.12, [length * 0.26, height * 0.06, 0.3], trim);
   }
 
   const { rail, where, from } = facade.balcony;

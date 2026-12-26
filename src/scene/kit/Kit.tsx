@@ -6,9 +6,9 @@ import { type PartKind, PARTS } from './parts.ts';
 
 const TILE = 62.5;
 /** Farther than this, the painted windows on the walls do the job. */
-const REACH = 85;
+const REACH = 62;
 /** The smallest parts disappear sooner. */
-const REACH_SMALL = 45;
+const REACH_SMALL = 40;
 
 /** The small parts, in one draw call per kind and map tile. Only nearby tiles are drawn. */
 export function Kit({ parts }: { parts: Part[] }) {

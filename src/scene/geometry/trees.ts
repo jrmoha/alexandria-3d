@@ -27,15 +27,15 @@ function part(source: BufferGeometry, hex: string, kind: number): BufferGeometry
 /** Both tree shapes in one geometry. The shader keeps the one each instance asks for. */
 export function treeGeometry(): BufferGeometry {
   const blob = (r: number, x: number, y: number, z: number) => new IcosahedronGeometry(r, 1).translate(x, y, z);
-  // Three rings of fan leaves: raised, level and hanging.
-  const fronds = [[0.55, 1.75], [1.25, 1.95], [2, 1.7]].flatMap(([lean = 0, reach = 0], ring) =>
-    Array.from({ length: 11 }, (_, i) =>
-      new ConeGeometry(0.42, reach, 3)
+  // Four rings of fan leaves, from upright to hanging.
+  const fronds = [[0.3, 1.5], [0.85, 1.8], [1.4, 1.9], [2.05, 1.6]].flatMap(([lean = 0, reach = 0], ring) =>
+    Array.from({ length: 10 }, (_, i) =>
+      new ConeGeometry(0.3, reach, 3)
         .rotateX(Math.PI)
         .scale(1, 1, 0.16)
         .translate(0, reach / 2 + 0.1, 0)
         .rotateX(lean)
-        .rotateY(((i + ring / 3) / 11) * Math.PI * 2)
+        .rotateY(((i + ring * 0.37) / 10) * Math.PI * 2)
         .translate(0, 7.3, 0)));
   return mergeGeometries([
     part(new CylinderGeometry(0.14, 0.2, 2.4, 6).translate(0, 1.2, 0), '#7a5b3c', ROUND),
@@ -44,6 +44,6 @@ export function treeGeometry(): BufferGeometry {
     part(blob(0.95, -0.7, 3.8, -0.4), '#457c3e', ROUND),
     part(new CylinderGeometry(0.15, 0.27, 7.2, 8).translate(0, 3.6, 0), '#85715a', PALM),
     part(new CylinderGeometry(0.42, 0.2, 1.1, 8).translate(0, 6.75, 0), '#93805c', PALM),
-    ...fronds.map((f, i) => part(f, ['#6f9a4f', '#5a8544', '#7d8a4c'][Math.floor(i / 11)]!, PALM)),
+    ...fronds.map((f, i) => part(f, ['#7fa653', '#6d9a4c', '#5a8544', '#7d8a4c'][Math.floor(i / 10)]!, PALM)),
   ]);
 }

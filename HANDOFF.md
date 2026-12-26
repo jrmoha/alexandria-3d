@@ -16,7 +16,7 @@ A browser app where you walk in first person around Raml Station, Alexandria. St
 
 **Version 1 excludes**
 - Phone support, multiplayer, accounts, any backend
-- Photo textures, building interiors, terrain height
+- Photos of real buildings as textures (repeating CC0 surfaces are allowed, see docs/decisions/003-real-facades.md), building interiors, terrain height
 - Areas outside the box below
 
 **Area:** south 31.198, west 29.897, north 31.2025, east 29.9025 (about 520 x 500 m).
@@ -96,7 +96,7 @@ type Area = {
   spawn: { at: Pt; headingDeg: number };
   buildings: {
     id: string; outer: Pt[]; holes: Pt[][];
-    height: number; heightSource: 'tag' | 'levels' | 'override' | 'generated';
+    height: number; heightSource: 'tag' | 'levels' | 'override' | 'satellite' | 'generated';
     color: number; name?: string;
   }[];
   streets: { id: string; line: Pt[]; width: number; kind: 'major' | 'minor' | 'foot'; name?: string }[];

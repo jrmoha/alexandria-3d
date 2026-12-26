@@ -6,7 +6,7 @@ Walk in first person around Raml Station, Alexandria, in the browser. Stylized l
 
 There is a moving tram, traffic, people, Arabic shop signs, sound, and day and night.
 
-![The Corniche in the afternoon](docs/screenshots/v3-corniche.jpeg)
+![Le Metropole, the Cecil, the Saad Zaghloul statue and Saad Zaghloul Street](docs/screenshots/r6-photo-views.jpg)
 
 ## Run it
 
@@ -22,7 +22,10 @@ npm run dev
 | `npm test` | Runs the tests |
 | `npm run typecheck` / `npm run lint` | Checks the code |
 | `npm run audit` | Reports what the raw map data contains |
-| `npm run data` | Rebuilds `public/data/raml.json` and `docs/audit/built-map.svg` |
+| `npm run heights` | Downloads the satellite building heights again |
+| `npm run data` | Rebuilds `public/data/` and `docs/audit/built-map.svg` |
+
+Add `?view=photo-1` to `photo-6` to the address to stand where real photos were taken. [What those photos show](docs/reference/buildings.md) is how the fronts were described.
 
 The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measurements in [docs/performance.md](docs/performance.md). Every push to `main` is tested and published to GitHub Pages.
 

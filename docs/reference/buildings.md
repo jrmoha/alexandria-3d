@@ -110,3 +110,23 @@ Orange brick with cream stone, round-topped windows, scrolls on the roof edge.
 ## Everything else
 
 Buildings without a photo get one of 7 typical fronts, chosen by their id and height. They look believable, but they are not accurate.
+
+## Photo views
+
+| Address | Place | Compare with |
+|---|---|---|
+| `?view=photo-1` | Le Metropole | Le Metropole Hotel from Al Iskandar Al Akbar Street 01 |
+| `?view=photo-2` | Cecil Hotel from the square | Saad Zaghloul square 08 |
+| `?view=photo-3` | Chamber of Commerce and New Capry Hotel | New Capry Hotel 01 |
+| `?view=photo-4` | 47 Saad Zaghloul St | Saad Zaghloul Street 04 |
+| `?view=photo-5` | The tower at 43 Saad Zaghloul St | Saad Zaghloul Street 09 |
+| `?view=photo-6` | Saad Zaghloul St | Saad Zaghloul Street 01 |
+
+The camera spots are approximate, because the photo positions come from phones.
+
+## Known differences
+
+- The towers are plain blocks. The real tower at 43 Saad Zaghloul St steps back near the top.
+- The Cecil has no arched entrance, glass canopy, flags or red tile roof.
+- Omar Effendi was only seen from far away, so its front is mostly a guess.
+- Shop boards have the real names, but their colors, lettering and goods are made up.

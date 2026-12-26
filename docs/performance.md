@@ -1,14 +1,16 @@
 # Performance
 
-Measured 2026-12-25 on Mostafa's machine, in Chrome with the development server.
+Measured 2026-12-26 on Mostafa's machine, in Chrome with the development server.
 
-| | Target | Measured |
-|---|---|---|
-| Frame rate | 60 fps at 1080p | about 60 fps in all 96 views, at 2880 x 1382 (more pixels than 1080p) |
-| Draw calls | under 200 | 158 at most |
-| Triangles | none set | 1.48 million at most |
-| Code download | none set | 406 kB gzipped, plus 23 kB of map data and the fonts |
+| | Target | Measured | Before real fronts (2026-12-25) |
+|---|---|---|---|
+| Frame rate | 60 fps at 1080p | about 60 fps in all 96 views, at 2880 x 1382 (more pixels than 1080p) | the same |
+| Draw calls | under 200 | 191 at most | 158 |
+| Triangles | none set | 1.34 million at most | 1.48 million |
+| Download | none set | 416 kB of code and 25 kB of map data, both gzipped, 2 MB of surfaces, and the fonts | 406 kB and 23 kB |
 
-**How:** 12 places, 4 directions each, at 10:00 and 21:00. Each view was timed for 0.4 seconds.
+**How:** 12 places, 4 directions each, at 10:00 and 21:00. Each view was timed for 0.3 seconds.
+
+**Detail distance:** window frames, shutters and railings are 3D up to 62 m away, and the smallest supports up to 40 m. Beyond that the same windows are painted on the wall. The plan said 120 m, but that went over 200 draw calls.
 
 **Limits:** the browser never goes above 60 fps here, so this doesn't show how much room is left. Slower computers were not tested.
