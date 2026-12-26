@@ -49,12 +49,20 @@ const OLD: Look[] = [
   { windows: 'tall', shutters: 'open', heads: ['flat'], round: [], balcony: { rail: 'iron', where: 'every', from: 2 }, roof: 'balusters' },
   { windows: 'tall', shutters: 'mixed', heads: ['none'], round: [1, 2], balcony: { rail: 'stone', where: 'center', from: 1 }, roof: 'cornice' },
   { windows: 'tall', shutters: 'closed', heads: ['flat', 'none'], round: [], balcony: { rail: 'iron', where: 'center', from: 1 }, roof: 'scrolls' },
+  { windows: 'tall', shutters: 'mixed', heads: ['none'], round: [], balcony: { rail: 'iron', where: 'every', from: 1 }, roof: 'plain' },
+  { windows: 'tall', shutters: 'open', heads: ['triangle', 'arch', 'flat'], round: [], balcony: { rail: 'stone', where: 'some', from: 1 }, roof: 'balusters' },
+  { windows: 'tall', shutters: 'closed', heads: ['none'], round: [], balcony: { rail: 'solid', where: 'center', from: 1 }, roof: 'plain' },
+  { windows: 'wide', shutters: 'none', heads: ['none'], round: [], balcony: { rail: 'solid', where: 'center', from: 1 }, roof: 'plain' },
 ];
 const NEW: Look[] = [
   { windows: 'wide', shutters: 'none', heads: ['none'], round: [], balcony: { rail: 'solid', where: 'some', from: 1 }, roof: 'plain' },
   { windows: 'wide', shutters: 'mixed', heads: ['none'], round: [], balcony: { rail: 'solid', where: 'center', from: 1 }, roof: 'plain' },
+  { windows: 'wide', shutters: 'none', heads: ['none'], round: [], balcony: { rail: 'iron', where: 'every', from: 1 }, roof: 'plain' },
+  { windows: 'tall', shutters: 'mixed', heads: ['none'], round: [], balcony: { rail: 'solid', where: 'some', from: 1 }, roof: 'plain' },
 ];
-const SHUTTERS = ['#2e6b58', '#1f7a6b', '#3f4644', '#5a4632', '#4b5b60', '#365a3c'];
+const SHUTTERS = ['#2e6b58', '#1f7a6b', '#3f4644', '#5a4632', '#4b5b60', '#365a3c', '#b9b3a4', '#466f86', '#6b3a2a'];
+/** Painted fronts between the many sand-colored ones. */
+const PAINTS = ['#d9d6cc', '#c9a08c', '#c7b27a', '#b9bfb4', '#aab6b8', '#d8b7a4', '#b8a99a', '#e4dcc8', '#c08f6a', '#a9a596'];
 const NEWER_FROM = 7 * 4;
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
@@ -71,11 +79,12 @@ export function facadeOf(building: Building, facades: Facades): Facade {
   }
   const { id } = building;
   const looks = building.height >= NEWER_FROM ? NEW : OLD;
+  const wall = pick(id, 'painted', 0, 99) < 45 ? toNumber(PAINTS[pick(id, 'paint', 0, PAINTS.length - 1)]!) : building.color;
   return {
     source: 'typical',
     ...looks[hash(`look/${id}`) % looks.length]!,
-    wall: hex(building.color),
-    trim: hex(shade(building.color, pick(id, 'trim', 0, 1) ? 1.1 : 0.9)),
+    wall: hex(wall),
+    trim: hex(shade(wall, pick(id, 'trim', 0, 1) ? 1.1 : 0.9)),
     shutter: SHUTTERS[pick(id, 'shutter', 0, SHUTTERS.length - 1)]!,
     wear: pick(id, 'wear', 25, 90) / 100,
     ground: 'shops',

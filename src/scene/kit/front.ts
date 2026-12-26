@@ -22,6 +22,9 @@ type Building = Area['buildings'][number];
 
 const IRON = 0x2b2f2e;
 const AC = 0xd5d6d0;
+const GLASS = 0x3f4d54;
+const WINDOW_FRAMES = [0xe4e2da, 0x8d8a80, 0x5a4636, 0xcfd3d3];
+const PIPES = [0x4a4d4e, 0x9a9486, 0x6d6a62];
 const BIG_OUT = 0.95;
 const SMALL_OUT = 0.5;
 const WRAP_OUT = 1.4;
@@ -66,6 +69,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
   const bays = bayCount(length);
   const bay = length / Math.max(1, bays);
   const plain = facade.windows === 'wide';
+  const typical = facade.source === 'typical';
 
   // Ledges: one over the ground floor, and thin lines between the others.
   if (facade.ground !== 'columns') {
@@ -79,6 +83,9 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     slab(length / 2, height * 0.32, 0.02, [length * 0.2, height * 0.64, 0.1], 0x2b241c);
     slab(length / 2, height * 0.67, 0.12, [length * 0.26, height * 0.06, 0.3], trim);
   }
+
+  // A rain pipe near one end of the wall.
+  if (typical && length > 6) slab(0.3, height / 2, 0.08, [0.11, height, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
 
   const { rail, where, from } = facade.balcony;
   const small = where === 'every';
@@ -117,7 +124,8 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
         add('leaf', middle - width / 2, bottom, 0.05, [width / 2, tall, 1], color, closed ? Math.PI : -ajar);
       }
       const onBalcony = floor >= from && spans.some((s) => i >= s.first && i < s.first + s.count);
-      if (state === 10 && !onBalcony && floor > 0) slab(middle, bottom - 0.42, 0.24, [0.8, 0.52, 0.34], AC);
+      const cooled = typical && pick(`${building.id}/${seed}/${floor}/${i}`, 'cooler', 0, 99) < 14;
+      if ((state === 10 || cooled) && !onBalcony && floor > 0) add('cooler', middle, bottom - 0.45, 0.06, [1, 1, 1], AC);
     }
   }
 
@@ -125,6 +133,15 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     slab(middle, y + 0.06, out / 2, [wide, 0.14, out], trim);
     shadow(middle - wide / 2, middle + wide / 2, y, small ? 0.7 : 1.5, 1);
     const sides = [-1, 1] as const;
+    const key = `${building.id}/${seed}/${y.toFixed(1)}/${middle.toFixed(1)}`;
+    if (typical && !small && pick(key, 'closed-in', 0, 99) < 24) {
+      closedIn(middle, wide, y, WINDOW_FRAMES[pick(key, 'frames', 0, WINDOW_FRAMES.length - 1)]!);
+      return;
+    }
+    if (typical && !small && wide > 1.6 && pick(key, 'washing', 0, 99) < 22) {
+      const lines = Math.max(1, Math.floor(wide / 1.3));
+      for (let k = 0; k < lines; k++) add('laundry', middle + (k - (lines - 1) / 2) * 1.1, y + 0.98, out + 0.16, [1.05, 1.25, 1], 0xffffff);
+    }
     if (rail === 'solid') {
       slab(middle, y + 0.55, out - 0.05, [wide, 0.85, 0.1], shade(paint, 1.03));
       for (const s of sides) slab(middle + s * (wide / 2 - 0.05), y + 0.55, out / 2, [0.1, 0.85, out], shade(paint, 0.98));
@@ -141,6 +158,20 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     for (let k = 0; k < supports; k++) {
       add('bracket', middle - wide / 2 + 0.15 + (k * (wide - 0.3)) / (supports - 1), y, 0, [1, small ? 0.4 : 0.62, out * 0.82], trim);
     }
+  }
+
+  /** A balcony that became a room: a low panel, glass all around, and a flat top. */
+  function closedIn(middle: number, wide: number, y: number, frame: number) {
+    const tall = Math.min(2.75, each - 0.75);
+    slab(middle, y + 0.13 + tall / 2, out / 2 - 0.05, [wide - 0.12, tall, out - 0.12], GLASS);
+    slab(middle, y + 0.55, out / 2 - 0.02, [wide - 0.04, 0.85, out - 0.04], shade(paint, 1.04));
+    slab(middle, y + 0.13 + tall, out / 2, [wide + 0.06, 0.12, out + 0.08], frame);
+    const posts = Math.max(2, Math.round(wide / 0.95) + 1);
+    for (let k = 0; k < posts; k++) {
+      const along = middle - wide / 2 + 0.06 + (k * (wide - 0.12)) / (posts - 1);
+      slab(along, y + 0.13 + tall / 2, out - 0.08, [0.07, tall, 0.08], frame);
+    }
+    slab(middle, y + 0.13 + tall * 0.76, out - 0.09, [wide - 0.08, 0.06, 0.08], frame);
   }
 
   function roofEdge() {

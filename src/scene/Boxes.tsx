@@ -3,7 +3,7 @@ import { BoxGeometry, Color, InstancedMesh, type Material, MeshLambertMaterial, 
 import type { Box } from './details.ts';
 import { grimy } from './grime.ts';
 
-const TILE = 125;
+const TILE = 250;
 const geometry = new BoxGeometry();
 const plain = grimy(new MeshLambertMaterial());
 

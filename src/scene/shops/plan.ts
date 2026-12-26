@@ -8,11 +8,11 @@ import { type Label, signColors } from '../labels.ts';
 import { wallsOf } from '../walls.ts';
 
 /** What a shop window shows. The order is the order of the drawings in atlas.ts. */
-export const SHOP_KINDS = ['cafe', 'clothes', 'shoes', 'pharmacy', 'grocery', 'bakery', 'cases', 'office', 'closed'] as const;
+export const SHOP_KINDS = ['cafe', 'clothes', 'shoes', 'pharmacy', 'grocery', 'bakery', 'cases', 'office', 'closed', 'entry'] as const;
 export type ShopKind = (typeof SHOP_KINDS)[number];
 
 /** Shop types in OSM, by the window that fits them best. */
-const SELLS: Record<Exclude<ShopKind, 'closed'>, string[]> = {
+const SELLS: Record<Exclude<ShopKind, 'closed' | 'entry'>, string[]> = {
   cafe: ['cafe', 'fast_food', 'restaurant', 'ice_cream'],
   clothes: ['clothes', 'sports', 'fashion_accessories', 'variety_store'],
   shoes: ['shoes', 'bag', 'leather'],
@@ -48,10 +48,10 @@ export function shopWindows(dressed: readonly Dressed[], signs: readonly Label[]
   const rings = dressed.map((d) => d.building.outer);
   return dressed.filter((d) => d.facade.ground === 'shops').flatMap(({ building, facade }) => {
     const { each } = floorsOf(building, facade);
-    return wallsOf(building, []).flatMap(({ a, dir, normal, length, turn, seed }) => {
+    const front = wallsOf(building, []).flatMap(({ a, dir, normal, length, turn, seed }) => {
       const bays = bayCount(length);
       const bay = length / Math.max(1, bays);
-      return Array.from({ length: bays }, (_, i) => i).flatMap((i): Shop[] => {
+      return Array.from({ length: bays }, (_, i) => i).flatMap((i): { shop: Shop; named: boolean }[] => {
         const s = (i + 0.5) * bay;
         const spot = (out: number): Pt => [a[0] + dir[0] * s + normal[0] * out, a[1] + dir[1] * s + normal[1] * out];
         if (rings.some((r) => inRing(spot(0.6), r))) return [];
@@ -63,11 +63,18 @@ export function shopWindows(dressed: readonly Dressed[], signs: readonly Label[]
         const key = sign?.id ?? `${building.id}/${seed}/${i}`;
         const kind = sign ? shopKind(kinds.get(sign.id) ?? '') : UNNAMED[hash(`shop/${key}`) % UNNAMED.length]!;
         const paint = kind === 'closed' ? DOORS : PAINT;
-        return [{
+        return [{ named: Boolean(sign), shop: {
           kind, at: [x, 0, z], size: [bay * SHOP.half * 2, each * SHOP.high], turn, seed: (hash(`seed/${key}`) % 997) / 997,
           color: sign ? signColors(sign.id)[0] : paint[pick(key, 'shop-paint', 0, paint.length - 1)]!,
-        }];
+        } }];
       });
     });
+    // One opening without a board is the way up to the flats, on the wall with the most openings.
+    const wide = new Map<number, number>();
+    for (const { shop } of front) wide.set(shop.turn, (wide.get(shop.turn) ?? 0) + 1);
+    const free = front.flatMap(({ shop, named }, i) => (named ? [] : [{ i, turn: shop.turn }])).toSorted((s, t) => wide.get(t.turn)! - wide.get(s.turn)!);
+    const same = free.filter((s) => s.turn === free[0]?.turn);
+    const door = same[Math.floor(same.length / 2)]?.i;
+    return front.map(({ shop }, i): Shop => (i === door ? { ...shop, kind: 'entry', color: facade.wall } : shop));
   });
 }

@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, type BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, ExtrudeGeometry, LatheGeometry,
+  BoxGeometry, type BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry,
   type Material, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, Shape, SRGBColorSpace, Vector2,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,7 +8,7 @@ import { grimy } from '../grime.ts';
 /** Every part is modeled around a wall: x along it, y up, z out of it. */
 export type PartKind =
   | 'frame' | 'roundFrame' | 'flatHead' | 'triangleHead' | 'archHead' | 'leaf' | 'bracket'
-  | 'iron' | 'balusters' | 'crest' | 'scroll' | 'column' | 'gable';
+  | 'iron' | 'balusters' | 'crest' | 'scroll' | 'column' | 'gable' | 'cooler' | 'laundry';
 
 const box = (x0: number, x1: number, y0: number, y1: number, z: number) =>
   new BoxGeometry(x1 - x0, y1 - y0, z).translate((x0 + x1) / 2, (y0 + y1) / 2, z / 2);
@@ -127,8 +127,55 @@ const wrought = drawing(256, 256, (c) => {
   }
 });
 
+/** The front of an air conditioner: a round fan behind a grille. The left edge is plain metal for the other sides. */
+const fan = drawing(256, 160, (c) => {
+  c.fillStyle = '#f2f2ee';
+  c.fillRect(0, 0, 256, 160);
+  c.fillStyle = '#2d3133';
+  c.beginPath();
+  c.arc(104, 80, 62, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#a9adaa';
+  c.lineWidth = 4;
+  for (const r of [14, 28, 42, 56]) {
+    c.beginPath();
+    c.arc(104, 80, r, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.fillStyle = '#b4b8b5';
+  for (let y = 24; y < 140; y += 14) c.fillRect(190, y, 48, 5);
+});
+const coolerBody = new BoxGeometry(0.8, 0.52, 0.34).translate(0, 0, 0.17).toNonIndexed();
+const coolerUv = coolerBody.getAttribute('uv');
+for (let i = 0; i < coolerUv.count; i++) coolerUv.setXY(i, 0.02, 0.5);
+const cooler = merge([
+  coolerBody, new PlaneGeometry(0.78, 0.5).translate(0, 0, 0.345),
+  ...[-0.3, 0.3].map((x) => {
+    const leg = box(x - 0.02, x + 0.02, -0.32, -0.26, 0.4);
+    const uv = leg.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.02, 0.5);
+    return leg;
+  }),
+]);
+
+/** One meter of washing on a line. */
+const CLOTHES: [x: number, width: number, drop: number, color: string][] = [
+  [-0.46, 0.2, 0.62, '#f1efe8'], [-0.24, 0.15, 0.44, '#7f98b5'], [-0.07, 0.2, 0.7, '#c98f84'], [0.15, 0.13, 0.4, '#f1efe8'], [0.3, 0.18, 0.56, '#5b6f63'],
+];
+const laundry = merge(CLOTHES.map(([x, width, drop, color], i) => {
+  const cloth = new PlaneGeometry(width, drop, 2, 1).translate(x + width / 2, -drop / 2, 0).toNonIndexed();
+  const spot = cloth.getAttribute('position');
+  // The lower edge swings out a little.
+  for (let k = 0; k < spot.count; k++) spot.setZ(k, spot.getY(k) * -0.12 * ((i % 3) - 0.6) + Math.sin(spot.getX(k) * 40) * 0.02);
+  cloth.computeVertexNormals();
+  const paint = new Color(color).toArray();
+  return cloth.setAttribute('color', new Float32BufferAttribute(Array.from({ length: spot.count }, () => paint).flat(), 3));
+}));
+
 const stone = grimy(new MeshLambertMaterial());
 const wood = new MeshLambertMaterial({ map: slats });
+const coolerMaterial = new MeshLambertMaterial({ map: fan });
+const cloth = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
 const metal = new MeshLambertMaterial({ map: wrought, alphaMap: wrought, alphaTest: 0.35, side: DoubleSide });
 
 export const PARTS: Record<PartKind, { geometry: BufferGeometry; material: Material }> = {
@@ -145,4 +192,6 @@ export const PARTS: Record<PartKind, { geometry: BufferGeometry; material: Mater
   scroll: { geometry: scroll, material: stone },
   column: { geometry: column, material: stone },
   gable: { geometry: gable, material: stone },
+  cooler: { geometry: cooler, material: coolerMaterial },
+  laundry: { geometry: laundry, material: cloth },
 };

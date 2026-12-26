@@ -8,7 +8,7 @@ import { SHOP_KINDS, type ShopKind } from './plan.ts';
 export const COLUMNS = 4;
 const CELL = 512;
 type Pen = CanvasRenderingContext2D;
-type Drawn = Exclude<ShopKind, 'closed'>;
+type Drawn = Exclude<ShopKind, 'closed' | 'entry'>;
 
 /** Always the same random numbers, so the drawings never change. */
 function dice(seed: number) {
@@ -266,7 +266,7 @@ export function shopAtlas(): CanvasTexture | null {
   canvas.width = COLUMNS * CELL;
   canvas.height = COLUMNS * CELL;
   SHOP_KINDS.forEach((kind, i) => {
-    if (kind === 'closed') return;
+    if (kind === 'closed' || kind === 'entry') return;
     for (const [row, draw] of [[0, BACK[kind]], [2, FRONT[kind]]] as const) {
       pen.save();
       pen.translate((i % COLUMNS) * CELL, (Math.floor(i / COLUMNS) + row) * CELL);

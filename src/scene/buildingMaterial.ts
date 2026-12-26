@@ -5,7 +5,7 @@ import { loaded, surface } from './surfaces.ts';
 
 /**
  * Walls with windows, shutters, shop fronts and worn plaster, drawn from the `facade`
- * attribute: bays across, floors up, wall number, number of floors. The rest is per building.
+ * attribute: bays across, floors up, wall number, and 1 where people repainted their own part. The rest is per building.
  */
 export function createBuildingMaterial(): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ vertexColors: true });
@@ -83,6 +83,10 @@ if (vFacade.x < 0.0) {
   // Plaster: broad patches, rain streaks from above, and dirt near the street.
   vec2 meters = vFacade.xy * vec2(3.4, 4.0) + vFacade.z * 13.7;
   vec3 wall = diffuseColor.rgb;
+  // Some flats have their own paint, up to a sharp edge.
+  float flat2 = fxHash(vec2(floor(id.x * 0.5) * 3.7 + id.z, id.y * 5.3 + 1.0));
+  vec3 fresh = mix(vec3(0.66, 0.58, 0.42), mix(vec3(0.42, 0.50, 0.50), vec3(0.60, 0.36, 0.26), step(0.5, fract(flat2 * 80.0))), step(0.4, fract(flat2 * 31.0)));
+  wall = mix(wall, fresh, step(flat2, 0.09) * vFacade.w * (1.0 - street) * 0.6);
   float patches = fxCloud(meters * 0.22);
   float streaks = fxNoise(vec2(meters.x * 2.2, meters.y * 0.18));
   wall *= 0.86 + 0.26 * patches;

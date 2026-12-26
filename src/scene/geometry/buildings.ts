@@ -18,7 +18,8 @@ const GROUND = { shops: 0, windows: 1, columns: 2 } as const;
 /**
  * One geometry per 125 m tile, holding the walls and roofs of its buildings.
  * `facade` counts window bays along the wall and floors up it, so a wall always holds a whole
- * number of windows. Its third value numbers the walls, and the fourth is the number of floors.
+ * number of windows. Its third value numbers the walls, and the fourth is 1 on typical
+ * fronts, where people repainted their own part.
  * `look` holds the window shape, shutter limits and round floors; `wood` and `trim` hold colors,
  * with the wear and the ground floor kind as their fourth value.
  */
@@ -47,6 +48,7 @@ function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
     const wall = rgb(f.wall);
     const roof = wall.map((c) => c * 0.82);
     const { floors } = floorsOf(b, f);
+    const own = f.source === 'typical' ? 1 : 0;
     const [closed, open] = SHUTTER_LIMITS[f.shutters];
     const window = WINDOW[f.windows];
     // Round floors as a sum of powers of two, so one number tells the shader which floors they are.
@@ -77,11 +79,11 @@ function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
           [[ax, az], 0, 0, 0], [[ax, az], b.height, 0, floors], [[bx, bz], b.height, bays, floors],
         ];
         for (const [[x, z], y, bay, floor] of corners) {
-          vertex(x, y, z, out, wall, [bays ? bay : PLAIN, bays ? floor : PLAIN, seed, floors]);
+          vertex(x, y, z, out, wall, [bays ? bay : PLAIN, bays ? floor : PLAIN, seed, own]);
         }
       });
     }
-    for (const [x, z] of triangulate(b)) vertex(x, b.height, z, [0, 1, 0], roof, [PLAIN, PLAIN, 0, floors]);
+    for (const [x, z] of triangulate(b)) vertex(x, b.height, z, [0, 1, 0], roof, [PLAIN, PLAIN, 0, own]);
   }
   const geometry = new BufferGeometry();
   const set = (name: string, list: number[], size: number) => geometry.setAttribute(name, new Float32BufferAttribute(list, size));

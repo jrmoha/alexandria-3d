@@ -5,7 +5,7 @@ import { inRing } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { shopSigns } from '../labels.ts';
-import { shopKind, shopWindows } from './plan.ts';
+import { SHOP_KINDS, shopKind, shopWindows } from './plan.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
 const area = areaSchema.parse(read('raml'));
@@ -35,5 +35,5 @@ test('a shop with a board shows what OSM says it sells, and is never closed', ()
 });
 
 test('every kind of window is used', () => {
-  expect(new Set(shops.map((s) => s.kind)).size).toBe(9);
+  expect(new Set(shops.map((s) => s.kind)).size).toBe(SHOP_KINDS.length);
 });

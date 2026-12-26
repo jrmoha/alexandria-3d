@@ -49,7 +49,30 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 px = fwidth(vPane);
   float near = 1.0 - smoothstep(0.02, 0.08, max(px.x, px.y));
   vec3 paint = diffuseColor.rgb;
-  if (kind > ${SHOP_KINDS.length - 2}.5) {
+  if (kind > ${SHOP_KINDS.indexOf('entry')}.0 - 0.5) {
+    // The way up to the flats: double wooden doors with an iron fan light, in a stone surround.
+    float half2 = min(0.85, size.x * 0.36);
+    float top = min(2.5, size.y - 0.5);
+    float rise = length(vec2(vPane.x, max(0.0, vPane.y - top) * 1.6)) ;
+    float inDoor = 1.0 - smoothstep(half2, half2 + px.x, max(abs(vPane.x), rise * step(top, vPane.y)));
+    float stone = 1.0 - smoothstep(half2 + 0.2, half2 + 0.2 + px.x, max(abs(vPane.x), rise * step(top, vPane.y)));
+    vec3 wood = seed < 0.35 ? vec3(0.11, 0.055, 0.028) : seed < 0.7 ? vec3(0.045, 0.085, 0.06) : vec3(0.15, 0.10, 0.06);
+    vec2 leaf = vec2(abs(vPane.x) / half2, vPane.y / 2.2);
+    vec2 panel = abs(fract(vec2(leaf.x, leaf.y * 3.0)) - 0.5);
+    float inset = smoothstep(0.36, 0.33, max(panel.x, panel.y));
+    wood *= 1.0 - 0.3 * inset * near;
+    wood *= 1.0 - 0.7 * (1.0 - smoothstep(0.012, 0.012 + px.x, abs(vPane.x)));
+    float fanLight = smoothstep(2.2, 2.2 + px.y, vPane.y);
+    float spokes = smoothstep(0.75, 0.95, abs(sin(atan(vPane.x, vPane.y - 2.2) * 7.0)));
+    vec3 light = mix(vec3(0.05, 0.06, 0.065), wood, spokes);
+    float brass = 1.0 - smoothstep(0.03, 0.03 + px.x, length(vec2(abs(vPane.x) - 0.11, vPane.y - 1.1)));
+    vec3 doors = mix(mix(wood, light, fanLight), vec3(0.45, 0.32, 0.12), brass);
+    diffuseColor.rgb *= (0.86 + 0.26 * fxCloud(vPane * 0.8 + seed * 20.0)) * (0.78 + 0.22 * smoothstep(0.0, 1.6, vPane.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, paint * 1.12, stone);
+    diffuseColor.rgb = mix(diffuseColor.rgb, doors, inDoor);
+    diffuseColor.rgb *= 1.0 - 0.45 * inDoor * smoothstep(half2 - 0.14, half2, abs(vPane.x));
+    shopLight = vec3(1.0, 0.7, 0.36) * inDoor * fanLight * (1.0 - spokes) * uNight * 0.4;
+  } else if (kind > ${SHOP_KINDS.indexOf('closed')}.0 - 0.5) {
     // A metal door, rolled down: ribs, dirt near the street, and a rail at the bottom.
     float rib = 0.5 + 0.5 * sin(vPane.y * 62.0);
     diffuseColor.rgb *= mix(0.80, 0.58 + 0.44 * rib, near);
