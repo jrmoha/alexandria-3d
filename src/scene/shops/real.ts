@@ -125,4 +125,14 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
   'node/10199455928': { bays: 1, board: '#1f3a2a', text: '#e8dc5a' },
   'node/11914887976': { bays: 1, board: '#dcdedd', text: '#1f9a5a' },
+  // سينما ريو: dark brown stone, with red letters over the steps.
+  'node/9656178642': { bays: 2, board: '#4b3a33', text: '#d2452f', clad: '#3a2d28', faces: [-0.36, -0.93] },
+  // جاد: black corner signs with red letters.
+  'node/6254476293': { bays: 2, board: '#1b1d1c', text: '#f0372e', clad: '#232826', awning: ['#c96a4a'] },
+  // Brazilian Coffee Stores: turquoise tiles with dark letters, and green and white cloth.
+  'photo/brazilian': { bays: 3, board: '#2f9a86', text: '#2a1f1c', clad: '#5a3a28', awning: ['#2f8f6c', '#efeee6'] },
+  // إيليت: all blue, with red script letters.
+  'photo/elite': { bays: 3, board: '#3f5488', text: '#b8322c', clad: '#3a4f80' },
+  // هادر: a black sign with gold letters on pale stone, and dark wood.
+  'photo/hader': { bays: 1, board: '#16171b', text: '#c9a552', clad: '#6b3a22' },
 } satisfies Record<string, RealShop>));

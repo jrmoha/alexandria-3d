@@ -17,6 +17,7 @@ const TOWER = 'way/1284300574';
 const TRIOMPHE = 'way/1050646530';
 /** The dark brown arcaded building across the side street from the hotel. It fills two generated plots. */
 const EAVES: ReadonlySet<string> = new Set(['gen/way/687668605/9/r/0', 'gen/way/97409612/1/r/6']);
+const RIO = 'gen/way/1050790097/1/l/6';
 const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
@@ -71,6 +72,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (building.id === STALLS) stalls(front, building);
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
   if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
+  if (building.id === RIO) rio(front, building, facade);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -183,6 +185,18 @@ function eaves(front: Front, { height }: Building, { trim }: Facade, wall: Wall)
   const floor = height / 6;
   slab(middle, floor + 0.2, 0.42, [wall.length, 0.18, 0.85], stone);
   slab(middle, floor + 0.68, 0.8, [wall.length, 0.8, 0.12], shade(stone, 0.94));
+}
+
+/** Cinema Rio: a stone canopy over the door, and a dark film board above it. The real poster stays out of the app. */
+function rio(front: Front, building: Building, { trim }: Facade) {
+  // The entrance is on El Shawa Street, to the north.
+  const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
+  const { slab } = tools(front, wall);
+  const [middle, stone] = [wall.length / 2, toNumber(trim)];
+  slab(middle, 4.35, 0.8, [wall.length + 1.2, 0.4, 1.6], stone);
+  slab(middle, 4.05, 0.7, [wall.length + 0.6, 0.22, 1.3], shade(stone, 0.86));
+  slab(middle, 6.2, 0.9, [wall.length * 0.9, 2.5, 0.14], 0x1c1a1b);
+  slab(middle, 6.2, 0.98, [wall.length * 0.9 - 0.3, 2.2, 0.04], 0x4a3b32);
 }
 
 /** Thin upright ribs between the windows. */

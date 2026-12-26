@@ -47,6 +47,9 @@
     },
     "gen/way/97409612/1/r/6": {
       "height": 24
+    },
+    "gen/way/1050790097/1/l/6": {
+      "height": 20
     }
   },
   "places": {
@@ -220,6 +223,33 @@
       "name": "ديفيليه Défilé",
       "kind": "clothes",
       "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_23.jpg"
+    },
+    "photo/elite": {
+      "at": [
+        316,
+        189.5
+      ],
+      "name": "Elite إيليت",
+      "kind": "restaurant",
+      "photo": "https://commons.wikimedia.org/wiki/File:Elite_restaurant_in_Safeya_Zaghloul_Street,_Alexandria_at_night.jpg"
+    },
+    "photo/hader": {
+      "at": [
+        -157.6,
+        384
+      ],
+      "name": "Hader هادر",
+      "kind": "shoes",
+      "photo": "https://commons.wikimedia.org/wiki/File:Shoe_shop_Hader_in_Alexandria.jpg"
+    },
+    "photo/brazilian": {
+      "at": [
+        -175.8,
+        436
+      ],
+      "name": "Brazilian Coffee Stores البن البرازيلى",
+      "kind": "cafe",
+      "photo": "https://commons.wikimedia.org/wiki/File:Deutsche_Schule_der_Borromäerinnen_Alexandria_school_bus_in_Sizostris_Street.jpg"
     }
   }
 }

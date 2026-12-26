@@ -1444,6 +1444,53 @@
       "roof": "plain",
       "ground": "shops",
       "corner": 3
+    },
+    "way/301228009": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Metro_Cinema_in_Alexandria.jpg"
+      ],
+      "wall": "#e6dabb",
+      "trim": "#eadfbe",
+      "wear": 0.35,
+      "windows": "wide",
+      "shutters": "mixed",
+      "balcony": {
+        "rail": "solid",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "shutter": "#4b4038",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "ground": "shops"
+    },
+    "gen/way/1050790097/1/l/6": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg"
+      ],
+      "floors": 5,
+      "wall": "#cbbfa6",
+      "trim": "#d8cdb6",
+      "wear": 0.6,
+      "windows": "tall",
+      "shutters": "none",
+      "balcony": {
+        "rail": "iron",
+        "where": "every",
+        "from": 3
+      },
+      "roof": "cornice",
+      "corner": 2,
+      "shutter": "#4b4038",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "ground": "shops"
     }
   }
 }

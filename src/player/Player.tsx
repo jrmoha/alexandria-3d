@@ -9,6 +9,7 @@ import { parkedIn } from '../life/shared.ts';
 import { arrange } from '../scene/arrange.ts';
 import { stationOutlines } from '../scene/station.ts';
 import { streetOutlines } from '../scene/streetPlaces.ts';
+import { darwishOutline } from '../scene/cinemaPlace.ts';
 import { statueOutline } from '../scene/statuePlace.ts';
 import { HALL, terminalOutlines } from '../scene/terminal.ts';
 import { worshipOutlines } from '../scene/worshipPlace.ts';
@@ -23,7 +24,7 @@ const MAX_FRAME_S = 0.5;
 
 export function Player({ area, facades }: { area: Area; facades: Facades }) {
   const collider = useMemo(() => createCollider({ ...area, buildings: area.buildings.filter((b) => b.id !== HALL) }, [
-    ...parkedIn(area).map(carOutline), ...statueOutline(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
+    ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
     ...streetOutlines(arrange(area, facades).objects),
   ]), [area, facades]);
   const keys = useRef(new Set<string>());

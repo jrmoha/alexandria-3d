@@ -1,5 +1,6 @@
 import type { Facades } from '../shared/facades.ts';
 import type { Area } from '../shared/schema.ts';
+import { METRO } from './cinemaPlace.ts';
 import { dress } from './dress.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import { type Label, shopSigns } from './labels.ts';
@@ -17,7 +18,7 @@ export function arrange(area: Area, facades: Facades): Arranged {
   const known = done.get(area);
   if (known) return known;
   const dressed = withoutHall(withoutVaults(dress(area.buildings, facades)));
-  const boards = [...shopSigns({ places: area.places.filter((p) => p.id !== BOOKS && p.id !== FOUL), buildings: dressed.map((d) => d.building) }), ...worshipSigns(area), ...terminalSigns(area), ...landmarkSigns(area, facades['way/110658142']?.bay)];
+  const boards = [...shopSigns({ places: area.places.filter((p) => p.id !== BOOKS && p.id !== FOUL && p.id !== METRO), buildings: dressed.map((d) => d.building) }), ...worshipSigns(area), ...terminalSigns(area), ...landmarkSigns(area, facades['way/110658142']?.bay)];
   const objects = streetPlaces(area, boards);
   const arranged = { dressed, signs: [...boards, ...objects.stops], fronts: shopfronts(dressed, boards, [...area.places, OMAR_SIGN]), objects };
   done.set(area, arranged);

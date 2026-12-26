@@ -191,6 +191,23 @@ Shops that only the photos show are in [decision 004](../decisions/004-shops-fro
 
 Outlines that start with `gen/` are generated, so only the look of those fronts is real.
 
+## The new part of the map: cinemas, the opera square and four shops
+
+**Metro Cinema** (`way/301228009`, `src/scene/Cinema.tsx`)
+- [By day](https://commons.wikimedia.org/wiki/File:Metro_Cinema_in_Alexandria.jpg), CC BY 4.0, 2022, and [at night](https://commons.wikimedia.org/wiki/File:شوارع_الإسكندرية.jpg), CC BY-SA 4.0, 2024: a black canopy with posters around the corner, a tall cream front with three thin columns under a round roof, red letters, and a tall upright sign
+- The outline is from OSM. The heights, about 15 m for the front and 17 m for the sign, are estimates. The upright sign really has its letters stacked one above the other; here the words are turned on their side. The posters are plain colors
+
+**Cinema Rio** (`gen/way/1050790097/1/l/6`)
+- [Front](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: worn stone, a wide curved front, small iron balconies, a stone canopy and brown stone around the steps
+- OSM has the cinema as a point only, so it stands on a generated plot. The real front is much rounder
+
+**Statue of Sayed Darwish** (`node/9656178661`)
+- [At night](https://commons.wikimedia.org/wiki/File:Statue_of_Sayed_Darwish_at_Alexandria_Operat_House_at_night.jpg), CC BY 4.0, 2022: a bronze man on a chair with his oud, on a granite base with a white plate. The way it faces is a guess from the building behind it
+
+**Shops:** إيليت, هادر, Brazilian Coffee Stores and جاد ([photo](https://commons.wikimedia.org/wiki/File:Mostafa_Gad.jpg), CC BY-SA 3.0). The first three have their photo in `data/overrides.json`.
+
+**No photo of the outside was found** for the opera house and the Cavafy Museum, so they have typical fronts. The same goes for the statue of Nubar Pasha, which is not drawn.
+
 ## Everything else
 
 Buildings without a photo get one of 7 typical fronts, chosen by their id and height. They look believable, but they are not accurate.
@@ -244,5 +261,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
-- Shop boards have the real names, and the window shows the type of place in OSM. Thirty-one shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Nine of them are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- Shop boards have the real names, and the window shows the type of place in OSM. Thirty-six shops follow the street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Those with a `photo/` id are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.
