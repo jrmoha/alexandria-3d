@@ -409,6 +409,299 @@
       "wall": "#dccfb3",
       "trim": "#e8ddc4",
       "shutter": "#4a4a40"
+    },
+    "way/1008650744": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_03.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "stone",
+        "where": "every",
+        "from": 2
+      },
+      "roof": "balusters",
+      "ground": "shops",
+      "wear": 0.2,
+      "wall": "#70443a",
+      "trim": "#e9e3d6",
+      "shutter": "#1f6b4c",
+      "floors": 5,
+      "ribs": true,
+      "corner": 3
+    },
+    "way/649207650": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_05.jpg",
+        "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_07.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "open",
+      "heads": [
+        "triangle",
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "stone",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "balusters",
+      "ground": "shops",
+      "wear": 0.7,
+      "wall": "#b3a58c",
+      "trim": "#c9bda6",
+      "shutter": "#2b7a68",
+      "floors": 5
+    },
+    "way/1306905710": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:An_old_building_on_the_Alexandria_Corniche_01.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        1,
+        5
+      ],
+      "balcony": {
+        "rail": "stone",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.4,
+      "wall": "#844a3d",
+      "trim": "#dcd6ca",
+      "shutter": "#4b5b60",
+      "floors": 6,
+      "ribs": true
+    },
+    "gen/way/509879164/9/r/4": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_04.jpg",
+        "https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_07.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat",
+        "arch",
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.5,
+      "wall": "#cdb482",
+      "trim": "#d9c496",
+      "shutter": "#2f7a66",
+      "floors": 5
+    },
+    "gen/way/509879164/10/r/6": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_08.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "center",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.5,
+      "wall": "#c8a672",
+      "trim": "#d6ba88",
+      "shutter": "#6b4a30",
+      "floors": 5,
+      "corner": 2.5
+    },
+    "gen/way/42316059/14/r/4": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_04.jpg",
+        "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_03.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.95,
+      "wall": "#92785b",
+      "trim": "#a68c6c",
+      "shutter": "#5a4632",
+      "floors": 5,
+      "corner": 3
+    },
+    "gen/way/42316059/18/r/12": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_06.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "every",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 0.6,
+      "wall": "#cabfa8",
+      "trim": "#8a5c44",
+      "shutter": "#4a3a2e"
+    },
+    "gen/way/97409597/1/r/52": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 0.5,
+      "wall": "#d9d0bb",
+      "trim": "#e6dfcd",
+      "shutter": "#2b7a5e"
+    },
+    "gen/way/97409640/1/r/61": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_10.jpg",
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_11.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "center",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 0.6,
+      "wall": "#d3c7ad",
+      "trim": "#dfd5be",
+      "shutter": "#2b7a5e",
+      "corner": 3
+    },
+    "gen/way/97409671/1/l/61": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_04.jpg",
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_06.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 2
+      },
+      "roof": "balusters",
+      "ground": "shops",
+      "wear": 0.3,
+      "wall": "#7e4a3d",
+      "trim": "#ebe6da",
+      "shutter": "#2b7a5e",
+      "ribs": true
+    },
+    "way/614226127": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_02.jpg",
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_12.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "solid",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 0.6,
+      "wall": "#d8d0bc",
+      "trim": "#e4dccb",
+      "shutter": "#2b7a5e"
+    },
+    "way/263558343": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Buildings_on_the_Corniche_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "center",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "wear": 0.7,
+      "wall": "#cfc6b2",
+      "trim": "#ddd5c4",
+      "shutter": "#2b7a5e"
     }
   }
 }

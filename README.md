@@ -4,9 +4,11 @@ Walk in first person around Raml Station, Alexandria, in the browser. Stylized l
 
 **[Walk around now](https://jrmoha.github.io/alexandria-3d/)** (needs a keyboard and a mouse)
 
-There is a moving tram, Arabic shop signs, and day and night. People, cars and sound are switched off for now in `src/shared/features.ts`.
+There is a moving tram with its station, the cathedral and the synagogue, real shop names, kiosks and cafés, and day and night. People, cars and sound are switched off for now in `src/shared/features.ts`.
 
 ![Shops on Saad Zaghloul Street by day and at night](docs/screenshots/s3-shops.jpg)
+
+![The Moassat Building, the Corniche and Safiya Zaghloul Street](docs/screenshots/m5-streets.jpg)
 
 ## Run it
 

@@ -107,6 +107,23 @@ Orange brick with cream stone, round-topped windows, scrolls on the roof edge.
 
 - [Mohamed Feiter Villa](https://commons.wikimedia.org/wiki/File:Mohamed_Feiter_Villa.jpg), Ma7ged, CC0, 2023
 
+## The Corniche and the side streets
+
+All photos are from 2024 unless noted, CC BY 4.0 or CC BY-SA, for looking only. The links are in `data/facades.json`. Buildings were matched by the shop names in the photo and by where the camera stood.
+
+| Building | What the photos show | Match |
+|---|---|---|
+| Moassat Building (`way/1008650744`) | Brick between white bands, green shutters, stone balconies, round corner | Sure: the خليل pharmacy |
+| `way/649207650` | Grey-beige, heavy stone balconies, green shutters | Likely: camera position |
+| Orphanides and X.Ford (`gen/way/509879164/9/r/4`) | Sand-colored, green shutters, iron balconies | Sure: both shop names |
+| Diamont (`gen/way/509879164/10/r/6`) | Sand-colored, brown shutters | Sure: the shop name |
+| Cavello corner (`gen/way/42316059/14/r/4`) | Dark brown, badly worn, cut corner | Sure: the shop name |
+| العزبى and Baggi (`gen/way/42316059/18/r/12`) | Pale with brown trim, iron balconies | Sure: both shop names |
+| Red and white Corniche building (`way/1306905710`) | Six floors, round windows | Probable: camera position only |
+| Five more on the Corniche | Cream fronts, green shutters, solid balconies | Style only: the photos are of the Corniche, but not surely of these buildings |
+
+Outlines that start with `gen/` are generated, so only the look of those fronts is real.
+
 ## Everything else
 
 Buildings without a photo get one of 7 typical fronts, chosen by their id and height. They look believable, but they are not accurate.
@@ -154,5 +171,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil has its corner blocks, tile roof, canopy and flags. Its pointed arches, lattice balconies and the "Cecil Hotel" lettering are missing, and it has more windows per floor than the real one.
 - Omar Effendi was only seen from far away, so its front is mostly a guess.
-- Shop boards have the real names, and the window shows the type of place in OSM. Seven shops follow the 2024 street photos (`src/scene/shops/real.ts`): Dar Al Maaref, La Rose, Afrodit, Premark.s, the corner pharmacy, Rose and Sara. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- Shop boards have the real names, and the window shows the type of place in OSM. Fifteen shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.

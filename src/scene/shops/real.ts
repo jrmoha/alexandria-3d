@@ -26,6 +26,22 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/9654044403': { bays: 1, board: '#a01f2d', text: '#f7a8c4', tall: true },
   // Sara: a pale frame, two floors tall, with evening dresses.
   'node/9654044394': { bays: 2, board: '#ece6d8', text: '#7d5f1c', tall: true },
+  // X.Ford: a taupe front with white letters.
+  'node/11907527038': { bays: 3, board: '#6e675c', text: '#f6f4ee', clad: '#5a544b' },
+  // Orphanides Pharmacy: a white sign with black letters on dark grey stone.
+  'node/9641958540': { bays: 3, board: '#eeece4', text: '#1c1c1e', clad: '#4b4d50', shutter: 'middle' },
+  // Diamont: purple, with orange letters.
+  'node/9641958570': { bays: 2, board: '#54306f', text: '#f0a13a' },
+  // Cavello: a black corner sign with a red edge.
+  'node/9750965593': { bays: 3, board: '#1c1c1f', text: '#c9ccd0', clad: '#7d1f26' },
+  // Cobra: a white sign with gold letters.
+  'node/11914887977': { bays: 1, board: '#efeee9', text: '#c99a2a', clad: '#23211f' },
+  // العزبى: blue, with white letters.
+  'node/11914887985': { bays: 2, board: '#1f3f9a', text: '#ffffff' },
+  // Baggi: black, with white letters.
+  'node/11914887990': { bays: 1, board: '#141416', text: '#f4f4f0' },
+  // خليل, at the Moassat Building: a white and blue sign over grey doors.
+  'node/9345182231': { bays: 2, board: '#f1f0ec', text: '#23408f', clad: '#2a2b2e' },
   // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
   'node/10199455928': { bays: 1, board: '#1f3a2a', text: '#e8dc5a' },
   'node/11914887976': { bays: 1, board: '#dcdedd', text: '#1f9a5a' },

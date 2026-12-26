@@ -31,6 +31,8 @@ const facadeSchema = z.strictObject({
   ground: z.enum(['shops', 'windows', 'columns']),
   /** Bands in the trim color across the first floor. */
   stripes: z.boolean().optional(),
+  /** Upright bands in the trim color between the windows, over a brick wall. */
+  ribs: z.boolean().optional(),
   /** Corners to round off, by radius in meters. */
   corner: z.number().positive().optional(),
 });

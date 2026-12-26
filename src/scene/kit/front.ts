@@ -88,6 +88,13 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     slab(length / 2, height * 0.67, 0.12, [length * 0.26, height * 0.06, 0.3], trim);
   }
 
+  if (facade.ribs) {
+    for (let i = 0; i <= bays; i++) {
+      const along = Math.min(length - 0.4, Math.max(0.4, i * bay));
+      slab(along, (each + height) / 2, 0.06, [i % 2 ? 0.8 : 1.15, height - each, 0.14], trim);
+    }
+  }
+
   // A rain pipe near one end of the wall.
   if (typical && length > 6) slab(0.3, height / 2, 0.08, [0.11, height, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
 
