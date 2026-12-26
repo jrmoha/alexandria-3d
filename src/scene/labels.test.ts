@@ -10,7 +10,7 @@ const streets = streetLabels(area);
 const rings = area.buildings.map((b) => b.outer);
 
 test('almost every shop gets a sign within reach, on a wall, facing open air', () => {
-  const shops = area.places.filter((p) => !['square', 'tram_stop', 'artwork', 'attraction'].includes(p.kind));
+  const shops = area.places.filter((p) => !['square', 'tram_stop', 'artwork', 'attraction', 'bus_station'].includes(p.kind));
   expect(signs.length / shops.length).toBeGreaterThan(0.95);
   for (const s of signs) {
     const at: Pt = [s.at[0], s.at[2]];

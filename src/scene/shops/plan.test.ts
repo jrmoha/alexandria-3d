@@ -5,35 +5,66 @@ import { inRing } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { shopSigns } from '../labels.ts';
-import { SHOP_KINDS, shopKind, shopWindows } from './plan.ts';
+import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
+import { type Shop, shopfronts } from './plan.ts';
+import { REAL_SHOPS } from './real.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
 const area = areaSchema.parse(read('raml'));
 const dressed = dress(area.buildings, facadesSchema.parse(read('facades')).facades);
-const signs = shopSigns(area);
-const shops = shopWindows(dressed, signs, area.places);
+const signs = shopSigns({ places: area.places, buildings: dressed.map((d) => d.building) });
+const { shops, boxes, tall } = shopfronts(dressed, signs, area.places);
+const boards = signs.filter((s) => s.kind === 'shop');
+const isShop = (s: Shop) => (ROOMS as readonly string[]).includes(s.kind);
 
-test('every shop window faces open air', () => {
+test('every opening faces open air', () => {
   expect(shops.length).toBeGreaterThan(500);
   const blocked = shops.filter(({ at, turn }) =>
     dressed.some((d) => inRing([at[0] + Math.sin(turn) * 0.5, at[2] + Math.cos(turn) * 0.5], d.building.outer)));
   expect(blocked).toEqual([]);
 });
 
-test('a shop with a board shows what OSM says it sells, and is never closed', () => {
-  const boards = signs.filter((s) => s.kind === 'shop');
+test('every board has its own front, of the right type', () => {
   let found = 0;
   for (const board of boards) {
-    const own = shops.filter((s) => s.turn === board.turn && Math.hypot(s.at[0] - board.at[0], s.at[2] - board.at[2]) < board.maxWidth / 2);
-    const kind = shopKind(area.places.find((p) => p.id === board.id)!.kind);
-    for (const s of own) expect(s.kind).toBe(kind);
+    const own = shops.filter((s) => s.turn === board.turn && Math.hypot(s.at[0] - board.at[0], s.at[2] - board.at[2]) < 0.3);
     if (own.length) found++;
+    for (const s of own) expect(s.kind).toBe(shopKind(area.places.find((p) => p.id === board.id)!));
   }
-  expect(found / boards.length).toBeGreaterThan(0.8);
-  expect(shopKind('pharmacy')).toBe('pharmacy');
-  expect(shopKind('travel_agency')).toBe('office');
+  expect(found / boards.length).toBeGreaterThan(0.93);
 });
 
-test('every kind of window is used', () => {
-  expect(new Set(shops.map((s) => s.kind)).size).toBe(SHOP_KINDS.length);
+test('places are not mistaken for shops', () => {
+  expect(shopKind({ kind: 'place_of_worship', name: 'مسجد الرحمن' })).toBe('mosque');
+  expect(shopKind({ kind: 'place_of_worship', name: 'الكاتدرائية المرقسية' })).toBe('portal');
+  expect(shopKind({ kind: 'hotel', name: 'x' })).toBe('hotel');
+  expect(shopKind({ kind: 'travel_agency', name: 'x' })).toBe('office');
+});
+
+test('made-up shops stay near real ones', () => {
+  const far = shops.filter((s) => isShop(s) && !boards.some((b) => Math.hypot(b.at[0] - s.at[0], b.at[2] - s.at[2]) < 32));
+  expect(far).toEqual([]);
+});
+
+test('fronts have different widths, some are tall, and every kind is used', () => {
+  const widths = new Set(shops.filter(isShop).map((s) => Math.round(s.size[0])));
+  expect(widths.size).toBeGreaterThan(4);
+  expect(tall.size).toBeGreaterThan(10);
+  expect(boxes.length).toBeGreaterThan(400);
+  expect(SHOP_KINDS.filter((k) => !shops.some((s) => s.kind === k))).toEqual([]);
+});
+
+test('shops known from photos exist on the map and get their own look', () => {
+  for (const [id, real] of REAL_SHOPS) {
+    const board = boards.find((b) => b.id === id);
+    expect(board, id).toBeDefined();
+    const own = shops.filter((s) => s.turn === board!.turn && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < 0.3);
+    expect(own.map((s) => s.color), id).toEqual(real.tall ? [real.clad ?? real.board, real.clad ?? real.board] : [real.clad ?? real.board]);
+  }
+});
+
+test('awnings hang on shops only', () => {
+  const place = (kind: string) => ({ id: 'x', kind, name: 'x' });
+  expect(['clothes', 'bakery'].map((k) => mayHaveAwning(place(k)))).toEqual([true, true]);
+  expect(['place_of_worship', 'bank', 'hotel', 'cinema'].map((k) => mayHaveAwning(place(k)))).toEqual([false, false, false, false]);
 });

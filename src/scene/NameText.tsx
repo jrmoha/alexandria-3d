@@ -18,6 +18,7 @@ const widths = new Map<string, number>();
 const widthKey = (run: Run) => `${run.script}:${run.text}`;
 
 type SyncedText = { text: string; textRenderInfo: { blockBounds: [number, number, number, number] } | null };
+type DrawnText = { textRenderInfo?: { parameters: { text: string } } | null };
 type Props = {
   name: string;
   fontSize?: number;
@@ -36,7 +37,9 @@ export function NameText({ name, fontSize = 1, color = '#1d2b3a', position = [0,
   const arrange = () => {
     if (!group.current) return;
     const known = runs.map((run) => widths.get(widthKey(run)));
-    const ready = known.every((w) => w !== undefined);
+    // A reused label still holds its old text for a moment. It stays hidden until the new one is drawn.
+    const drawn = group.current.children as unknown as DrawnText[];
+    const ready = known.every((w) => w !== undefined) && runs.every((run, i) => drawn[i]?.textRenderInfo?.parameters.text === run.text);
     group.current.visible = ready;
     if (!ready) return;
     const spaces = runs.filter((r) => r.spaceBefore).length * SPACE_EM;

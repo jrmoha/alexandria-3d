@@ -3,19 +3,18 @@ import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Color, type InstancedMesh, Object3D } from 'three';
 import type { Area } from '../shared/schema.ts';
 import {
-  assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, shopSigns, signColors, stationSign, streetLabels,
+  assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, signColors, stationSign, streetLabels,
 } from './labels.ts';
 import { NameText } from './NameText.tsx';
 
 const CHECK_EVERY_S = 0.25;
 const EMPTY: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
 
-export function Labels({ area }: { area: Area }) {
-  const { signs, byId, all } = useMemo(() => {
-    const shops = shopSigns(area);
-    const labels = [...shops, ...streetLabels(area)];
-    return { signs: shops, all: labels, byId: new Map(labels.map((l) => [l.id, l])) };
-  }, [area]);
+export function Labels({ area, signs }: { area: Area; signs: Label[] }) {
+  const { byId, all } = useMemo(() => {
+    const labels = [...signs, ...streetLabels(area)];
+    return { all: labels, byId: new Map(labels.map((l) => [l.id, l])) };
+  }, [area, signs]);
   const [slots, setSlots] = useState(EMPTY);
   const wait = useRef(0);
 

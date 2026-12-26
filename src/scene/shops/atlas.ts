@@ -1,14 +1,16 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { SHOP_KINDS, type ShopKind } from './plan.ts';
+import { FLAT, type Flat, type Room, ROOMS } from './kinds.ts';
 
 /**
- * Drawings of what is inside each kind of shop. The upper two rows hold the back walls, and the lower two
- * the things standing just behind the glass, on a clear background.
+ * Drawings of what is inside each kind of shop. First come the back walls, then the things
+ * standing just behind the glass, on a clear background, and last the flat doors and windows.
  */
 export const COLUMNS = 4;
+/** Rows of back walls, which is also the number of rows of goods. */
+export const ROOM_ROWS = ROOMS.length / COLUMNS;
+export const ROWS = ROOM_ROWS * 2 + 1;
 const CELL = 512;
 type Pen = CanvasRenderingContext2D;
-type Drawn = Exclude<ShopKind, 'closed' | 'entry'>;
 
 /** Always the same random numbers, so the drawings never change. */
 function dice(seed: number) {
@@ -75,7 +77,7 @@ function mannequin(c: Pen, x: number, top: string, bottom: string, dress: boolea
   round(c, '#6e6a63', x, 494, 48, 8);
 }
 
-const BACK: Record<Drawn, (c: Pen, roll: Dice) => void> = {
+const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   cafe(c, roll) {
     rect(c, '#7a5334', 0, 0, 512, 512);
     for (let x = 0; x < 512; x += 42) rect(c, 'rgba(0,0,0,0.16)', x, 0, 3, 512);
@@ -166,6 +168,118 @@ const BACK: Record<Drawn, (c: Pen, roll: Dice) => void> = {
     rect(c, '#454b55', 0, 384, 512, 128);
     rect(c, '#4d9ad0', 40, 12, 432, 34);
   },
+  hotel(c) {
+    rect(c, '#d8c7a4', 0, 0, 512, 512);
+    for (const x of [0, 128, 256, 384]) rect(c, 'rgba(120,90,50,0.22)', x, 0, 5, 512);
+    for (const x of [36, 452]) {
+      rect(c, '#efe6d2', x - 16, 30, 40, 460);
+      rect(c, '#b08d4a', x - 22, 30, 52, 14);
+      rect(c, '#b08d4a', x - 22, 470, 52, 14);
+    }
+    rect(c, '#5a3420', 130, 110, 252, 150);
+    for (let y = 122; y < 250; y += 22) for (let x = 142; x < 372; x += 24) rect(c, y % 4 ? '#8a5a34' : '#7a4c2a', x, y, 18, 16);
+    for (const [i, x] of [168, 256, 344].entries()) {
+      round(c, '#f6f2e6', x, 76, 21);
+      rect(c, '#2a2420', x - 1, 60, 3, 17);
+      rect(c, '#2a2420', x, 75, 6 + i * 4, 3);
+    }
+    rect(c, '#efe6d2', 100, 328, 312, 14);
+    rect(c, '#6d3f24', 112, 342, 288, 140);
+    rect(c, '#b08d4a', 112, 352, 288, 5);
+  },
+  bank(c) {
+    rect(c, '#e6eaec', 0, 0, 512, 512);
+    rect(c, '#1f4f86', 0, 36, 512, 70);
+    for (const x of [24, 194, 364]) {
+      rect(c, '#c3d6e0', x, 180, 126, 150);
+      rect(c, '#1f4f86', x, 164, 126, 18);
+      rect(c, '#f4f6f6', x + 34, 210, 58, 74);
+      rect(c, '#8a9aa3', x + 46, 296, 34, 30);
+    }
+    rect(c, '#f7f8f8', 0, 330, 512, 14);
+    rect(c, '#9aa9b2', 0, 344, 512, 168);
+  },
+  books(c, roll) {
+    rect(c, '#6a4a30', 0, 0, 512, 512);
+    shelves(c, [74, 138, 202, 266, 330, 394, 458], '#8a6242', (x, y) => {
+      const [w, h] = [roll(6, 14), roll(34, 50)];
+      rect(c, one(['#7a2a28', '#24476b', '#2f5b40', '#c9b58a', '#d8d2c2', '#93662e', '#4a3357', '#1f2226'], roll), x, y - h, w, h);
+      rect(c, 'rgba(255,235,180,0.5)', x + 2, y - h * 0.8, w - 4, 3);
+      return w + 1;
+    });
+  },
+  cinema(c) {
+    rect(c, '#5e1518', 0, 0, 512, 512);
+    for (let x = 0; x < 512; x += 32) {
+      rect(c, 'rgba(0,0,0,0.28)', x, 0, 12, 512);
+      rect(c, 'rgba(255,150,120,0.14)', x + 18, 0, 6, 512);
+    }
+    rect(c, '#c79a3c', 0, 40, 512, 10);
+    rect(c, '#2b1712', 150, 200, 212, 312);
+    rect(c, '#f0d79a', 176, 232, 160, 120);
+    rect(c, '#c79a3c', 150, 188, 212, 16);
+  },
+  gowns(c, roll) {
+    rect(c, '#e8dfd6', 0, 0, 512, 512);
+    for (const x of [30, 270]) {
+      rect(c, '#c9b79a', x, 40, 212, 6);
+      for (let k = 0; k < 6; k++) {
+        const color = one(['#b98f9d', '#8b2f3b', '#d9c7a3', '#4a6f86', '#f3ede4', '#5c4a73'], roll);
+        const left = x + 6 + k * 34;
+        shape(c, color, [[left + 8, 48], [left + 22, 48], [left + 20, 110], [left + 36, 330], [left - 6, 330], [left + 10, 110]]);
+      }
+    }
+    rect(c, '#cdbfa8', 0, 440, 512, 72);
+  },
+  food(c, roll) {
+    rect(c, '#e9e4d6', 0, 0, 512, 512);
+    for (let y = 200; y < 330; y += 22) for (let x = (y / 22) % 2 ? 0 : 20; x < 512; x += 44) rect(c, 'rgba(160,60,40,0.35)', x, y, 40, 19);
+    rect(c, '#a3231c', 0, 40, 512, 118);
+    for (const x of [18, 142, 266, 390]) {
+      rect(c, '#f6efdc', x, 52, 104, 94);
+      round(c, one(['#c98a42', '#8d4a24', '#d9a45a'], roll), x + 52, 88, 34, 20);
+      round(c, one(['#4f8a3a', '#c8372d', '#e8d9a8'], roll), x + 58, 82, 16, 8);
+      rect(c, '#a3231c', x + 20, 126, 64, 8);
+    }
+    rect(c, '#c9cfd1', 60, 190, 92, 140);
+    shape(c, '#8a4f28', [[84, 206], [128, 206], [118, 318], [96, 318]]);
+    rect(c, '#dfe3e4', 0, 330, 512, 16);
+    rect(c, '#9fa7aa', 0, 346, 512, 166);
+  },
+  bags(c, roll) {
+    rect(c, '#d3c8b4', 0, 0, 512, 512);
+    shelves(c, [112, 208, 304, 400, 490], '#f0e9da', (x, y) => {
+      const [w, h] = [roll(40, 58), roll(34, 48)];
+      const color = one(['#1d1b1a', '#7a4526', '#b5793f', '#8a2530', '#c9b796', '#3a4a5c'], roll);
+      c.strokeStyle = color;
+      c.lineWidth = 5;
+      c.beginPath();
+      c.arc(x + w / 2, y - h, w * 0.26, Math.PI, 0);
+      c.stroke();
+      rect(c, color, x, y - h, w, h);
+      rect(c, 'rgba(230,200,120,0.8)', x + w / 2 - 4, y - h * 0.7, 8, 6);
+      return w + 16;
+    });
+  },
+  homeware(c, roll) {
+    rect(c, '#dcd8cc', 0, 0, 512, 512);
+    shelves(c, [100, 190, 280, 370, 460], '#a99a80', (x, y) => {
+      const color = one(['#c8d0d2', '#b4472f', '#e9e4d6', '#3f7f8a', '#d9a53a', '#8f979a'], roll);
+      const pick2 = roll(0, 3);
+      if (pick2 < 1) {
+        rect(c, color, x, y - 34, 46, 34);
+        rect(c, '#3a3d3f', x + 46, y - 28, 14, 5);
+        rect(c, '#3a3d3f', x + 20, y - 41, 7, 7);
+        return 66;
+      }
+      if (pick2 < 2) {
+        round(c, color, x + 22, y - 22, 20, 22);
+        return 48;
+      }
+      rect(c, color, x, y - 52, 24, 52);
+      return 30;
+    });
+  },
   office(c, roll) {
     rect(c, '#cfd0c8', 0, 0, 512, 512);
     for (const [i, x] of [30, 190, 350].entries()) {
@@ -182,7 +296,7 @@ const BACK: Record<Drawn, (c: Pen, roll: Dice) => void> = {
   },
 };
 
-const FRONT: Record<Drawn, (c: Pen, roll: Dice) => void> = {
+const FRONT: Record<Room, (c: Pen, roll: Dice) => void> = {
   cafe(c) {
     for (const x of [130, 390]) {
       rect(c, '#e9e2d2', x - 66, 352, 132, 12);
@@ -247,6 +361,92 @@ const FRONT: Record<Drawn, (c: Pen, roll: Dice) => void> = {
       for (let k = 0; k < 3; k++) rect(c, one(['#14171b', '#b99c58', '#51617a', '#d6d9da'], roll), x + 12 + k * 30, y - 38, 18, 38);
     }
   },
+  hotel(c) {
+    for (const x of [96, 416]) {
+      rect(c, '#7c2f2b', x - 56, 382, 112, 70);
+      rect(c, '#93403a', x - 66, 404, 24, 62);
+      rect(c, '#93403a', x + 42, 404, 24, 62);
+      rect(c, '#3a2418', x - 52, 466, 10, 28);
+      rect(c, '#3a2418', x + 42, 466, 10, 28);
+    }
+  },
+  bank(c) {
+    rect(c, '#2b4f7c', 24, 236, 112, 264);
+    rect(c, '#b9d7e6', 44, 262, 72, 54);
+    rect(c, '#d9dfe2', 44, 330, 72, 34);
+    rect(c, '#15263c', 48, 380, 64, 9);
+    for (const x of [230, 330, 430]) {
+      rect(c, '#b08d4a', x, 380, 8, 112);
+      round(c, '#b08d4a', x + 4, 374, 10);
+      rect(c, '#b08d4a', x - 18, 490, 44, 7);
+    }
+    for (const x of [234, 334]) shape(c, '#7a2028', [[x, 392], [x + 50, 424], [x + 100, 392], [x + 100, 402], [x + 50, 436], [x, 402]]);
+  },
+  books(c, roll) {
+    for (const y of [372, 452]) {
+      rect(c, '#8a6242', 24, y, 464, 12);
+      for (let x = 36; x < 450; x += 52) {
+        const color = one(['#8a2a2a', '#25507a', '#2f6a48', '#e4d6ac', '#c98a2f', '#5c3f6e', '#efece2'], roll);
+        rect(c, color, x, y - 58, 40, 58);
+        rect(c, 'rgba(255,255,255,0.7)', x + 7, y - 48, 26, 8);
+        rect(c, 'rgba(0,0,0,0.2)', x + 7, y - 30, 26, 4);
+      }
+    }
+    rect(c, '#6a4a30', 24, 464, 464, 40);
+  },
+  cinema(c, roll) {
+    for (const x of [30, 366]) {
+      rect(c, '#c79a3c', x - 8, 180, 132, 250);
+      rect(c, one(['#22384f', '#4a2233'], roll), x, 188, 116, 234);
+      round(c, '#e0b088', x + 40, 260, 22, 28);
+      round(c, '#c78f6a', x + 78, 280, 20, 26);
+      rect(c, '#e8d9a0', x + 12, 350, 92, 18);
+      rect(c, '#d9482f', x + 20, 380, 76, 12);
+    }
+  },
+  gowns(c) {
+    const forms: [number, string][] = [[90, '#7fa3a8'], [256, '#b23a48'], [422, '#d9c39a']];
+    for (const [x, color] of forms) {
+      round(c, '#d9cdbb', x, 118, 15, 21);
+      rect(c, '#d9cdbb', x - 6, 134, 12, 26);
+      shape(c, '#d9cdbb', [[x - 38, 176], [x - 14, 158], [x + 14, 158], [x + 38, 176], [x + 28, 196], [x - 28, 196]]);
+      shape(c, color, [[x - 28, 186], [x - 10, 196], [x + 10, 196], [x + 28, 186], [x + 20, 262], [x + 34, 330], [x + 72, 496], [x - 72, 496], [x - 34, 330], [x - 20, 262]]);
+      for (const by of [-30, -8, 16, 38]) shape(c, 'rgba(0,0,0,0.13)', [[x + by * 0.4, 280], [x + by + 8, 496], [x + by, 496]]);
+      shape(c, 'rgba(255,255,255,0.22)', [[x - 14, 200], [x - 4, 200], [x - 22, 496], [x - 44, 496]]);
+    }
+  },
+  food(c, roll) {
+    rect(c, '#b7bec0', 20, 392, 300, 108);
+    rect(c, 'rgba(225,238,240,0.35)', 20, 336, 300, 56);
+    for (let x = 34; x < 300; x += 34) round(c, one(['#c98a42', '#4f8a3a', '#c8372d', '#efe2b8', '#7a3b22'], roll), x + 10, 382, 14, 9);
+    rect(c, '#a3231c', 20, 410, 300, 26);
+    for (const x of [376, 452]) {
+      rect(c, '#3a3d3f', x - 3, 420, 7, 76);
+      round(c, '#a3231c', x, 416, 25, 8);
+    }
+  },
+  bags(c, roll) {
+    for (const [x, y] of [[36, 420], [196, 370], [356, 420]] as const) {
+      rect(c, '#f0e9da', x, y, 120, 512 - y);
+      const color = one(['#1d1b1a', '#8a4d2a', '#a32c38', '#c29a62'], roll);
+      c.strokeStyle = color;
+      c.lineWidth = 7;
+      c.beginPath();
+      c.arc(x + 60, y - 62, 26, Math.PI, 0);
+      c.stroke();
+      shape(c, color, [[x + 16, y - 62], [x + 104, y - 62], [x + 112, y], [x + 8, y]]);
+      rect(c, 'rgba(235,205,130,0.9)', x + 53, y - 46, 14, 9);
+    }
+  },
+  homeware(c, roll) {
+    for (const [x, n] of [[60, 5], [210, 3], [370, 6]] as const) {
+      for (let k = 0; k < n; k++) {
+        const w = 108 - k * 9;
+        rect(c, one(['#c8d0d2', '#b4472f', '#e4dfd0', '#3f7f8a', '#aab2b4'], roll), x + (108 - w) / 2, 470 - k * 30, w, 27);
+      }
+    }
+    rect(c, '#a99a80', 20, 497, 472, 10);
+  },
   office(c, roll) {
     for (const x of [70, 440]) {
       shape(c, '#a5583a', [[x - 26, 440], [x + 26, 440], [x + 19, 498], [x - 19, 498]]);
@@ -258,24 +458,124 @@ const FRONT: Record<Drawn, (c: Pen, roll: Dice) => void> = {
   },
 };
 
+/** A pointed or round arch, from its lower left corner around to its lower right one. */
+function arch(c: Pen, x: number, half: number, spring: number, rise: number, foot: number) {
+  c.beginPath();
+  c.moveTo(x - half, foot);
+  c.lineTo(x - half, spring);
+  c.quadraticCurveTo(x - half, spring - rise * 0.72, x, spring - rise);
+  c.quadraticCurveTo(x + half, spring - rise * 0.72, x + half, spring);
+  c.lineTo(x + half, foot);
+  c.closePath();
+}
+const DOORS: Record<Flat, (c: Pen) => void> = {
+  // Two colors of stone around a pointed arch, and a wooden door covered in stars.
+  mosque(c) {
+    rect(c, '#d9c9a4', 26, 6, 460, 506);
+    for (let y = 6; y < 512; y += 46) rect(c, '#a9764e', 26, y, 460, 23);
+    rect(c, '#e6d9b8', 26, 6, 460, 16);
+    c.fillStyle = '#efe4c8';
+    arch(c, 256, 172, 232, 176, 512);
+    c.fill();
+    c.fillStyle = '#4d2f1b';
+    arch(c, 256, 142, 240, 150, 512);
+    c.fill();
+    c.save();
+    c.clip();
+    c.strokeStyle = '#a87a45';
+    c.lineWidth = 4;
+    for (let y = 130; y < 540; y += 68) {
+      for (let x = 120; x < 420; x += 68) {
+        for (const turn of [0, Math.PI / 4]) {
+          c.save();
+          c.translate(x + 34, y);
+          c.rotate(turn);
+          c.strokeRect(-20, -20, 40, 40);
+          c.restore();
+        }
+      }
+    }
+    rect(c, '#2a180d', 253, 80, 6, 440);
+    c.restore();
+    for (const x of [236, 276]) round(c, '#c9a24a', x, 370, 8);
+  },
+  // A round stone arch on two columns, without any symbol, for churches and synagogues.
+  portal(c) {
+    rect(c, '#ddd3bd', 30, 60, 452, 452);
+    shape(c, '#e8dfca', [[10, 76], [502, 76], [256, 2]]);
+    rect(c, '#bdb29a', 20, 74, 472, 12);
+    for (const x of [62, 414]) {
+      rect(c, '#efe7d5', x, 128, 36, 384);
+      rect(c, '#c9bfa8', x - 8, 116, 52, 16);
+      rect(c, '#c9bfa8', x - 8, 492, 52, 20);
+      rect(c, 'rgba(0,0,0,0.12)', x + 24, 132, 10, 360);
+    }
+    c.fillStyle = '#c3b89f';
+    c.beginPath();
+    c.arc(256, 268, 142, Math.PI, 0);
+    c.lineTo(398, 512);
+    c.lineTo(114, 512);
+    c.fill();
+    c.fillStyle = '#53331f';
+    c.beginPath();
+    c.arc(256, 268, 118, Math.PI, 0);
+    c.lineTo(374, 512);
+    c.lineTo(138, 512);
+    c.fill();
+    rect(c, '#2c190e', 138, 262, 236, 8);
+    rect(c, '#2c190e', 253, 268, 6, 244);
+    for (const x of [156, 276]) for (const y of [286, 366, 446]) {
+      rect(c, '#6d472d', x, y, 80, 62);
+      rect(c, '#41271a', x + 8, y + 8, 64, 46);
+    }
+    c.strokeStyle = '#8a6242';
+    c.lineWidth = 6;
+    for (let k = 1; k < 6; k++) {
+      const turn = Math.PI + (k * Math.PI) / 6;
+      c.beginPath();
+      c.moveTo(256, 262);
+      c.lineTo(256 + Math.cos(turn) * 112, 262 + Math.sin(turn) * 106);
+      c.stroke();
+    }
+  },
+  garage(c) {
+    rect(c, '#b3a88f', 0, 0, 512, 512);
+    for (let k = 0; k < 4; k++) {
+      rect(c, k % 2 ? '#56706a' : '#5f7a73', 24 + k * 116, 30, 116, 482);
+      rect(c, '#3d524d', 24 + k * 116, 30, 5, 482);
+      for (const y of [60, 214, 368]) {
+        rect(c, 'rgba(255,255,255,0.12)', 42 + k * 116, y, 82, 5);
+        rect(c, 'rgba(0,0,0,0.16)', 42 + k * 116, y + 5, 82, 118);
+      }
+    }
+    for (const x of [244, 262]) rect(c, '#23292a', x, 280, 7, 46);
+  },
+  barred(c) {
+    rect(c, '#d3c8b0', 0, 0, 512, 512);
+    rect(c, '#1d2529', 52, 48, 408, 400);
+    rect(c, '#33424a', 52, 48, 408, 130);
+    rect(c, '#efe6d0', 0, 466, 512, 46);
+    for (let x = 84; x < 460; x += 44) rect(c, '#4a4d4c', x, 48, 11, 400);
+    for (const y of [130, 248, 366]) rect(c, '#4a4d4c', 52, y, 408, 11);
+  },
+};
+
 /** The sheet of drawings, or nothing in tests, which have no canvas. */
 export function shopAtlas(): CanvasTexture | null {
   const canvas = globalThis.document?.createElement('canvas');
   const pen = canvas?.getContext('2d');
   if (!canvas || !pen) return null;
   canvas.width = COLUMNS * CELL;
-  canvas.height = COLUMNS * CELL;
-  SHOP_KINDS.forEach((kind, i) => {
-    if (kind === 'closed' || kind === 'entry') return;
-    for (const [row, draw] of [[0, BACK[kind]], [2, FRONT[kind]]] as const) {
-      pen.save();
-      pen.translate((i % COLUMNS) * CELL, (Math.floor(i / COLUMNS) + row) * CELL);
-      pen.beginPath();
-      pen.rect(0, 0, CELL, CELL);
-      pen.clip();
-      draw(pen, dice(i * 77 + row + 5));
-      pen.restore();
-    }
+  canvas.height = ROWS * CELL;
+  const sheets = [...ROOMS.map((k) => BACK[k]), ...ROOMS.map((k) => FRONT[k]), ...FLAT.map((k) => DOORS[k])];
+  sheets.forEach((draw, i) => {
+    pen.save();
+    pen.translate((i % COLUMNS) * CELL, Math.floor(i / COLUMNS) * CELL);
+    pen.beginPath();
+    pen.rect(0, 0, CELL, CELL);
+    pen.clip();
+    draw(pen, dice(i * 77 + 5));
+    pen.restore();
   });
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;

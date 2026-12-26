@@ -4,6 +4,7 @@ import type { Area } from '../shared/schema.ts';
 import { scriptOf } from '../shared/scriptRuns.ts';
 import { storeys } from '../shared/storeys.ts';
 import { bayCount } from './kit/layout.ts';
+import { REAL_SHOPS } from './shops/real.ts';
 import { wallsOf } from './walls.ts';
 
 export const MAX_LABELS = 40;
@@ -67,7 +68,16 @@ export function streetLabels({ streets, places }: Pick<Area, 'streets' | 'places
   return labels;
 }
 
-const NOT_SHOPS = new Set(['square', 'tram_stop', 'artwork', 'attraction']);
+/** How many openings a shop joins, before it has to share its wall with others. */
+function frontBays({ id, kind }: Area['places'][number]): number {
+  const real = REAL_SHOPS.get(id);
+  if (real) return real.bays;
+  if (kind === 'place_of_worship' || kind === 'kiosk' || kind === 'atm') return 1;
+  if (kind === 'supermarket' || kind === 'cinema' || kind === 'bank') return 3;
+  return [1, 1, 2, 2, 2, 3][pick(id, 'front-bays', 0, 5)]!;
+}
+
+const NOT_SHOPS = new Set(['square', 'tram_stop', 'artwork', 'attraction', 'bus_station']);
 /** Projecting signs stand out from the wall by this much at their middle. */
 const BLADE_OUT = 1;
 const BLADE_WIDTH = 1.5;
@@ -85,7 +95,9 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
   const taken = new Map<string, { s: number; width: number; row: number }[]>();
   const signs: Label[] = [];
 
-  for (const place of places) {
+  // Shops known from photos choose their wall first.
+  const order = places.toSorted((a, b) => Number(REAL_SHOPS.has(b.id)) - Number(REAL_SHOPS.has(a.id)));
+  for (const place of order) {
     if (NOT_SHOPS.has(place.kind)) continue;
     const near = walls
       .map((wall) => {
@@ -103,8 +115,11 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
       const others = taken.get(wall.key) ?? [];
       const bays = Math.max(1, bayCount(length));
       const bay = length / bays;
-      const wide = Math.min(bays, Math.ceil((estimateWidth(place.name, SIGN_SIZE) + 0.4) / bay), 2);
-      for (let row = 0; row < 4; row++) {
+      const least = Math.min(bays, Math.ceil((estimateWidth(place.name, SIGN_SIZE) + 0.4) / bay), 2);
+      const most = Math.min(bays, Math.max(least, frontBays(place)));
+      // First as wide as the shop wants to be, then narrower, then as a sign that sticks out.
+      const tries = [...Array.from({ length: most - least + 1 }, (_, i) => ({ row: 0, wide: most - i })), ...[1, 2, 3].map((row) => ({ row, wide: least }))];
+      for (const { row, wide } of tries) {
         const width = row ? 0.3 : wide * bay - 0.16;
         const spots = row
           ? Array.from({ length: Math.max(1, Math.floor(length / 1.6)) }, (_, i) => (i + 0.5) * (length / Math.max(1, Math.floor(length / 1.6))))
@@ -139,7 +154,10 @@ const BOARDS: [board: string, text: string][] = [
   ['#1f4e5f', '#fff6df'], ['#e9e6dc', '#a5231f'], ['#7a2424', '#fff6df'], ['#1c1c1e', '#f0d9a0'], ['#e3dfd2', '#1f3d78'],
   ['#2f5d3a', '#fff6df'], ['#c9a227', '#2a2016'], ['#2a2d55', '#fff6df'], ['#8a4a1f', '#fbe9c6'], ['#17181a', '#f4f4f0'],
 ];
-export const signColors = (id: string) => BOARDS[pick(id, 'board', 0, BOARDS.length - 1)]!;
+export function signColors(id: string): [board: string, text: string] {
+  const real = REAL_SHOPS.get(id);
+  return real ? [real.board, real.text] : BOARDS[pick(id, 'board', 0, BOARDS.length - 1)]!;
+}
 
 export const BOARD_HEIGHT = SIGN_HEIGHT;
 

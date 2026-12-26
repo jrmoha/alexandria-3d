@@ -113,7 +113,8 @@ if (vFacade.x < 0.0) {
   wall *= 1.0 - 0.3 * smoothstep(0.88, 1.05, vFacade.y) * (1.0 - smoothstep(1.05, 1.07, vFacade.y));
 
   float bare = street * step(1.5, vTrim.a);
-  float halfWidth = mix(vLook.x * (1.0 - bare), 0.40, ground);
+  // Doors and shop windows are drawn by shops/material.ts, so the wall behind them is plain.
+  float halfWidth = vLook.x * (1.0 - bare) * (1.0 - ground);
   vec2 lo = vec2(0.5 - halfWidth, mix(mix(0.2, 0.3, isWide), 0.0, ground));
   vec2 hi = vec2(0.5 + halfWidth, mix(mix(0.8, 0.78, isWide), 0.76, ground));
   float hasWindow = step(0.01, halfWidth);
@@ -151,8 +152,6 @@ if (vFacade.x < 0.0) {
   float open = (facadeBox(cell, vec2(lo.x - leaf, lo.y), vec2(lo.x - 0.012, hi.y), px)
     + facadeBox(cell, vec2(hi.x + 0.012, lo.y), vec2(hi.x + leaf, hi.y), px)) * isOpen;
 
-  // Shop windows are drawn by shops/material.ts. This dark opening is behind them.
-  pane = mix(pane, vec3(0.04, 0.035, 0.03), ground);
   pane = mix(pane, wood, closed);
 
   vec3 detailed = wall * (1.0 - 0.28 * under);

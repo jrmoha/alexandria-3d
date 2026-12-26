@@ -13,6 +13,8 @@ import { Labels } from './Labels.tsx';
 import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
 import { Sea } from './Sea.tsx';
+import { shopSigns } from './labels.ts';
+import { shopfronts } from './shops/plan.ts';
 import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
 import { Skyline } from './Skyline.tsx';
@@ -21,7 +23,11 @@ import { Tram } from './Tram.tsx';
 import { Trees } from './Trees.tsx';
 
 export function Scene({ area, facades }: { area: Area; facades: Facades }) {
-  const dressed = useMemo(() => dress(area.buildings, facades), [area, facades]);
+  const { dressed, signs, fronts } = useMemo(() => {
+    const list = dress(area.buildings, facades);
+    const boards = shopSigns({ places: area.places, buildings: list.map((d) => d.building) });
+    return { dressed: list, signs: boards, fronts: shopfronts(list, boards, area.places) };
+  }, [area, facades]);
   return (
     <>
       <Lighting />
@@ -31,14 +37,14 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Streets streets={area.streets} />
       <Skyline area={area} />
       <Buildings dressed={dressed} />
-      <Shops area={area} dressed={dressed} />
-      <Details area={area} dressed={dressed} />
+      <Shops shops={fronts.shops} />
+      <Details area={area} dressed={dressed} signs={signs} fronts={fronts} />
       <ContactShade area={area} />
       <Trees area={area} />
       <Lamps area={area} />
       <Life area={area} />
       {FEATURES.sound && <Sound area={area} />}
-      <Labels area={area} />
+      <Labels area={area} signs={signs} />
       {area.tram && <Tram area={area} line={area.tram.line} />}
     </>
   );

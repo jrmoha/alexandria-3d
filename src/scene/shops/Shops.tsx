@@ -1,20 +1,19 @@
 import { useMemo } from 'react';
 import { Color, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry } from 'three';
-import type { Area } from '../../shared/schema.ts';
-import type { Dressed } from '../geometry/buildings.ts';
-import { shopSigns } from '../labels.ts';
 import { createShopMaterial } from './material.ts';
-import { SHOP_KINDS, shopWindows } from './plan.ts';
+import { SHOP_KINDS } from './kinds.ts';
+import type { Shop } from './plan.ts';
 
 const material = createShopMaterial();
 
-/** Every shop window on the map, in one draw call. */
-export function Shops({ area, dressed }: { area: Area; dressed: Dressed[] }) {
+/** Every shop window and street door on the map, in one draw call. */
+export function Shops({ shops }: { shops: Shop[] }) {
   const mesh = useMemo(() => {
-    const shops = shopWindows(dressed, shopSigns(area), area.places);
     const geometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
     geometry.setAttribute('shop', new InstancedBufferAttribute(
       new Float32Array(shops.flatMap((s) => [SHOP_KINDS.indexOf(s.kind), s.seed, ...s.size])), 4));
+    geometry.setAttribute('front', new InstancedBufferAttribute(
+      new Float32Array(shops.flatMap((s) => [{ none: 0, middle: 1, sides: 2 }[s.shutter], s.upper ? 1 : 0])), 2));
     const all = new InstancedMesh(geometry, material, shops.length);
     const place = new Object3D();
     const color = new Color();
@@ -29,6 +28,6 @@ export function Shops({ area, dressed }: { area: Area; dressed: Dressed[] }) {
     all.computeBoundingSphere();
     all.receiveShadow = true;
     return all;
-  }, [area, dressed]);
+  }, [shops]);
   return <primitive object={mesh} />;
 }

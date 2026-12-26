@@ -137,4 +137,5 @@ The camera spots are approximate, because the photo positions come from phones.
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil has its corner blocks, tile roof, canopy and flags. Its pointed arches, lattice balconies and the "Cecil Hotel" lettering are missing, and it has more windows per floor than the real one.
 - Omar Effendi was only seen from far away, so its front is mostly a guess.
-- Shop boards have the real names, and the window shows the type of shop in OSM. Colors, lettering and goods are made up, and so are all shops without a board.
+- Shop boards have the real names, and the window shows the type of place in OSM. Seven shops follow the 2024 street photos (`src/scene/shops/real.ts`): Dar Al Maaref, La Rose, Afrodit, Premark.s, the corner pharmacy, Rose and Sara. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.

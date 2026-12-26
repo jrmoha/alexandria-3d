@@ -12,7 +12,9 @@ import { groundMaterial } from './groundMaterial.ts';
 import { buildFront } from './kit/front.ts';
 import { Kit } from './kit/Kit.tsx';
 import { WallShade } from './ContactShade.tsx';
-import { shopSigns, streetLabels } from './labels.ts';
+import { mayHaveAwning } from './shops/kinds.ts';
+import type { Shopfronts } from './shops/plan.ts';
+import { type Label, streetLabels } from './labels.ts';
 import { landmarkDetails } from './landmarks.ts';
 import { cables } from './cables.ts';
 import { Statue } from './Statue.tsx';
@@ -57,14 +59,17 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 }
 
 /** Decoration that is not in OSM. See docs/decisions/002-decorative-detail.md. */
-export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
+type Props = { area: Area; dressed: Dressed[]; signs: Label[]; fronts: Shopfronts };
+
+export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
   const { parts, shades, boxes, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building));
     const fronts = dressed.flatMap((d) => [
-      buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)),
+      buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id), shopfronts.tall),
       landmarkDetails(d.building, d.facade),
     ]);
     const walk = sidewalks(area);
+    const shaded = new Set(area.places.filter(mayHaveAwning).map((p) => p.id));
     const flat = roadPaint(area, streetLabels(area)).flatMap(({ at, dir, length, width }): Pt[] =>
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
     return {
@@ -72,7 +77,8 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       shades: fronts.flatMap((f) => f.shades),
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
-        ...roof.rooms, ...roof.lofts, ...awnings(shopSigns(area)), ...seaWall(area), ...seaSteps(area), ...walk.curbs,
+        ...roof.rooms, ...roof.lofts, ...shopfronts.boxes, ...awnings(signs.filter((s) => shaded.has(s.id))),
+        ...seaWall(area), ...seaSteps(area), ...walk.curbs,
       ],
       tanks: roof.tanks,
       dishes: roof.dishes,
@@ -82,7 +88,7 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       paint: flatGeometry(flat),
       wires: wireGeometry(cables(area)),
     };
-  }, [area, dressed]);
+  }, [area, dressed, signs, shopfronts]);
   return (
     <>
       <Kit parts={parts} />

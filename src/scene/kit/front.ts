@@ -35,14 +35,18 @@ export function floorsOf(building: Building, facade: Facade) {
   return storeys(building.height);
 }
 
+const NOTHING: ReadonlySet<string> = new Set();
+/** Names one bay of one wall, for shops that are two floors tall. */
+export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}/${bay}`;
+
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
-export function buildFront(building: Building, facade: Facade, others: readonly Building[]): Front {
+export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front {
   const front: Front = { boxes: [], parts: [], shades: [] };
-  for (const wall of wallsOf(building, others)) dressWall(front, building, facade, wall, others);
+  for (const wall of wallsOf(building, others)) dressWall(front, building, facade, wall, others, covered);
   return front;
 }
 
-function dressWall({ boxes, parts, shades }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[]) {
+function dressWall({ boxes, parts, shades }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -87,6 +91,10 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
   // A rain pipe near one end of the wall.
   if (typical && length > 6) slab(0.3, height / 2, 0.08, [0.11, height, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
 
+  // Shops two floors tall cover the first floor.
+  const hidden = (floor: number, first: number, count: number) =>
+    floor === 1 && Array.from({ length: count }, (_, i) => covered.has(tallKey(building.id, seed, first + i))).includes(true);
+
   const { rail, where, from } = facade.balcony;
   const small = where === 'every';
   const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
@@ -97,7 +105,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
       return { middle, width, first, count };
     })
     .filter((s) => s.width > 0.8 && clear(s.middle - s.width / 2, s.middle + s.width / 2, out));
-  for (let floor = from; floor < floors; floor++) for (const s of spans) balcony(s.middle, s.width, floor * each);
+  for (let floor = from; floor < floors; floor++) for (const s of spans) if (!hidden(floor, s.first, s.count)) balcony(s.middle, s.width, floor * each);
 
   const { half, low, high } = WINDOW[facade.windows];
   if (!half) return;
@@ -108,6 +116,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     const round = facade.round.includes(floor);
     const head = facade.heads[Math.min(Math.max(0, floor - 1), facade.heads.length - 1)]!;
     for (let i = 0; i < bays; i++) {
+      if (hidden(floor, i, 1)) continue;
       const middle = (i + 0.5) * bay;
       const state = windowState(i, floor, seed);
       if (!plain) {

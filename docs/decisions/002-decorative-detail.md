@@ -11,6 +11,8 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2026-12-26 (L1 to L5, approved by Mostafa):** paving up to the walls, crossings and manholes, shop interiors, closed-in balconies, washing, rain pipes, entrance doors, pigeon lofts, stone blocks at the shore, and made-up buildings and roads outside the map, where you can't walk. None of it is in `raml.json`.
 
+**Added 2026-12-26 (S1 to S3, approved by Mostafa):** shop fronts of different widths, some two floors tall, with entrances that fit the type of place.
+
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.
