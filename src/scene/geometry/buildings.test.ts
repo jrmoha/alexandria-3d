@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { type BufferGeometry, Vector3 } from 'three';
 import { expect, test } from 'vitest';
 import { inRing, type Pt } from '../../shared/geometry.ts';
+import { facadeOf } from '../../shared/facades.ts';
 import { type Area, areaSchema } from '../../shared/schema.ts';
 import { buildingTiles } from './buildings.ts';
 
 type Building = Area['buildings'][number];
+const dressed = (building: Building) => ({ building, facade: facadeOf(building, {}) });
 const outer: Pt[] = [[0, 0], [20, 0], [20, 20], [0, 20]];
 const hole: Pt[] = [[5, 5], [15, 5], [15, 15], [5, 15]];
 const make = (o: Pt[], h: Pt[]): Building => ({
@@ -31,7 +33,7 @@ const solid = (b: Building, [x, z]: Pt) => inRing([x, z], b.outer) && !b.holes.s
 
 /** Walls must have open air in front and building behind. */
 function insideOut(b: Building): number {
-  return faces(buildingTiles([b])[0]!).filter(({ center, facing, stored }) => {
+  return faces(buildingTiles([dressed(b)])[0]!).filter(({ center, facing, stored }) => {
     if (facing.dot(stored) < 0.99) return true;
     if (facing.y > 0.9) return false;
     const at = (d: number): Pt => [center.x + facing.x * d, center.z + facing.z * d];
@@ -48,7 +50,7 @@ test.each([
 });
 
 test('holes stay open in the roof and get their own walls', () => {
-  const all = faces(buildingTiles([make(outer, hole)])[0]!);
+  const all = faces(buildingTiles([dressed(make(outer, hole))])[0]!);
   const sum = (roof: boolean) => all.filter((f) => f.facing.y > 0.9 === roof).reduce((s, f) => s + f.area, 0);
   expect(sum(true)).toBeCloseTo(300);
   expect(sum(false)).toBeCloseTo((80 + 40) * 16);
@@ -57,5 +59,5 @@ test('holes stay open in the roof and get their own walls', () => {
 test('every real wall faces out, in few draw calls', () => {
   const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
   expect(area.buildings.filter((b) => insideOut(b) > 0).map((b) => b.id)).toEqual([]);
-  expect(buildingTiles(area.buildings).length).toBeLessThan(40);
+  expect(buildingTiles(area.buildings.map(dressed)).length).toBeLessThan(40);
 });

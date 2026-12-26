@@ -1,10 +1,10 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { shade } from '../shared/facades.ts';
 import { hash, pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
-import { storeys } from '../shared/storeys.ts';
-import { bayCount } from './geometry/buildings.ts';
 import type { Label } from './labels.ts';
 import { shoreEdges } from './shore.ts';
+import { wallsOf } from './walls.ts';
 
 /** A box standing at x, z with its middle at y. `turn` is around y, and `tilt` tips its front down. */
 export type Box = {
@@ -17,103 +17,6 @@ export type Box = {
 export type RoofItem = { at: [number, number, number]; turn: number; scale: number };
 
 type Building = Area['buildings'][number];
-
-const shade = (hex: number, by: number) =>
-  [16, 8, 0].reduce((sum, bit) => sum + (Math.min(255, Math.round(((hex >> bit) & 255) * by)) << bit), 0);
-
-export type Wall = { a: Pt; dir: Pt; normal: Pt; length: number; turn: number; open: boolean };
-
-/** Walls with their outward direction. `open` means no other building stands right in front. */
-export function wallsOf(building: Building, others: readonly Building[]): Wall[] {
-  const ring = building.outer;
-  return ring.flatMap((a, i): Wall[] => {
-    const b = ring[(i + 1) % ring.length]!;
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (length < 0.5) return [];
-    const dir: Pt = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-    const side: Pt = [dir[1], -dir[0]];
-    const middle: Pt = [(a[0] + b[0]) / 2 + side[0] * 0.01, (a[1] + b[1]) / 2 + side[1] * 0.01];
-    const normal: Pt = inRing(middle, ring) ? [-side[0], -side[1]] : side;
-    const open = [0.05, 0.35, 0.65, 0.95].every((t) =>
-      [0.4, 1.4].every((d) => {
-        const p: Pt = [a[0] + dir[0] * length * t + normal[0] * d, a[1] + dir[1] * length * t + normal[1] * d];
-        return !others.some((o) => inRing(p, o.outer));
-      }),
-    );
-    return [{ a, dir, normal, length, turn: Math.atan2(normal[0], normal[1]), open }];
-  });
-}
-
-const RAIL = 0x2c302f;
-const BALCONY_OUT = 0.95;
-
-function balcony(place: (along: number, up: number, out: number) => Box['at'], along: number, y: number, width: number, turn: number, wall: number, solid: boolean): Box[] {
-  const slab: Box = { at: place(along, y + 0.06, BALCONY_OUT / 2), size: [width, 0.14, BALCONY_OUT], turn, color: shade(wall, 1.04) };
-  if (solid) {
-    const color = shade(wall, 0.96);
-    return [
-      slab,
-      { at: place(along, y + 0.58, BALCONY_OUT - 0.05), size: [width, 0.92, 0.1], turn, color },
-      ...[-1, 1].map((s): Box => ({
-        at: place(along + s * (width / 2 - 0.05), y + 0.58, BALCONY_OUT / 2), size: [0.1, 0.92, BALCONY_OUT], turn, color,
-      })),
-    ];
-  }
-  const posts = Math.max(3, Math.round(width / 0.95));
-  return [
-    slab,
-    { at: place(along, y + 1.05, BALCONY_OUT - 0.04), size: [width, 0.05, 0.05], turn, color: RAIL },
-    ...[-1, 1].map((s): Box => ({
-      at: place(along + s * (width / 2 - 0.03), y + 1.05, BALCONY_OUT / 2), size: [0.05, 0.05, BALCONY_OUT], turn, color: RAIL,
-    })),
-    ...Array.from({ length: posts }, (_, i): Box => ({
-      at: place(along - width / 2 + 0.03 + (i * (width - 0.06)) / (posts - 1), y + 0.6, BALCONY_OUT - 0.04),
-      size: [0.035, 0.9, 0.035], turn, color: RAIL,
-    })),
-  ];
-}
-
-/** Balconies, AC units, ledges and roof edges for one building. */
-export function facadeBoxes(building: Building, others: readonly Building[]): Box[] {
-  const { id, color, height } = building;
-  const boxes: Box[] = [];
-  const { floors, each } = storeys(height);
-  const pattern = pick(id, 'balcony', 0, 4);
-  const solid = pick(id, 'rail', 0, 1) === 0;
-  for (const [n, wall] of wallsOf(building, others).entries()) {
-    const { a, dir, normal, length, turn, open } = wall;
-    const place = (along: number, up: number, out: number): Box['at'] => [
-      a[0] + dir[0] * along + normal[0] * out, up, a[1] + dir[1] * along + normal[1] * out,
-    ];
-    boxes.push({ at: place(length / 2, height + 0.4, -0.1), size: [length, 0.8, 0.2], turn, color: shade(color, 0.97) });
-    if (!open) continue;
-    boxes.push(
-      { at: place(length / 2, height - 0.12, 0.16), size: [length + 0.3, 0.3, 0.34], turn, color: shade(color, 1.08) },
-      { at: place(length / 2, each * 1.07, 0.08), size: [length + 0.1, 0.13, 0.18], turn, color: shade(color, 1.06) },
-    );
-    const bays = bayCount(length);
-    if (length < 5) continue;
-    const bay = length / bays;
-    for (let i = 0; i < bays; i++) {
-      const along = (i + 0.5) * bay;
-      const column =
-        pattern === 1 ? i % 2 === 0 : pattern === 2 ? i % 3 === 1 : pattern === 3 ? i === 0 || i === bays - 1 : pattern === 4 && i % 4 < 2;
-      const room = column && [-0.45, 0, 0.45].every((k) =>
-        [0.3, BALCONY_OUT + 0.1].every((out) => {
-          const [x, , z] = place(along + k * bay, 0, out);
-          return !others.some((o) => inRing([x, z], o.outer));
-        }));
-      for (let floor = 2; floor < floors; floor++) {
-        const dice = hash(`${id}/${n}/${i}/${floor}`) % 100;
-        if (room) boxes.push(...balcony(place, along, floor * each, bay * 0.86, turn, color, solid));
-        else if (dice < 14) {
-          boxes.push({ at: place(along + bay * 0.12, floor * each + 0.3, 0.2), size: [0.8, 0.5, 0.34], turn, color: 0xd5d6d0 });
-        }
-      }
-    }
-  }
-  return boxes;
-}
 
 /** Spots on a roof, away from its edge. */
 function roofSpots(building: Building, count: number, salt: string, margin: number): Pt[] {

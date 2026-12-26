@@ -4,21 +4,33 @@ import { night } from './night.ts';
 
 /**
  * Walls with windows, shutters, shop fronts and worn plaster, drawn from the `facade`
- * attribute: bays across, floors up, wall number, building style.
+ * attribute: bays across, floors up, wall number, number of floors. The rest is per building.
  */
 export function createBuildingMaterial(): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = night;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 facade;\nvarying vec4 vFacade;\nvarying vec3 vSpot;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacade = facade;\nvSpot = position;');
+      .replace('#include <common>', `#include <common>
+attribute vec4 facade;
+attribute vec4 look;
+attribute vec4 wood;
+attribute vec4 trim;
+varying vec4 vFacade;
+varying vec3 vSpot;
+flat varying vec4 vLook;
+flat varying vec4 vWood;
+flat varying vec4 vTrim;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacade = facade;\nvSpot = position;\nvLook = look;\nvWood = wood;\nvTrim = trim;');
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         /* glsl */ `#include <common>
 varying vec4 vFacade;
 varying vec3 vSpot;
+flat varying vec4 vLook;
+flat varying vec4 vWood;
+flat varying vec4 vTrim;
 uniform float uNight;
 vec3 windowLight = vec3(0.0);
 ${NOISE}
@@ -30,13 +42,14 @@ float facadeBox(vec2 p, vec2 lo, vec2 hi, vec2 px) {
 // A window opening. With arch = 1 its top is round.
 float facadeOpening(vec2 p, vec2 lo, vec2 hi, vec2 px, float arch) {
   float box = facadeBox(p, lo, hi, px);
-  float rise = 0.2;
+  float rise = 0.24 * (hi.y - lo.y);
   vec2 q = vec2((p.x - 0.5) / (0.5 * (hi.x - lo.x)), max(0.0, p.y - (hi.y - rise)) / rise);
   float soft = px.y / rise + 0.02;
   return box * mix(1.0, 1.0 - smoothstep(1.0 - soft, 1.0 + soft, length(q)), arch);
 }
-vec3 shutterColor(float style) {
-  float k = floor(fract(style * 7.0) * 5.0);
+// The colors of shop frames.
+vec3 shopTrim(float k) {
+  k = floor(fract(k * 7.0) * 5.0);
   if (k < 1.0) return vec3(0.10, 0.20, 0.14);
   if (k < 2.0) return vec3(0.22, 0.12, 0.06);
   if (k < 3.0) return vec3(0.13, 0.22, 0.27);
@@ -52,13 +65,17 @@ if (vFacade.x < 0.0) {
   float dust = fxCloud(vSpot.xz * 0.35 + vSpot.y);
   diffuseColor.rgb *= 0.78 + 0.4 * dust;
 } else {
-  float style = vFacade.w;
+  float style = fract(vFacade.z * 0.137);
+  float wear = vWood.a;
+  float isWide = vLook.y;
   vec2 px = fwidth(vFacade.xy) * 0.7;
   float far = smoothstep(0.25, 0.7, max(px.x, px.y));
   float near = 1.0 - smoothstep(0.015, 0.06, max(px.x, px.y));
   vec2 cell = fract(vFacade.xy);
   vec3 id = vec3(floor(vFacade.xy), floor(vFacade.z + 0.5));
-  float ground = 1.0 - step(1.0, vFacade.y);
+  float street = 1.0 - step(1.0, vFacade.y);
+  // Shops fill the ground floor, except where the photos show windows or columns.
+  float ground = street * (1.0 - step(0.5, vTrim.a));
   float dice = fract(sin(dot(id, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
   float dice2 = fract(dice * 91.7);
 
@@ -68,20 +85,22 @@ if (vFacade.x < 0.0) {
   float patches = fxCloud(meters * 0.22);
   float streaks = fxNoise(vec2(meters.x * 2.2, meters.y * 0.18));
   wall *= 0.86 + 0.26 * patches;
-  wall *= 1.0 - 0.22 * smoothstep(0.55, 0.95, streaks) * (0.4 + style * 0.6);
+  wall *= 1.0 - 0.22 * smoothstep(0.55, 0.95, streaks) * (0.3 + wear * 0.8);
   wall *= mix(1.0, 0.93 + 0.14 * fxNoise(meters * 14.0), near);
   wall *= 0.74 + 0.26 * smoothstep(0.0, 0.45, vFacade.y);
   // Soft shade under the ledge above the shops.
   wall *= 1.0 - 0.3 * smoothstep(0.88, 1.05, vFacade.y) * (1.0 - smoothstep(1.05, 1.07, vFacade.y));
 
-  float halfWidth = mix(0.15 + 0.06 * fract(style * 3.7), 0.40, ground);
-  vec2 lo = vec2(0.5 - halfWidth, mix(0.22, 0.0, ground));
-  vec2 hi = vec2(0.5 + halfWidth, mix(0.80, 0.76, ground));
-  float arch = step(0.68, fract(style * 5.3)) * (1.0 - ground);
-  float glass = facadeOpening(cell, lo, hi, px, arch);
-  float frame = facadeOpening(cell, lo - vec2(0.035, 0.03), hi + vec2(0.035, 0.03), px, arch);
-  float sill = facadeBox(cell, vec2(lo.x - 0.07, lo.y - 0.055), vec2(hi.x + 0.07, lo.y - 0.015), px) * (1.0 - ground);
-  float under = facadeBox(cell, vec2(lo.x - 0.07, lo.y - 0.13), vec2(hi.x + 0.07, lo.y - 0.055), px) * (1.0 - ground);
+  float bare = street * step(1.5, vTrim.a);
+  float halfWidth = mix(vLook.x * (1.0 - bare), 0.40, ground);
+  vec2 lo = vec2(0.5 - halfWidth, mix(mix(0.2, 0.3, isWide), 0.0, ground));
+  vec2 hi = vec2(0.5 + halfWidth, mix(mix(0.8, 0.78, isWide), 0.76, ground));
+  float hasWindow = step(0.01, halfWidth);
+  float arch = step(1.0, mod(floor(vLook.w / exp2(id.y) + 0.001), 2.0)) * (1.0 - ground);
+  float glass = facadeOpening(cell, lo, hi, px, arch) * hasWindow;
+  float frame = facadeOpening(cell, lo - vec2(0.035, 0.03), hi + vec2(0.035, 0.03), px, arch) * hasWindow;
+  float sill = facadeBox(cell, vec2(lo.x - 0.07, lo.y - 0.055), vec2(hi.x + 0.07, lo.y - 0.015), px) * (1.0 - ground) * hasWindow;
+  float under = facadeBox(cell, vec2(lo.x - 0.07, lo.y - 0.13), vec2(hi.x + 0.07, lo.y - 0.055), px) * (1.0 - ground) * hasWindow;
 
   // Glass: a little sky toward the top, and thin bars.
   vec3 pane = mix(vec3(0.05, 0.075, 0.09), vec3(0.17, 0.25, 0.30), smoothstep(lo.y, hi.y, cell.y) * (0.5 + 0.5 * dice2));
@@ -92,14 +111,17 @@ if (vFacade.x < 0.0) {
   pane = mix(pane, vec3(0.45, 0.40, 0.31), bars);
 
   // Wooden shutters: open beside the window, or closed over it.
-  vec3 wood = shutterColor(style) * (0.8 + 0.4 * dice2);
+  float state = mod(id.x * 7.0 + id.y * id.y * 3.0 + id.z * 5.0 + id.x * id.y, 11.0);
+  vec3 wood = vWood.rgb * (0.8 + 0.07 * mod(state, 4.0));
   float slats = 0.5 + 0.5 * sin(cell.y * 160.0);
   wood *= mix(0.85, 0.6 + 0.5 * slats, near);
-  float hasShutters = step(0.3, fract(style * 11.3)) * (1.0 - ground);
-  float closed = hasShutters * step(0.72, dice2);
-  float leaf = halfWidth * 0.85;
+  // The same rule as windowState() and shutterAt(), so nearby 3D shutters cover these.
+  float canClose = (1.0 - ground) * (1.0 - arch) * (1.0 - isWide);
+  float closed = canClose * (1.0 - step(floor(vLook.z / 16.0) - 0.5, state));
+  float isOpen = canClose * (1.0 - closed) * (1.0 - step(mod(vLook.z, 16.0) - 0.5, state));
+  float leaf = halfWidth;
   float open = (facadeBox(cell, vec2(lo.x - leaf, lo.y), vec2(lo.x - 0.012, hi.y), px)
-    + facadeBox(cell, vec2(hi.x + 0.012, lo.y), vec2(hi.x + leaf, hi.y), px)) * hasShutters * (1.0 - closed) * (1.0 - arch);
+    + facadeBox(cell, vec2(hi.x + 0.012, lo.y), vec2(hi.x + leaf, hi.y), px)) * isOpen;
 
   // Shops: some have their metal door rolled down.
   float rolled = ground * step(0.7, dice2);
@@ -120,7 +142,7 @@ if (vFacade.x < 0.0) {
   // A faint slanted reflection makes it read as glass.
   display += 0.05 * smoothstep(0.35, 0.5, fract(cell.x * 0.8 + cell.y * 0.5 + dice)) * vec3(0.8, 1.0, 1.1);
   float panel = abs(fract((cell.x - lo.x) / (hi.x - lo.x) * 3.0 + 0.5) - 0.5);
-  vec3 trim = shutterColor(fract(style + dice)) * 1.3;
+  vec3 trim = shopTrim(fract(style + dice)) * 1.3;
   display = mix(display, trim, 1.0 - smoothstep(0.035, 0.035 + px.x * 8.0, panel));
   display = mix(display, trim, 1.0 - smoothstep(0.1, 0.1 + px.y * 2.0, cell.y));
   pane = mix(pane, mix(display, metal, rolled), ground);
@@ -128,14 +150,15 @@ if (vFacade.x < 0.0) {
 
   vec3 detailed = wall * (1.0 - 0.28 * under);
   detailed = mix(detailed, wood, open);
-  detailed = mix(detailed, diffuseColor.rgb * 1.12, max(frame * (1.0 - open), sill));
+  detailed = mix(detailed, vTrim.rgb, max(frame * (1.0 - open), sill));
   // The top of an opening is in the shade of the wall.
   pane *= 1.0 - 0.45 * smoothstep(hi.y - 0.07, hi.y, cell.y);
   detailed = mix(detailed, pane, glass);
 
   // Far away a window is smaller than a pixel. Blend to the average to avoid shimmer.
   float cover = (hi.x - lo.x) * (hi.y - lo.y);
-  diffuseColor.rgb = mix(detailed, mix(wall, vec3(0.13, 0.15, 0.16), cover), far);
+  float shuttered = canClose * floor(vLook.z / 16.0) / 11.0;
+  diffuseColor.rgb = mix(detailed, mix(wall, mix(vec3(0.13, 0.15, 0.16), vWood.rgb, shuttered), cover), far);
 
   // Some windows are lit at night. Shops on the ground floor are lit more often.
   float share = mix(0.38, 0.75, ground);

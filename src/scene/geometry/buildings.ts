@@ -1,89 +1,96 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
-import { hash } from '../../shared/hash.ts';
+import { type Facade, toNumber } from '../../shared/facades.ts';
 import type { Pt } from '../../shared/geometry.ts';
 import type { Area } from '../../shared/schema.ts';
-import { storeys } from '../../shared/storeys.ts';
+import { floorsOf } from '../kit/front.ts';
+import { bayCount, SHUTTER_LIMITS, WINDOW } from '../kit/layout.ts';
+import { wallSeed, wind } from '../walls.ts';
 import { triangulate } from './flat.ts';
 
 type Building = Area['buildings'][number];
+export type Dressed = { building: Building; facade: Facade };
 
 const TILE = 125;
-/** Window bays along a wall. Walls under 2 m stay plain. */
-export const bayCount = (length: number) => (length < 2 ? 0 : Math.max(1, Math.round(length / 3.4)));
 /** Marks surfaces without windows: roofs and very short walls. */
 const PLAIN = -1;
-
-const signedArea = (ring: readonly Pt[]) =>
-  ring.reduce((sum, [x, z], i) => {
-    const [nx, nz] = ring[(i + 1) % ring.length]!;
-    return sum + x * nz - nx * z;
-  }, 0) / 2;
-
-const wind = (ring: Pt[], positive: boolean) => (signedArea(ring) > 0 === positive ? ring : ring.toReversed());
+const GROUND = { shops: 0, windows: 1, columns: 2 } as const;
 
 /**
  * One geometry per 125 m tile, holding the walls and roofs of its buildings.
- * The `facade` attribute counts window bays along the wall and floors up it,
- * so a wall always holds a whole number of windows. Its third value numbers the
- * walls, so each one lights different windows, and the fourth is the building's style.
+ * `facade` counts window bays along the wall and floors up it, so a wall always holds a whole
+ * number of windows. Its third value numbers the walls, and the fourth is the number of floors.
+ * `look` holds the window shape, shutter limits and round floors; `wood` and `trim` hold colors,
+ * with the wear and the ground floor kind as their fourth value.
  */
-export function buildingTiles(buildings: readonly Building[]): BufferGeometry[] {
-  const tiles = new Map<string, Building[]>();
+export function buildingTiles(buildings: readonly Dressed[]): BufferGeometry[] {
+  const tiles = new Map<string, Dressed[]>();
   for (const b of buildings) {
-    const [x, z] = b.outer[0]!;
+    const [x, z] = b.building.outer[0]!;
     const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
     tiles.set(key, [...(tiles.get(key) ?? []), b]);
   }
   return [...tiles.values()].map(tileGeometry);
 }
 
-function tileGeometry(buildings: readonly Building[]): BufferGeometry {
+function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
   const position: number[] = [];
   const normal: number[] = [];
   const color: number[] = [];
   const facade: number[] = [];
+  const look: number[] = [];
+  const wood: number[] = [];
+  const trim: number[] = [];
   const paint = new Color();
-  let wallNumber = 0;
+  const rgb = (hex: string) => paint.setHex(toNumber(hex)).toArray() as [number, number, number];
 
-  for (const b of buildings) {
-    const style = (hash(`style/${b.id}`) % 1000) / 1000;
-    paint.setHex(b.color);
-    const wall = paint.toArray() as [number, number, number];
-    const roof = paint.multiplyScalar(0.82).toArray() as [number, number, number];
-    const floors = storeys(b.height).floors;
+  for (const { building: b, facade: f } of buildings) {
+    const wall = rgb(f.wall);
+    const roof = wall.map((c) => c * 0.82);
+    const { floors } = floorsOf(b, f);
+    const [closed, open] = SHUTTER_LIMITS[f.shutters];
+    const window = WINDOW[f.windows];
+    // Round floors as a sum of powers of two, so one number tells the shader which floors they are.
+    const round = f.round.reduce((sum, floor) => sum + 2 ** floor, 0);
+    const looks = [window.half, f.windows === 'wide' ? 1 : 0, closed * 16 + open, round];
+    const woods = [...rgb(f.shutter), f.wear];
+    const trims = [...rgb(f.trim), GROUND[f.ground]];
+    const vertex = (x: number, y: number, z: number, n: number[], c: number[], fa: number[]) => {
+      position.push(x, y, z);
+      normal.push(...n);
+      color.push(...c);
+      facade.push(...fa);
+      look.push(...looks);
+      wood.push(...woods);
+      trim.push(...trims);
+    };
 
-    // Outer rings and holes wind in opposite directions, so one formula
-    // points every wall away from the solid part.
-    for (const ring of [wind(b.outer, true), ...b.holes.map((h) => wind(h, false))]) {
+    for (const [r, ring] of [wind(b.outer, true), ...b.holes.map((h) => wind(h, false))].entries()) {
       ring.forEach(([ax, az], i) => {
         const [bx, bz] = ring[(i + 1) % ring.length]!;
         const length = Math.hypot(bx - ax, bz - az);
         if (length < 0.01) return;
-        wallNumber++;
         const bays = bayCount(length);
+        const seed = wallSeed(b.id, i) + r * 41;
+        const out = [(bz - az) / length, 0, -(bx - ax) / length];
         const corners: [Pt, number, number, number][] = [
           [[ax, az], 0, 0, 0], [[bx, bz], b.height, bays, floors], [[bx, bz], 0, bays, 0],
           [[ax, az], 0, 0, 0], [[ax, az], b.height, 0, floors], [[bx, bz], b.height, bays, floors],
         ];
         for (const [[x, z], y, bay, floor] of corners) {
-          position.push(x, y, z);
-          normal.push((bz - az) / length, 0, -(bx - ax) / length);
-          color.push(...wall);
-          facade.push(bays ? bay : PLAIN, bays ? floor : PLAIN, wallNumber, style);
+          vertex(x, y, z, out, wall, [bays ? bay : PLAIN, bays ? floor : PLAIN, seed, floors]);
         }
       });
     }
-    for (const [x, z] of triangulate(b)) {
-      position.push(x, b.height, z);
-      normal.push(0, 1, 0);
-      color.push(...roof);
-      facade.push(PLAIN, PLAIN, 0, style);
-    }
+    for (const [x, z] of triangulate(b)) vertex(x, b.height, z, [0, 1, 0], roof, [PLAIN, PLAIN, 0, floors]);
   }
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
-  geometry.setAttribute('normal', new Float32BufferAttribute(normal, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(color, 3));
-  geometry.setAttribute('facade', new Float32BufferAttribute(facade, 4));
+  const set = (name: string, list: number[], size: number) => geometry.setAttribute(name, new Float32BufferAttribute(list, size));
+  set('position', position, 3);
+  set('normal', normal, 3);
+  set('color', color, 3);
+  set('facade', facade, 4);
+  set('look', look, 4);
+  set('wood', wood, 4);
+  set('trim', trim, 4);
   return geometry;
 }

@@ -5,9 +5,12 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { Boxes } from './Boxes.tsx';
-import { awnings, facadeBoxes, type RoofItem, roofItems, seaWall } from './details.ts';
+import { awnings, type RoofItem, roofItems, seaWall } from './details.ts';
 import { flatGeometry, ribbon } from './geometry/flat.ts';
+import type { Dressed } from './geometry/buildings.ts';
 import { groundMaterial } from './groundMaterial.ts';
+import { buildFront } from './kit/front.ts';
+import { Kit } from './kit/Kit.tsx';
 import { shopSigns, streetLabels } from './labels.ts';
 import { roadPaint, sidewalks } from './pavement.ts';
 import type { Pt } from '../shared/geometry.ts';
@@ -42,15 +45,17 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 }
 
 /** Decoration that is not in OSM. See docs/decisions/002-decorative-detail.md. */
-export function Details({ area }: { area: Area }) {
-  const { boxes, tanks, dishes, slabs, paint } = useMemo(() => {
-    const roof = roofItems(area.buildings);
+export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
+  const { parts, boxes, tanks, dishes, slabs, paint } = useMemo(() => {
+    const roof = roofItems(dressed.map((d) => d.building));
+    const fronts = dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)));
     const walk = sidewalks(area);
     const flat = roadPaint(area, streetLabels(area)).flatMap(({ at, dir, length, width }): Pt[] =>
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
     return {
+      parts: fronts.flatMap((f) => f.parts),
       boxes: [
-        ...area.buildings.flatMap((b) => facadeBoxes(b, area.buildings.filter((o) => o !== b))),
+        ...fronts.flatMap((f) => f.boxes),
         ...roof.rooms, ...awnings(shopSigns(area)), ...seaWall(area), ...walk.curbs,
       ],
       tanks: roof.tanks,
@@ -58,9 +63,10 @@ export function Details({ area }: { area: Area }) {
       slabs: walk.slabs,
       paint: flatGeometry(flat),
     };
-  }, [area]);
+  }, [area, dressed]);
   return (
     <>
+      <Kit parts={parts} />
       <Boxes boxes={boxes} castShadow />
       <Boxes boxes={slabs} material={paving} />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />

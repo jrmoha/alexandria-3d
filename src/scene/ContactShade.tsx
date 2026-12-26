@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { BufferGeometry, Float32BufferAttribute, ShaderMaterial } from 'three';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
-import { wallsOf } from './details.ts';
+import { wallsOf } from './walls.ts';
 
 const OUT = 1.6;
 const material = new ShaderMaterial({

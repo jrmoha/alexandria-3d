@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Player, SCENE_ID } from './player/Player.tsx';
 import { EYE_HEIGHT } from './player/motion.ts';
 import { ArabicCheck } from './scene/ArabicCheck.tsx';
+import { PHOTO_VIEWS, PhotoCamera } from './scene/PhotoCamera.tsx';
 import { Scene } from './scene/Scene.tsx';
 import { TopCamera } from './scene/TopCamera.tsx';
-import type { Area } from './shared/schema.ts';
-import { loadArea } from './state/loadArea.ts';
+import { loadWorld, type World as WorldData } from './state/loadArea.ts';
 import { Attribution } from './ui/Attribution.tsx';
 import { Clock } from './ui/Clock.tsx';
 import { Minimap } from './ui/Minimap.tsx';
@@ -20,16 +20,19 @@ export function App() {
 }
 
 function World() {
-  const [area, setArea] = useState<Area | null>(null);
+  const [world, setWorld] = useState<WorldData | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    loadArea().then(setArea, (e: unknown) => setError(String(e)));
+    loadWorld().then(setWorld, (e: unknown) => setError(String(e)));
   }, []);
 
   if (error) return <p role="alert" className="message">{error}</p>;
-  if (!area) return <p className="message">Loading Alexandria…</p>;
+  if (!world) return <p className="message">Loading Alexandria…</p>;
+  const { area, facades } = world;
   const { at, headingDeg } = area.spawn;
-  const topView = params.get('view') === 'top';
+  const view = params.get('view') ?? '';
+  const topView = view === 'top';
+  const photo = PHOTO_VIEWS[view];
   return (
     <>
       <div id={SCENE_ID} className="scene">
@@ -46,10 +49,10 @@ function World() {
             far: 2500,
           }}
         >
-          <Scene area={area} />
-          {topView ? <TopCamera bounds={area.bounds} /> : <Player area={area} />}
+          <Scene area={area} facades={facades} />
+          {topView ? <TopCamera bounds={area.bounds} /> : photo ? <PhotoCamera view={photo} /> : <Player area={area} />}
         </Canvas>
-        {!topView && <StartScreen />}
+        {!topView && !photo && <StartScreen />}
       </div>
       <Clock />
       <SoundButton />

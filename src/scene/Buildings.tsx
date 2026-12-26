@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
-import type { Area } from '../shared/schema.ts';
 import { createBuildingMaterial } from './buildingMaterial.ts';
-import { buildingTiles } from './geometry/buildings.ts';
+import { buildingTiles, type Dressed } from './geometry/buildings.ts';
 
 const material = createBuildingMaterial();
 
-export function Buildings({ buildings }: { buildings: Area['buildings'] }) {
-  const tiles = useMemo(() => buildingTiles(buildings), [buildings]);
+export function Buildings({ dressed }: { dressed: Dressed[] }) {
+  const tiles = useMemo(() => buildingTiles(dressed), [dressed]);
   return tiles.map((geometry) => (
     <mesh key={geometry.uuid} geometry={geometry} material={material} castShadow receiveShadow />
   ));

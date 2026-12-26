@@ -1,0 +1,178 @@
+import { inRing, type Pt } from '../../shared/geometry.ts';
+import { pick } from '../../shared/hash.ts';
+import type { Area } from '../../shared/schema.ts';
+import { type Facade, shade, toNumber } from '../../shared/facades.ts';
+import { storeys } from '../../shared/storeys.ts';
+import type { Box } from '../details.ts';
+import { type Wall, wallsOf, windowState } from '../walls.ts';
+import { balconySpans, bayCount, shutterAt, WINDOW } from './layout.ts';
+import type { PartKind } from './parts.ts';
+
+export type Part = {
+  kind: PartKind;
+  at: [x: number, y: number, z: number];
+  scale: [across: number, up: number, out: number];
+  turn: number;
+  color: number;
+};
+export type Front = { boxes: Box[]; parts: Part[] };
+type Building = Area['buildings'][number];
+
+const IRON = 0x2b2f2e;
+const AC = 0xd5d6d0;
+const BIG_OUT = 0.95;
+const SMALL_OUT = 0.5;
+const WRAP_OUT = 1.4;
+
+/** Floors as numbers above the ground, and the height of each one. */
+export function floorsOf(building: Building, facade: Facade) {
+  if (facade.floors) return { floors: facade.floors, each: building.height / facade.floors };
+  return storeys(building.height);
+}
+
+/** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
+export function buildFront(building: Building, facade: Facade, others: readonly Building[]): Front {
+  const front: Front = { boxes: [], parts: [] };
+  for (const wall of wallsOf(building, others)) dressWall(front, building, facade, wall, others);
+  return front;
+}
+
+function dressWall({ boxes, parts }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[]) {
+  const { a, dir, normal, length, turn, open, seed } = wall;
+  const { height } = building;
+  const { floors, each } = floorsOf(building, facade);
+  const paint = toNumber(facade.wall);
+  const trim = toNumber(facade.trim);
+  const wood = toNumber(facade.shutter);
+  const place = (along: number, up: number, out: number): Box['at'] => [
+    a[0] + dir[0] * along + normal[0] * out, up, a[1] + dir[1] * along + normal[1] * out,
+  ];
+  const add = (kind: PartKind, along: number, up: number, out: number, scale: Part['scale'], color: number, spin = 0) =>
+    parts.push({ kind, at: place(along, up, out), scale, turn: turn + spin, color });
+  const slab = (along: number, up: number, out: number, size: Box['size'], color: number) =>
+    boxes.push({ at: place(along, up, out), size, turn, color });
+  const clear = (from: number, to: number, out: number) =>
+    [0, 0.5, 1].every((t) => [0.3, out + 0.1].every((d) => {
+      const [x, , z] = place(from + (to - from) * t, 0, d);
+      return !others.some((o) => inRing([x, z] as Pt, o.outer));
+    }));
+
+  roofEdge();
+  if (!open) return;
+  const bays = bayCount(length);
+  const bay = length / Math.max(1, bays);
+  const plain = facade.windows === 'wide';
+
+  // Ledges: one over the ground floor, and thin lines between the others.
+  if (facade.ground !== 'columns') {
+    slab(length / 2, each + 0.02, 0.09, [length + 0.1, 0.16, 0.2], trim);
+    for (let floor = 2; floor < floors; floor++) {
+      if (plain || floor % 2 === 0) slab(length / 2, floor * each, 0.03, [length, 0.1, 0.1], shade(trim, 0.97));
+    }
+  }
+  if (facade.ground === 'columns' && length > 8 && length < 24) {
+    for (const side of [-1, 1]) add('column', length / 2 + side * length * 0.16, 0, 0.2, [1.25, height * 0.8, 1.25], trim);
+  }
+
+  const { rail, where, from } = facade.balcony;
+  const small = where === 'every';
+  const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
+  const spans = balconySpans(where, bays, length)
+    .map(([first, count]) => {
+      const middle = (first + count / 2) * bay;
+      const width = where === 'ends' ? length + 0.1 : small ? WINDOW[facade.windows].half * 2 * bay + 0.5 : count * bay - 0.6;
+      return { middle, width, first, count };
+    })
+    .filter((s) => s.width > 0.8 && clear(s.middle - s.width / 2, s.middle + s.width / 2, out));
+  for (let floor = from; floor < floors; floor++) for (const s of spans) balcony(s.middle, s.width, floor * each);
+
+  const { half, low, high } = WINDOW[facade.windows];
+  if (!half) return;
+  const width = half * 2 * bay;
+  for (let floor = facade.ground === 'windows' ? 0 : 1; floor < floors; floor++) {
+    const bottom = (floor + low) * each;
+    const tall = (high - low) * each;
+    const round = facade.round.includes(floor);
+    const head = facade.heads[Math.min(Math.max(0, floor - 1), facade.heads.length - 1)]!;
+    for (let i = 0; i < bays; i++) {
+      const middle = (i + 0.5) * bay;
+      const state = windowState(i, floor, seed);
+      if (!plain) {
+        const kind = round ? 'roundFrame' : head === 'none' ? 'frame' : `${head}Head` as const;
+        add(kind, middle, bottom, 0, [width, tall, 1], trim);
+      }
+      const shutter = shutterAt(facade, state);
+      if (shutter !== 'bare' && !round && !plain) {
+        const color = shade(wood, 0.88 + (state % 4) * 0.07);
+        // Open leaves stand a little away from the wall. Closed ones cover the glass.
+        const ajar = 0.12 + (state % 3) * 0.16;
+        const closed = shutter === 'closed';
+        add('leaf', middle + width / 2, bottom, 0.05, [width / 2, tall, 1], color, closed ? 0 : ajar - Math.PI);
+        add('leaf', middle - width / 2, bottom, 0.05, [width / 2, tall, 1], color, closed ? Math.PI : -ajar);
+      }
+      const onBalcony = floor >= from && spans.some((s) => i >= s.first && i < s.first + s.count);
+      if (state === 10 && !onBalcony && floor > 0) slab(middle, bottom - 0.42, 0.24, [0.8, 0.52, 0.34], AC);
+    }
+  }
+
+  function balcony(middle: number, wide: number, y: number) {
+    slab(middle, y + 0.06, out / 2, [wide, 0.14, out], trim);
+    const sides = [-1, 1] as const;
+    if (rail === 'solid') {
+      slab(middle, y + 0.55, out - 0.05, [wide, 0.85, 0.1], shade(paint, 1.03));
+      for (const s of sides) slab(middle + s * (wide / 2 - 0.05), y + 0.55, out / 2, [0.1, 0.85, out], shade(paint, 0.98));
+      return;
+    }
+    const kind = rail === 'iron' ? 'iron' : 'balusters';
+    const color = rail === 'iron' ? IRON : trim;
+    const panels = Math.max(1, Math.round(wide));
+    for (let k = 0; k < panels; k++) {
+      add(kind, middle - wide / 2 + ((k + 0.5) * wide) / panels, y + 0.13, out - 0.06, [wide / panels, 1, 1], color);
+    }
+    for (const s of sides) add(kind, middle + s * (wide / 2 - 0.05), y + 0.13, out / 2, [out - 0.1, 1, 1], color, Math.PI / 2);
+    const supports = Math.max(2, Math.round(wide / 1.7) + 1);
+    for (let k = 0; k < supports; k++) {
+      add('bracket', middle - wide / 2 + 0.15 + (k * (wide - 0.3)) / (supports - 1), y, 0, [1, small ? 0.4 : 0.62, out * 0.82], trim);
+    }
+  }
+
+  function roofEdge() {
+    const { roof } = facade;
+    const top = shade(paint, 0.97);
+    if (!open || roof === 'plain') {
+      slab(length / 2, height + 0.4, -0.1, [length, 0.8, 0.2], top);
+      return;
+    }
+    // The cornice: two steps, on a row of small supports.
+    slab(length / 2, height - 0.06, 0.24, [length + 0.4, 0.2, 0.52], trim);
+    slab(length / 2, height - 0.26, 0.12, [length + 0.2, 0.2, 0.28], trim);
+    const supports = Math.floor(length / 0.95);
+    for (let k = 0; k < supports; k++) add('bracket', ((k + 0.5) * length) / supports, height - 0.16, 0, [0.9, 0.42, 0.42], trim);
+    if (roof === 'balusters') {
+      const panels = Math.max(1, Math.round(length));
+      for (let k = 0; k < panels; k++) add('balusters', ((k + 0.5) * length) / panels, height, -0.12, [length / panels, 1, 1], trim);
+      const posts = Math.max(1, Math.round(length / 4));
+      for (let k = 0; k <= posts; k++) slab((k * length) / posts, height + 0.5, -0.12, [0.42, 1, 0.34], trim);
+      return;
+    }
+    if (roof === 'crests') {
+      slab(length / 2, height + 0.3, -0.1, [length, 0.6, 0.2], paint);
+      const points = Math.max(1, Math.round(length / 0.62));
+      for (let k = 0; k < points; k++) add('crest', ((k + 0.5) * length) / points, height + 0.6, 0, [length / points, 0.75, 1], trim);
+      return;
+    }
+    if (roof === 'pediment' && length > 8 && length < 24) {
+      add('gable', length / 2, height + 0.04, 0, [length, length * 0.2, 1], trim);
+      return;
+    }
+    slab(length / 2, height + 0.4, -0.1, [length, 0.8, 0.2], top);
+    if (roof === 'scrolls' && length > 6) {
+      const count = Math.max(1, Math.round(length / 11));
+      for (let k = 0; k < count; k++) {
+        const middle = ((k + 0.5) * length) / count;
+        if (k % 2 === pick(building.id, 'gable', 0, 1)) add('gable', middle, height + 0.7, -0.05, [4, 1.1, 0.4], trim);
+        else add('scroll', middle, height + 0.7, -0.02, [1.1, 1, 1], trim);
+      }
+    }
+  }
+}
