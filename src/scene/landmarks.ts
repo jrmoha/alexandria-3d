@@ -12,6 +12,8 @@ type Building = Area['buildings'][number];
 
 const CECIL = 'way/110658142';
 const TOWER = 'way/1284300574';
+/** The Triomphe Hotel is on the fifth floor here. */
+const TRIOMPHE = 'way/1050646530';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
 const ALEXA = ['gen/way/42316059/16/r/4', 'gen/way/42316059/17/r/2'] as const;
@@ -59,6 +61,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (ROWS.has(building.id) && building.height === ROWS.get(building.id)!.high) tiled(front, tramSide(building));
   if (building.id === STALLS) stalls(front, building);
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
+  if (building.id === TRIOMPHE) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -161,6 +164,18 @@ function alexa(front: Front, building: Building, facade: Facade, wall: Wall) {
   if (!first) for (const s of [2.2, 5.4]) slab(towardOther ? s : end - s, (to + top) / 2 + 0.4, 0.3, [0.5, top - to + 1.4, 0.4], beige);
 }
 
+/** A dark roof that reaches far over the street on wooden arms, and one long stone balcony over the arches below. */
+function eaves(front: Front, { height }: Building, { trim }: Facade, wall: Wall) {
+  const { slab } = tools(front, wall);
+  const [middle, stone] = [wall.length / 2, toNumber(trim)];
+  slab(middle, height + 0.1, 0.55, [wall.length + 2.2, 0.16, 1.5], 0x2e2620, 0.16);
+  const arms = Math.round(wall.length / 1.1);
+  for (let k = 0; k <= arms; k++) slab(0.1 + (k * (wall.length - 0.2)) / arms, height - 0.12, 0.5, [0.12, 0.2, 1.1], 0x4a3a2c);
+  const floor = height / 6;
+  slab(middle, floor + 0.2, 0.42, [wall.length, 0.18, 0.85], stone);
+  slab(middle, floor + 0.68, 0.8, [wall.length, 0.8, 0.12], shade(stone, 0.94));
+}
+
 /** Thin upright ribs between the windows. */
 function fins(front: Front, { height }: Building, { trim }: Facade, wall: Wall) {
   const { slab } = tools(front, wall);
@@ -194,6 +209,12 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
     at: [wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out] as Label['at'],
   });
   return buildings.flatMap((building): Label[] => {
+    if (building.id === TRIOMPHE) {
+      // The address is on the tram street, to the south.
+      const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] > best.normal[1] ? w : best));
+      const bays = bayCount(wall.length, bay);
+      return [{ ...sign(wall, ((Math.floor(bays / 2) + 0.5) * wall.length) / bays, 3.48), id: 'sign/triomphe', name: 'Triomphe Hotel', size: 0.42, maxWidth: 3 }];
+    }
     if (building.id === CECIL) {
       const wall = squareSide(building.outer);
       const along = doorAlong(wall, wall.length / bayCount(wall.length, bay));

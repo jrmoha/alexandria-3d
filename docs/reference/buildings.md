@@ -162,6 +162,19 @@ All photos are from 2024 unless noted, CC BY 4.0 or CC BY-SA, for looking only. 
 | Nabi Daniel St, across the lane from the bicycle shop (`gen/way/1283326434/3/r/8`) | Pale stone blocks, narrow windows with dark shutters | Likely: Bonbon's sign is beside the bicycle shop |
 | Five more on the Corniche | Cream fronts, green shutters, solid balconies | Style only: the photos are of the Corniche, but not surely of these buildings |
 
+Added in X2 and X3. The photos are by Marsupium, 2024, CC BY 4.0, except the hotel's (2021, CC BY-SA 4.0):
+
+| Building | What the photos show | Match |
+|---|---|---|
+| Triomphe Hotel's building (`way/1050646530`) | Dark brown, arches on the ground, first and top floors, a dark roof that reaches far out | Sure: OSM has the hotel here on level 5, as فندق النصر with "Triomphe Hotel" as its English name. The [balcony photo](https://commons.wikimedia.org/wiki/File:Triomphe_Hotel_09_-_view_from_balcony.jpg) was taken here. Six floors, because of the level |
+| Old street (`way/1050646536`) | Cream, green shutters, small iron balconies, a strip of tiles | Sure: the restaurant's sign |
+| Corner across شارع يحيي ابراهيم محمد (`way/1050646538`) | Worn yellow, round-topped windows, iron balconies | Sure: beside Old street in [photo 12](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_12.jpg) |
+| The one after it (`way/1050646537`) | Plainer, stone balconies | Likely: next in the row |
+| Rounded corner across شارع محمد طلعت نعمان (`gen/way/687668605/9/r/0`) | Pale, green shutters, a small dome (left out) | Sure: the street sign in [photo 10](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg) |
+| Rivoli (`gen/way/509879164/1/r/0`) and Anatomic (`gen/way/509879164/3/r/4`) | Brown with brown shutters, and sand-colored with curved solid balconies | Sure: both signs in [photo 1](https://commons.wikimedia.org/wiki/File:Salah_Moustafa_Street_01.jpg) |
+
+No photo shows the hotel's sign, so its place on the wall and its colors are a guess. These shops are in the photos but not in OSM, and are left out: IBI, Misco Travel, Air Arabia, Athar Travel, K Travel, Hankook, West & Middle Delta Bus, فيروز, etisalat, and a suit shop whose name is hard to read. Nice Tours is in OSM (`node/12293777106`), but about 100 m from where the photo shows it and with only an English name, which the data script skips.
+
 Outlines that start with `gen/` are generated, so only the look of those fronts is real.
 
 ## Everything else

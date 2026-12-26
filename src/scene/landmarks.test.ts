@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { facadesSchema } from '../shared/facades.ts';
-import { distToLine, type Pt, ringArea } from '../shared/geometry.ts';
+import { distToLine, inRing, type Pt, ringArea } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { dress } from './dress.ts';
@@ -55,9 +55,18 @@ test('the Cecil has its name over the door, on the side toward the square', () =
   expect(sign!.at[0]).toBeGreaterThan(middle);
 });
 
+test('the Triomphe Hotel has its name on the tram street, in the building where OSM has it', () => {
+  const sign = landmarkSigns(area).find((s) => s.id === 'sign/triomphe')!;
+  const hotel = area.places.find((p) => p.id === 'node/5784657563')!;
+  const { outer } = area.buildings.find((b) => b.id === 'way/1050646530')!;
+  expect(inRing(hotel.at, outer)).toBe(true);
+  expect(distToLine([sign.at[0], sign.at[2]], [...outer, outer[0]!])).toBeLessThan(0.2);
+  expect(Math.cos(sign.turn)).toBeGreaterThan(0.8);
+});
+
 test('only known landmarks get extras, and nothing hangs where people walk', () => {
   const special = dressed.filter(({ building, facade }) => landmarkDetails(building, facade).boxes.length);
-  expect(new Set(special.map((d) => d.building.id)).size).toBe(7);
+  expect(new Set(special.map((d) => d.building.id)).size).toBe(8);
   for (const { building, facade } of special) {
     const ring = [...building.outer, building.outer[0]!];
     const { boxes } = landmarkDetails(building, facade);
