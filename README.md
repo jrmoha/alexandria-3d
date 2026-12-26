@@ -4,7 +4,7 @@ Walk in first person around Raml Station, Alexandria, in the browser. Stylized l
 
 **[Walk around now](https://jrmoha.github.io/alexandria-3d/)** (needs a keyboard and a mouse)
 
-There is a moving tram, traffic, people, Arabic shop signs, sound, and day and night.
+There is a moving tram, Arabic shop signs, and day and night. People, cars and sound are switched off for now in `src/shared/features.ts`.
 
 ![Le Metropole, the Cecil, the Saad Zaghloul statue and Saad Zaghloul Street](docs/screenshots/r6-photo-views.jpg)
 
@@ -27,7 +27,7 @@ npm run dev
 
 Add `?view=photo-1` to `photo-6` to the address to stand where real photos were taken. [What those photos show](docs/reference/buildings.md) is how the fronts were described.
 
-The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measurements in [docs/performance.md](docs/performance.md). Every push to `main` is tested and published to GitHub Pages.
+The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measurements in [docs/performance.md](docs/performance.md). Every push to `main` is tested. Publishing to GitHub Pages is manual for now: run the "Test and publish" workflow by hand.
 
 ## Map data
 

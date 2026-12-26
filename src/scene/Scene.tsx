@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Facades } from '../shared/facades.ts';
+import { FEATURES } from '../shared/features.ts';
 import type { Area } from '../shared/schema.ts';
 import { Life } from '../life/Life.tsx';
 import { Sound } from '../life/Sound.tsx';
@@ -32,7 +33,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Trees area={area} />
       <Lamps area={area} />
       <Life area={area} />
-      <Sound area={area} />
+      {FEATURES.sound && <Sound area={area} />}
       <Labels area={area} />
       {area.tram && <Tram area={area} line={area.tram.line} />}
     </>

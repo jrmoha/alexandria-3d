@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { FEATURES } from '../shared/features.ts';
 
 const CONTROLS = [
   ['Mouse', 'Look around'],
   ['W A S D or arrows', 'Walk'],
   ['Shift', 'Run'],
-  ['M', 'Sound on or off'],
+  ...(FEATURES.sound ? [['M', 'Sound on or off']] : []),
   ['Esc', 'Free the mouse, to change the time of day'],
-] as const;
+];
 
 /**
  * Title and controls, then a short reminder whenever the mouse is free.
@@ -40,8 +41,7 @@ export function StartScreen() {
         </dl>
         <button type="button" onClick={(e) => { e.currentTarget.blur(); setStarted(true); }}>Start walking</button>
         <p className="note">
-          Streets and names come from OpenStreetMap. Many buildings, and all the small details, people and traffic, are
-          imagined. Needs a keyboard and a mouse.
+          Streets and names come from OpenStreetMap. Many buildings, and all the small details, are imagined. Needs a keyboard and a mouse.
         </p>
       </main>
     </div>

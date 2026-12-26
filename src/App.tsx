@@ -7,6 +7,7 @@ import { ArabicCheck } from './scene/ArabicCheck.tsx';
 import { PHOTO_VIEWS, PhotoCamera } from './scene/PhotoCamera.tsx';
 import { Scene } from './scene/Scene.tsx';
 import { TopCamera } from './scene/TopCamera.tsx';
+import { FEATURES } from './shared/features.ts';
 import { loadWorld, type World as WorldData } from './state/loadArea.ts';
 import { Attribution } from './ui/Attribution.tsx';
 import { Clock } from './ui/Clock.tsx';
@@ -58,7 +59,7 @@ function World() {
         {!topView && !photo && <StartScreen />}
       </div>
       <Clock />
-      <SoundButton />
+      {FEATURES.sound && <SoundButton />}
       {!topView && <Minimap area={area} />}
       <Attribution />
     </>

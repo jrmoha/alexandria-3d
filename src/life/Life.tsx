@@ -9,6 +9,7 @@ import { shoreEdges } from '../scene/shore.ts';
 import { seconds } from '../scene/skyLight.ts';
 import type { Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
+import { FEATURES } from '../shared/features.ts';
 import type { Area } from '../shared/schema.ts';
 import { pose } from '../state/pose.ts';
 import { benches, type Walker, walkerAt, walkers } from './people.ts';
@@ -207,17 +208,25 @@ function Gulls({ area }: { area: Area }) {
   return <instancedMesh ref={mesh} args={[shape, flying, birds.length]} frustumCulled={false} />;
 }
 
-/** Cars, people, benches and birds. Decoration only, see docs/decisions/002-decorative-detail.md. */
-export function Life({ area }: { area: Area }) {
+function People({ area }: { area: Area }) {
   const [plain, robes] = useMemo(() => {
     const people = walkers(area, PEOPLE, parkedIn(area).map(carOutline));
     return [people.filter((_, i) => i % 5 > 1), people.filter((_, i) => i % 5 <= 1)];
   }, [area]);
   return (
     <>
-      <Cars area={area} />
       <Crowd people={plain} robe={false} />
       <Crowd people={robes} robe />
+    </>
+  );
+}
+
+/** Cars, people, benches and birds. Decoration only, see docs/decisions/002-decorative-detail.md. */
+export function Life({ area }: { area: Area }) {
+  return (
+    <>
+      {FEATURES.cars && <Cars area={area} />}
+      {FEATURES.people && <People area={area} />}
       <Benches area={area} />
       <Gulls area={area} />
     </>
