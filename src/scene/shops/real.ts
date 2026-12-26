@@ -42,6 +42,16 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/11914887990': { bays: 1, board: '#141416', text: '#f4f4f0' },
   // خليل, at the Moassat Building: a white and blue sign over grey doors.
   'node/9345182231': { bays: 2, board: '#f1f0ec', text: '#23408f', clad: '#2a2b2e' },
+  // Bonbon: black, with red letters and a metal door.
+  'node/9345182247': { bays: 2, board: '#1a1b1f', text: '#d3222e', shutter: 'middle' },
+  // These four are not in OSM. Dody: black, with copper letters.
+  'photo/dody': { bays: 2, board: '#15151b', text: '#d8a08e' },
+  // قطونيل: a grey-brown sign with white letters, in dark blue.
+  'photo/cottonil': { bays: 1, board: '#8b8478', text: '#f6f6f2', clad: '#1c2446' },
+  // فواز: a white sign with blue letters over grey metal doors.
+  'photo/fawaz': { bays: 2, board: '#e9e7e0', text: '#23429a', clad: '#c9c5ba', shutter: 'middle' },
+  // محمود عقيلة مصطفى: a pale sign with red letters, in a red frame.
+  'photo/okaila': { bays: 2, board: '#d2d0ca', text: '#b01f2a', clad: '#a81f28', shutter: 'middle' },
   // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
   'node/10199455928': { bays: 1, board: '#1f3a2a', text: '#e8dc5a' },
   'node/11914887976': { bays: 1, board: '#dcdedd', text: '#1f9a5a' },

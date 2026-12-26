@@ -41,7 +41,7 @@ export function StartScreen() {
         </dl>
         <button type="button" onClick={(e) => { e.currentTarget.blur(); setStarted(true); }}>Start walking</button>
         <p className="note">
-          Streets and names come from OpenStreetMap. Many buildings, and all the small details, are imagined. Needs a keyboard and a mouse.
+          Streets and nearly all names come from OpenStreetMap. Many buildings, and all the small details, are imagined. Needs a keyboard and a mouse.
         </p>
       </main>
     </div>

@@ -70,3 +70,11 @@ test('the station board stands clear of streets and buildings', () => {
   expect(rings.some((r) => inRing(sign.at, r))).toBe(false);
   expect(distToTram(sign.at, area)).toBeGreaterThan(2);
 });
+
+test('the bicycle shop is on the corner, with Bonbon beside it, as in the photo', () => {
+  const at = (id: string) => signs.find((s) => s.id === id)!;
+  const [bicycles, bonbon] = [at('photo/okaila'), at('node/9345182247')];
+  expect([bicycles.kind, bonbon.kind]).toEqual(['shop', 'shop']);
+  expect(bicycles.at[2]).toBeLessThan(bonbon.at[2]);
+  expect(Math.hypot(bicycles.at[0] - bonbon.at[0], bicycles.at[2] - bonbon.at[2])).toBeLessThan(9);
+});

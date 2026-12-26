@@ -123,7 +123,7 @@ All photos are from 2024 unless noted, CC BY 4.0 or CC BY-SA, for looking only. 
 | Nabi Daniel St, east side (`gen/way/1283326434/1/r/61` and `/76`) | Dark tan, badly worn, iron balconies at the ends, closed shutters | Likely: camera position, looking north |
 | Nabi Daniel St, by the synagogue gate (`way/655976365`) | Pale stone, arched windows on the top floor | Likely: just past the guarded gate |
 | Nabi Daniel St, west side (`gen/way/1283326434/1/l/90`, `2/l/4`, `2/l/18`) | Cream, green shutters, iron balconies | Likely: the row, not each building |
-| Nabi Daniel St, bicycle shop building (`gen/way/1283326434/3/r/8`) | Yellow-cream, grey closed shutters, thin iron balcony | Probable: camera position only |
+| Nabi Daniel St, across the lane from the bicycle shop (`gen/way/1283326434/3/r/8`) | Pale stone blocks, narrow windows with dark shutters | Likely: Bonbon's sign is beside the bicycle shop |
 | Five more on the Corniche | Cream fronts, green shutters, solid balconies | Style only: the photos are of the Corniche, but not surely of these buildings |
 
 Outlines that start with `gen/` are generated, so only the look of those fronts is real.
@@ -175,5 +175,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil has its corner blocks, tile roof, canopy and flags. Its pointed arches, lattice balconies and the "Cecil Hotel" lettering are missing, and it has more windows per floor than the real one.
 - Omar Effendi was only seen from far away, so its front is mostly a guess.
-- Shop boards have the real names, and the window shows the type of place in OSM. Fifteen shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- Shop boards have the real names, and the window shows the type of place in OSM. Twenty shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.

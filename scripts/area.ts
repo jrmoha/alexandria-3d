@@ -16,6 +16,11 @@ export const overridesSchema = z.strictObject({
     z.string(),
     z.strictObject({ height: z.number().positive().optional(), name: z.string().optional() }),
   ),
+  /** Shops that OSM doesn't have but a free photo shows. See docs/decisions/004-shops-from-photos.md. */
+  places: z.record(
+    z.string().startsWith('photo/'),
+    z.strictObject({ at: z.tuple([z.number(), z.number()]), name: z.string().min(1), kind: z.string().min(1), photo: z.url() }),
+  ),
 });
 export type Overrides = z.infer<typeof overridesSchema>;
 
@@ -146,6 +151,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
     if (!at || at[0] < BOUNDS.minX || at[0] > BOUNDS.maxX || at[1] < BOUNDS.minZ || at[1] > BOUNDS.maxZ) return [];
     return [{ id: String(f.id), at, name, kind }];
   });
+  places.push(...Object.entries(overrides.places).map(([id, { at, name, kind }]) => ({ id, at, name, kind })));
 
   const squareNodes = features.filter((f) => tag(f, 'place') === 'square' && f.geometry.type === 'Point');
   const saad = squareNodes.find((f) => nameOf(f)?.includes('سعد زغلول'));

@@ -42,6 +42,14 @@ test('the committed file is up to date', () => {
   expect(readFileSync('public/data/raml.json', 'utf8')).toBe(`${JSON.stringify(area)}\n`);
 });
 
+test('every shop from a photo is on the map, and is not in OSM already', () => {
+  const osm = area.places.filter((p) => !p.id.startsWith('photo/'));
+  for (const [id, { name }] of Object.entries(overrides.places)) {
+    expect(area.places.find((p) => p.id === id)?.name).toBe(name);
+    expect(osm.some((p) => p.name === name)).toBe(false);
+  }
+});
+
 test('ids are unique and nothing leaves the bounds', () => {
   for (const list of [area.buildings, area.streets, area.places]) {
     expect(new Set(list.map((x) => x.id)).size).toBe(list.length);

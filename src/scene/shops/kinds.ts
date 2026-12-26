@@ -24,7 +24,7 @@ const FITS: Partial<Record<ShopKind, string[]>> = {
   bakery: ['bakery', 'pastry'],
   cases: ['mobile_phone', 'mobile_phone_accessories', 'watches', 'optician', 'electronics'],
   books: ['books', 'stationery'],
-  homeware: ['houseware', 'variety_store', 'furniture'],
+  homeware: ['houseware', 'variety_store', 'furniture', 'bicycle'],
   hotel: ['hotel'],
   bank: ['bank', 'atm'],
   cinema: ['cinema'],

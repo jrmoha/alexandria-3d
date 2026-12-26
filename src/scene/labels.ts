@@ -97,8 +97,9 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
   const taken = new Map<string, { s: number; width: number; row: number }[]>();
   const signs: Label[] = [];
 
-  // Shops known from photos choose their wall first.
-  const order = places.toSorted((a, b) => Number(REAL_SHOPS.has(b.id)) - Number(REAL_SHOPS.has(a.id)));
+  // Shops placed by a photo choose their wall first, then others whose look is known from one.
+  const rank = ({ id }: { id: string }) => (id.startsWith('photo/') ? 0 : REAL_SHOPS.has(id) ? 1 : 2);
+  const order = places.toSorted((a, b) => rank(a) - rank(b));
   for (const place of order) {
     if (NOT_SHOPS.has(place.kind) || hasOwnShape(place.id)) continue;
     const near = walls

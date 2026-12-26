@@ -18,5 +18,43 @@
     "gen/way/509879164/10/r/6": {
       "height": 20
     }
+  },
+  "places": {
+    "photo/dody": {
+      "at": [
+        5.3,
+        170.8
+      ],
+      "name": "Dody",
+      "kind": "clothes",
+      "photo": "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+    },
+    "photo/cottonil": {
+      "at": [
+        1.8,
+        163.2
+      ],
+      "name": "قطونيل",
+      "kind": "clothes",
+      "photo": "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+    },
+    "photo/fawaz": {
+      "at": [
+        22.2,
+        189
+      ],
+      "name": "فواز",
+      "kind": "yes",
+      "photo": "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+    },
+    "photo/okaila": {
+      "at": [
+        -3,
+        119
+      ],
+      "name": "محمود عقيلة مصطفى",
+      "kind": "bicycle",
+      "photo": "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_03.jpg"
+    }
   }
 }

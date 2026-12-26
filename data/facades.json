@@ -848,23 +848,22 @@
         "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_03.jpg"
       ],
       "windows": "tall",
-      "shutters": "closed",
+      "shutters": "mixed",
       "heads": [
-        "none",
-        "triangle"
+        "none"
       ],
       "round": [],
       "balcony": {
         "rail": "iron",
-        "where": "center",
+        "where": "none",
         "from": 1
       },
-      "roof": "cornice",
+      "roof": "plain",
       "ground": "shops",
-      "wear": 0.55,
-      "wall": "#d8c08c",
-      "trim": "#cfb888",
-      "shutter": "#8f8b84"
+      "wear": 0.5,
+      "wall": "#cdbf9f",
+      "trim": "#d8cbac",
+      "shutter": "#4a4640"
     }
   }
 }
