@@ -23,14 +23,31 @@ const NEIGHBOR_GAP = 0.2;
 
 const inside = ([x, z]: Pt, b: Bounds) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ;
 
+const boxes = new WeakMap<readonly Pt[], Bounds>();
+function boxOf(points: readonly Pt[]): Bounds {
+  const known = boxes.get(points);
+  if (known) return known;
+  const xs = points.map((p) => p[0]);
+  const zs = points.map((p) => p[1]);
+  const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  boxes.set(points, box);
+  return box;
+}
+/** Cheap test: shapes whose boxes are farther apart than this don't need the exact one. */
+function boxesWithin(a: readonly Pt[], b: readonly Pt[], distance: number): boolean {
+  const [p, q] = [boxOf(a), boxOf(b)];
+  return p.minX - q.maxX <= distance && q.minX - p.maxX <= distance && p.minZ - q.maxZ <= distance && q.minZ - p.maxZ <= distance;
+}
+
 function isFree(ring: Pt[], keep: KeepClear): boolean {
+  const overlaps = (other: Pt[]) => boxesWithin(ring, other, 0) && ringsOverlap(ring, other);
   return (
     ring.every((p) => inside(p, keep.bounds)) &&
-    !keep.sea.some((s) => ringsOverlap(ring, s)) &&
-    keep.coast.every((c) => ringToLine(ring, c) > COAST_GAP) &&
+    !keep.sea.some(overlaps) &&
+    keep.coast.every((c) => !boxesWithin(ring, c, COAST_GAP) || ringToLine(ring, c) > COAST_GAP) &&
     keep.points.every(({ at, radius }) => !inRing(at, ring) && distToLine(at, [...ring, ring[0]!]) > radius) &&
-    keep.corridors.every((c) => ringToLine(ring, c.line) > c.halfWidth) &&
-    !keep.rings.some((r) => ringsOverlap(ring, r))
+    keep.corridors.every((c) => !boxesWithin(ring, c.line, c.halfWidth) || ringToLine(ring, c.line) > c.halfWidth) &&
+    !keep.rings.some(overlaps)
   );
 }
 
