@@ -896,6 +896,121 @@
       "wall": "#b9a797",
       "trim": "#c6b6a7",
       "shutter": "#55504a"
+    },
+    "gen/way/178125339/2/r/10": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:KFC_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg"
+      ],
+      "windows": "wide",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "shutters": "none",
+      "wear": 0.5,
+      "wall": "#c2b08f",
+      "trim": "#cdbd9f",
+      "shutter": "#5a4632"
+    },
+    "gen/way/178125339/2/r/29": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_restaurant_Taverna.jpg",
+        "https://commons.wikimedia.org/wiki/File:Taverna_restaurant_in_Alexandria_at_night.jpg"
+      ],
+      "windows": "tall",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "shutters": "none",
+      "wear": 0.2,
+      "wall": "#e6e3da",
+      "trim": "#d8d3c6",
+      "shutter": "#5a4632"
+    },
+    "gen/way/178125339/2/r/62": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Mostafa_Gad_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg",
+        "https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_coffee_shop_Buffet_Misr.jpg"
+      ],
+      "windows": "tall",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "shutters": "mixed",
+      "wear": 1,
+      "wall": "#cfc8b4",
+      "trim": "#b9b09b",
+      "shutter": "#6a7268"
+    },
+    "gen/way/178125339/3/r/14": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry_in_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria_in_2024.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg"
+      ],
+      "windows": "tall",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "shutters": "closed",
+      "wear": 0.9,
+      "wall": "#d3a566",
+      "trim": "#c49a60",
+      "shutter": "#6b5236"
+    },
+    "gen/way/178125339/2/r/43": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Mostafa_Gad_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg"
+      ],
+      "windows": "tall",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "shops",
+      "shutters": "mixed",
+      "wear": 1,
+      "wall": "#cfc8b4",
+      "trim": "#b9b09b",
+      "shutter": "#6a7268"
     }
   }
 }

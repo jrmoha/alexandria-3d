@@ -9,6 +9,12 @@ export type RealShop = {
   /** Two floors of display windows. */
   tall?: true;
   shutter?: 'middle' | 'sides';
+  /** The way it faces in the photo, as [east, south], when the nearest wall is the wrong one. */
+  faces?: [number, number];
+  /** Cloth over the windows: its color, and the second color when it is striped. */
+  awning?: [string, string?];
+  /** A small tile roof above the sign. */
+  tiles?: true;
 };
 
 export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries({
@@ -52,6 +58,16 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/fawaz': { bays: 2, board: '#e9e7e0', text: '#23429a', clad: '#c9c5ba', shutter: 'middle' },
   // محمود عقيلة مصطفى: a pale sign with red letters, in a red frame.
   'photo/okaila': { bays: 2, board: '#d2d0ca', text: '#b01f2a', clad: '#a81f28', shutter: 'middle' },
+  // The food row by the station. KFC: a white sign with red letters in a dark red front, two floors tall.
+  'node/6591779089': { bays: 3, board: '#f4f2ee', text: '#d0202c', clad: '#961b32', tall: true },
+  // جاد: red letters on grey metal, over a red awning. It faces the station, beside Buffet Misr.
+  'node/9379262474': { bays: 2, board: '#a3a8ad', text: '#a00d18', clad: '#4a4f56', faces: [-1, -1], awning: ['#c8232d'] },
+  // بوفيه مصر: white letters on dark brown stone, and a striped awning.
+  'node/9663860006': { bays: 3, board: '#2e2723', text: '#f2f0ea', clad: '#3b322b', faces: [-1, -1], awning: ['#b04440', '#e6ddd0'] },
+  // الصعيدى: gold letters on dark brown, in red granite, with a turquoise awning.
+  'node/9663859999': { bays: 2, board: '#3a2620', text: '#d8b25a', clad: '#6e2f28', faces: [-1, -1], awning: ['#3fb3c2'] },
+  // تاڤرنا: white letters on red bricks, under a small tile roof.
+  'node/9663860002': { bays: 2, board: '#86452f', text: '#f4f2ee', clad: '#86452f', faces: [-1, -1], tiles: true },
   // Omar Effendi: big blue letters on a pale wall, on the tram side and on the other side.
   'sign/omar-effendi': { bays: 4, board: '#cdc3b4', text: '#0b5a94', clad: '#cdc3b4' },
   'node/9699107062': { bays: 2, board: '#cdc3b4', text: '#0b5a94' },

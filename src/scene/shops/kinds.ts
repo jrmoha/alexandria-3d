@@ -35,7 +35,8 @@ const KIND_OF = new Map(Object.entries(FITS).flatMap(([kind, list]) => list.map(
 
 const NO_AWNING = new Set<ShopKind>(['hotel', 'bank', 'cinema', 'office', ...FLAT]);
 export const mayHaveAwning = (place: { id: string; kind: string; name: string }) =>
-  !REAL_SHOPS.has(place.id) && !NO_AWNING.has(shopKind(place));
+  REAL_SHOPS.has(place.id) ? hasCover(place.id) : !NO_AWNING.has(shopKind(place));
+const hasCover = (id: string) => Boolean(REAL_SHOPS.get(id)?.awning ?? REAL_SHOPS.get(id)?.tiles);
 
 /** Names that say a clothes shop sells dresses. */
 const DRESSES = /فستان|فساتين|عروس|ازياء|أزياء|ليدي|سيدات|حريمي|bride|dress|lady|sara|rose|afrodit|princess|femin|chica|woman|women/i;

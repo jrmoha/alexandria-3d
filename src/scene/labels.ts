@@ -79,6 +79,12 @@ function frontBays({ id, kind }: Area['places'][number]): number {
   return [1, 1, 2, 2, 2, 3][pick(id, 'front-bays', 0, 5)]!;
 }
 
+/** A photo can tell which way a shop faces. */
+function facesRight(id: string, normal: Pt) {
+  const faces = REAL_SHOPS.get(id)?.faces;
+  return !faces || (normal[0] * faces[0] + normal[1] * faces[1]) / Math.hypot(...faces) > 0.8;
+}
+
 const NOT_SHOPS = new Set(['square', 'tram_stop', 'artwork', 'attraction', 'bus_station']);
 /** Projecting signs stand out from the wall by this much at their middle. */
 const BLADE_OUT = 1;
@@ -108,7 +114,7 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
         const q = nearestOnSegment(place.at, a, [a[0] + dir[0] * length, a[1] + dir[1] * length]);
         return { wall, q, gap: Math.hypot(q[0] - place.at[0], q[1] - place.at[1]) };
       })
-      .filter((w) => w.gap <= SIGN_REACH)
+      .filter((w) => w.gap <= SIGN_REACH && facesRight(place.id, w.wall.normal))
       .toSorted((x, y) => x.gap - y.gap);
 
     search: for (const { wall, q } of near) {

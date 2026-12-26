@@ -74,6 +74,18 @@ Cream 1940s tower, 12 floors, solid rounded balconies on the narrow end, small w
 
 - [Saad Zaghloul Street in Alexandria in 2024 07](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_07.jpg), Marsupium, CC BY 4.0, 2024
 
+## The food row by the station (`gen/way/178125339/2/r/10`, `2/r/29`, `2/r/43`, `2/r/62`, `3/r/14`)
+
+Five food shops on Al Iskandar Al Akbar Street, all in OSM. No logos are used.
+
+- [KFC](https://commons.wikimedia.org/wiki/File:KFC_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: a dark red front with a white sign and at least three floors, so the building is 12 m high
+- [Taverna](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_restaurant_Taverna.jpg), 2024, and [at night](https://commons.wikimedia.org/wiki/File:Taverna_restaurant_in_Alexandria_at_night.jpg), 2022, Marsupium, CC BY 4.0: red bricks and a tile roof under a white wall with arched windows
+- [Mostafa Gad](https://commons.wikimedia.org/wiki/File:Mostafa_Gad_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: grey metal, red letters and a red awning, with Buffet Misr beside it. OSM calls it جاد
+- [Buffet Misr](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_coffee_shop_Buffet_Misr.jpg), Marsupium, CC BY 4.0, 2024: dark brown stone and a striped awning, under very worn plaster
+- [El Saidy, 2024](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry_in_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria_in_2024.jpg) and [2022](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg), Marsupium, CC BY 4.0: red granite, gold letters and a turquoise awning, under peeling ochre plaster
+
+The outlines are generated, so where each building starts and ends is a guess. The shops between them in the photos (العمدة, نظارات لندن, عويضة, الحلبي) are not in OSM and are left out.
+
 ## Building of Dar Al Maaref (`way/1050646528`)
 
 Stone balusters on the first-floor balconies, brown-cream plaster.
@@ -178,5 +190,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
-- Shop boards have the real names, and the window shows the type of place in OSM. Twenty shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- Shop boards have the real names, and the window shows the type of place in OSM. Twenty-five shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.

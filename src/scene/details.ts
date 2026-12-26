@@ -1,8 +1,9 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
-import { shade } from '../shared/facades.ts';
+import { shade, toNumber } from '../shared/facades.ts';
 import { hash, pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Label } from './labels.ts';
+import { REAL_SHOPS } from './shops/real.ts';
 import { shoreEdges } from './shore.ts';
 import { wallsOf } from './walls.ts';
 
@@ -97,18 +98,23 @@ const CREAM = 0xeee3c8;
 /** Striped awnings under some of the shop signs. */
 export function awnings(signs: readonly Label[]): Box[] {
   return signs.flatMap((s) => {
-    if (s.kind !== 'shop' || pick(s.id, 'awning', 0, 9) > 2) return [];
+    const real = REAL_SHOPS.get(s.id);
+    if (s.kind !== 'shop' || (!real && pick(s.id, 'awning', 0, 9) > 2)) return [];
     const width = Math.max(2, s.maxWidth + 0.2);
     const stripes = Math.max(4, Math.round(width / 0.4));
-    const color = AWNINGS[pick(s.id, 'awning-color', 0, AWNINGS.length - 1)]!;
+    const [first, second] = real?.tiles ? ['#a4513c', '#8b4331'] : (real?.awning ?? []);
+    const color = first ? toNumber(first) : AWNINGS[pick(s.id, 'awning-color', 0, AWNINGS.length - 1)]!;
+    const other = first ? toNumber(second ?? first) : CREAM;
+    // A tile roof sits above the sign, cloth hangs below it.
+    const up = real?.tiles ? 0.52 : -0.66;
     return Array.from({ length: stripes }, (_, i): Box => {
       const along = ((i + 0.5) / stripes - 0.5) * width;
       return {
         at: [
-          s.at[0] + Math.cos(s.turn) * along + Math.sin(s.turn) * 0.5, s.at[1] - 0.66,
+          s.at[0] + Math.cos(s.turn) * along + Math.sin(s.turn) * 0.5, s.at[1] + up,
           s.at[2] - Math.sin(s.turn) * along + Math.cos(s.turn) * 0.5,
         ],
-        size: [width / stripes, 0.04, 1.15], turn: s.turn, tilt: 0.4, color: i % 2 ? CREAM : color,
+        size: [width / stripes, 0.04, 1.15], turn: s.turn, tilt: 0.4, color: i % 2 ? other : color,
       };
     });
   });
