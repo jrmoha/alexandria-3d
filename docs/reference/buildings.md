@@ -120,6 +120,10 @@ All photos are from 2024 unless noted, CC BY 4.0 or CC BY-SA, for looking only. 
 | Cavello corner (`gen/way/42316059/14/r/4`) | Dark brown, badly worn, cut corner | Sure: the shop name |
 | العزبى and Baggi (`gen/way/42316059/18/r/12`) | Pale with brown trim, iron balconies | Sure: both shop names |
 | Red and white Corniche building (`way/1306905710`) | Six floors, round windows | Probable: camera position only |
+| Nabi Daniel St, east side (`gen/way/1283326434/1/r/61` and `/76`) | Dark tan, badly worn, iron balconies at the ends, closed shutters | Likely: camera position, looking north |
+| Nabi Daniel St, by the synagogue gate (`way/655976365`) | Pale stone, arched windows on the top floor | Likely: just past the guarded gate |
+| Nabi Daniel St, west side (`gen/way/1283326434/1/l/90`, `2/l/4`, `2/l/18`) | Cream, green shutters, iron balconies | Likely: the row, not each building |
+| Nabi Daniel St, bicycle shop building (`gen/way/1283326434/3/r/8`) | Yellow-cream, grey closed shutters, thin iron balcony | Probable: camera position only |
 | Five more on the Corniche | Cream fronts, green shutters, solid balconies | Style only: the photos are of the Corniche, but not surely of these buildings |
 
 Outlines that start with `gen/` are generated, so only the look of those fronts is real.

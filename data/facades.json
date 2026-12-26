@@ -702,6 +702,169 @@
       "wall": "#cfc6b2",
       "trim": "#ddd5c4",
       "shutter": "#2b7a5e"
+    },
+    "gen/way/1283326434/1/r/61": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "ends",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.85,
+      "wall": "#a58a69",
+      "trim": "#b59b79",
+      "shutter": "#5b4f42"
+    },
+    "gen/way/1283326434/1/r/76": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "ends",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.85,
+      "wall": "#a58a69",
+      "trim": "#b59b79",
+      "shutter": "#5b4f42"
+    },
+    "way/655976365": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        3
+      ],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.4,
+      "wall": "#d3bd92",
+      "trim": "#dfcca4",
+      "shutter": "#4f8f72"
+    },
+    "gen/way/1283326434/1/l/90": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.6,
+      "wall": "#d2ba8c",
+      "trim": "#dcc79d",
+      "shutter": "#2f7a5c"
+    },
+    "gen/way/1283326434/2/l/4": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.6,
+      "wall": "#d2ba8c",
+      "trim": "#dcc79d",
+      "shutter": "#2f7a5c"
+    },
+    "gen/way/1283326434/2/l/18": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_02.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "mixed",
+      "heads": [
+        "flat"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.6,
+      "wall": "#d2ba8c",
+      "trim": "#dcc79d",
+      "shutter": "#2f7a5c"
+    },
+    "gen/way/1283326434/3/r/8": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_03.jpg"
+      ],
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "none",
+        "triangle"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "center",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops",
+      "wear": 0.55,
+      "wall": "#d8c08c",
+      "trim": "#cfb888",
+      "shutter": "#8f8b84"
     }
   }
 }
