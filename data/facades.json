@@ -383,6 +383,32 @@
       "wall": "#bd8147",
       "trim": "#dfc48f",
       "shutter": "#5a4632"
+    },
+    "way/29975351": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Eliyahu_Hanavi_Synagogue_(Alexandria)_01.jpg",
+        "https://commons.wikimedia.org/wiki/File:Eliyahu_Hanavi_Synagogue_Alexandria.jpg"
+      ],
+      "floors": 2,
+      "windows": "tall",
+      "shutters": "none",
+      "heads": [
+        "arch"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "balusters",
+      "ground": "windows",
+      "wear": 0.1,
+      "wall": "#dccfb3",
+      "trim": "#e8ddc4",
+      "shutter": "#4a4a40"
     }
   }
 }

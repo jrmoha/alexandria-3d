@@ -6,6 +6,7 @@ import { storeys } from '../shared/storeys.ts';
 import { bayCount } from './kit/layout.ts';
 import { REAL_SHOPS } from './shops/real.ts';
 import { wallsOf } from './walls.ts';
+import { hasOwnShape } from './worshipPlace.ts';
 
 export const MAX_LABELS = 40;
 export const SIGN_REACH = 15;
@@ -98,7 +99,7 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
   // Shops known from photos choose their wall first.
   const order = places.toSorted((a, b) => Number(REAL_SHOPS.has(b.id)) - Number(REAL_SHOPS.has(a.id)));
   for (const place of order) {
-    if (NOT_SHOPS.has(place.kind)) continue;
+    if (NOT_SHOPS.has(place.kind) || hasOwnShape(place.id)) continue;
     const near = walls
       .map((wall) => {
         const { a, dir, length } = wall;
@@ -115,10 +116,12 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
       const others = taken.get(wall.key) ?? [];
       const bays = Math.max(1, bayCount(length));
       const bay = length / bays;
-      const least = Math.min(bays, Math.ceil((estimateWidth(place.name, SIGN_SIZE) + 0.4) / bay), 2);
+      const real = REAL_SHOPS.get(place.id);
+      const least = real ? Math.min(bays, real.bays) : Math.min(bays, Math.ceil((estimateWidth(place.name, SIGN_SIZE) + 0.4) / bay), 2);
       const most = Math.min(bays, Math.max(least, frontBays(place)));
+      // A place known from photos has a door at the street, so it looks for a wall with room for one.
       // First as wide as the shop wants to be, then narrower, then as a sign that sticks out.
-      const tries = [...Array.from({ length: most - least + 1 }, (_, i) => ({ row: 0, wide: most - i })), ...[1, 2, 3].map((row) => ({ row, wide: least }))];
+      const tries = [...Array.from({ length: most - least + 1 }, (_, i) => ({ row: 0, wide: most - i })), ...(real ? [] : [1, 2, 3]).map((row) => ({ row, wide: least }))];
       for (const { row, wide } of tries) {
         const width = row ? 0.3 : wide * bay - 0.16;
         const spots = row

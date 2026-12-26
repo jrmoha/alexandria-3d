@@ -132,6 +132,17 @@ Red paving squares with grey bands, black and yellow curbs, a low wall, and ston
 
 The camera spots are approximate, because the photo positions come from phones.
 
+## Places of worship
+
+| Place | Photos | What the app shows |
+|---|---|---|
+| St. Mark's Cathedral | [front](https://commons.wikimedia.org/wiki/File:AlexMarkCathedralFront.jpg) (2010, CC BY-SA 3.0), [at night](https://commons.wikimedia.org/wiki/File:Cathedral_of_St._Mark,_Alexandria_at_night.jpg) (2022, CC BY 4.0) | The round vault, porch, clock, crosses and two towers |
+| Eliyahu Hanavi synagogue | [01](https://commons.wikimedia.org/wiki/File:Eliyahu_Hanavi_Synagogue_(Alexandria)_01.jpg) (2024, CC BY 4.0), [front](https://commons.wikimedia.org/wiki/File:Eliyahu_Hanavi_Synagogue_Alexandria.jpg) (2012, CC BY-SA 4.0) | The high middle part with the big window, porch and steps. The inscription is left blank |
+| As-Sahaba mosque | [entrance](https://commons.wikimedia.org/wiki/File:As-Sahaba_Mosque_in_Ibn_Zanky_Street_in_Alexandria.jpg) (2024) | A prayer room on the ground floor: a dark door and a green sign |
+| Al-Rahman mosque | [entrance](https://commons.wikimedia.org/wiki/Category:Al-Rahman_Mosque_in_Zuqaq_Shkur_in_Alexandria) (2024) | The same, with stone and brick around the door |
+
+Estimates: which side of the cathedral and the synagogue is the front (the western one), the cathedral's side aisles and far end, and all measurements inside the OSM outlines. The name boards on posts are made up.
+
 ## The tram station
 
 From [TRAM at RAML STATION](https://commons.wikimedia.org/wiki/File:TRAM_at_RAML_STATION.jpg) (2025, CC BY-SA 4.0), [El raml tram station](https://commons.wikimedia.org/wiki/File:El_raml_tram_station,_Alexanderia.jpg) (2020, CC BY-SA 4.0) and [AlexBlueTram](https://commons.wikimedia.org/wiki/File:AlexBlueTram.jpg) (2010, CC BY-SA 3.0): blue and cream cars with a split windscreen, a tall frame on the roof, and flat concrete roofs on brown pillars.

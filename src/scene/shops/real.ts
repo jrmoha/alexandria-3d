@@ -26,4 +26,7 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/9654044403': { bays: 1, board: '#a01f2d', text: '#f7a8c4', tall: true },
   // Sara: a pale frame, two floors tall, with evening dresses.
   'node/9654044394': { bays: 2, board: '#ece6d8', text: '#7d5f1c', tall: true },
+  // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
+  'node/10199455928': { bays: 1, board: '#1f3a2a', text: '#e8dc5a' },
+  'node/11914887976': { bays: 1, board: '#dcdedd', text: '#1f9a5a' },
 } satisfies Record<string, RealShop>));

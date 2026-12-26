@@ -458,85 +458,35 @@ const FRONT: Record<Room, (c: Pen, roll: Dice) => void> = {
   },
 };
 
-/** A pointed or round arch, from its lower left corner around to its lower right one. */
-function arch(c: Pen, x: number, half: number, spring: number, rise: number, foot: number) {
-  c.beginPath();
-  c.moveTo(x - half, foot);
-  c.lineTo(x - half, spring);
-  c.quadraticCurveTo(x - half, spring - rise * 0.72, x, spring - rise);
-  c.quadraticCurveTo(x + half, spring - rise * 0.72, x + half, spring);
-  c.lineTo(x + half, foot);
-  c.closePath();
-}
 const DOORS: Record<Flat, (c: Pen) => void> = {
-  // Two colors of stone around a pointed arch, and a wooden door covered in stars.
+  // A prayer room on the ground floor: a dark carved door between cut stone and red brick.
   mosque(c) {
-    rect(c, '#d9c9a4', 26, 6, 460, 506);
-    for (let y = 6; y < 512; y += 46) rect(c, '#a9764e', 26, y, 460, 23);
-    rect(c, '#e6d9b8', 26, 6, 460, 16);
-    c.fillStyle = '#efe4c8';
-    arch(c, 256, 172, 232, 176, 512);
-    c.fill();
-    c.fillStyle = '#4d2f1b';
-    arch(c, 256, 142, 240, 150, 512);
-    c.fill();
-    c.save();
-    c.clip();
-    c.strokeStyle = '#a87a45';
-    c.lineWidth = 4;
-    for (let y = 130; y < 540; y += 68) {
-      for (let x = 120; x < 420; x += 68) {
+    rect(c, '#cbbd9f', 0, 40, 512, 472);
+    for (let y = 40, row = 0; y < 512; y += 24, row++) {
+      for (let x = row % 2 ? -30 : 0; x < 512; x += 62) rect(c, row * 7 % 3 ? '#c2b293' : '#d6c9ad', x + 1, y + 1, 58, 21);
+    }
+    for (let y = 40, row = 0; y < 512; y += 48, row++) for (const x of [96, 372]) {
+      rect(c, '#a9623f', row % 2 ? x : x + 10, y, 36, 46);
+      for (let k = 8; k < 46; k += 9) rect(c, '#874a2e', row % 2 ? x : x + 10, y + k, 36, 2);
+    }
+    rect(c, '#3a2015', 140, 96, 232, 416);
+    for (const x of [152, 260]) {
+      rect(c, '#2a160e', x, 108, 100, 404);
+      for (const y of [120, 218, 316, 414]) {
+        rect(c, '#452718', x + 10, y, 80, 84);
+        c.strokeStyle = '#6b4128';
+        c.lineWidth = 4;
         for (const turn of [0, Math.PI / 4]) {
           c.save();
-          c.translate(x + 34, y);
+          c.translate(x + 50, y + 42);
           c.rotate(turn);
-          c.strokeRect(-20, -20, 40, 40);
+          c.strokeRect(-19, -19, 38, 38);
           c.restore();
         }
       }
     }
-    rect(c, '#2a180d', 253, 80, 6, 440);
-    c.restore();
-    for (const x of [236, 276]) round(c, '#c9a24a', x, 370, 8);
-  },
-  // A round stone arch on two columns, without any symbol, for churches and synagogues.
-  portal(c) {
-    rect(c, '#ddd3bd', 30, 60, 452, 452);
-    shape(c, '#e8dfca', [[10, 76], [502, 76], [256, 2]]);
-    rect(c, '#bdb29a', 20, 74, 472, 12);
-    for (const x of [62, 414]) {
-      rect(c, '#efe7d5', x, 128, 36, 384);
-      rect(c, '#c9bfa8', x - 8, 116, 52, 16);
-      rect(c, '#c9bfa8', x - 8, 492, 52, 20);
-      rect(c, 'rgba(0,0,0,0.12)', x + 24, 132, 10, 360);
-    }
-    c.fillStyle = '#c3b89f';
-    c.beginPath();
-    c.arc(256, 268, 142, Math.PI, 0);
-    c.lineTo(398, 512);
-    c.lineTo(114, 512);
-    c.fill();
-    c.fillStyle = '#53331f';
-    c.beginPath();
-    c.arc(256, 268, 118, Math.PI, 0);
-    c.lineTo(374, 512);
-    c.lineTo(138, 512);
-    c.fill();
-    rect(c, '#2c190e', 138, 262, 236, 8);
-    rect(c, '#2c190e', 253, 268, 6, 244);
-    for (const x of [156, 276]) for (const y of [286, 366, 446]) {
-      rect(c, '#6d472d', x, y, 80, 62);
-      rect(c, '#41271a', x + 8, y + 8, 64, 46);
-    }
-    c.strokeStyle = '#8a6242';
-    c.lineWidth = 6;
-    for (let k = 1; k < 6; k++) {
-      const turn = Math.PI + (k * Math.PI) / 6;
-      c.beginPath();
-      c.moveTo(256, 262);
-      c.lineTo(256 + Math.cos(turn) * 112, 262 + Math.sin(turn) * 106);
-      c.stroke();
-    }
+    for (const x of [246, 262]) rect(c, '#b9b2a2', x, 330, 5, 34);
+    rect(c, '#b7ab92', 130, 496, 252, 16);
   },
   garage(c) {
     rect(c, '#b3a88f', 0, 0, 512, 512);

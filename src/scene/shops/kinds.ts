@@ -6,7 +6,7 @@ export const ROOMS = [
   'hotel', 'bank', 'books', 'cinema', 'gowns', 'food', 'bags', 'homeware',
 ] as const;
 /** Doors and windows drawn flat, with the wall around them left open. */
-export const FLAT = ['mosque', 'portal', 'garage', 'barred'] as const;
+export const FLAT = ['mosque', 'garage', 'barred'] as const;
 export const SHOP_KINDS = [...ROOMS, 'closed', 'entry', ...FLAT] as const;
 export type Room = (typeof ROOMS)[number];
 export type Flat = (typeof FLAT)[number];
@@ -39,7 +39,8 @@ export const mayHaveAwning = (place: { id: string; kind: string; name: string })
 const DRESSES = /فستان|فساتين|عروس|ازياء|أزياء|ليدي|سيدات|حريمي|bride|dress|lady|sara|rose|afrodit|princess|femin|chica|woman|women/i;
 
 export function shopKind({ kind, name }: { kind: string; name: string }): ShopKind {
-  if (kind === 'place_of_worship') return name.startsWith('مسجد') ? 'mosque' : 'portal';
+  // The cathedral and the synagogue have their own shapes, see worshipPlace.ts.
+  if (kind === 'place_of_worship') return 'mosque';
   if (kind === 'clothes' && DRESSES.test(name)) return 'gowns';
   return KIND_OF.get(kind) ?? 'office';
 }

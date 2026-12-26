@@ -21,11 +21,13 @@ import { Skyline } from './Skyline.tsx';
 import { Streets } from './Streets.tsx';
 import { Tram } from './Tram.tsx';
 import { Trees } from './Trees.tsx';
+import { Worship } from './Worship.tsx';
+import { withoutVaults, worshipSigns } from './worshipPlace.ts';
 
 export function Scene({ area, facades }: { area: Area; facades: Facades }) {
   const { dressed, signs, fronts } = useMemo(() => {
-    const list = dress(area.buildings, facades);
-    const boards = shopSigns({ places: area.places, buildings: list.map((d) => d.building) });
+    const list = withoutVaults(dress(area.buildings, facades));
+    const boards = [...shopSigns({ places: area.places, buildings: list.map((d) => d.building) }), ...worshipSigns(area)];
     return { dressed: list, signs: boards, fronts: shopfronts(list, boards, area.places) };
   }, [area, facades]);
   return (
@@ -39,6 +41,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Buildings dressed={dressed} />
       <Shops shops={fronts.shops} />
       <Details area={area} dressed={dressed} signs={signs} fronts={fronts} />
+      <Worship area={area} />
       <ContactShade area={area} />
       <Trees area={area} />
       <Lamps area={area} />
