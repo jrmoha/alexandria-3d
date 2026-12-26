@@ -125,3 +125,23 @@ export function seaWall(area: Area): Box[] {
     ];
   });
 }
+
+const ROCK = [0xb3a98f, 0xa79c83, 0xbfb59b, 0x9c927b];
+
+/** Rows of big stone blocks going down into the water in front of the sea wall. */
+export function seaSteps(area: Area): Box[] {
+  return shoreEdges(area).flatMap(({ a, b, length, toSea: n }, e): Box[] => {
+    const turn = Math.atan2(n[0], n[1]);
+    const count = Math.max(1, Math.round(length / 2.1));
+    return [0, 1, 2].flatMap((row) => Array.from({ length: count }, (_, i): Box => {
+      const key = `block/${e}/${row}/${i}`;
+      const t = (i + 0.5) / count;
+      const out = 1.35 + row * 1.75;
+      const top = 0.42 - row * 0.13 + pick(key, 'top', -4, 4) / 100;
+      return {
+        at: [a[0] + (b[0] - a[0]) * t + n[0] * out, top - 0.4, a[1] + (b[1] - a[1]) * t + n[1] * out],
+        size: [length / count - 0.08, 0.8, 1.68], turn: turn + pick(key, 'turn', -3, 3) / 100, color: ROCK[pick(key, 'rock', 0, ROCK.length - 1)]!,
+      };
+    }));
+  });
+}

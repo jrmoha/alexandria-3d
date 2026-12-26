@@ -9,6 +9,10 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 2. Light and air: sky, clouds, stars, soft shading, glow, better water
 3. Life: cars, taxis, people, benches, seagulls, sound
 
+**Added 2026-12-26 (L1 to L5, approved by Mostafa):** paving up to the walls, crossings and manholes, shop interiors, closed-in balconies, washing, rain pipes, entrance doors, pigeon lofts, stone blocks at the shore, and made-up buildings and roads outside the map, where you can't walk. None of it is in `raml.json`.
+
+**Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
+
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.
 
 **To undo:** remove `Details` and later decoration components from `Scene.tsx`.

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
-import { awnings, roofItems, seaWall } from './details.ts';
+import { awnings, roofItems, seaSteps, seaWall } from './details.ts';
 import { shopSigns, streetLabels } from './labels.ts';
 import { createRoads, joinRoads, manholes, roadPaint, sidewalks } from './pavement.ts';
 
@@ -55,6 +55,15 @@ test('paving behind the sidewalk stays off the tram, gardens and sea', () => {
   const open = [...area.greens.map((g) => g.outer), ...area.sea];
   expect(fills.filter(({ at }) => open.some((r) => inRing([at[0], at[2]], r)))).toEqual([]);
   expect(fills.filter(({ at }) => distToLine([at[0], at[2]], area.tram!.line) < 1.5)).toEqual([]);
+});
+
+test('the stone blocks lie in the water, not on the walkway', () => {
+  const blocks = seaSteps(area);
+  expect(blocks.length).toBeGreaterThan(200);
+  const { minX, maxX, minZ, maxZ } = area.bounds;
+  const inside = blocks.filter(({ at: [x, , z] }) => x > minX + 6 && x < maxX - 6 && z > minZ + 6 && z < maxZ - 6);
+  const dry = inside.filter(({ at }) => !area.sea.some((r) => inRing([at[0], at[2]], r)));
+  expect(dry.length / inside.length).toBeLessThan(0.02);
 });
 
 test('manholes lie on roads', () => {

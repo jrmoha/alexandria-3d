@@ -1,22 +1,27 @@
 import { useLayoutEffect, useMemo } from 'react';
 import type { Area } from '../shared/schema.ts';
 import { COLORS } from './colors.ts';
-import { city, groundMaterial } from './groundMaterial.ts';
-import { promenade } from './shore.ts';
+import { city, groundMaterial, shore } from './groundMaterial.ts';
+import { promenade, shoreEdges } from './shore.ts';
 import { flatGeometry, triangulate } from './geometry/flat.ts';
 
 export const REACH = 2000;
 
+/** The city goes on past the map this far, until the haze hides it. */
+const AROUND = 700;
+
 const land = groundMaterial(COLORS.land, 'dust');
 const square = groundMaterial(COLORS.square, 'square');
-const walk = groundMaterial('#c9bda2', 'paving');
+const walk = groundMaterial('#c9bda2', 'promenade');
 const green = groundMaterial(COLORS.green, 'grass');
 
 /** Land, squares and gardens. Heights differ slightly so the layers don't flicker. */
 export function Ground({ area }: { area: Area }) {
   useLayoutEffect(() => {
     const { minX, maxX, minZ, maxZ } = area.bounds;
-    city.value.set(minX, maxX, minZ, maxZ);
+    city.value.set(minX - AROUND, maxX + AROUND, minZ - AROUND, maxZ + AROUND);
+    const longest = shoreEdges(area).toSorted((a, b) => b.length - a.length)[0];
+    if (longest) shore.value.set((longest.b[0] - longest.a[0]) / longest.length, (longest.b[1] - longest.a[1]) / longest.length);
   }, [area]);
   const layers = useMemo(
     () => ({

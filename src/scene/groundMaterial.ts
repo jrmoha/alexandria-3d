@@ -1,4 +1,4 @@
-import { MeshLambertMaterial, Vector4 } from 'three';
+import { MeshLambertMaterial, Vector2, Vector4 } from 'three';
 import { NOISE } from './glsl.ts';
 import { loaded, surface } from './surfaces.ts';
 
@@ -29,13 +29,27 @@ const PATTERNS = {
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
     diffuseColor.rgb *= mix(1.0, (0.92 + 0.14 * fxHash(floor(tile))) * (1.0 - 0.3 * joint), near);
     diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.6);`,
+  // The Corniche: big red squares of pressed concrete between grey bands, along the shore.
+  promenade: /* glsl */ `
+    vec2 q = vec2(dot(p, uShore), dot(p, vec2(-uShore.y, uShore.x)));
+    vec2 field = q / 4.6;
+    vec2 rim = abs(fract(field) - 0.5);
+    float band = smoothstep(0.42, 0.424 + max(w.x, w.y) * 0.3, max(rim.x, rim.y));
+    vec2 brick = vec2(q.x / 0.5 + 0.5 * mod(floor(q.y / 0.25), 2.0), q.y / 0.25);
+    vec2 gapB = abs(fract(brick) - 0.5);
+    float line = max(smoothstep(0.45, 0.49, gapB.x), smoothstep(0.40, 0.48, gapB.y));
+    vec3 red = vec3(0.36, 0.17, 0.135) * (0.8 + 0.36 * fxHash(floor(field))) * mix(1.0, (0.9 + 0.2 * fxHash(floor(brick))) * (1.0 - 0.3 * line), near);
+    vec3 grey = vec3(0.40, 0.375, 0.335);
+    diffuseColor.rgb = mix(red, grey, band) * (0.74 + 0.46 * fxCloud(p * 0.35));
+    diffuseColor.rgb = mix(diffuseColor.rgb, grey * 0.9, 0.55 * smoothstep(0.55, 0.75, fxCloud(p * 0.7 + 3.0)));
+    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.6);`,
   square: /* glsl */ `
     vec2 slab = p / 1.2;
     vec2 rim = abs(fract(slab) - 0.5);
     float check = mod(floor(slab.x) + floor(slab.y), 2.0);
     diffuseColor.rgb *= 0.88 + 0.2 * fxCloud(p * 0.25);
     diffuseColor.rgb *= mix(1.0, (0.88 + 0.16 * check) * (1.0 - 0.25 * smoothstep(0.47, 0.49, max(rim.x, rim.y))), near);`,
-  // Worn paving inside the city, and plain earth outside the map.
+  // Worn paving in the city, and plain earth far away.
   dust: /* glsl */ `
     diffuseColor.rgb *= 0.76 + 0.42 * fxCloud(p * 0.17);
     float city = step(uCity.x, p.x) * step(p.x, uCity.y) * step(uCity.z, p.y) * step(p.y, uCity.w);
@@ -53,17 +67,19 @@ const PATTERNS = {
     diffuseColor.rgb *= mix(vec3(1.0), clamp(blades, 0.35, 1.8), uLoaded * 0.8);`,
 };
 
-const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
+const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', promenade: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
 
-/** The map's edges as min x, max x, min z, max z. */
+/** The city's edges as min x, max x, min z, max z. */
 export const city = { value: new Vector4() };
+/** The direction of the shore, for paving that follows it. */
+export const shore = { value: new Vector2(1, 0) };
 
 /** A plain color with a pattern drawn from the position on the map. */
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city,
+      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;')
@@ -76,7 +92,7 @@ vAlong = position.xz;
 #endif
 vGround = (modelMatrix * groundSpot).xz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nuniform float uLoaded;\nuniform vec4 uCity;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nuniform float uLoaded;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>\n{\nvec2 p = vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,

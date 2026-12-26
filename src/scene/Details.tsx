@@ -5,7 +5,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { Boxes } from './Boxes.tsx';
-import { awnings, type RoofItem, roofItems, seaWall } from './details.ts';
+import { awnings, type RoofItem, roofItems, seaSteps, seaWall } from './details.ts';
 import { disc, flatGeometry, ribbon } from './geometry/flat.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import { groundMaterial } from './groundMaterial.ts';
@@ -72,7 +72,7 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       shades: fronts.flatMap((f) => f.shades),
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
-        ...roof.rooms, ...roof.lofts, ...awnings(shopSigns(area)), ...seaWall(area), ...walk.curbs,
+        ...roof.rooms, ...roof.lofts, ...awnings(shopSigns(area)), ...seaWall(area), ...seaSteps(area), ...walk.curbs,
       ],
       tanks: roof.tanks,
       dishes: roof.dishes,

@@ -6,7 +6,7 @@ Walk in first person around Raml Station, Alexandria, in the browser. Stylized l
 
 There is a moving tram, Arabic shop signs, and day and night. People, cars and sound are switched off for now in `src/shared/features.ts`.
 
-![Le Metropole, the Cecil, the Saad Zaghloul statue and Saad Zaghloul Street](docs/screenshots/r6-photo-views.jpg)
+![The Cecil, the Corniche, the tram line, shops and Saad Zaghloul Street](docs/screenshots/l5-day.jpg)
 
 ## Run it
 

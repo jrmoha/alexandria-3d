@@ -67,7 +67,7 @@ if (vFacade.x < 0.0) {
   diffuseColor.rgb *= 0.78 + 0.4 * dust;
   // Dark patches of tar, and the lines of big roof tiles.
   float level = step(0.9, vOut.y);
-  diffuseColor.rgb *= 1.0 - level * 0.35 * smoothstep(0.60, 0.66, fxCloud(vSpot.xz * 0.16 + 9.0));
+  diffuseColor.rgb *= 1.0 - level * 0.2 * smoothstep(0.50, 0.75, fxCloud(vSpot.xz * 0.16 + 9.0));
   vec2 seam = abs(fract(vSpot.xz / 2.5) - 0.5);
   float fine = 1.0 - smoothstep(0.02, 0.1, max(fwidth(vSpot.x), fwidth(vSpot.z)));
   diffuseColor.rgb *= 1.0 - level * fine * 0.16 * smoothstep(0.485, 0.495, max(seam.x, seam.y));

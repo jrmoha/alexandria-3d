@@ -3,6 +3,7 @@ import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Box } from './details.ts';
 import { estimateWidth, type Label } from './labels.ts';
+import { promenade } from './shore.ts';
 
 type Street = Area['streets'][number];
 
@@ -102,6 +103,9 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
   const walls = area.buildings.map((b) => boxed(b.outer));
   const open = [...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea].map(boxed);
   const paths = area.streets.filter((s) => s.kind === 'foot');
+  // The Corniche has its own paving.
+  const walk = promenade(area);
+  open.push(...Array.from({ length: walk.length / 3 }, (_, i) => boxed(walk.slice(i * 3, i * 3 + 3))));
   const tram = area.tram?.line;
   return (from: Pt, dir: Pt): number => {
     for (let d = FILL_STEP / 2; d <= FILL; d += FILL_STEP) {

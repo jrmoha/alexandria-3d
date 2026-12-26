@@ -111,6 +111,14 @@ Orange brick with cream stone, round-topped windows, scrolls on the roof edge.
 
 Buildings without a photo get one of 7 typical fronts, chosen by their id and height. They look believable, but they are not accurate.
 
+## The Corniche
+
+Red paving squares with grey bands, black and yellow curbs, a low wall, and stone blocks going down to the water, from:
+
+- [Alexandria - Corniche with crashing wave](https://commons.wikimedia.org/wiki/File:Alexandria_-_Corniche_with_crashing_wave.JPG)
+- [Alexandria Corniche, looking towards the East](https://commons.wikimedia.org/wiki/File:Alexandria_Corniche,_looking_towards_the_East.jpg)
+- [Alexandria Corniche, photo by Hatem Moushir 20](https://commons.wikimedia.org/wiki/File:Alexandria_Corniche_,_photo_by_Hatem_Moushir_20.jpg)
+
 ## Photo views
 
 | Address | Place | Compare with |
@@ -126,7 +134,7 @@ The camera spots are approximate, because the photo positions come from phones.
 
 ## Known differences
 
-- The towers are plain blocks. The real tower at 43 Saad Zaghloul St steps back near the top.
-- The Cecil has no arched entrance, glass canopy, flags or red tile roof.
+- The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
+- The Cecil has its corner blocks, tile roof, canopy and flags. Its pointed arches, lattice balconies and the "Cecil Hotel" lettering are missing, and it has more windows per floor than the real one.
 - Omar Effendi was only seen from far away, so its front is mostly a guess.
-- Shop boards have the real names, but their colors, lettering and goods are made up.
+- Shop boards have the real names, and the window shows the type of shop in OSM. Colors, lettering and goods are made up, and so are all shops without a board.

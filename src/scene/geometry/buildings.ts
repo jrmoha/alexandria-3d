@@ -33,7 +33,8 @@ export function buildingTiles(buildings: readonly Dressed[]): BufferGeometry[] {
   return [...tiles.values()].map(tileGeometry);
 }
 
-function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
+/** The walls and roofs of some buildings in one geometry. */
+export function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
   const position: number[] = [];
   const normal: number[] = [];
   const color: number[] = [];
