@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  type BufferGeometry, CylinderGeometry, DoubleSide, type InstancedMesh, MeshLambertMaterial, Object3D, SphereGeometry,
+  BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, type InstancedMesh, LineBasicMaterial, MeshLambertMaterial, Object3D, SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
@@ -13,6 +13,8 @@ import { buildFront } from './kit/front.ts';
 import { Kit } from './kit/Kit.tsx';
 import { WallShade } from './ContactShade.tsx';
 import { shopSigns, streetLabels } from './labels.ts';
+import { cables } from './cables.ts';
+import { Statue } from './Statue.tsx';
 import { roadPaint, sidewalks } from './pavement.ts';
 import type { Pt } from '../shared/geometry.ts';
 
@@ -25,8 +27,12 @@ const dish = mergeGeometries([
   new CylinderGeometry(0.03, 0.03, 1, 4).translate(0, 0.5, 0),
 ]);
 const dishMaterial = new MeshLambertMaterial({ color: '#d9d8d2', side: DoubleSide });
-const paving = groundMaterial('#b9ae99', 'paving');
+const paving = groundMaterial('#d2c8b4', 'striped');
+const wireMaterial = new LineBasicMaterial({ color: '#2a2a2a', transparent: true, opacity: 0.75 });
 const paintMaterial = new MeshLambertMaterial({ color: '#d8d5c8' });
+
+const wireGeometry = (points: [number, number, number][]) =>
+  new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points.flat(), 3));
 
 function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry: BufferGeometry; material: MeshLambertMaterial }) {
   const mesh = useRef<InstancedMesh>(null);
@@ -47,7 +53,7 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 
 /** Decoration that is not in OSM. See docs/decisions/002-decorative-detail.md. */
 export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
-  const { parts, shades, boxes, tanks, dishes, slabs, paint } = useMemo(() => {
+  const { parts, shades, boxes, tanks, dishes, slabs, paint, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building));
     const fronts = dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)));
     const walk = sidewalks(area);
@@ -64,6 +70,7 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       dishes: roof.dishes,
       slabs: walk.slabs,
       paint: flatGeometry(flat),
+      wires: wireGeometry(cables(area)),
     };
   }, [area, dressed]);
   return (
@@ -74,6 +81,8 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       <Boxes boxes={slabs} material={paving} />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />
       <RoofItems items={dishes} geometry={dish} material={dishMaterial} />
+      <lineSegments geometry={wires} material={wireMaterial} />
+      <Statue area={area} />
       <mesh geometry={paint} position-y={0.115} material={paintMaterial} receiveShadow />
     </>
   );

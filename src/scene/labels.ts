@@ -1,18 +1,21 @@
 import { distToLine, inRing, nearestOnSegment, type Pt } from '../shared/geometry.ts';
+import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { scriptOf } from '../shared/scriptRuns.ts';
+import { storeys } from '../shared/storeys.ts';
+import { bayCount } from './kit/layout.ts';
+import { wallsOf } from './walls.ts';
 
 export const MAX_LABELS = 40;
 export const SIGN_REACH = 15;
-const SIGN_SIZE = 0.46;
-const SIGN_HEIGHT = 0.72;
-const SIGN_LOW = 2.98;
-const SIGN_ROW = 0.9;
+const SIGN_SIZE = 0.5;
+const SIGN_HEIGHT = 0.78;
+const BOARD_OUT = 0.14;
 
 export type Label = {
   id: string;
   name: string;
-  kind: 'street' | 'shop';
+  kind: 'street' | 'shop' | 'blade';
   at: [x: number, y: number, z: number];
   /** Turn around y. Shop signs face this way; street names read along it. */
   turn: number;
@@ -64,67 +67,80 @@ export function streetLabels({ streets, places }: Pick<Area, 'streets' | 'places
   return labels;
 }
 
-type Wall = { key: string; a: Pt; b: Pt; length: number; normal: Pt };
+const NOT_SHOPS = new Set(['square', 'tram_stop', 'artwork', 'attraction']);
+/** Projecting signs stand out from the wall by this much at their middle. */
+const BLADE_OUT = 1;
+const BLADE_WIDTH = 1.5;
 
-/** One sign per named place, on the nearest wall that has open air in front of it. */
+/**
+ * One sign per named place, on the nearest wall that has open air in front of it: a wide board over
+ * its own window bays, or, where the boards are taken, a sign that sticks out from the wall above.
+ */
 export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'buildings'>): Label[] {
   const rings = buildings.map((b) => b.outer);
-  const walls: Wall[] = buildings.flatMap((building) =>
-    building.outer.flatMap((a, i): Wall[] => {
-      const b = building.outer[(i + 1) % building.outer.length]!;
-      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (length < 1.5) return [];
-      const side: Pt = [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
-      const probe: Pt = [(a[0] + b[0]) / 2 + side[0] * 0.01, (a[1] + b[1]) / 2 + side[1] * 0.01];
-      const normal: Pt = inRing(probe, building.outer) ? [-side[0], -side[1]] : side;
-      return [{ key: `${building.id}/${i}`, a, b, length, normal }];
-    }),
-  );
+  const walls = buildings.flatMap((b) => {
+    const { each } = storeys(b.height);
+    return wallsOf(b, []).filter((w) => w.length >= 1.5).map((w) => ({ ...w, key: `${b.id}/${w.seed}`, each }));
+  });
   const taken = new Map<string, { s: number; width: number; row: number }[]>();
   const signs: Label[] = [];
 
   for (const place of places) {
-    if (place.kind === 'square' || place.kind === 'tram_stop') continue;
+    if (NOT_SHOPS.has(place.kind)) continue;
     const near = walls
       .map((wall) => {
-        const q = nearestOnSegment(place.at, wall.a, wall.b);
+        const { a, dir, length } = wall;
+        const q = nearestOnSegment(place.at, a, [a[0] + dir[0] * length, a[1] + dir[1] * length]);
         return { wall, q, gap: Math.hypot(q[0] - place.at[0], q[1] - place.at[1]) };
       })
       .filter((w) => w.gap <= SIGN_REACH)
       .toSorted((x, y) => x.gap - y.gap);
 
     search: for (const { wall, q } of near) {
-      const { a, b, length, normal } = wall;
-      const width = Math.min(estimateWidth(place.name, SIGN_SIZE) * 1.05 + 0.4, 7, length - 0.2);
-      const along = (s: number): Pt => [a[0] + ((b[0] - a[0]) * s) / length, a[1] + ((b[1] - a[1]) * s) / length];
+      const { a, dir, normal, length, each } = wall;
+      const along = (s: number): Pt => [a[0] + dir[0] * s, a[1] + dir[1] * s];
       const wanted = Math.hypot(q[0] - a[0], q[1] - a[1]);
       const others = taken.get(wall.key) ?? [];
+      const bays = Math.max(1, bayCount(length));
+      const bay = length / bays;
+      const wide = Math.min(bays, Math.ceil((estimateWidth(place.name, SIGN_SIZE) + 0.4) / bay), 2);
       for (let row = 0; row < 4; row++) {
-        for (let shift = 0; shift <= 6; shift += 0.5) {
-          for (const sign of [1, -1]) {
-            const s = Math.min(length - width / 2 - 0.1, Math.max(width / 2 + 0.1, wanted + shift * sign));
-            const [x, z] = along(s);
-            if (Math.hypot(x - place.at[0], z - place.at[1]) > SIGN_REACH) continue;
-            if (others.some((o) => o.row === row && Math.abs(o.s - s) < (o.width + width) / 2 + 0.15)) continue;
-            const open = [-0.5, 0, 0.5].every((k) => {
-              const [ex, ez] = along(s + k * width);
-              return [0.15, 1].every((d) => !rings.some((r) => inRing([ex + normal[0] * d, ez + normal[1] * d], r)));
-            });
-            if (!open) continue;
-            taken.set(wall.key, [...others, { s, width, row }]);
-            signs.push({
-              id: place.id, name: place.name, kind: 'shop', size: SIGN_SIZE, maxWidth: width - 0.25,
-              at: [x + normal[0] * 0.08, SIGN_LOW + row * SIGN_ROW, z + normal[1] * 0.08],
-              turn: Math.atan2(normal[0], normal[1]),
-            });
-            break search;
-          }
+        const width = row ? 0.3 : wide * bay - 0.16;
+        const spots = row
+          ? Array.from({ length: Math.max(1, Math.floor(length / 1.6)) }, (_, i) => (i + 0.5) * (length / Math.max(1, Math.floor(length / 1.6))))
+          : Array.from({ length: bays - wide + 1 }, (_, i) => (i + wide / 2) * bay);
+        for (const s of spots.toSorted((m, n) => Math.abs(m - wanted) - Math.abs(n - wanted))) {
+          const [x, z] = along(s);
+          if (Math.hypot(x - place.at[0], z - place.at[1]) > SIGN_REACH) continue;
+          if (others.some((o) => o.row === row && Math.abs(o.s - s) < (o.width + width) / 2 + 0.05)) continue;
+          const reach = row ? [0.15, 1, BLADE_OUT + BLADE_WIDTH / 2] : [0.15, 1];
+          const open = [-0.5, 0, 0.5].every((k) => {
+            const [ex, ez] = along(s + k * width);
+            return reach.every((d) => !rings.some((r) => inRing([ex + normal[0] * d, ez + normal[1] * d], r)));
+          });
+          if (!open) continue;
+          taken.set(wall.key, [...others, { s, width, row }]);
+          const out = row ? BLADE_OUT : BOARD_OUT;
+          signs.push({
+            id: place.id, name: place.name, kind: row ? 'blade' : 'shop', size: row ? 0.4 : SIGN_SIZE,
+            maxWidth: row ? BLADE_WIDTH - 0.2 : width - 0.25,
+            at: [x + normal[0] * out, row ? each + 0.55 + (row - 1) * 0.66 : each * 0.87, z + normal[1] * out],
+            turn: wall.turn + (row ? Math.PI / 2 : 0),
+          });
+          break search;
         }
       }
     }
   }
   return signs;
 }
+/** The board and lettering colors of a sign, fixed per place. */
+const BOARDS: [board: string, text: string][] = [
+  ['#1f4e5f', '#fff6df'], ['#e9e6dc', '#a5231f'], ['#7a2424', '#fff6df'], ['#1c1c1e', '#f0d9a0'], ['#e3dfd2', '#1f3d78'],
+  ['#2f5d3a', '#fff6df'], ['#c9a227', '#2a2016'], ['#2a2d55', '#fff6df'], ['#8a4a1f', '#fbe9c6'], ['#17181a', '#f4f4f0'],
+];
+export const signColors = (id: string) => BOARDS[pick(id, 'board', 0, BOARDS.length - 1)]!;
+
 export const BOARD_HEIGHT = SIGN_HEIGHT;
 
 /** The ids of the closest labels, nearest first. */

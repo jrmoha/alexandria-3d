@@ -18,6 +18,17 @@ const PATTERNS = {
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
     diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(tile))) * (1.0 - 0.32 * joint), near);
     diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);`,
+  // Pink and cream bands across the sidewalk, as on Saad Zaghloul Street.
+  striped: /* glsl */ `
+    vec2 tile = vec2(vAlong.x / 0.3, vAlong.y / 0.3);
+    vec2 edge = abs(fract(tile) - 0.5);
+    float joint = smoothstep(0.43, 0.49, max(edge.x, edge.y));
+    float band = step(0.5, fract(vAlong.x / 2.4));
+    vec3 bands = mix(vec3(0.98, 0.93, 0.80), vec3(0.80, 0.66, 0.63), band);
+    diffuseColor.rgb *= mix(vec3(0.89, 0.80, 0.72), bands, 1.0 - smoothstep(0.3, 0.9, max(w.x, w.y)));
+    diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
+    diffuseColor.rgb *= mix(1.0, (0.92 + 0.14 * fxHash(floor(tile))) * (1.0 - 0.3 * joint), near);
+    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.6);`,
   square: /* glsl */ `
     vec2 slab = p / 1.2;
     vec2 rim = abs(fract(slab) - 0.5);
@@ -34,7 +45,7 @@ const PATTERNS = {
     diffuseColor.rgb *= mix(vec3(1.0), clamp(blades, 0.35, 1.8), uLoaded * 0.8);`,
 };
 
-const SURFACE = { asphalt: 'asphalt', paving: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
+const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
 
 /** A plain color with a pattern drawn from the position on the map. */
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshLambertMaterial {
@@ -44,15 +55,17 @@ export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): M
       uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'),
     });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;')
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
 vec4 groundSpot = vec4(position, 1.0);
+vAlong = position.xz;
 #ifdef USE_INSTANCING
   groundSpot = instanceMatrix * groundSpot;
+  vAlong *= vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz));
 #endif
 vGround = (modelMatrix * groundSpot).xz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nuniform float uLoaded;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nuniform float uLoaded;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>\n{\nvec2 p = vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,

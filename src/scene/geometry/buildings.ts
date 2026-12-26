@@ -51,7 +51,7 @@ function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
     const window = WINDOW[f.windows];
     // Round floors as a sum of powers of two, so one number tells the shader which floors they are.
     const round = f.round.reduce((sum, floor) => sum + 2 ** floor, 0);
-    const looks = [window.half, f.windows === 'wide' ? 1 : 0, closed * 16 + open, round];
+    const looks = [window.half, f.windows === 'wide' ? 1 : f.stripes ? 2 : 0, closed * 16 + open, round];
     const woods = [...rgb(f.shutter), f.wear];
     const trims = [...rgb(f.trim), GROUND[f.ground]];
     const vertex = (x: number, y: number, z: number, n: number[], c: number[], fa: number[]) => {

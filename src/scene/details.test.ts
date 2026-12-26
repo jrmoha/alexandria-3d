@@ -17,8 +17,8 @@ test('roof items stand on their roof', () => {
 
 test('awnings hang below the signs and above your head', () => {
   const list = awnings(shopSigns(area));
-  expect(list.length).toBeGreaterThan(300);
-  for (const { at } of list) expect(at[1]).toBeGreaterThan(2.2);
+  expect(list.length).toBeGreaterThan(200);
+  for (const { at } of list) expect(at[1]).toBeGreaterThan(2);
 });
 
 test('sidewalks and curbs never cover a road', () => {

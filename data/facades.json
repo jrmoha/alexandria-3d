@@ -24,6 +24,7 @@
       "wall": "#dfa79a",
       "trim": "#ecdfcb",
       "shutter": "#57524b",
+      "stripes": true,
       "corner": 3.5
     },
     "way/110658142": {

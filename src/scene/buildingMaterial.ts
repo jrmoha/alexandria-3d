@@ -77,7 +77,7 @@ if (vFacade.x < 0.0) {
 } else {
   float style = fract(vFacade.z * 0.137);
   float wear = vWood.a;
-  float isWide = vLook.y;
+  float isWide = 1.0 - step(0.5, abs(vLook.y - 1.0));
   vec2 px = fwidth(vFacade.xy) * 0.7;
   float far = smoothstep(0.25, 0.7, max(px.x, px.y));
   float near = 1.0 - smoothstep(0.015, 0.06, max(px.x, px.y));
@@ -99,6 +99,8 @@ if (vFacade.x < 0.0) {
   // Real plaster: stains everywhere, and paint that has come off where the wall is worn.
   float stains = dot(texture2D(uPlaster, meters * 0.31).rgb, vec3(0.333)) / 0.216;
   wall *= mix(1.0, mix(0.8, 1.2, clamp(stains * 0.5, 0.0, 1.0)), uLoaded * (0.35 + 0.65 * wear));
+  float stripe = step(1.5, vLook.y) * step(1.08, vFacade.y) * (1.0 - step(1.92, vFacade.y)) * step(0.62, fract(vFacade.y * 7.0));
+  wall = mix(wall, vTrim.rgb * 0.96, stripe);
   vec3 flake = texture2D(uPeeling, meters * 0.42).rgb;
   float gone = 1.0 - smoothstep(0.16, 0.36, dot(flake, vec3(0.333)));
   float worn = smoothstep(0.82 - 0.5 * wear, 1.0 - 0.45 * wear, fxCloud(meters * 0.33 + 5.0) + 0.16 * (1.0 - smoothstep(0.0, 1.6, vFacade.y)));
@@ -155,7 +157,7 @@ if (vFacade.x < 0.0) {
   float stocked = step(0.25, itemDice) * step(shelfCell.y, 3.0) * step(0.0, shelfCell.y);
   float shape = step(abs(inItem.x - 0.5), 0.2 + 0.2 * itemDice) * step(inItem.y, 0.35 + 0.45 * fract(itemDice * 9.0)) * stocked;
   vec3 tint = mix(vec3(0.46, 0.38, 0.28), vec3(0.30 + 0.25 * fract(itemDice * 17.0), 0.30, 0.30 + 0.15 * fract(itemDice * 29.0)), 0.6);
-  vec3 display = mix(inside, tint, shape * near);
+  vec3 display = mix(inside, tint * mix(vec3(0.75, 0.62, 0.45), vec3(0.75), fract(itemDice * 5.0)), shape * near * 0.75);
   display *= mix(1.1, 0.6, smoothstep(0.1, 0.75, cell.y));
   // A faint slanted reflection makes it read as glass.
   display += 0.05 * smoothstep(0.35, 0.5, fract(cell.x * 0.8 + cell.y * 0.5 + dice)) * vec3(0.8, 1.0, 1.1);

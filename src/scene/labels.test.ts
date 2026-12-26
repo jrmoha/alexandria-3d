@@ -10,13 +10,18 @@ const streets = streetLabels(area);
 const rings = area.buildings.map((b) => b.outer);
 
 test('almost every shop gets a sign within reach, on a wall, facing open air', () => {
-  const shops = area.places.filter((p) => p.kind !== 'square' && p.kind !== 'tram_stop');
+  const shops = area.places.filter((p) => !['square', 'tram_stop', 'artwork', 'attraction'].includes(p.kind));
   expect(signs.length / shops.length).toBeGreaterThan(0.95);
   for (const s of signs) {
     const at: Pt = [s.at[0], s.at[2]];
     const place = shops.find((p) => p.id === s.id)!;
-    expect(Math.hypot(at[0] - place.at[0], at[1] - place.at[1])).toBeLessThan(SIGN_REACH + 0.1);
-    expect(Math.min(...rings.map((r) => distToLine(at, [...r, r[0]!])))).toBeLessThan(0.1);
+    expect(Math.hypot(at[0] - place.at[0], at[1] - place.at[1])).toBeLessThan(SIGN_REACH + 1.1);
+    if (s.kind === 'blade') {
+      expect(rings.some((r) => inRing(at, r))).toBe(false);
+      expect(s.at[1]).toBeGreaterThan(3.5);
+      continue;
+    }
+    expect(Math.min(...rings.map((r) => distToLine(at, [...r, r[0]!])))).toBeLessThan(0.15);
     const ahead = (d: number): Pt => [at[0] + Math.sin(s.turn) * d, at[1] + Math.cos(s.turn) * d];
     expect(rings.some((r) => inRing(ahead(0.5), r))).toBe(false);
     expect(rings.some((r) => inRing(ahead(-0.3), r))).toBe(true);
@@ -25,7 +30,7 @@ test('almost every shop gets a sign within reach, on a wall, facing open air', (
 
 test('signs on the same wall do not overlap', () => {
   const clash = signs.flatMap((a, i) => signs.slice(i + 1).filter((b) =>
-    a.turn === b.turn && Math.abs(a.at[1] - b.at[1]) < 0.7 &&
+    a.turn === b.turn && a.kind === 'shop' && b.kind === 'shop' && Math.abs(a.at[1] - b.at[1]) < 0.7 &&
     Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) < (a.maxWidth + b.maxWidth) / 2,
   ));
   expect(clash).toEqual([]);

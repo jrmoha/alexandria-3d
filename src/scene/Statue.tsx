@@ -1,0 +1,56 @@
+import { useMemo } from 'react';
+import {
+  BoxGeometry, type BufferGeometry, CapsuleGeometry, CylinderGeometry, LatheGeometry, MeshLambertMaterial, SphereGeometry, Vector2,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Area } from '../shared/schema.ts';
+import { grimy } from './grime.ts';
+import { STATUE_TURN, statueAt, STEPS } from './statuePlace.ts';
+
+const BASE = 9.6;
+const STEP = 0.32;
+
+/** A four-sided block that gets narrower toward the top. */
+const block = (bottom: number, top: number, y0: number, y1: number) =>
+  new CylinderGeometry(top / Math.SQRT2, bottom / Math.SQRT2, y1 - y0, 4).rotateY(Math.PI / 4).translate(0, (y0 + y1) / 2, 0);
+
+const low = STEPS.length * STEP;
+const granite: BufferGeometry = mergeGeometries([
+  ...STEPS.map((size, i) => block(size, size, i * STEP, (i + 1) * STEP)),
+  block(2.9, 2.75, low, low + 0.7), block(2.45, 2.2, low + 0.7, low + 3), block(2.1, 1.7, low + 3, BASE - 0.35),
+  block(1.85, 1.95, BASE - 0.35, BASE),
+]);
+
+/** A standing man in a long coat and tarboosh, 4 m tall. Kept simple on purpose. */
+const bronze: BufferGeometry = mergeGeometries([
+  ...[-0.2, 0.2].flatMap((x) => [
+    new CylinderGeometry(0.17, 0.15, 1.5, 8).translate(x, 0.8, 0),
+    new BoxGeometry(0.26, 0.16, 0.56).translate(x, 0.08, 0.1),
+  ]),
+  new LatheGeometry(
+    [[0.52, 0.95], [0.47, 1.6], [0.41, 2.1], [0.47, 2.6], [0.5, 2.95], [0.38, 3.18], [0.15, 3.28], [0.13, 3.4]].map(([r = 0, y = 0]) => new Vector2(r, y)), 14,
+  ).scale(1, 1, 0.72),
+  ...[-1, 1].map((s) => new CapsuleGeometry(0.13, 0.95, 4, 8).rotateZ(s * 0.13).translate(s * 0.6, 2.4, 0.02)),
+  ...[-1, 1].map((s) => new CapsuleGeometry(0.11, 0.5, 4, 8).rotateX(-0.5).translate(s * 0.66, 1.62, 0.16)),
+  new SphereGeometry(0.25, 12, 10).scale(0.92, 1.15, 1).translate(0, 3.62, 0.03),
+  new CylinderGeometry(0.2, 0.25, 0.32, 12).translate(0, 3.98, 0),
+]).translate(0, BASE, 0);
+/** Two relief panels on the base. */
+const panels: BufferGeometry = mergeGeometries([0, Math.PI].map((turn) =>
+  new BoxGeometry(1.25, 1.3, 0.12).translate(0, low + 1.85, 1.14).rotateY(turn)));
+
+const stone = grimy(new MeshLambertMaterial({ color: '#9a6f50' }));
+const metal = grimy(new MeshLambertMaterial({ color: '#33443c' }));
+const figure = mergeGeometries([bronze, panels]);
+
+/** The Saad Zaghloul statue, at its place in OSM. Shape from photos listed in docs/reference/buildings.md. */
+export function Statue({ area }: { area: Area }) {
+  const at = useMemo(() => statueAt(area), [area]);
+  if (!at) return null;
+  return (
+    <group position={[at[0], 0.06, at[1]]} rotation-y={STATUE_TURN}>
+      <mesh geometry={granite} material={stone} castShadow receiveShadow />
+      <mesh geometry={figure} material={metal} castShadow />
+    </group>
+  );
+}

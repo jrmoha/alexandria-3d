@@ -3,12 +3,11 @@ import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Color, type InstancedMesh, Object3D } from 'three';
 import type { Area } from '../shared/schema.ts';
 import {
-  assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, shopSigns, stationSign, streetLabels,
+  assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, shopSigns, signColors, stationSign, streetLabels,
 } from './labels.ts';
 import { NameText } from './NameText.tsx';
 
 const CHECK_EVERY_S = 0.25;
-const BOARD_COLORS = ['#1f4e5f', '#7a2e2e', '#2f5d3a', '#3b3f6b', '#8a5a1f', '#403a36'].map((c) => new Color(c));
 const EMPTY: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
 
 export function Labels({ area }: { area: Area }) {
@@ -44,19 +43,24 @@ export function Labels({ area }: { area: Area }) {
   );
 }
 
-function LabelText({ label: { name, kind, at, turn, size, maxWidth } }: { label: Label }) {
-  const shop = kind === 'shop';
+function LabelText({ label: { id, name, kind, at, turn, size, maxWidth } }: { label: Label }) {
+  const flat = kind === 'street';
+  // A projecting sign is read from both sides.
+  const faces = kind === 'blade' ? [0, Math.PI] : [0];
+  const front = kind === 'blade' ? 0.045 : 0.13;
   return (
     <group position={at} rotation-y={turn}>
-      <group rotation-x={shop ? 0 : -Math.PI / 2}>
-        <NameText
-          name={name}
-          fontSize={size}
-          maxWidth={maxWidth}
-          color={shop ? '#fff6df' : '#f3efe4'}
-          position={[0, -size * 0.28, shop ? 0.04 : 0]}
-        />
-      </group>
+      {faces.map((face) => (
+        <group key={face} rotation-x={flat ? -Math.PI / 2 : 0} rotation-y={face}>
+          <NameText
+            name={name}
+            fontSize={size}
+            maxWidth={maxWidth}
+            color={flat ? '#f3efe4' : signColors(id)[1]}
+            position={[0, -size * 0.28, flat ? 0 : front]}
+          />
+        </group>
+      ))}
     </group>
   );
 }
@@ -67,14 +71,14 @@ function Boards({ signs }: { signs: Label[] }) {
   useLayoutEffect(() => {
     if (!mesh.current) return;
     const place = new Object3D();
+    const color = new Color();
     signs.forEach((s, i) => {
       place.position.set(...s.at);
       place.rotation.y = s.turn;
-      place.scale.set(s.maxWidth + 0.25, BOARD_HEIGHT, 0.06);
+      place.scale.set(s.maxWidth + 0.25, s.kind === 'blade' ? 0.56 : BOARD_HEIGHT, s.kind === 'blade' ? 0.07 : 0.24);
       place.updateMatrix();
       mesh.current!.setMatrixAt(i, place.matrix);
-      const seed = [...s.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 1_000_003;
-      mesh.current!.setColorAt(i, BOARD_COLORS[Math.abs(seed) % BOARD_COLORS.length]!);
+      mesh.current!.setColorAt(i, color.set(signColors(s.id)[0]));
     });
     mesh.current.instanceMatrix.needsUpdate = true;
     if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;

@@ -1,26 +1,36 @@
 import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  AdditiveBlending, CircleGeometry, Color, CylinderGeometry, type InstancedMesh, type Material, Matrix4,
-  Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry,
+  AdditiveBlending, CircleGeometry, Color, CylinderGeometry, type InstancedMesh, type Material,
+  Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial, Object3D, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { Pt } from '../shared/geometry.ts';
+import { nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { lampPositions } from './lampPositions.ts';
 import { night } from './night.ts';
 
 const HEIGHT = 5;
+/** Two lanterns hang from hooks on each post, as in the photos of the square. */
+const ARM = 0.72;
 const REAL_LIGHTS = 4;
 const OFF = new Color('#cfd2cf');
 const ON = new Color('#ffe2ae');
 
+const both = (make: (side: number) => BufferGeometry[]) => [-1, 1].flatMap(make);
 const pole = mergeGeometries([
-  new CylinderGeometry(0.05, 0.08, HEIGHT, 6).translate(0, HEIGHT / 2, 0),
-  new CylinderGeometry(0.14, 0.18, 0.5, 6).translate(0, 0.25, 0),
+  new CylinderGeometry(0.055, 0.085, HEIGHT + 0.5, 8).translate(0, (HEIGHT + 0.5) / 2, 0),
+  new CylinderGeometry(0.15, 0.24, 0.8, 8).translate(0, 0.4, 0),
+  new CylinderGeometry(0.13, 0.13, 0.08, 8).translate(0, 0.98, 0),
+  new CylinderGeometry(0.1, 0.1, 0.07, 8).translate(0, HEIGHT - 0.3, 0),
+  new SphereGeometry(0.09, 8, 6).translate(0, HEIGHT + 0.55, 0),
+  ...both((s) => [
+    new TorusGeometry(ARM / 2, 0.03, 5, 12, Math.PI).translate((s * ARM) / 2, HEIGHT + 0.3, 0),
+    new CylinderGeometry(0.06, 0.27, 0.2, 10).translate(s * ARM, HEIGHT + 0.2, 0),
+  ]),
 ]);
-const poleMaterial = new MeshLambertMaterial({ color: '#2f3a38' });
-const bulb = new SphereGeometry(0.24, 8, 6).translate(0, HEIGHT + 0.15, 0);
+const poleMaterial = new MeshLambertMaterial({ color: '#a9aeaa' });
+const bulb = mergeGeometries(both((s) => [new SphereGeometry(0.17, 8, 6).translate(s * ARM, HEIGHT + 0.04, 0)]));
 const bulbMaterial = new MeshBasicMaterial();
 const pool = new CircleGeometry(7, 24).rotateX(-Math.PI / 2).translate(0, 0.2, 0);
 /** A soft circle of light on the ground under every lamp. Much cheaper than real lights. */
@@ -69,11 +79,26 @@ const glowMaterial = new ShaderMaterial({
   depthWrite: false,
 });
 
-function Instances({ at, geometry, material }: { at: Pt[]; geometry: BufferGeometry; material: Material }) {
+type Post = { at: Pt; turn: number };
+/** Turns the arms across the nearest street. */
+function post(at: Pt, streets: Area['streets']): Post {
+  const near = streets.filter((s) => s.kind !== 'foot').flatMap((s) => s.line.slice(1).map((b, i) => {
+    const q = nearestOnSegment(at, s.line[i]!, b);
+    return { q, gap: Math.hypot(q[0] - at[0], q[1] - at[1]) };
+  })).toSorted((m, n) => m.gap - n.gap)[0];
+  return { at, turn: near ? Math.atan2(at[1] - near.q[1], near.q[0] - at[0]) : 0 };
+}
+
+function Instances({ at, geometry, material }: { at: Post[]; geometry: BufferGeometry; material: Material }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
-    const m = new Matrix4();
-    at.forEach(([x, z], i) => mesh.current?.setMatrixAt(i, m.makeTranslation(x, 0, z)));
+    const place = new Object3D();
+    at.forEach(({ at: [x, z], turn }, i) => {
+      place.position.set(x, 0, z);
+      place.rotation.y = turn;
+      place.updateMatrix();
+      mesh.current?.setMatrixAt(i, place.matrix);
+    });
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current?.computeBoundingSphere();
   }, [at]);
@@ -82,10 +107,12 @@ function Instances({ at, geometry, material }: { at: Pt[]; geometry: BufferGeome
 
 export function Lamps({ area }: { area: Area }) {
   const lamps = useMemo(() => lampPositions(area), [area]);
+  const posts = useMemo(() => lamps.map((at) => post(at, area.streets)), [lamps, area]);
   const glow = useMemo(() => {
     const points = new BufferGeometry();
-    return points.setAttribute('position', new Float32BufferAttribute(lamps.flatMap(([x, z]) => [x, HEIGHT + 0.15, z]), 3));
-  }, [lamps]);
+    return points.setAttribute('position', new Float32BufferAttribute(posts.flatMap(({ at: [x, z], turn }) =>
+      [-ARM, ARM].flatMap((s) => [x + Math.cos(turn) * s, HEIGHT + 0.02, z - Math.sin(turn) * s])), 3));
+  }, [posts]);
   const lights = useRef<(PointLight | null)[]>([]);
   const wait = useRef(0);
 
@@ -105,9 +132,9 @@ export function Lamps({ area }: { area: Area }) {
 
   return (
     <>
-      <Instances at={lamps} geometry={pole} material={poleMaterial} />
-      <Instances at={lamps} geometry={bulb} material={bulbMaterial} />
-      <Instances at={lamps} geometry={pool} material={poolMaterial} />
+      <Instances at={posts} geometry={pole} material={poleMaterial} />
+      <Instances at={posts} geometry={bulb} material={bulbMaterial} />
+      <Instances at={posts} geometry={pool} material={poolMaterial} />
       <points geometry={glow} material={glowMaterial} />
       {Array.from({ length: REAL_LIGHTS }, (_, i) => (
         <pointLight

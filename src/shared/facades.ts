@@ -29,6 +29,8 @@ const facadeSchema = z.strictObject({
   }),
   roof: z.enum(['plain', 'cornice', 'balusters', 'crests', 'scrolls', 'pediment']),
   ground: z.enum(['shops', 'windows', 'columns']),
+  /** Bands in the trim color across the first floor. */
+  stripes: z.boolean().optional(),
   /** Corners to round off, by radius in meters. */
   corner: z.number().positive().optional(),
 });
