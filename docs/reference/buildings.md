@@ -185,7 +185,7 @@ Added in X2 and X3. The photos are by Marsupium, 2024, CC BY 4.0, except the hot
 | Corner across شارع يحيي ابراهيم محمد (`way/1050646538`) | Worn yellow, round-topped windows, iron balconies | Sure: beside Old street in [photo 12](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_12.jpg) |
 | The one after it (`way/1050646537`) | Plainer, stone balconies | Likely: next in the row |
 | Rounded corner after it (`gen/way/687668605/11/r/10`) | Pale, green shutters, a small dome (left out) | Likely: the next corner in [photo 10](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg) |
-| Rivoli (`gen/way/509879164/1/r/0`) and Anatomic (`gen/way/509879164/3/r/4`) | Brown with brown shutters, and sand-colored with curved solid balconies | Sure: both signs in [photo 1](https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_01.jpg) |
+| Rivoli (`gen/way/42316059/21/r/2`) and Anatomic (`gen/way/509879164/3/r/4`) | Brown with brown shutters, and sand-colored with curved solid balconies | Sure: both signs in [photo 1](https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_01.jpg) |
 
 Shops that only the photos show are in [decision 004](../decisions/004-shops-from-photos.md). Left out: the closed West & Middle Delta Bus office, and a suit shop whose name is hard to read. Nice Tours is in OSM (`node/12293777106`), but about 100 m from where the photo shows it and with only an English name, which the data script skips.
 

@@ -24,6 +24,7 @@ npm run dev
 | `npm test` | Runs the tests |
 | `npm run typecheck` / `npm run lint` | Checks the code |
 | `npm run audit` | Reports what the raw map data contains |
+| `npm run osm` | Downloads the area from OpenStreetMap again |
 | `npm run heights` | Downloads the satellite building heights again |
 | `npm run data` | Rebuilds `public/data/` and `docs/audit/built-map.svg` |
 

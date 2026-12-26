@@ -19,7 +19,9 @@ const PRESENCE_BAND = 2;
 const STEP = 4;
 
 async function bytes(from: number, length: number): Promise<Buffer> {
-  const response = await fetch(URL, { headers: { Range: `bytes=${from}-${from + length - 1}` } });
+  const ask = () => fetch(URL, { headers: { Range: `bytes=${from}-${from + length - 1}` } });
+  // The server sometimes doesn't answer in time.
+  const response = await ask().catch(ask).catch(ask);
   if (response.status !== 206) throw new Error(`The height file answered ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }

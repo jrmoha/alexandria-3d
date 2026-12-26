@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import type { FeatureCollection } from 'geojson';
 import { expect, test } from 'vitest';
-import { distToLine, inRing, type Pt } from '../src/shared/geometry.ts';
+import { distToLine, inRing, type Pt, ringArea } from '../src/shared/geometry.ts';
 import { distToTram, tramTracks } from '../src/shared/tram.ts';
 import { heightMapSchema } from './satellite.ts';
-import { buildArea, heightOf, joinTracks, overridesSchema } from './area.ts';
+import { buildArea, heightOf, joinTracks, offRoads, overridesSchema } from './area.ts';
 
 const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
 const heights = heightMapSchema.parse(JSON.parse(readFileSync('data/raw/heights.json', 'utf8')));
@@ -114,5 +114,18 @@ test('trees stand on land, off streets and out of buildings', () => {
   for (const t of area.trees) {
     expect([...area.sea, ...area.buildings.map((b) => b.outer)].some((r) => inRing(t, r))).toBe(false);
     expect(area.streets.some((s) => distToLine(t, s.line) < s.width / 2)).toBe(false);
+  }
+});
+
+test('an outline across the middle of a street is cut back to its edge', () => {
+  const house: Pt[] = [[0, 0], [20, 0], [20, 20], [0, 20]];
+  const street = { line: [[4, -30], [4, 30]] as Pt[], halfWidth: 3 };
+  expect(ringArea(offRoads(house, [street]))).toBeCloseTo(13 * 20);
+  expect(offRoads(house, [{ ...street, line: [[-4, -30], [-4, 30]] }])).toEqual(house);
+});
+
+test('no road runs through a building', () => {
+  for (const s of area.streets.filter((r) => r.kind !== 'foot')) {
+    for (const p of s.line) expect(area.buildings.some((b) => inRing(p, b.outer) && distToLine(p, [...b.outer, b.outer[0]!]) > 0.5), s.id).toBe(false);
   }
 });

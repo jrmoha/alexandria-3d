@@ -6,7 +6,7 @@ import { type PartKind, PARTS } from './parts.ts';
 
 const TILE = 62.5;
 /** Farther than this, the painted windows on the walls do the job. */
-const REACH = 62;
+const REACH = 54;
 /** The smallest parts disappear sooner. */
 const REACH_SMALL = 40;
 

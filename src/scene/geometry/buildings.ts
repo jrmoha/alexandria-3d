@@ -10,13 +10,13 @@ import { triangulate } from './flat.ts';
 type Building = Area['buildings'][number];
 export type Dressed = { building: Building; facade: Facade };
 
-const TILE = 125;
+const TILE = 180;
 /** Marks surfaces without windows: roofs and very short walls. */
 const PLAIN = -1;
 const GROUND = { shops: 0, windows: 1, columns: 2 } as const;
 
 /**
- * One geometry per 125 m tile, holding the walls and roofs of its buildings.
+ * One geometry per 180 m tile, holding the walls and roofs of its buildings.
  * `facade` counts window bays along the wall and floors up it, so a wall always holds a whole
  * number of windows. Its third value numbers the walls, and the fourth is 1 on typical
  * fronts, where people repainted their own part.

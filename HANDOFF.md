@@ -19,7 +19,7 @@ A browser app where you walk in first person around Raml Station, Alexandria. St
 - Photos of real buildings as textures (repeating CC0 surfaces are allowed, see docs/decisions/003-real-facades.md), building interiors, terrain height
 - Areas outside the box below
 
-**Area:** south 31.198, west 29.897, north 31.2025, east 29.9025 (about 520 x 500 m).
+**Area:** south 31.196, west 29.897, north 31.2025, east 29.9047 (about 730 x 720 m). It was 520 x 500 m until 2026-12-26, see docs/decisions/005-larger-map.md.
 
 ## 2. What we know and don't know
 
@@ -124,7 +124,7 @@ type Area = {
 | 3D library | React Three Fiber | Plain Three.js: more manual setup. Babylon.js: fewer examples | Hard |
 | Collision | 2D circle against footprint edges, found through flatbush | Physics engine: ground is flat and nothing falls, so it adds weight for no gain | Easy |
 | Data loading | Prebuilt JSON file | Live Overpass calls: slow, and the public server failed when tried | Easy |
-| Building drawing | Walls and roofs merged per 125 m tile, vertex colors | One mesh per building: too many draw calls | Easy |
+| Building drawing | Walls and roofs merged per 180 m tile, vertex colors | One mesh per building: too many draw calls | Easy |
 | Windows | Pattern drawn in the wall shader from meters along the wall. The same shader lights them at night | Textures: more files. Real geometry: too heavy | Easy |
 | Minimap | SVG from the same JSON | Second 3D camera: draws the scene twice | Easy |
 | Expansion | One JSON per area, same contract | Building tile streaming now: not needed at 500 m | Easy |
@@ -143,10 +143,10 @@ Eye height 1.7 m, body radius 0.35 m, walk 3.5 m/s, run 7 m/s. Split long frames
 
 ## 4. Get the data (Mostafa, before T0.1)
 
-Open https://overpass-turbo.eu, run this query, then Export > GeoJSON. Save it as `data/raw/raml.geojson`. It replaces the earlier query, which had no shops, trees or tram stops.
+Open https://overpass-turbo.eu, run this query, then Export > GeoJSON. Save it as `data/raw/raml.geojson`. It replaces the earlier query, which had no shops, trees or tram stops. `npm run osm` now does the same thing without the website.
 
 ```
-[out:json][timeout:90][bbox:31.198,29.897,31.2025,29.9025];
+[out:json][timeout:90][bbox:31.196,29.897,31.2025,29.9047];
 (
   nwr["building"];
   nwr["building:part"];

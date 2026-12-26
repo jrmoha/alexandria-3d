@@ -6,7 +6,7 @@ import {
 import { BOUNDS, project } from '../src/shared/projection.ts';
 import { type Area, areaSchema } from '../src/shared/schema.ts';
 import { heightOfFloors } from '../src/shared/storeys.ts';
-import { clipLine, clipRing, closeSea } from '../src/shared/clip.ts';
+import { clipLine, clipRing, closeSea, cutRing } from '../src/shared/clip.ts';
 import { fillBuildings, type KeepClear, placeTrees } from './filler.ts';
 import { type HeightMap, satelliteFloors } from './satellite.ts';
 import { generatedHeight, wallColor } from './style.ts';
@@ -53,13 +53,17 @@ const positive = (text: string | undefined) => {
 const lineOf = (f: Feature): Pt[] =>
   f.geometry.type === 'LineString' ? f.geometry.coordinates.map((c) => project(c)) : [];
 
+/** A courtyard cut by the edge of the map would leave a wall standing open, so it's left out. */
+const onEdge = ([x, y]: Pt) =>
+  Math.min(x - BOUNDS.minX, BOUNDS.maxX - x, y - BOUNDS.minZ, BOUNDS.maxZ - y) < 1e-6;
+
 function polygonsOf(f: Feature): { id: string; outer: Pt[]; holes: Pt[][] }[] {
   const g = f.geometry;
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
   return polys.flatMap((rings, i) => {
     const [outer = [], ...holes] = rings.map((r) => clipRing(r.slice(0, -1).map((c) => project(c)), BOUNDS));
     if (!outer.length || ringArea(outer) < 4 || selfIntersects(outer)) return [];
-    return [{ id: i ? `${f.id}#${i}` : String(f.id), outer, holes: holes.filter((h) => h.length) }];
+    return [{ id: i ? `${f.id}#${i}` : String(f.id), outer, holes: holes.filter((h) => h.length && !h.some(onEdge)) }];
   });
 }
 
@@ -95,6 +99,25 @@ export function joinTracks(lines: readonly Pt[][]): Pt[][] {
   return tracks.toSorted((a, b) => length(b) - length(a));
 }
 
+/** Some outlines in OSM reach across the middle of a street. This cuts them back to its edge and keeps the larger side. */
+export function offRoads(ring: Pt[], roads: readonly { line: Pt[]; halfWidth: number }[]): Pt[] {
+  let left = ring;
+  for (const { line, halfWidth } of roads) {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const steps = Math.ceil(length);
+      const crosses = Array.from({ length: steps + 1 }, (_, k): Pt => [a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps])
+        .some((p) => inRing(p, left) && distToLine(p, [...left, left[0]!]) > 0.5);
+      if (!crosses) continue;
+      const out: Pt = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+      const sides = [1, -1].map((s) => cutRing(left, [out[0] * s, out[1] * s], (a[0] * out[0] + a[1] * out[1]) * s + halfWidth));
+      left = sides.toSorted((p, q) => ringArea(q) - ringArea(p))[0]!;
+    }
+  }
+  return left;
+}
+
 const round = (n: number) => Math.round(n * 100) / 100 || 0;
 const roundPt = (p: Pt): Pt => [round(p[0]), round(p[1])];
 const roundAll = (ps: Pt[]) => ps.map(roundPt);
@@ -102,8 +125,13 @@ const roundAll = (ps: Pt[]) => ps.map(roundPt);
 export function buildArea(raw: FeatureCollection, overrides: Overrides, heights: HeightMap): Area {
   const features = raw.features.toSorted((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
 
+  const roads = features.flatMap((f) => {
+    const style = STREET[tag(f, 'highway') ?? ''];
+    if (!style || style.kind === 'foot' || tag(f, 'tunnel')) return [];
+    return [{ line: lineOf(f), halfWidth: (positive(tag(f, 'width')) ?? style.width) / 2 }];
+  });
   const buildings: Area['buildings'] = features.filter((f) => tag(f, 'building')).flatMap((f) =>
-    polygonsOf(f).map((p) => {
+    polygonsOf(f).map((p) => ({ ...p, outer: offRoads(p.outer, roads) })).map((p) => {
       const fix = overrides.buildings[p.id];
       const name = fix?.name ?? nameOf(f);
       return {
@@ -165,7 +193,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
   const headingDeg = (Math.atan2(shore[0] - spawn[0], spawn[1] - shore[1]) * 180) / Math.PI;
 
   const openGround = features
-    .filter((f) => !tag(f, 'building') && tag(f, 'historic') !== 'archaeological_site')
+    .filter((f) => !tag(f, 'building') && (tag(f, 'historic') !== 'archaeological_site' || tag(f, 'leisure')))
     .flatMap(polygonsOf);
   const corridors = [
     ...streets.map((s) => ({ line: s.line, halfWidth: s.width / 2 + 1 })),

@@ -42,8 +42,29 @@ export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
 export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front {
   const front: Front = { boxes: [], parts: [], shades: [] };
-  for (const wall of wallsOf(building, others)) dressWall(front, building, facade, wall, others, covered);
-  return front;
+  const near = neighbors(building, others);
+  for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered);
+  // Some real outlines overlap a little, and small parts would then stick into the neighbor.
+  return { ...front, parts: front.parts.filter(({ at: [x, , z] }) => !near.some((o) => inRing([x, z], o.outer))) };
+}
+
+const REACH = 4;
+/** Buildings close enough for a front to touch. */
+function neighbors(building: Building, others: readonly Building[]): Building[] {
+  const [x0, x1, z0, z1] = extent(building.outer);
+  return others.filter((o) => {
+    const [a0, a1, c0, c1] = extent(o.outer);
+    return a0 < x1 + REACH && a1 > x0 - REACH && c0 < z1 + REACH && c1 > z0 - REACH;
+  });
+}
+const extents = new WeakMap<readonly Pt[], [number, number, number, number]>();
+function extent(ring: readonly Pt[]) {
+  const known = extents.get(ring);
+  if (known) return known;
+  const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])];
+  const found: [number, number, number, number] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  extents.set(ring, found);
+  return found;
 }
 
 function dressWall({ boxes, parts, shades }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {

@@ -17,10 +17,10 @@ const fronts = dressed.map((d) => ({ ...d, ...buildFront(d.building, d.facade, o
 test('fronts are the same every time and stay within budget', () => {
   const { building, facade, boxes, parts, shades } = fronts[3]!;
   expect(buildFront(building, facade, others(building.id))).toEqual({ boxes, parts, shades });
-  expect(fronts.reduce((n, f) => n + f.boxes.length, 0)).toBeLessThan(40_000);
+  expect(fronts.reduce((n, f) => n + f.boxes.length, 0)).toBeLessThan(50_000);
   const count = fronts.reduce((n, f) => n + f.parts.length, 0);
   expect(count).toBeGreaterThan(20_000);
-  expect(count).toBeLessThan(150_000);
+  expect(count).toBeLessThan(200_000);
 });
 
 test('parts stay on their own wall and out of other buildings', () => {

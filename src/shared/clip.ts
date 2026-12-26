@@ -107,3 +107,18 @@ export function closeSea(coastlines: readonly (readonly Pt[])[], b: Bounds): Pt[
   }
   return rings;
 }
+
+/** The part of a ring on the far side of a straight line: where p · normal is at least `from`. */
+export function cutRing(ring: readonly Pt[], normal: Pt, from: number): Pt[] {
+  const past = (p: Pt) => p[0] * normal[0] + p[1] * normal[1] - from;
+  return ring.flatMap((a, i): Pt[] => {
+    const b = ring[(i + 1) % ring.length]!;
+    const [da, db] = [past(a), past(b)];
+    const kept: Pt[] = da >= 0 ? [a] : [];
+    if (da >= 0 !== db >= 0) {
+      const t = da / (da - db);
+      kept.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+    return kept;
+  });
+}
