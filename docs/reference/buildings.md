@@ -197,7 +197,7 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 - [By day](https://commons.wikimedia.org/wiki/File:Metro_Cinema_in_Alexandria.jpg), CC BY 4.0, 2022, and [at night](https://commons.wikimedia.org/wiki/File:شوارع_الإسكندرية.jpg), CC BY-SA 4.0, 2024: a black canopy with posters around the corner, a tall cream front with three thin columns under a round roof, red letters, and a tall upright sign
 - The outline is from OSM. The heights, about 15 m for the front and 17 m for the sign, are estimates. The upright sign really has its letters stacked one above the other; here the words are turned on their side. The posters are plain colors
 
-**Cinema Rio** (`gen/way/1050790097/1/l/6`)
+**Cinema Rio** (`gen/way/1050790097/1/l/8`)
 - [Front](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: worn stone, a wide curved front, small iron balconies, a stone canopy and brown stone around the steps
 - OSM has the cinema as a point only, so it stands on a generated plot. The real front is much rounder
 
@@ -206,7 +206,24 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 
 **Shops:** إيليت, هادر, Brazilian Coffee Stores and جاد ([photo](https://commons.wikimedia.org/wiki/File:Mostafa_Gad.jpg), CC BY-SA 3.0). The first three have their photo in `data/overrides.json`.
 
-**No photo of the outside was found** for the opera house and the Cavafy Museum, so they have typical fronts. The same goes for the statue of Nubar Pasha, which is not drawn.
+**Alexandria Opera House** (`way/1050648007`, `src/scene/Opera.tsx`)
+- [Front](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_1.png), CC BY-SA 4.0, 2017, and [from the court](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_011.JPG), CC BY-SA 3.0, 2014: three tall doors in round arches, pairs of white columns, gold masks, a gable with "Theatre Mohamed Aly", and two wings
+- The hall is a building without a name in OSM. The theatre's name is on the plot around it (`way/29975393`)
+
+**The gate in the Cordahi Building** (`way/1050648006`)
+- [From the street](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_005.JPG) and [inside the passage](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_013.JPG), CC BY-SA 3.0, 2014: a round arch between two heavy piers, the name on a dark plate, and white columns inside. It follows the footpath in OSM (`way/1050648009`), and you can walk through
+
+**Statue of Nubar Pasha** (`node/9654262396`)
+- [Statue and doors](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_018.JPG), CC BY-SA 3.0, 2014: a dark bronze man in an armchair with a fez, on a tall stone base
+
+**Misr gas station** (`node/9648152018`, `src/scene/Fuel.tsx`)
+- [At night](https://commons.wikimedia.org/wiki/File:Misr_gas_station_in_Safeya_Zaghloul_Street,_Alexandria_at_night.jpg), CC BY 4.0, 2022: a blue roof with a round end, two pumps at a striped column, and a small shop. The company's sign is left out, and the price sign shows no prices
+- The shop stands on a generated plot. The street in the photo tells which way it faces
+
+**El Ahram Building** (`way/1050090374`)
+- [Front](https://commons.wikimedia.org/wiki/File:Ahram_library_in_the_city_of_Alexandria.JPG), CC BY-SA 4.0, 2014: cream stone, round-topped windows and stone balconies. The tall columns are not drawn, and the map's edge cuts the building
+
+**No good photo of the front was found** for the Cavafy Museum, so it has a typical one.
 
 ## Everything else
 

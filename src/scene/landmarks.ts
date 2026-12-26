@@ -7,6 +7,7 @@ import type { Dressed } from './geometry/buildings.ts';
 import type { Front, Part } from './kit/front.ts';
 import { bayCount } from './kit/layout.ts';
 import type { Label } from './labels.ts';
+import { GATE, gateBlocks, HALL_FRONT, hallBlocks } from './operaPlace.ts';
 import { type Wall, wallsOf } from './walls.ts';
 
 type Building = Area['buildings'][number];
@@ -17,7 +18,7 @@ const TOWER = 'way/1284300574';
 const TRIOMPHE = 'way/1050646530';
 /** The dark brown arcaded building across the side street from the hotel. It fills two generated plots. */
 const EAVES: ReadonlySet<string> = new Set(['gen/way/687668605/9/r/0', 'gen/way/97409612/1/r/6']);
-const RIO = 'gen/way/1050790097/1/l/6';
+const RIO = 'gen/way/1050790097/1/l/8';
 const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
@@ -50,6 +51,8 @@ export function stepped(dressed: Dressed): Dressed[] {
       { facade, building: { ...building, outer: [left, ...outer.slice(1, -1), right] } },
     ];
   }
+  if (building.id === GATE) return gateBlocks(building).map((b) => ({ facade, building: b }));
+  if (building.id === HALL_FRONT) return hallBlocks(building).map((b) => ({ facade, building: b }));
   const feiter = building.id === FEITER ? feiterBlocks(building) : null;
   if (feiter) {
     const low: Facade = { ...facade, floors: 1, wall: '#ddd4c2', trim: '#e4dccb', balcony: { rail: 'iron', where: 'none', from: 1 }, roof: 'plain', heads: ['none'] };
@@ -189,7 +192,7 @@ function eaves(front: Front, { height }: Building, { trim }: Facade, wall: Wall)
 
 /** Cinema Rio: a stone canopy over the door, and a dark film board above it. The real poster stays out of the app. */
 function rio(front: Front, building: Building, { trim }: Facade) {
-  // The entrance is on El Shawa Street, to the north.
+  // The entrance is on Al Horeya Road, to the north.
   const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
   const { slab } = tools(front, wall);
   const [middle, stone] = [wall.length / 2, toNumber(trim)];

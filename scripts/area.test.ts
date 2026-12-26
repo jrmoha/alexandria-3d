@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt, ringArea } from '../src/shared/geometry.ts';
 import { distToTram, tramTracks } from '../src/shared/tram.ts';
 import { heightMapSchema } from './satellite.ts';
-import { buildArea, heightOf, joinTracks, offRoads, overridesSchema } from './area.ts';
+import { buildArea, checkRoads, heightOf, joinTracks, offRoads, overridesSchema } from './area.ts';
 
 const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
 const heights = heightMapSchema.parse(JSON.parse(readFileSync('data/raw/heights.json', 'utf8')));
@@ -122,6 +122,13 @@ test('an outline across the middle of a street is cut back to its edge', () => {
   const street = { line: [[4, -30], [4, 30]] as Pt[], halfWidth: 3 };
   expect(ringArea(offRoads(house, [street]))).toBeCloseTo(13 * 20);
   expect(offRoads(house, [{ ...street, line: [[-4, -30], [-4, 30]] }])).toEqual(house);
+});
+
+test('every road in OSM is on the map, and an unknown road type stops the build', () => {
+  const ids = new Set(area.streets.map((s) => s.id));
+  for (const id of ['way/24163307', 'way/25382709', 'way/26725455', 'way/42282248']) expect(ids.has(id), id).toBe(true);
+  const road = { type: 'Feature' as const, id: 'way/1', properties: { highway: 'motorway' }, geometry: { type: 'LineString' as const, coordinates: [[0, 0], [1, 1]] } };
+  expect(() => checkRoads([road])).toThrow('way/1 (motorway)');
 });
 
 test('no road runs through a building', () => {

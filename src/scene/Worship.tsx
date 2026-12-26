@@ -1,11 +1,12 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry,
-  MeshLambertMaterial, Shape, ShapeGeometry, SphereGeometry, TorusGeometry,
+  BoxGeometry, type BufferGeometry, CircleGeometry, ConeGeometry, CylinderGeometry,
+  MeshLambertMaterial, Shape, SphereGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
+import { arch, block, deep, flat, pillar, rim } from './geometry/arches.ts';
 import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { night } from './night.ts';
@@ -14,37 +15,6 @@ import { CATHEDRAL, SYNAGOGUE, worshipFronts } from './worshipPlace.ts';
 // Both are modeled around the middle of the entrance wall: x along it, y up, z out of it.
 // The shapes are read from the photos listed in docs/reference/buildings.md.
 const SIDES = [-1, 1];
-
-/** A block from its middle across, its lower and upper height, and its back and front. */
-const block = (x: number, wide: number, low: number, high: number, back: number, front: number, hex: string) =>
-  painted(new BoxGeometry(wide, high - low, front - back).translate(x, (low + high) / 2, (back + front) / 2), hex);
-const pillar = (x: number, z: number, low: number, high: number, r: number, hex: string, foot: string) => [
-  painted(new CylinderGeometry(r * 0.88, r, high - low - 0.8, 12).translate(x, (low + high) / 2, z), hex),
-  painted(new CylinderGeometry(r * 1.5, r * 0.88, 0.4, 10).translate(x, high - 0.2, z), foot),
-  painted(new CylinderGeometry(r * 1.15, r * 1.35, 0.4, 10).translate(x, low + 0.2, z), foot),
-];
-
-/** A round-topped outline standing on `low`. */
-function arch(half: number, low: number, spring: number, top: number): Shape {
-  const shape = new Shape();
-  shape.moveTo(-half, low);
-  shape.lineTo(-half, spring);
-  shape.absellipse(0, spring, half, top - spring, Math.PI, 0, true);
-  shape.lineTo(half, low);
-  return shape;
-}
-/** The rim between two round-topped outlines, open at the bottom. */
-function rim(half: number, low: number, spring: number, top: number, thick: number): Shape {
-  const shape = arch(half, low, spring, top);
-  shape.lineTo(half - thick, low);
-  shape.lineTo(half - thick, spring);
-  shape.absellipse(0, spring, half - thick, top - spring - thick, 0, Math.PI, false);
-  shape.lineTo(-half + thick, low);
-  return shape;
-}
-const deep = (shape: Shape, back: number, front: number, hex: string, x = 0, curveSegments = 20) =>
-  painted(new ExtrudeGeometry(shape, { depth: front - back, bevelEnabled: false, curveSegments }).translate(x, 0, back), hex);
-const flat = (shape: Shape, z: number, hex: string, x = 0) => painted(new ShapeGeometry(shape, 14).translate(x, 0, z), hex);
 
 const stairs = (count: number, half: number, floor: number, out: number, hex: string) =>
   Array.from({ length: count }, (_, i) =>

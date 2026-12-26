@@ -32,6 +32,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/9654044403': { bays: 1, board: '#a01f2d', text: '#f7a8c4', tall: true },
   // Sara: a pale frame, two floors tall, with evening dresses.
   'node/9654044394': { bays: 2, board: '#ece6d8', text: '#7d5f1c', tall: true },
+  // El Ahram bookshop: dark letters on cream stone.
+  'way/1050090374': { bays: 2, board: '#ddd0b4', text: '#3a2a20', clad: '#cfc3a8' },
   // X.Ford: a taupe front with white letters.
   'node/11907527038': { bays: 3, board: '#6e675c', text: '#f6f4ee', clad: '#5a544b' },
   // Orphanides Pharmacy: a white sign with black letters on dark grey stone.

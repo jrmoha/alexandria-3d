@@ -14,6 +14,7 @@ import { Kit } from './kit/Kit.tsx';
 import { WallShade } from './ContactShade.tsx';
 import { mayHaveAwning } from './shops/kinds.ts';
 import type { Shopfronts } from './shops/plan.ts';
+import { GATE, HALL_FRONT, passageBlock } from './operaPlace.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 import { type Label, streetLabels } from './labels.ts';
 import { landmarkDetails } from './landmarks.ts';
@@ -65,9 +66,10 @@ type Props = { area: Area; dressed: Dressed[]; signs: Label[]; fronts: Shopfront
 
 export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
   const { parts, shades, boxes, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
-    const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id)));
+    const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && b.id !== HALL_FRONT));
+    const around = [...area.buildings, ...area.buildings.filter((b) => b.id === GATE).map(passageBlock)];
     const fronts = dressed.flatMap((d) => [
-      buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id), shopfronts.tall),
+      buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall),
       landmarkDetails(d.building, d.facade),
     ]);
     const walk = sidewalks(area);

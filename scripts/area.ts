@@ -27,8 +27,10 @@ export type Overrides = z.infer<typeof overridesSchema>;
 const STREET: Record<string, { kind: 'major' | 'minor' | 'foot'; width: number }> = {
   trunk: { kind: 'major', width: 14 },
   trunk_link: { kind: 'major', width: 7 },
+  primary: { kind: 'major', width: 12 },
   secondary: { kind: 'major', width: 10 },
   secondary_link: { kind: 'major', width: 7 },
+  tertiary: { kind: 'major', width: 9 },
   residential: { kind: 'minor', width: 7 },
   unclassified: { kind: 'minor', width: 7 },
   service: { kind: 'minor', width: 4 },
@@ -36,6 +38,11 @@ const STREET: Record<string, { kind: 'major' | 'minor' | 'foot'; width: number }
   footway: { kind: 'foot', width: 2.5 },
   steps: { kind: 'foot', width: 2.5 },
 };
+/** Stops the build on a road type that isn't listed above, so a street can't go missing unseen. */
+export function checkRoads(features: readonly Feature[]) {
+  const lost = features.filter((f) => f.geometry.type === 'LineString' && tag(f, 'highway') && !STREET[tag(f, 'highway')!]);
+  if (lost.length) throw new Error(`Unknown road types: ${lost.map((f) => `${f.id} (${tag(f, 'highway')})`).join(', ')}`);
+}
 const GREEN = new Set(['garden', 'park', 'grass']);
 const TRAM_HALF = 3;
 const RAIL_HALF = 5;
@@ -124,6 +131,7 @@ const roundAll = (ps: Pt[]) => ps.map(roundPt);
 
 export function buildArea(raw: FeatureCollection, overrides: Overrides, heights: HeightMap): Area {
   const features = raw.features.toSorted((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
+  checkRoads(features);
 
   const roads = features.flatMap((f) => {
     const style = STREET[tag(f, 'highway') ?? ''];

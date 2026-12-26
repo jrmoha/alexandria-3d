@@ -20,4 +20,6 @@ Date: 2026-12-26. Approved by Mostafa.
 - Kom el-Dikka is tagged as a dig site and as a park. It counts as a park, so no buildings are generated on it.
 - A courtyard cut by the edge of the map is left out.
 
-**Limits:** most new buildings have typical fronts, not real ones. Safeya Zaghloul Street, the cinemas and the opera house still need photos.
+**Correction, 2026-12-27:** the first version of the larger map was missing four main roads: Al Horeya Road, Salah Salem Street, Amin Fekry Street and Al Doctor Mohamed Abd Al Mageid Al Zayat Street. OSM marks them `primary` and `tertiary`, which `scripts/area.ts` didn't know, and generated buildings stood on them. The roads are back, 232 streets in all, and the build now stops on a road type it doesn't know.
+
+**Limits:** most new buildings have typical fronts, not real ones. The Cavafy Museum still needs a photo of its front.

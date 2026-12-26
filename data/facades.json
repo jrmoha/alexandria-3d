@@ -1467,7 +1467,7 @@
       "round": [],
       "ground": "shops"
     },
-    "gen/way/1050790097/1/l/6": {
+    "gen/way/1050790097/1/l/8": {
       "photos": [
         "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg",
         "https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg"
@@ -1490,6 +1490,103 @@
         "none"
       ],
       "round": [],
+      "ground": "shops"
+    },
+    "way/1050648007": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Alexandria_Opera_1.png",
+        "https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_011.JPG"
+      ],
+      "wall": "#e6d2a0",
+      "trim": "#f0e6cc",
+      "shutter": "#2a2d28",
+      "wear": 0.1,
+      "windows": "none",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "windows"
+    },
+    "way/1050648006": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_005.JPG",
+        "https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_006.JPG"
+      ],
+      "wall": "#b8ab95",
+      "trim": "#cdc2ac",
+      "shutter": "#4f5f63",
+      "wear": 0.6,
+      "windows": "tall",
+      "shutters": "closed",
+      "heads": [
+        "none"
+      ],
+      "round": [
+        1
+      ],
+      "balcony": {
+        "rail": "iron",
+        "where": "some",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "shops"
+    },
+    "gen/way/42316059/23/r/77": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Misr_gas_station_in_Safeya_Zaghloul_Street,_Alexandria_at_night.jpg"
+      ],
+      "wall": "#c9bfae",
+      "trim": "#d8d0c0",
+      "shutter": "#5a5f60",
+      "wear": 0.5,
+      "windows": "wide",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "windows"
+    },
+    "way/1050090374": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Ahram_library_in_the_city_of_Alexandria.JPG",
+        "https://commons.wikimedia.org/wiki/File:Alexandria,_Ex-Rue_Porte_Rosette,_Rue_Fouad_3.jpg"
+      ],
+      "wall": "#ddd0b4",
+      "trim": "#e9dfc8",
+      "shutter": "#2e2f33",
+      "wear": 0.25,
+      "windows": "tall",
+      "shutters": "open",
+      "heads": [
+        "arch",
+        "none"
+      ],
+      "round": [
+        1,
+        2
+      ],
+      "balcony": {
+        "rail": "stone",
+        "where": "every",
+        "from": 1
+      },
+      "roof": "cornice",
       "ground": "shops"
     }
   }
