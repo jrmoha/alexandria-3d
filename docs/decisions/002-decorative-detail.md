@@ -13,7 +13,7 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2026-12-26 (S1 to S3, approved by Mostafa):** shop fronts of different widths, some two floors tall, with entrances that fit the type of place.
 
-**Added 2026-12-26 (M1 to M5, approved by Mostafa):** the tram station's roofs, benches, poles and wires.
+**Added 2026-12-26 (M1 to M5, approved by Mostafa):** the tram station's roofs, benches, poles and wires, kiosks, ad boards without brands, and café tables and plant pots. Fountains, bins, water taps, platforms and shelters are real OSM objects. Their spots are in `station.ts` and `streetPlaces.ts`, because `raml.json` has no field for them.
 
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 

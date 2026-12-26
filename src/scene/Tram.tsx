@@ -1,13 +1,14 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, type Group, MeshLambertMaterial, Shape,
+  BoxGeometry, type BufferGeometry, ExtrudeGeometry, type Group, MeshLambertMaterial, Shape,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tramNow } from '../life/shared.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { flatGeometry, ribbon } from './geometry/flat.ts';
+import { painted, paintedBox as box } from './geometry/painted.ts';
 import { night } from './night.ts';
 import { WIRE } from './station.ts';
 import { createTimetable, createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
@@ -20,16 +21,6 @@ const RAIL = 0.72;
 
 const BLUE = '#17439c';
 const CREAM = '#eadfb9';
-
-/** One flat color for a whole piece, so all pieces merge into one shape. */
-function painted(shape: BufferGeometry, hex: string): BufferGeometry {
-  const geometry = shape.index ? shape.toNonIndexed() : shape;
-  const { count } = geometry.getAttribute('position');
-  const color = new Color(hex).toArray();
-  return geometry.setAttribute('color', new Float32BufferAttribute(Array.from({ length: count }, () => color).flat(), 3));
-}
-const box = (w: number, h: number, l: number, x: number, y: number, z: number, hex: string, tilt = 0) =>
-  painted(new BoxGeometry(w, h, l).rotateX(tilt).translate(x, y, z), hex);
 
 /** A layer of the car: its outline seen from above, with rounded ends, from one height to another. */
 function layer(low: number, high: number, hex: string, inset = 0): BufferGeometry {

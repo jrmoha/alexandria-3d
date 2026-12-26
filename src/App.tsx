@@ -54,7 +54,7 @@ function World() {
           }}
         >
           <Scene area={area} facades={facades} />
-          {topView ? <TopCamera bounds={area.bounds} /> : photo ? <PhotoCamera view={photo} /> : <Player area={area} />}
+          {topView ? <TopCamera bounds={area.bounds} /> : photo ? <PhotoCamera view={photo} /> : <Player area={area} facades={facades} />}
         </Canvas>
         {!topView && !photo && <StartScreen />}
       </div>

@@ -2,10 +2,13 @@ import { PointerLockControls } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { Euler } from 'three';
+import type { Facades } from '../shared/facades.ts';
 import type { Area } from '../shared/schema.ts';
 import { pose } from '../state/pose.ts';
 import { parkedIn } from '../life/shared.ts';
+import { arrange } from '../scene/arrange.ts';
 import { stationOutlines } from '../scene/station.ts';
+import { streetOutlines } from '../scene/streetPlaces.ts';
 import { statueOutline } from '../scene/statuePlace.ts';
 import { worshipOutlines } from '../scene/worshipPlace.ts';
 import { carOutline } from '../life/traffic.ts';
@@ -17,8 +20,11 @@ export const SCENE_ID = 'scene';
 /** After a long pause, such as a hidden tab, move at most this much time. */
 const MAX_FRAME_S = 0.5;
 
-export function Player({ area }: { area: Area }) {
-  const collider = useMemo(() => createCollider(area, [...parkedIn(area).map(carOutline), ...statueOutline(area), ...stationOutlines(area), ...worshipOutlines(area)]), [area]);
+export function Player({ area, facades }: { area: Area; facades: Facades }) {
+  const collider = useMemo(() => createCollider(area, [
+    ...parkedIn(area).map(carOutline), ...statueOutline(area), ...stationOutlines(area), ...worshipOutlines(area),
+    ...streetOutlines(arrange(area, facades).objects),
+  ]), [area, facades]);
   const keys = useRef(new Set<string>());
   const turn = useRef(new Euler(0, 0, 0, 'YXZ'));
 

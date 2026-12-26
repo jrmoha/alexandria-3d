@@ -1,11 +1,12 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute,
+  BoxGeometry, type BufferGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry,
   MeshLambertMaterial, Shape, ShapeGeometry, SphereGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
+import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { night } from './night.ts';
 import { CATHEDRAL, SYNAGOGUE, worshipFronts } from './worshipPlace.ts';
@@ -14,12 +15,6 @@ import { CATHEDRAL, SYNAGOGUE, worshipFronts } from './worshipPlace.ts';
 // The shapes are read from the photos listed in docs/reference/buildings.md.
 const SIDES = [-1, 1];
 
-function painted(shape: BufferGeometry, hex: string): BufferGeometry {
-  const geometry = shape.index ? shape.toNonIndexed() : shape;
-  const { count } = geometry.getAttribute('position');
-  const color = new Color(hex).toArray();
-  return geometry.setAttribute('color', new Float32BufferAttribute(Array.from({ length: count }, () => color).flat(), 3));
-}
 /** A block from its middle across, its lower and upper height, and its back and front. */
 const block = (x: number, wide: number, low: number, high: number, back: number, front: number, hex: string) =>
   painted(new BoxGeometry(wide, high - low, front - back).translate(x, (low + high) / 2, (back + front) / 2), hex);

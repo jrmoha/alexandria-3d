@@ -1,0 +1,142 @@
+import { distToLine, inRing, nearestOnSegment, type Pt } from '../shared/geometry.ts';
+import { pick } from '../shared/hash.ts';
+import type { Area } from '../shared/schema.ts';
+import { lampPositions } from './lampPositions.ts';
+import type { Label } from './labels.ts';
+import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
+import { worshipFronts, worshipOutlines } from './worshipPlace.ts';
+
+/** From OSM, in the map's meters, with the ids as keys. raml.json has no field for them. */
+export const FOUNTAINS: ReadonlyMap<string, Pt> = new Map([
+  ['way/1471685007', [-67.12, -48.15]],
+  ['way/1471685008', [-11.67, -88.37]],
+]);
+export const BINS: ReadonlyMap<string, Pt> = new Map([
+  ['node/9641958536', [-29.97, 67.22]], ['node/9641958550', [-8.26, 41.83]], ['node/9641958553', [97.85, -42]],
+  ['node/9641958559', [-100.14, 147.7]], ['node/9641958561', [96.38, -62.58]], ['node/9641958562', [50.21, -22.98]],
+  ['node/9641958563', [74.84, -50.47]], ['node/9641958572', [-31.12, 85.39]],
+]);
+export const TAPS: ReadonlyMap<string, Pt> = new Map([
+  ['node/9388509237', [-68.19, 36]], ['node/9388509239', [-65.62, 38.22]],
+]);
+export const FOUNTAIN_RADIUS = 2.2;
+
+export type Placed = { at: Pt; turn: number; key: string };
+export type StreetPlaces = { kiosks: Placed[]; ads: Placed[]; tables: Placed[]; pots: Placed[]; stops: Label[] };
+
+/** Everything that must stay free: roads, walls, trees, lamps, the tram and what is already placed. */
+function createRoom(area: Area) {
+  const lamps = lampPositions(area);
+  const poles = wirePoles(area).map((p) => p.at);
+  const rings = [...worshipOutlines(area), ...PLATFORMS.values()];
+  const taken: { at: Pt; r: number }[] = [
+    ...lamps.map((at) => ({ at, r: 0.5 })), ...poles.map((at) => ({ at, r: 0.5 })), ...area.trees.map((at) => ({ at, r: 0.8 })),
+    ...[...SHELTERS.values()].map((at) => ({ at, r: 2.6 })), ...[...FOUNTAINS.values()].map((at) => ({ at, r: FOUNTAIN_RADIUS + 0.5 })),
+    ...[...BINS.values(), ...TAPS.values()].map((at) => ({ at, r: 0.5 })),
+    ...worshipFronts(area).map(({ spot, place }) => ({ at: spot(...place.board), r: 2.2 })),
+  ];
+  const { minX, maxX, minZ, maxZ } = area.bounds;
+  const free = (p: Pt, r: number, wall = r) =>
+    p[0] > minX + r && p[0] < maxX - r && p[1] > minZ + r && p[1] < maxZ - r &&
+    taken.every((t) => Math.hypot(t.at[0] - p[0], t.at[1] - p[1]) > t.r + r) &&
+    area.streets.every((s) => distToLine(p, s.line) > s.width / 2 + r) &&
+    (!area.tram || distToLine(p, area.tram.line) > 1.8 + r) &&
+    !area.sea.some((s) => inRing(p, s) || distToLine(p, [...s, s[0]!]) < 2) &&
+    !area.greens.some((g) => inRing(p, g.outer)) &&
+    rings.every((ring) => !inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > r) &&
+    area.buildings.every((b) => !inRing(p, b.outer) && distToLine(p, [...b.outer, b.outer[0]!]) > wall);
+  return { free, take: (at: Pt, r: number) => taken.push({ at, r }) };
+}
+
+/** Turns something toward the nearest road. */
+function towardRoad(at: Pt, streets: Area['streets']): number {
+  let best = { gap: Infinity, q: at };
+  for (const s of streets) {
+    if (s.kind === 'foot') continue;
+    for (let i = 1; i < s.line.length; i++) {
+      const q = nearestOnSegment(at, s.line[i - 1]!, s.line[i]!);
+      const gap = Math.hypot(q[0] - at[0], q[1] - at[1]);
+      if (gap < best.gap) best = { gap, q };
+    }
+  }
+  return Math.atan2(best.q[0] - at[0], best.q[1] - at[1]);
+}
+
+/** Spots along both sides of the main streets, this far behind the curb. */
+function alongStreets(area: Area, every: number, behind: number): Placed[] {
+  const spots: Placed[] = [];
+  for (const { id, line, width, kind } of area.streets) {
+    if (kind === 'foot' || (kind === 'minor' && width < 7)) continue;
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      for (let d = every / 2, k = 0; d < length; d += every, k++) {
+        const side = k % 2 ? 1 : -1;
+        const out = (width / 2 + behind) * side;
+        spots.push({ at: [a[0] + ux * d - uz * out, a[1] + uz * d + ux * out], turn: Math.atan2(uz * side, -ux * side), key: `${id}/${i}/${k}` });
+      }
+    }
+  }
+  return spots;
+}
+
+/**
+ * Street objects. Bus stops, fountains, bins and taps are from OSM. Kiosks, ad boards, café tables
+ * and plant pots are made up by rule, see docs/decisions/002-decorative-detail.md.
+ */
+export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces {
+  const { free, take } = createRoom(area);
+  const found: StreetPlaces = { kiosks: [], ads: [], tables: [], pots: [], stops: [] };
+  const add = (list: Placed[], spot: Placed, r: number, apart = 0, wall = r) => {
+    if (!free(spot.at, r, wall) || list.some((o) => Math.hypot(o.at[0] - spot.at[0], o.at[1] - spot.at[1]) < apart)) return false;
+    list.push(spot);
+    take(spot.at, r);
+    return true;
+  };
+
+  // A name board for every bus stop in OSM, on the nearest free spot.
+  for (const { id, name, at } of area.places.filter((p) => p.kind === 'bus_station')) {
+    if (area.buildings.some((b) => inRing(at, b.outer))) continue;
+    const near = [0, 2, 4, 6, 8, 10].flatMap((r) => Array.from({ length: r ? 12 : 1 }, (_, i): Pt =>
+      [at[0] + Math.cos((i / 12) * Math.PI * 2) * r, at[1] + Math.sin((i / 12) * Math.PI * 2) * r]));
+    const spot = near.find((p) => free(p, 1.9));
+    if (!spot) continue;
+    take(spot, 1.9);
+    found.stops.push({ id, name, kind: 'shop', at: [spot[0], 2.4, spot[1]], turn: towardRoad(spot, area.streets), size: 0.46, maxWidth: 3 });
+  }
+
+  // Tables and pots in front of real cafés.
+  const cafes = new Set(area.places.filter((p) => p.kind === 'cafe' || p.kind === 'ice_cream').map((p) => p.id));
+  for (const sign of signs) {
+    if (!cafes.has(sign.id) || sign.kind !== 'shop') continue;
+    const front = (along: number, out: number): Pt => [
+      sign.at[0] + Math.cos(sign.turn) * along + Math.sin(sign.turn) * out, sign.at[2] - Math.sin(sign.turn) * along + Math.cos(sign.turn) * out,
+    ];
+    const half = (sign.maxWidth + 0.25) / 2;
+    for (const s of [-1, 1]) {
+      add(found.pots, { at: front(s * (half - 0.2), 0.75), turn: 0, key: `${sign.id}/${s}` }, 0.32, 0, 0.3);
+      add(found.tables, { at: front(s * Math.max(0.95, half - 1), 2), turn: sign.turn + s * 0.3, key: `${sign.id}/${s}` }, 0.8, 0, 0.8);
+    }
+  }
+
+  for (const spot of alongStreets(area, 19, 1.7)) {
+    if (pick(spot.key, 'kiosk', 0, 2) === 0) add(found.kiosks, spot, 1.35, 75, 2.6);
+  }
+  for (const spot of alongStreets(area, 23, 0.75)) {
+    if (pick(spot.key, 'ad', 0, 2) < 2) add(found.ads, { ...spot, turn: spot.turn + Math.PI / 2 }, 0.6, 55, 0.9);
+  }
+  return found;
+}
+
+/** What the player walks around. */
+export function streetOutlines({ kiosks, tables }: StreetPlaces): Pt[][] {
+  const square = ({ at, turn }: Placed, half: number): Pt[] => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i = 0, j = 0]) => [
+    at[0] + (Math.cos(turn) * i + Math.sin(turn) * j) * half, at[1] + (-Math.sin(turn) * i + Math.cos(turn) * j) * half,
+  ]);
+  return [
+    ...kiosks.map((k) => square(k, 1.1)), ...tables.map((t) => square(t, 0.35)),
+    ...[...FOUNTAINS.values()].map((at) => Array.from({ length: 12 }, (_, i): Pt =>
+      [at[0] + Math.cos((i / 6) * Math.PI) * FOUNTAIN_RADIUS, at[1] + Math.sin((i / 6) * Math.PI) * FOUNTAIN_RADIUS])),
+  ];
+}
