@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { awnings, roofItems, seaSteps, seaWall } from './details.ts';
 import { shopSigns, streetLabels } from './labels.ts';
 import { createRoads, joinRoads, manholes, roadPaint, sidewalks } from './pavement.ts';
@@ -54,7 +55,7 @@ test('paving behind the sidewalk stays off the tram, gardens and sea', () => {
   const { fills } = sidewalks(area);
   const open = [...area.greens.map((g) => g.outer), ...area.sea];
   expect(fills.filter(({ at }) => open.some((r) => inRing([at[0], at[2]], r)))).toEqual([]);
-  expect(fills.filter(({ at }) => distToLine([at[0], at[2]], area.tram!.line) < 1.5)).toEqual([]);
+  expect(fills.filter(({ at }) => distToTram([at[0], at[2]], area) < 1.5)).toEqual([]);
 });
 
 test('the stone blocks lie in the water, not on the walkway', () => {

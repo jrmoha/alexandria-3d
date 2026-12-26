@@ -81,9 +81,10 @@ const glass = mergeGeometries([
 ]);
 const glassMaterial = new MeshLambertMaterial({ color: '#22343d', emissive: '#ffdca0' });
 
-function useTram(area: Area, line: Pt[]) {
+function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
   return useMemo(() => {
     const track = createTrack(line);
+    const tracks = second ? [line, second] : [line];
     const half = CAR + CAR_GAP;
     const gap = (p: Pt) => {
       const q = pointAt(track, distanceAlong(track, p));
@@ -96,14 +97,14 @@ function useTram(area: Area, line: Pt[]) {
     return {
       track,
       timetable: createTimetable(half, station, track.length - half),
-      bed: flatGeometry(ribbon(line, 2.6)),
-      rails: flatGeometry([RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(line, by), 0.12))),
+      bed: flatGeometry(tracks.flatMap((t) => ribbon(t, 2.6))),
+      rails: flatGeometry(tracks.flatMap((t) => [RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(t, by), 0.12)))),
     };
-  }, [area, line]);
+  }, [area, line, second]);
 }
 
-export function Tram({ area, line }: { area: Area; line: Pt[] }) {
-  const { track, timetable, bed, rails } = useTram(area, line);
+export function Tram({ area, tram }: { area: Area; tram: NonNullable<Area['tram']> }) {
+  const { track, timetable, bed, rails } = useTram(area, tram);
   const cars = useRef<Group>(null);
   const seconds = useRef(0);
   const last = useRef(0);

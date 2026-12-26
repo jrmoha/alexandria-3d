@@ -1,6 +1,7 @@
 import { distToLine, inRing, nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { scriptOf } from '../shared/scriptRuns.ts';
 import { storeys } from '../shared/storeys.ts';
 import { bayCount } from './kit/layout.ts';
@@ -195,9 +196,9 @@ export function stationSign(area: Area): { name: string; at: Pt; turn: number } 
   const { a, b, q } = segments.toSorted((m, n) => m.gap - n.gap)[0]!;
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-  const spots = [3, -3, 4, -4]
+  const spots = [3, -3, 4, -4, 7, -7]
     .map((side): Pt => [q[0] - uz * side, q[1] + ux * side])
-    .filter((p) => area.buildings.every((o) => !inRing(p, o.outer) && distToLine(p, [...o.outer, o.outer[0]!]) > 2.2));
+    .filter((p) => distToTram(p, area) > 2.5 && area.buildings.every((o) => !inRing(p, o.outer) && distToLine(p, [...o.outer, o.outer[0]!]) > 2.2));
   const room = (p: Pt) => Math.min(...area.streets.map((s) => distToLine(p, s.line) - s.width / 2));
   const at = spots.toSorted((m, n) => room(n) - room(m))[0];
   if (!at) return null;

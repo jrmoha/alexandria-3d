@@ -4,6 +4,7 @@ import { facadesSchema } from '../shared/facades.ts';
 import { distToLine, inRing, ringCentroid, type Pt } from '../shared/geometry.ts';
 import { project } from '../shared/projection.ts';
 import { areaSchema } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { arrange } from './arrange.ts';
 import { BINS, FOUNTAINS, streetOutlines, TAPS } from './streetPlaces.ts';
 
@@ -26,7 +27,7 @@ test('nothing stands on a road, in a building or on the tram line', () => {
   for (const { at } of placed) {
     expect(area.buildings.some((b) => inRing(at, b.outer))).toBe(false);
     expect(area.streets.some((s) => distToLine(at, s.line) < s.width / 2)).toBe(false);
-    expect(distToLine(at, area.tram!.line)).toBeGreaterThan(2);
+    expect(distToTram(at, area)).toBeGreaterThan(2);
   }
 });
 

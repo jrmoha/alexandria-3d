@@ -1,7 +1,8 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import { distToTram, tramTracks } from '../shared/tram.ts';
 import type { Box } from './details.ts';
-import { createTrack, offsetLine, pointAt } from './tramPath.ts';
+import { createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
 
 /**
  * The tram platforms and shelters of Raml Station. The outlines and spots are from OSM (the ids are the keys),
@@ -116,7 +117,7 @@ export function wirePoles(area: Area): { at: Pt; over: Pt }[] {
   const platforms = [...PLATFORMS.values()];
   const free = (p: Pt) =>
     p[0] > minX && p[0] < maxX && p[1] > minZ && p[1] < maxZ &&
-    distToLine(p, area.tram!.line) > 2 &&
+    distToTram(p, area) > 2 &&
     !area.sea.some((s) => inRing(p, s)) && !platforms.some((q) => inRing(p, q)) &&
     area.streets.every((s) => s.kind === 'foot' || distToLine(p, s.line) > s.width / 2 + 0.3) &&
     area.buildings.every((b) => !inRing(p, b.outer) && distToLine(p, [...b.outer, b.outer[0]!]) > 0.4);
@@ -146,23 +147,27 @@ function pole({ at, over }: { at: Pt; over: Pt }): Box[] {
 export function station(area: Area): { boxes: Box[]; wires: Spot[] } {
   if (!area.tram) return { boxes: [], wires: [] };
   const poles = wirePoles(area);
-  const ends = [area.tram.line[0]!, ...poles.map((p) => p.over), area.tram.line.at(-1)!];
-  const track = createTrack(area.tram.line);
-  const carrier: Spot[] = ends.slice(1).flatMap((b, i): Spot[] => {
+  // The second track's wires hang from cables between the two, level with the poles.
+  const beside = area.tram.second && createTrack(area.tram.second);
+  const across = beside ? poles.map((p): [Pt, Pt] => [p.over, pointAt(beside, distanceAlong(beside, p.over))]) : [];
+  const hung = [[area.tram.line[0]!, ...poles.map((p) => p.over), area.tram.line.at(-1)!]];
+  if (beside) hung.push([beside.line[0]!, ...across.map(([, b]) => b).toSorted((a, b) => distanceAlong(beside, a) - distanceAlong(beside, b)), beside.line.at(-1)!]);
+  const carrier: Spot[] = hung.flatMap((ends) => ends.slice(1).flatMap((b, i): Spot[] => {
     const a = ends[i]!;
     const m = middle(a, b);
     // The upper wire hangs down in the middle, and short pieces hold the lower one.
     return [[a[0], 6.1, a[1]], [m[0], 5.72, m[1]], [m[0], 5.72, m[1]], [b[0], 6.1, b[1]], [m[0], 5.72, m[1]], [m[0], WIRE, m[1]]];
-  });
+  }));
   const spans = poles.filter((p) => apart(p.at, p.over) > ARM)
     .flatMap(({ at, over }): Spot[] => [[at[0], 6.55, at[1]], [over[0], 6.1, over[1]]]);
+  spans.push(...across.flatMap(([a, b]): Spot[] => [[a[0], 6.1, a[1]], [b[0], 6.1, b[1]]]));
   return {
     boxes: [
       ...[...PLATFORMS.values()].flatMap(platform),
       ...[...SHELTERS.values()].flatMap((at) => shelter(at, shelterTurn(at, area))),
       ...poles.flatMap(pole),
     ],
-    wires: [...track.line.slice(1).flatMap((b, i): Spot[] => [[track.line[i]![0], WIRE, track.line[i]![1]], [b[0], WIRE, b[1]]]), ...carrier, ...spans],
+    wires: [...tramTracks(area).flatMap((line) => line.slice(1).flatMap((b, i): Spot[] => [[line[i]![0], WIRE, line[i]![1]], [b[0], WIRE, b[1]]])), ...carrier, ...spans],
   };
 }
 

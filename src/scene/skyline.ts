@@ -2,6 +2,7 @@ import { type Facades, facadeOf } from '../shared/facades.ts';
 import { distToLine, distToSegment, inRing, type Pt } from '../shared/geometry.ts';
 import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import { extendSea } from './geometry/horizon.ts';
 
@@ -38,7 +39,6 @@ export function skyline(area: Area): Dressed[] {
   const { minX, maxX, minZ, maxZ } = area.bounds;
   const seas = area.sea.map((ring) => extendSea(ring, area.bounds, FAR * 2));
   const roads = roadsOnward(area);
-  const tram = area.tram?.line;
   const found: Dressed[] = [];
   for (let gx = Math.floor((minX - FAR) / STEP); gx * STEP < maxX + FAR; gx++) {
     for (let gz = Math.floor((minZ - FAR) / STEP); gz * STEP < maxZ + FAR; gz++) {
@@ -55,7 +55,7 @@ export function skyline(area: Area): Dressed[] {
       const shore = Math.min(...seas.map((r) => distToLine([x, z], [...r, r[0]!])));
       if (seas.some((r) => inRing([x, z], r)) || shore < reach + 30) continue;
       if (roads.some((r) => distToSegment([x, z], ...r.line) < reach + r.width / 2 + 1)) continue;
-      if (tram && distToLine([x, z], tram) < reach + 4) continue;
+      if (distToTram([x, z], area) < reach + 4) continue;
       // Tall blocks stand by the sea and farther out. Nearby they stay low, like the streets inside.
       const floors = shore < 90 ? pick(id, 'floors', 7, 14) : pick(id, 'floors', 4, away > 150 ? 12 : 6);
       const building = {

@@ -103,7 +103,7 @@ type Area = {
   greens: { id: string; outer: Pt[]; holes: Pt[][] }[];
   squares: { id: string; outer: Pt[]; holes: Pt[][] }[];
   sea: Pt[][];
-  tram: { line: Pt[] } | null;
+  tram: { line: Pt[]; second: Pt[] | null } | null; // the track the tram runs on, and the one beside it
   trees: Pt[];
   places: { id: string; at: Pt; name: string; kind: string }[];
 };

@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import type { FeatureCollection } from 'geojson';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../src/shared/geometry.ts';
+import { distToTram, tramTracks } from '../src/shared/tram.ts';
 import { heightMapSchema } from './satellite.ts';
-import { buildArea, heightOf, longestTrack, overridesSchema } from './area.ts';
+import { buildArea, heightOf, joinTracks, overridesSchema } from './area.ts';
 
 const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
 const heights = heightMapSchema.parse(JSON.parse(readFileSync('data/raw/heights.json', 'utf8')));
@@ -27,8 +28,8 @@ test('height order: override, tag, levels, satellite, generated', () => {
   }
 });
 
-test('longestTrack joins pieces end to end', () => {
-  expect(longestTrack([[[0, 0], [1, 0]], [[5, 5], [6, 5]], [[3, 0], [1, 0]]])).toEqual([[0, 0], [1, 0], [3, 0]]);
+test('joinTracks joins pieces end to end', () => {
+  expect(joinTracks([[[0, 0], [1, 0]], [[5, 5], [6, 5]], [[3, 0], [1, 0]]])).toEqual([[[0, 0], [1, 0], [3, 0]], [[5, 5], [6, 5]]]);
 });
 
 test('building twice gives the same result, whatever the input order', () => {
@@ -48,7 +49,7 @@ test('ids are unique and nothing leaves the bounds', () => {
   const { minX, maxX, minZ, maxZ } = area.bounds;
   const points: Pt[] = [
     ...area.buildings.flatMap((b) => b.outer), ...area.streets.flatMap((s) => s.line), ...area.sea.flat(),
-    ...(area.tram?.line ?? []), ...area.trees, ...area.places.map((p) => p.at),
+    ...tramTracks(area).flat(), ...area.trees, ...area.places.map((p) => p.at),
   ];
   expect(points.filter(([x, z]) => x < minX || x > maxX || z < minZ || z > maxZ)).toEqual([]);
 });
@@ -82,7 +83,7 @@ test('filler stays off everything real, checked every meter', () => {
         if (!edge && nearSolid.some((r) => inRing(p, r))) bad.push(`${b.id} on a real shape`);
         if (!edge && nearFiller.some((f) => inRing(p, f.outer))) bad.push(`${b.id} on other filler`);
         if (nearStreets.some((s) => distToLine(p, s.line) < s.width / 2)) bad.push(`${b.id} on a street`);
-        if (area.tram && distToLine(p, area.tram.line) < 2.5) bad.push(`${b.id} on the tram`);
+        if (distToTram(p, area) < 2.5) bad.push(`${b.id} on the tram`);
       }
     }
   }

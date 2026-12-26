@@ -1,6 +1,7 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import type { Box } from './details.ts';
 import { estimateWidth, type Label } from './labels.ts';
 import { promenade } from './shore.ts';
@@ -106,12 +107,11 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
   // The Corniche has its own paving.
   const walk = promenade(area);
   open.push(...Array.from({ length: walk.length / 3 }, (_, i) => boxed(walk.slice(i * 3, i * 3 + 3))));
-  const tram = area.tram?.line;
   return (from: Pt, dir: Pt): number => {
     for (let d = FILL_STEP / 2; d <= FILL; d += FILL_STEP) {
       const p: Pt = [from[0] + dir[0] * d, from[1] + dir[1] * d];
       if (walls.some((inside) => inside(p))) return d + 0.2;
-      if (open.some((inside) => inside(p)) || onRoad(p, null, 0.3) || (tram && distToLine(p, tram) < 1.9) ||
+      if (open.some((inside) => inside(p)) || onRoad(p, null, 0.3) || distToTram(p, area) < 1.9 ||
         paths.some((s) => distToLine(p, s.line) < s.width / 2)) return d - FILL_STEP / 2;
     }
     return FILL;
@@ -133,7 +133,6 @@ export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[]; fills: Box[
   const fills: Box[] = [];
   const slabs: Box[] = [];
   const curbs: Box[] = [];
-  const tram = area.tram?.line;
   for (const road of roads) {
     for (const side of [1, -1]) {
       const out = (p: Pt, dir: Pt, d: number): Pt => [p[0] - dir[1] * d * side, p[1] + dir[0] * d * side];
@@ -141,7 +140,7 @@ export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[]; fills: Box[
         [0.1, SIDEWALK / 2, SIDEWALK].every((d) => {
           const q = out(p, dir, road.width / 2 + d);
           return !onRoad(q, road) && distToLine(q, road.line) > road.width / 2 - 0.05 &&
-            !area.sea.some((s) => inRing(q, s)) && !(tram && distToLine(q, tram) < 1.6);
+            !area.sea.some((s) => inRing(q, s)) && distToTram(q, area) >= 1.6;
         });
       for (const { a, b, dir } of runs(road.line, free)) {
         const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -207,7 +206,7 @@ export function manholes(area: Area): Pt[] {
       const found: Pt[] = [];
       for (let d = 6 + (hash(`manhole/${road.id}/${i}`) % 12); d < length - 3; d += 27) {
         const p: Pt = [a[0] + dir[0] * d - dir[1] * road.width * 0.22, a[1] + dir[1] * d + dir[0] * road.width * 0.22];
-        if (!onRoad(p, road, 1) && !(area.tram && distToLine(p, area.tram.line) < 2.2)) found.push(p);
+        if (!onRoad(p, road, 1) && distToTram(p, area) >= 2.2) found.push(p);
       }
       return found;
     }));
@@ -222,12 +221,11 @@ const ZEBRA = 2.8;
 export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
   const { roads, onRoad } = createRoads(area);
   const paint: Paint[] = [];
-  const tram = area.tram?.line;
   const texts = names.filter((l) => l.kind === 'street').map((l) => ({
     at: [l.at[0], l.at[2]] as Pt, reach: Math.min(l.maxWidth, estimateWidth(l.name, l.size)) / 2 + 1.5,
   }));
   const clear = (p: Pt, road: Street, margin: number) =>
-    !onRoad(p, road, margin) && !(tram && distToLine(p, tram) < 1.8) &&
+    !onRoad(p, road, margin) && distToTram(p, area) >= 1.8 &&
     texts.every((t) => Math.hypot(p[0] - t.at[0], p[1] - t.at[1]) > t.reach);
 
   for (const road of roads.filter((r) => r.width >= 7)) {
@@ -248,7 +246,7 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
       for (const side of [1, -1]) {
         const inset = side * (road.width / 2 - 0.35);
         const off = (p: Pt, d: Pt): Pt => [p[0] - d[1] * inset, p[1] + d[0] * inset];
-        for (const { a, b, dir } of runs(road.line, (p, d) => !onRoad(off(p, d), road, 0.4) && !(tram && distToLine(off(p, d), tram) < 1.8))) {
+        for (const { a, b, dir } of runs(road.line, (p, d) => !onRoad(off(p, d), road, 0.4) && distToTram(off(p, d), area) >= 1.8)) {
           const [p, q] = [off(a, dir), off(b, dir)];
           paint.push({ at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], dir, length: Math.hypot(q[0] - p[0], q[1] - p[1]), width: 0.12 });
         }

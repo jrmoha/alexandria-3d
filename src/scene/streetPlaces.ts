@@ -1,6 +1,7 @@
 import { distToLine, inRing, nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { lampPositions } from './lampPositions.ts';
 import type { Label } from './labels.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
@@ -40,7 +41,7 @@ function createRoom(area: Area) {
     p[0] > minX + r && p[0] < maxX - r && p[1] > minZ + r && p[1] < maxZ - r &&
     taken.every((t) => Math.hypot(t.at[0] - p[0], t.at[1] - p[1]) > t.r + r) &&
     area.streets.every((s) => distToLine(p, s.line) > s.width / 2 + r) &&
-    (!area.tram || distToLine(p, area.tram.line) > 1.8 + r) &&
+    distToTram(p, area) > 1.8 + r &&
     !area.sea.some((s) => inRing(p, s) || distToLine(p, [...s, s[0]!]) < 2) &&
     !area.greens.some((g) => inRing(p, g.outer)) &&
     rings.every((ring) => !inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > r) &&

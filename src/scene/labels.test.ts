@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { assignSlots, MAX_LABELS, nearestLabels, SIGN_REACH, shopSigns, stationSign, streetLabels } from './labels.ts';
 
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
@@ -67,5 +68,5 @@ test('the station board stands clear of streets and buildings', () => {
   const sign = stationSign(area)!;
   expect(sign.name).toBe('محطة الرمل');
   expect(rings.some((r) => inRing(sign.at, r))).toBe(false);
-  expect(distToLine(sign.at, area.tram!.line)).toBeGreaterThan(2);
+  expect(distToTram(sign.at, area)).toBeGreaterThan(2);
 });

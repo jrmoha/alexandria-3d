@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react';
 import { COLORS } from '../scene/colors.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import { tramTracks } from '../shared/tram.ts';
 import { arrowTransform, pose } from '../state/pose.ts';
 
 const path = (rings: Pt[][], close = true) =>
@@ -43,7 +44,7 @@ export const Minimap = memo(function Minimap({ area }: { area: Area }) {
         </g>
       ))}
       <path d={outers(area.buildings)} fill="#a8896a" />
-      {area.tram && <path d={path([area.tram.line], false)} fill="none" stroke="#2464a8" strokeWidth={4} />}
+      {area.tram && <path d={path(tramTracks(area), false)} fill="none" stroke="#2464a8" strokeWidth={3} />}
       <g ref={arrow}>
         <path d="M0 -20L13 14L0 7L-13 14Z" fill="#d0021b" stroke="#fff" strokeWidth={3} strokeLinejoin="round" />
       </g>

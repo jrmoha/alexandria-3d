@@ -70,8 +70,8 @@ export function heightOf(
   return { height: generatedHeight(id), heightSource: 'generated' };
 }
 
-/** Joins lines that share an end point and returns the longest result. */
-export function longestTrack(lines: readonly Pt[][]): Pt[] | null {
+/** Joins lines that share an end point, and returns the results, longest first. */
+export function joinTracks(lines: readonly Pt[][]): Pt[][] {
   const length = (l: Pt[]) => l.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - l[i - 1]![0], p[1] - l[i - 1]![1]) : 0), 0);
   const touch = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01;
   const tracks = lines.map((l) => [...l]);
@@ -87,7 +87,7 @@ export function longestTrack(lines: readonly Pt[][]): Pt[] | null {
       break;
     }
   }
-  return tracks.toSorted((a, b) => length(b) - length(a))[0] ?? null;
+  return tracks.toSorted((a, b) => length(b) - length(a));
 }
 
 const round = (n: number) => Math.round(n * 100) / 100 || 0;
@@ -133,7 +133,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
   const sea = closeSea(coastlines, BOUNDS);
   const coast = coastlines.flatMap((c) => clipLine(c, BOUNDS));
   const rails = features.filter((f) => tag(f, 'railway') && lineOf(f).length);
-  const track = longestTrack(
+  const [track, second] = joinTracks(
     rails.filter((f) => tag(f, 'railway') === 'tram').flatMap((f) => clipLine(lineOf(f), BOUNDS)),
   );
 
@@ -201,7 +201,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
     greens: greens.map(shape),
     squares: squares.map(shape),
     sea: sea.map(roundAll),
-    tram: track && { line: roundAll(track) },
+    tram: track ? { line: roundAll(track), second: second ? roundAll(second) : null } : null,
     trees: roundAll(trees),
     places: places.map((p) => ({ ...p, at: roundPt(p.at) })),
   });

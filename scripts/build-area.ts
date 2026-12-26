@@ -4,6 +4,7 @@ import type { Pt } from '../src/shared/geometry.ts';
 import { facadesSchema } from '../src/shared/facades.ts';
 import { buildArea, overridesSchema } from './area.ts';
 import { heightMapSchema } from './satellite.ts';
+import { tramTracks } from '../src/shared/tram.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const area = buildArea(
@@ -43,7 +44,7 @@ ${area.streets.map((s) => `<path d="${d(s.line, false)}" fill="none" stroke="#ff
 ${fill(area.greens.map((g) => g.outer), '#a9c98b')}
 ${fill(real.map((b) => b.outer), '#b5654a')}
 ${fill(filler.map((b) => b.outer), '#e3a56f')}
-${area.tram ? `<path d="${d(area.tram.line, false)}" fill="none" stroke="#222" stroke-width="1.5"/>` : ''}
+${tramTracks(area).map((t) => `<path d="${d(t, false)}" fill="none" stroke="#222" stroke-width="1.5"/>`).join('')}
 ${area.trees.map(([x, z]) => `<circle cx="${x}" cy="${z}" r="1.6" fill="#3f7d3a"/>`).join('')}
 <circle cx="${area.spawn.at[0]}" cy="${area.spawn.at[1]}" r="3" fill="#d0021b"/>
 </svg>

@@ -1,6 +1,7 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { distToTram } from '../shared/tram.ts';
 import { createRoads } from '../scene/pavement.ts';
 
 export const CAR_LENGTH = 4.1;
@@ -197,7 +198,7 @@ export function parkedCars(area: Area, lamps: readonly Pt[]): Placed[] {
           area.trees.every((t) => Math.hypot(t[0] - at[0], t[1] - at[1]) > 3) &&
           Math.hypot(area.spawn.at[0] - at[0], area.spawn.at[1] - at[1]) > 6 &&
           parked.every((p) => Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) > CAR_LENGTH + 0.6) &&
-          !(area.tram && distToLine(at, area.tram.line) < 3.5);
+          distToTram(at, area) >= 3.5;
         if (clear) parked.push({ at, turn: Math.atan2(dir[0], dir[1]) + (side < 0 ? Math.PI : 0) });
       }
     }

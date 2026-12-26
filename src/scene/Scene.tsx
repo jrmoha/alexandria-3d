@@ -43,7 +43,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Life area={area} />
       {FEATURES.sound && <Sound area={area} />}
       <Labels area={area} signs={signs} />
-      {area.tram && <Tram area={area} line={area.tram.line} />}
+      {area.tram && <Tram area={area} tram={area.tram} />}
     </>
   );
 }

@@ -29,7 +29,7 @@ export const areaSchema = z.strictObject({
   greens: z.array(polygon),
   squares: z.array(polygon),
   sea: z.array(ring),
-  tram: z.strictObject({ line }).nullable(),
+  tram: z.strictObject({ line, second: line.nullable() }).nullable(),
   trees: z.array(pt),
   places: z.array(z.strictObject({ id, at: pt, name: z.string().min(1), kind: z.string().min(1) })),
 });
