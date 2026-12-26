@@ -54,13 +54,23 @@ function isFree(ring: Pt[], keep: KeepClear): boolean {
 /** Rows of plain buildings along streets, wherever the land is empty. */
 export function fillBuildings(streets: readonly Street[], keep: KeepClear): Area['buildings'] {
   const placed: Area['buildings'] = [];
-  const taken: KeepClear = { ...keep, rings: [...keep.rings] };
+  // Short pieces of road have small boxes, so most of them are ruled out at once.
+  const corridors = keep.corridors.flatMap(({ line, halfWidth }) => line.slice(1).map((b, i) => ({ line: [line[i]!, b], halfWidth })));
+  const rings = [...keep.rings];
   for (const street of streets) {
     const setback = street.width / 2 + SIDEWALK + 0.01;
     for (let i = 1; i < street.line.length; i++) {
       const [a, b] = [street.line[i - 1]!, street.line[i]!];
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      // Only what lies near this piece of street matters: no plot reaches farther than its width, its depth and the setback.
+      const reach = 40;
+      const piece = [a, b];
+      const near: KeepClear = {
+        ...keep,
+        corridors: corridors.filter((c) => boxesWithin(piece, c.line, reach + c.halfWidth)),
+        rings: rings.filter((r) => boxesWithin(piece, r, reach)),
+      };
       for (const side of [1, -1]) {
         const at = (along: number, out: number): Pt => [
           a[0] + ux * along - uz * out * side,
@@ -75,7 +85,7 @@ export function fillBuildings(streets: readonly Street[], keep: KeepClear): Area
             .map(([w = 0, d = 0]) => [
               at(along, setback), at(along + w, setback), at(along + w, setback + d), at(along, setback + d),
             ])
-            .find((r) => isFree(r, taken));
+            .find((r) => isFree(r, near));
           if (!ring) {
             along += 2;
             continue;
@@ -83,7 +93,8 @@ export function fillBuildings(streets: readonly Street[], keep: KeepClear): Area
           placed.push({
             id, outer: ring, holes: [], height: generatedHeight(id), heightSource: 'generated', color: wallColor(id),
           });
-          taken.rings.push(ring);
+          rings.push(ring);
+          near.rings.push(ring);
           along += Math.hypot(ring[1]![0] - ring[0]![0], ring[1]![1] - ring[0]![1]) + NEIGHBOR_GAP;
         }
       }

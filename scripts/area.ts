@@ -112,9 +112,12 @@ export function joinTracks(lines: readonly Pt[][]): Pt[][] {
 /** Some outlines in OSM reach across the middle of a street. This cuts them back to its edge and keeps the larger side. */
 export function offRoads(ring: Pt[], roads: readonly { line: Pt[]; halfWidth: number }[]): Pt[] {
   let left = ring;
+  const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])];
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   for (const { line, halfWidth } of roads) {
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1]!, line[i]!];
+      if (Math.max(a[0], b[0]) < x0 || Math.min(a[0], b[0]) > x1 || Math.max(a[1], b[1]) < z0 || Math.min(a[1], b[1]) > z1) continue;
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const steps = Math.ceil(length);
       const crosses = Array.from({ length: steps + 1 }, (_, k): Pt => [a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps])
