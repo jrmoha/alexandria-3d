@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { FeatureCollection } from 'geojson';
 import type { Pt } from '../src/shared/geometry.ts';
+import { facadesSchema } from '../src/shared/facades.ts';
 import { buildArea, overridesSchema } from './area.ts';
 import { heightMapSchema } from './satellite.ts';
 
@@ -13,6 +14,11 @@ const area = buildArea(
 
 mkdirSync('public/data', { recursive: true });
 writeFileSync('public/data/raml.json', `${JSON.stringify(area)}\n`);
+
+const { facades } = facadesSchema.parse(read('data/facades.json'));
+const lost = Object.keys(facades).filter((id) => !area.buildings.some((b) => b.id === id));
+if (lost.length) throw new Error(`data/facades.json describes buildings that are not on the map: ${lost.join(', ')}`);
+writeFileSync('public/data/facades.json', `${JSON.stringify({ facades })}\n`);
 
 const isFiller = (b: { id: string }) => b.id.startsWith('gen/');
 const real = area.buildings.filter((b) => !isFiller(b));

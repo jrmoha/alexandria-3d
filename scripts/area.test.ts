@@ -3,11 +3,12 @@ import type { FeatureCollection } from 'geojson';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../src/shared/geometry.ts';
 import { heightMapSchema } from './satellite.ts';
-import { buildArea, heightOf, longestTrack } from './area.ts';
+import { buildArea, heightOf, longestTrack, overridesSchema } from './area.ts';
 
 const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
 const heights = heightMapSchema.parse(JSON.parse(readFileSync('data/raw/heights.json', 'utf8')));
-const area = buildArea(load(), { buildings: {} }, heights);
+const overrides = overridesSchema.parse(JSON.parse(readFileSync('data/overrides.json', 'utf8')));
+const area = buildArea(load(), overrides, heights);
 const real = area.buildings.filter((b) => !b.id.startsWith('gen/'));
 const filler = area.buildings.filter((b) => b.id.startsWith('gen/'));
 
@@ -33,7 +34,7 @@ test('longestTrack joins pieces end to end', () => {
 test('building twice gives the same result, whatever the input order', () => {
   const raw = load();
   raw.features.reverse();
-  expect(JSON.stringify(buildArea(raw, { buildings: {} }, heights))).toBe(JSON.stringify(area));
+  expect(JSON.stringify(buildArea(raw, overrides, heights))).toBe(JSON.stringify(area));
 });
 
 test('the committed file is up to date', () => {

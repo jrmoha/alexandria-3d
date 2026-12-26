@@ -1,0 +1,112 @@
+# What the photos show
+
+Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. The values live in `data/facades.json`. Colors are estimated by eye.
+
+## Le Metropole (`way/559460421`)
+
+Pink walls with white stripes on the first floor, 5 floors, one row of round-topped windows, a small iron balcony at each window, rounded corners.
+
+- [Le Metropole Hotel in Alexandria from Al Iskandar Al Akbar Street 01](https://commons.wikimedia.org/wiki/File:Le_Metropole_Hotel_in_Alexandria_from_Al_Iskandar_Al_Akbar_Street_01.jpg), Marsupium, CC BY 4.0, 2024
+- [Flickr - dlisbona - Saad Zaghloul square, Alex](https://commons.wikimedia.org/wiki/File:Flickr_-_dlisbona_-_Saad_Zaghloul_square,_Alex.jpg), David Lisbona from Haifa, Israel, CC BY 2.0, 2007
+
+## Cecil Hotel (`way/110658142`)
+
+White, 6 floors, white stone balconies at every window, pale blue-grey shutters, pointed crests on the roof edge.
+
+- [Saad Zaghloul square 03](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_03.jpg), Marsupium, CC BY 4.0, 2024
+- [Saad Zaghloul square 08](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_08.jpg), Marsupium, CC BY 4.0, 2024
+
+## Omar Effendi (`way/263558577`)
+
+Grey-cream old front with rows of tall windows and small balconies. Seen from far away only.
+
+- [004 (2) fhdrتمثال سعد زغلول محطق الرمل](https://commons.wikimedia.org/wiki/File:004_%282%29_fhdr%D8%AA%D9%85%D8%AB%D8%A7%D9%84_%D8%B3%D8%B9%D8%AF_%D8%B2%D8%BA%D9%84%D9%88%D9%84_%D9%85%D8%AD%D8%B7%D9%82_%D8%A7%D9%84%D8%B1%D9%85%D9%84.jpg), Kareem mamduh Ismail, CC BY-SA 3.0, 2014
+- [Flickr - dlisbona - Saad Zaghloul square, Alex](https://commons.wikimedia.org/wiki/File:Flickr_-_dlisbona_-_Saad_Zaghloul_square,_Alex.jpg), David Lisbona from Haifa, Israel, CC BY 2.0, 2007
+
+## Building of Délices (`way/1275993678`)
+
+Peeling cream plaster, teal slatted shutters, flat window heads on brackets, grey-brown base.
+
+- [Saad Zaghloul square in Alexandria 02](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_in_Alexandria_02.jpg), Marsupium, CC BY 4.0, 2024
+- [Saad Zaghloul square in Alexandria 01](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_in_Alexandria_01.jpg), Marsupium, CC BY 4.0, 2024
+- [Délices at Saad Zaghloul square in Alexandria 01](https://commons.wikimedia.org/wiki/File:D%C3%A9lices_at_Saad_Zaghloul_square_in_Alexandria_01.jpg), Marsupium, CC BY 4.0, 2024
+
+## Chamber of Commerce (`way/1104033793`)
+
+Stone temple front: two fluted columns, wide triangular gable, no windows.
+
+- [Alexandria Chamber of Commerce during restoration in 2024](https://commons.wikimedia.org/wiki/File:Alexandria_Chamber_of_Commerce_during_restoration_in_2024.jpg), Marsupium, CC BY 4.0, 2024
+
+## New Capry Hotel (`way/1113132943`)
+
+Cream 1940s tower, 12 floors, solid rounded balconies on the narrow end, small windows with green shutters on the long sides.
+
+- [New Capry Hotel 01](https://commons.wikimedia.org/wiki/File:New_Capry_Hotel_01.jpg), Marsupium, CC BY 4.0, 2024
+
+## Al Lowa Magdy Gamal Rashed St front (`way/1113132942`)
+
+5 floors, brown-grey plaster, round-topped windows, green shutters, stone balconies in the middle.
+
+- [Building facade in Al Lowa' Magdy Gamal Rashed Street, Alexandria](https://commons.wikimedia.org/wiki/File:Building_facade_in_Al_Lowa%27_Magdy_Gamal_Rashed_Street,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022
+
+## 47 Saad Zaghloul St (`way/1275993677`)
+
+4 floors, sand plaster, dark grey and some green shutters, curved heads on the first floor and flat ones above, iron balconies over three windows.
+
+- [Saad Zaghloul Street in Alexandria in 2024 04](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_04.jpg), Marsupium, CC BY 4.0, 2024
+- [Saad Zaghloul Street in Alexandria in 2024 05](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_05.jpg), Marsupium, CC BY 4.0, 2024
+- [Saad Zaghloul Street in Alexandria in 2024 06](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_06.jpg), Marsupium, CC BY 4.0, 2024
+
+## 43 Saad Zaghloul St tower (`way/1284300574`)
+
+15 floors, plain yellow-cream, rows of wide windows between ledges, no shutters.
+
+- [Saad Zaghloul Street in Alexandria in 2024 09](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_09.jpg), Marsupium, CC BY 4.0, 2024
+- [Saad Zaghloul Street in Alexandria in 2024 10](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_10.jpg), Marsupium, CC BY 4.0, 2024
+
+## Corner pharmacy building (`gen/way/29230136/9/r/4`)
+
+4 floors, triangular heads on the second floor, dark shutters, iron balconies over three windows. Its outline is missing in OSM, so its footprint is generated.
+
+- [Saad Zaghloul Street in Alexandria in 2024 07](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_07.jpg), Marsupium, CC BY 4.0, 2024
+
+## Building of Dar Al Maaref (`way/1050646528`)
+
+Stone balusters on the first-floor balconies, brown-cream plaster.
+
+- [Saad Zaghloul Street in Alexandria in 2024 03](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_03.jpg), Marsupium, CC BY 4.0, 2024
+
+## Building of Premark.s (`way/1050646529`)
+
+4 floors, yellow-cream, dark shutters, iron balconies.
+
+- [Saad Zaghloul Street in Alexandria in 2024 01](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_01.jpg), Marsupium, CC BY 4.0, 2024
+
+## Building of La Rose and Afrodit (`way/1287095285`)
+
+3 floors, rough grey-brown plaster with cream window surrounds, closed dark shutters, one wide iron balcony, scroll crests and a small gable on the roof edge.
+
+- [Saad Zaghloul Street in Alexandria in 2024 08](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_08.jpg), Marsupium, CC BY 4.0, 2024
+
+## Italian Consulate (`way/614226126`)
+
+2 tall floors, cream stone, green shutters, curved window heads, stone balusters around the roof.
+
+- [AlexItalianConsulate](https://commons.wikimedia.org/wiki/File:AlexItalianConsulate.jpg), Roland Unger, CC BY-SA 3.0, 2010
+- [Alexandria - 20080720b](https://commons.wikimedia.org/wiki/File:Alexandria_-_20080720b.jpg), Taken by the uploader, w:es:Usuario:Barcex, CC BY-SA 3.0, 2008
+
+## Farah and Salem Building (`way/263558344`)
+
+Venetian front: pale stone, round and pointed arches, stone balconies, crests on the roof edge, green shutters.
+
+- [Alexandria historic buildings DSCF5040 (cropped)](https://commons.wikimedia.org/wiki/File:Alexandria_historic_buildings_DSCF5040_%28cropped%29.jpg), R Prazeres, CC BY-SA 4.0, 2012
+
+## Mohammed Feiter Building (`way/1316730736`)
+
+Orange brick with cream stone, round-topped windows, scrolls on the roof edge.
+
+- [Mohamed Feiter Villa](https://commons.wikimedia.org/wiki/File:Mohamed_Feiter_Villa.jpg), Ma7ged, CC0, 2023
+
+## Everything else
+
+Buildings without a photo get one of 7 typical fronts, chosen by their id and height. They look believable, but they are not accurate.
