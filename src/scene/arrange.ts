@@ -3,6 +3,7 @@ import type { Area } from '../shared/schema.ts';
 import { dress } from './dress.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import { type Label, shopSigns } from './labels.ts';
+import { landmarkSigns } from './landmarks.ts';
 import { type Shopfronts, shopfronts } from './shops/plan.ts';
 import { type StreetPlaces, streetPlaces } from './streetPlaces.ts';
 import { withoutVaults, worshipSigns } from './worshipPlace.ts';
@@ -15,7 +16,7 @@ export function arrange(area: Area, facades: Facades): Arranged {
   const known = done.get(area);
   if (known) return known;
   const dressed = withoutVaults(dress(area.buildings, facades));
-  const boards = [...shopSigns({ places: area.places, buildings: dressed.map((d) => d.building) }), ...worshipSigns(area)];
+  const boards = [...shopSigns({ places: area.places, buildings: dressed.map((d) => d.building) }), ...worshipSigns(area), ...landmarkSigns(area, facades['way/110658142']?.bay)];
   const objects = streetPlaces(area, boards);
   const arranged = { dressed, signs: [...boards, ...objects.stops], fronts: shopfronts(dressed, boards, area.places), objects };
   done.set(area, arranged);

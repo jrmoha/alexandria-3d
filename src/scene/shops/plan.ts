@@ -55,7 +55,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops') continue;
     const walls = wallsOf(building, []).map((wall) => {
-      const bays = bayCount(wall.length);
+      const bays = bayCount(wall.length, facade.bay);
       const bay = wall.length / Math.max(1, bays);
       const spot = (s: number, out: number): Pt => [
         wall.a[0] + wall.dir[0] * s + wall.normal[0] * out, wall.a[1] + wall.dir[1] * s + wall.normal[1] * out,

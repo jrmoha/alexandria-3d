@@ -4,6 +4,8 @@ import type { Area } from '../shared/schema.ts';
 import type { Box } from './details.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import type { Front, Part } from './kit/front.ts';
+import { bayCount } from './kit/layout.ts';
+import type { Label } from './labels.ts';
 import { type Wall, wallsOf } from './walls.ts';
 
 type Building = Area['buildings'][number];
@@ -54,12 +56,32 @@ function fins(front: Front, { height }: Building, { trim }: Facade, wall: Wall) 
   }
 }
 
+/** The grey-blue of the Cecil's arches. */
+const STONE = 0xbcc6c8;
+const WRAP = 0.95;
 const TILES = 0xa4513c;
 const IRON = 0x1f2122;
 const GOLD = 0xb08d3e;
-const CORNER = 6;
 /** Red, white and black, then plain hotel flags. Each is a stack of stripes. */
 const FLAGS = [[0xb3202a, 0xf2f0ea, 0x17181a], [0x6f9fd0, 0x6f9fd0, 0xd9c23c], [0x2a2c4a, 0x2a2c4a, 0x2a2c4a], [0xece9e2, 0xece9e2, 0xece9e2]];
+
+/** The Cecil's wall toward the square. */
+const squareSide = (outer: Pt[]): Wall =>
+  wallsOf({ id: CECIL, outer } as Building, []).reduce((best, w) => (w.normal[0] > best.normal[0] ? w : best));
+/** The door stands two bays from the south end. */
+const doorAlong = ({ dir, length }: Wall, bay: number) => (dir[1] < 0 ? 2 * bay : length - 2 * bay);
+
+/** Lettering seen in the photos. */
+export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4): Label[] {
+  const building = buildings.find((b) => b.id === CECIL);
+  if (!building) return [];
+  const wall = squareSide(building.outer);
+  const along = doorAlong(wall, wall.length / bayCount(wall.length, bay));
+  const spot = (out: number): Label['at'] => [
+    wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, 2.42, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out,
+  ];
+  return [{ id: 'sign/cecil', name: 'Cecil Hotel', kind: 'shop', at: spot(0.14), turn: wall.turn, size: 0.4, maxWidth: 2.1 }];
+}
 
 /** Cecil Hotel: a block on every corner, and between them a columned top floor under a red tile roof. */
 function cecil(front: Front, { height, outer }: Building, facade: Facade, wall: Wall) {
@@ -68,6 +90,8 @@ function cecil(front: Front, { height, outer }: Building, facade: Facade, wall: 
   const [paint, trim] = [toNumber(facade.wall), toNumber(facade.trim)];
   const each = height / 6;
   const top = height - each;
+  const bays = bayCount(length, facade.bay);
+  const CORNER = length / bays;
 
   for (const [start, end] of [[0, CORNER], [length - CORNER, length]] as const) {
     const middle = (start + end) / 2;
@@ -77,14 +101,32 @@ function cecil(front: Front, { height, outer }: Building, facade: Facade, wall: 
     for (let k = 0; k < crests; k++) add('crest', start + ((k + 0.5) * CORNER) / crests, height + 1.85, 0.05, [CORNER / crests, 1.15, 1], trim);
     // A stone band around the big arch of the top window.
     slab(middle, top - 0.05, 0.05, [CORNER, 0.12, 0.14], trim);
+    add('pointed', middle, top + 0.1, 0, [2.9, each * 0.92, 1], STONE);
+    // Narrow windows on the inner side of the block.
+    const slit = middle + (start ? -1 : 1) * CORNER * 0.38;
+    for (let floor = 2; floor < 6; floor++) {
+      slab(slit, (floor + 0.5) * each, 0.03, [0.62, 1.75, 0.08], trim);
+      slab(slit, (floor + 0.5) * each, 0.05, [0.4, 1.5, 0.08], 0x2a3438);
+    }
+    // One long balcony goes around the corner on the second floor.
+    const wrap = [start ? start + 0.3 : -WRAP, start ? length + WRAP : end - 0.3] as const;
+    const [across, long] = [(wrap[0] + wrap[1]) / 2, wrap[1] - wrap[0]];
+    slab(across, each * 2 + 0.06, WRAP / 2, [long, 0.16, WRAP], trim);
+    for (let k = 0; k < Math.round(long); k++) add('balusters', wrap[0] + ((k + 0.5) * long) / Math.round(long), each * 2 + 0.14, WRAP - 0.08, [long / Math.round(long), 1, 1], trim);
+    for (let k = 0; k < 5; k++) add('bracket', start + 0.4 + (k * (CORNER - 0.8)) / 4, each * 2, 0, [1.4, 0.95, WRAP * 0.9], trim);
   }
+  // Below the columns every window stands in a big pointed arch, with a stone disc between two arches.
+  for (let i = 1; i < bays - 1; i++) add('pointed', (i + 0.5) * CORNER, top - each + 0.1, 0, [3.3, each * 0.96, 1], STONE);
+  for (let i = 1; i < bays; i++) add('roundel', i * CORNER, top - 0.75, 0, [0.62, 0.62, 1], STONE);
+  // Pairs of narrow pointed windows at the street.
+  for (let i = 0; i < bays; i++) for (const s of [-1, 1]) add('pointed', (i + 0.5) * CORNER + s * 0.42, each * 0.18, 0.02, [0.84, each * 0.72, 1], STONE);
 
   const span = length - CORNER * 2;
   slab(length / 2, height - 0.42, 0.62, [span, 0.12, 1.5], TILES, 0.42);
   for (let k = 0; k < Math.floor(span / 0.5); k++) {
     slab(CORNER + (k + 0.5) * 0.5, height - 0.36, 0.62, [0.1, 0.1, 1.5], shade(TILES, 0.84), 0.42);
   }
-  const groups = Math.max(2, Math.round(span / 3.4));
+  const groups = bays - 2;
   for (let g = 0; g <= groups; g++) {
     for (const by of [-0.42, 0, 0.42]) {
       const along = CORNER + (g * span) / groups + by;
@@ -96,17 +138,14 @@ function cecil(front: Front, { height, outer }: Building, facade: Facade, wall: 
   // Grooves in the lower two floors, like big stone blocks.
   for (let y = 0.75; y < each * 2 - 0.2; y += 0.62) slab(length / 2, y, 0.004, [length, 0.035, 0.02], shade(paint, 0.78));
 
-  // The entrance is in the middle of the side that faces the square.
-  const [x, z] = [wall.normal[0], wall.normal[1]];
-  const east = wallsOf({ outer } as Building, []).reduce((best, w) => (w.normal[0] > best.normal[0] ? w : best));
-  if (Math.abs(east.normal[0] - x) > 1e-6 || Math.abs(east.normal[1] - z) > 1e-6) return;
-  const door = length / 2;
+  // The entrance is on the side that faces the square, two windows from its south end.
+  if (squareSide(outer).seed !== wallsOf({ id: CECIL, outer } as Building, []).find((w) => w.a === wall.a)?.seed) return;
+  const door = doorAlong(wall, CORNER);
   slab(door, 1.75, 0.06, [3.1, 3.5, 0.16], trim);
   slab(door, 1.65, 0.1, [2.5, 3.3, 0.14], 0x1a1614);
-  slab(door, 2.35, 0.18, [2.5, 0.5, 0.04], 0x0f0f10);
-  slab(door, 2.35, 0.2, [1.7, 0.16, 0.03], GOLD);
+  add('pointed', door, 0, 0.06, [3.3, 3.75, 1.3], STONE);
   for (const s of [-1, 1]) {
-    slab(door + s * 0.05, 1.05, 0.19, [0.03, 1.5, 0.04], GOLD);
+    slab(door + s * 0.05, 1.05, 0.19, [0.03, 1.2, 0.04], GOLD);
     slab(door + s * 1.7, 2.75, 0.55, [0.34, 0.75, 0.34], IRON);
     slab(door + s * 1.7, 2.75, 0.55, [0.24, 0.5, 0.38], 0xd9c48a);
     for (const k of [1, 2]) slab(door + s * k * 2.6, 3.35, 0.75, [0.08, 0.1, 1.5], IRON, -0.5);

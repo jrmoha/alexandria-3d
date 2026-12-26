@@ -4,7 +4,7 @@ import { facadesSchema } from '../shared/facades.ts';
 import { distToLine, ringArea } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { dress } from './dress.ts';
-import { landmarkDetails } from './landmarks.ts';
+import { landmarkDetails, landmarkSigns } from './landmarks.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
 const area = areaSchema.parse(read('raml'));
@@ -16,6 +16,15 @@ test('the stepped tower keeps its outline and its full height', () => {
   expect(blocks).toHaveLength(2);
   expect(blocks.reduce((sum, b) => sum + ringArea(b.outer), 0)).toBeCloseTo(ringArea(real.outer), 3);
   expect(Math.max(...blocks.map((b) => b.height))).toBe(real.height);
+});
+
+test('the Cecil has its name over the door, on the side toward the square', () => {
+  const [sign, ...rest] = landmarkSigns(area, 5.3);
+  expect(rest).toEqual([]);
+  const { outer } = area.buildings.find((b) => b.id === 'way/110658142')!;
+  expect(distToLine([sign!.at[0], sign!.at[2]], [...outer, outer[0]!])).toBeLessThan(0.2);
+  const middle = outer.reduce((sum, p) => sum + p[0] / outer.length, 0);
+  expect(sign!.at[0]).toBeGreaterThan(middle);
 });
 
 test('only known landmarks get extras, and nothing hangs where people walk', () => {

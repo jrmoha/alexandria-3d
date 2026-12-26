@@ -30,27 +30,33 @@
     "way/110658142": {
       "photos": [
         "https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_03.jpg",
-        "https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_08.jpg"
+        "https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_08.jpg",
+        "https://commons.wikimedia.org/wiki/File:AlexCecil.jpg",
+        "https://commons.wikimedia.org/wiki/File:Cecil_Hotel,_Alexandria.jpg",
+        "https://commons.wikimedia.org/wiki/File:Cecil_Hotel_-_Alexandria_-_entrance.jpg"
       ],
       "windows": "tall",
       "shutters": "open",
       "heads": [
         "none"
       ],
-      "round": [
-        4
-      ],
+      "round": [],
       "balcony": {
         "rail": "stone",
         "where": "every",
-        "from": 1
+        "from": 1,
+        "lattice": [
+          3,
+          4
+        ]
       },
       "roof": "crests",
       "ground": "windows",
       "wear": 0.1,
-      "wall": "#dfdfda",
-      "trim": "#efefea",
-      "shutter": "#a5b7b9"
+      "wall": "#e4e1d8",
+      "trim": "#eeebe2",
+      "shutter": "#a5b7b9",
+      "bay": 5.3
     },
     "way/263558577": {
       "photos": [

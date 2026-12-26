@@ -3,7 +3,7 @@ import { type Facade, toNumber } from '../../shared/facades.ts';
 import type { Pt } from '../../shared/geometry.ts';
 import type { Area } from '../../shared/schema.ts';
 import { floorsOf } from '../kit/front.ts';
-import { bayCount, SHUTTER_LIMITS, WINDOW } from '../kit/layout.ts';
+import { bayCount, SHUTTER_LIMITS, windowOf } from '../kit/layout.ts';
 import { wallSeed, wind } from '../walls.ts';
 import { triangulate } from './flat.ts';
 
@@ -51,7 +51,7 @@ export function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
     const { floors } = floorsOf(b, f);
     const own = f.source === 'typical' ? 1 : 0;
     const [closed, open] = SHUTTER_LIMITS[f.shutters];
-    const window = WINDOW[f.windows];
+    const window = windowOf(f);
     // Round floors as a sum of powers of two, so one number tells the shader which floors they are.
     const round = f.round.reduce((sum, floor) => sum + 2 ** floor, 0);
     const looks = [window.half, f.windows === 'wide' ? 1 : f.stripes ? 2 : 0, closed * 16 + open, round];
@@ -72,7 +72,7 @@ export function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
         const [bx, bz] = ring[(i + 1) % ring.length]!;
         const length = Math.hypot(bx - ax, bz - az);
         if (length < 0.01) return;
-        const bays = bayCount(length);
+        const bays = bayCount(length, f.bay);
         const seed = wallSeed(b.id, i) + r * 41;
         const out = [(bz - az) / length, 0, -(bx - ax) / length];
         const corners: [Pt, number, number, number][] = [

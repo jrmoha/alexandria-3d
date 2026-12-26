@@ -10,8 +10,14 @@ export const WINDOW = {
 /** A shop opening in its bay and floor, starting at the street. */
 export const SHOP = { half: 0.4, high: 0.76 } as const;
 
+const BAY = 3.4;
 /** Window bays along a wall. Walls under 2 m stay plain. */
-export const bayCount = (length: number) => (length < 2 ? 0 : Math.max(1, Math.round(length / 3.4)));
+export const bayCount = (length: number, bay = BAY) => (length < 2 ? 0 : Math.max(1, Math.round(length / bay)));
+/** The window of a front. Wide bays leave more wall around it, not a wider window. */
+export function windowOf({ windows, bay = BAY }: Pick<Facade, 'windows' | 'bay'>) {
+  const { half, low, high } = WINDOW[windows];
+  return { half: (half * BAY) / bay, low, high };
+}
 
 export type Shutter = 'open' | 'closed' | 'bare';
 /** Turns a window state (0 to 10) into its shutters: closed below the first number, open below the second. */

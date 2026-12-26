@@ -8,7 +8,8 @@ import { grimy } from '../grime.ts';
 /** Every part is modeled around a wall: x along it, y up, z out of it. */
 export type PartKind =
   | 'frame' | 'roundFrame' | 'flatHead' | 'triangleHead' | 'archHead' | 'leaf' | 'bracket'
-  | 'iron' | 'balusters' | 'crest' | 'scroll' | 'column' | 'gable' | 'cooler' | 'laundry';
+  | 'iron' | 'balusters' | 'crest' | 'scroll' | 'column' | 'gable' | 'cooler' | 'laundry'
+  | 'lattice' | 'pointed' | 'roundel';
 
 const box = (x0: number, x1: number, y0: number, y1: number, z: number) =>
   new BoxGeometry(x1 - x0, y1 - y0, z).translate((x0 + x1) / 2, (y0 + y1) / 2, z / 2);
@@ -58,6 +59,21 @@ const baluster = new LatheGeometry(
 const balusters = merge([
   box(-0.5, 0.5, 0, 0.1, 0.16).translate(0, 0, -0.08), box(-0.5, 0.5, 0.76, 0.9, 0.2).translate(0, 0, -0.1),
   ...[-0.375, -0.125, 0.125, 0.375].map((x) => baluster.clone().translate(x, 0, 0)),
+]);
+/** A meter of stone rail with crossed bars. */
+const lattice = merge([
+  box(-0.5, 0.5, 0, 0.1, 0.16).translate(0, 0, -0.08), box(-0.5, 0.5, 0.78, 0.9, 0.2).translate(0, 0, -0.1),
+  ...[-0.5, 0.42].map((x) => box(x, x + 0.08, 0.1, 0.78, 0.12).translate(0, 0, -0.06)),
+  ...[-0.25, 0, 0.25].flatMap((x) => [-1, 1].map((s) => new BoxGeometry(0.055, 0.78, 0.07).rotateZ(s * 0.6).translate(x, 0.44, 0))),
+]);
+/** Half of a pointed arch, 1 wide and 1 high, from its foot to its tip. */
+const POINT: [number, number][] = [[0.5, 0], [0.5, 0.52], [0.485, 0.62], [0.43, 0.73], [0.33, 0.83], [0.18, 0.905], [0.07, 0.94], [0, 1]];
+const pointed = solid([
+  ...POINT, ...POINT.slice(0, -1).toReversed().map(([x, y]): [number, number] => [-x, y]),
+  ...POINT.slice(0, -1).map(([x, y]): [number, number] => [-x * 0.88, y * 0.95]), [0, 0.93], ...POINT.slice(0, -1).toReversed().map(([x, y]): [number, number] => [x * 0.88, y * 0.95]),
+], 0.14);
+const roundel = merge([
+  new CylinderGeometry(0.5, 0.5, 0.1, 16).rotateX(Math.PI / 2).translate(0, 0, 0.05), new CylinderGeometry(0.2, 0.24, 0.18, 10).rotateX(Math.PI / 2).translate(0, 0, 0.09),
 ]);
 const crest = solid([[-0.5, 0], [0.5, 0], [0.5, 0.35], [0.28, 0.5], [0.2, 0.75], [0, 1], [-0.2, 0.75], [-0.28, 0.5], [-0.5, 0.35]], 0.18)
   .translate(0, 0, -0.18);
@@ -194,4 +210,7 @@ export const PARTS: Record<PartKind, { geometry: BufferGeometry; material: Mater
   gable: { geometry: gable, material: stone },
   cooler: { geometry: cooler, material: coolerMaterial },
   laundry: { geometry: laundry, material: cloth },
+  lattice: { geometry: lattice, material: stone },
+  pointed: { geometry: pointed, material: stone },
+  roundel: { geometry: roundel, material: stone },
 };

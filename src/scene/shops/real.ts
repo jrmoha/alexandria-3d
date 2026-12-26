@@ -52,6 +52,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/fawaz': { bays: 2, board: '#e9e7e0', text: '#23429a', clad: '#c9c5ba', shutter: 'middle' },
   // محمود عقيلة مصطفى: a pale sign with red letters, in a red frame.
   'photo/okaila': { bays: 2, board: '#d2d0ca', text: '#b01f2a', clad: '#a81f28', shutter: 'middle' },
+  // The gold letters over the door of the Cecil.
+  'sign/cecil': { bays: 1, board: '#14110f', text: '#d9b45c' },
   // مسجد الصحابة and مسجد الرحمن: prayer rooms on the ground floor, with a small sign over the door.
   'node/10199455928': { bays: 1, board: '#1f3a2a', text: '#e8dc5a' },
   'node/11914887976': { bays: 1, board: '#dcdedd', text: '#1f9a5a' },

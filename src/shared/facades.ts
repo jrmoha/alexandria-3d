@@ -26,6 +26,8 @@ const facadeSchema = z.strictObject({
     rail: z.enum(['iron', 'stone', 'solid']),
     where: z.enum(['none', 'every', 'center', 'some', 'ends']),
     from: z.int().positive(),
+    /** Floors with a stone lattice instead of the usual rail. */
+    lattice: z.array(z.int().positive()).optional(),
   }),
   roof: z.enum(['plain', 'cornice', 'balusters', 'crests', 'scrolls', 'pediment']),
   ground: z.enum(['shops', 'windows', 'columns']),
@@ -33,6 +35,8 @@ const facadeSchema = z.strictObject({
   stripes: z.boolean().optional(),
   /** Upright bands in the trim color between the windows, over a brick wall. */
   ribs: z.boolean().optional(),
+  /** Meters from one window to the next, when it is not the usual 3.4. */
+  bay: z.number().positive().optional(),
   /** Corners to round off, by radius in meters. */
   corner: z.number().positive().optional(),
 });

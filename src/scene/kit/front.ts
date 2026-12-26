@@ -5,7 +5,7 @@ import { type Facade, shade, toNumber } from '../../shared/facades.ts';
 import { storeys } from '../../shared/storeys.ts';
 import type { Box } from '../details.ts';
 import { type Wall, wallsOf, windowState } from '../walls.ts';
-import { balconySpans, bayCount, shutterAt, WINDOW } from './layout.ts';
+import { balconySpans, bayCount, shutterAt, windowOf } from './layout.ts';
 import type { PartKind } from './parts.ts';
 
 export type Part = {
@@ -70,7 +70,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
 
   roofEdge();
   if (!open) return;
-  const bays = bayCount(length);
+  const bays = bayCount(length, facade.bay);
   const bay = length / Math.max(1, bays);
   const plain = facade.windows === 'wide';
   const typical = facade.source === 'typical';
@@ -108,13 +108,13 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
   const spans = balconySpans(where, bays, length)
     .map(([first, count]) => {
       const middle = (first + count / 2) * bay;
-      const width = where === 'ends' ? length + 0.1 : small ? WINDOW[facade.windows].half * 2 * bay + 0.5 : count * bay - 0.6;
+      const width = where === 'ends' ? length + 0.1 : small ? windowOf(facade).half * 2 * bay + (facade.bay ? 1.2 : 0.5) : count * bay - 0.6;
       return { middle, width, first, count };
     })
     .filter((s) => s.width > 0.8 && clear(s.middle - s.width / 2, s.middle + s.width / 2, out));
-  for (let floor = from; floor < floors; floor++) for (const s of spans) if (!hidden(floor, s.first, s.count)) balcony(s.middle, s.width, floor * each);
+  for (let floor = from; floor < floors; floor++) for (const s of spans) if (!hidden(floor, s.first, s.count)) balcony(s.middle, s.width, floor * each, facade.balcony.lattice?.includes(floor));
 
-  const { half, low, high } = WINDOW[facade.windows];
+  const { half, low, high } = windowOf(facade);
   if (!half) return;
   const width = half * 2 * bay;
   for (let floor = facade.ground === 'windows' ? 0 : 1; floor < floors; floor++) {
@@ -145,7 +145,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     }
   }
 
-  function balcony(middle: number, wide: number, y: number) {
+  function balcony(middle: number, wide: number, y: number, lattice = false) {
     slab(middle, y + 0.06, out / 2, [wide, 0.14, out], trim);
     shadow(middle - wide / 2, middle + wide / 2, y, small ? 0.7 : 1.5, 1);
     const sides = [-1, 1] as const;
@@ -163,7 +163,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
       for (const s of sides) slab(middle + s * (wide / 2 - 0.05), y + 0.55, out / 2, [0.1, 0.85, out], shade(paint, 0.98));
       return;
     }
-    const kind = rail === 'iron' ? 'iron' : 'balusters';
+    const kind = lattice ? 'lattice' : rail === 'iron' ? 'iron' : 'balusters';
     const color = rail === 'iron' ? IRON : trim;
     const panels = Math.max(1, Math.round(wide));
     for (let k = 0; k < panels; k++) {

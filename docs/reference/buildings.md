@@ -15,6 +15,8 @@ White, 6 floors, white stone balconies at every window, pale blue-grey shutters,
 
 - [Saad Zaghloul square 03](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_03.jpg), Marsupium, CC BY 4.0, 2024
 - [Saad Zaghloul square 08](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_square_08.jpg), Marsupium, CC BY 4.0, 2024
+- [Cecil Hotel - Alexandria - entrance](https://commons.wikimedia.org/wiki/File:Cecil_Hotel_-_Alexandria_-_entrance.jpg), Marsupium, CC BY 4.0, 2024: the door, its gold letters and the canopy
+- [AlexCecil](https://commons.wikimedia.org/wiki/File:AlexCecil.jpg) and [Cecil Hotel, Alexandria](https://commons.wikimedia.org/wiki/File:Cecil_Hotel,_Alexandria.jpg): the whole front, with 5 windows between the corner blocks, and the corner balcony
 
 ## Omar Effendi (`way/263558577`)
 
@@ -173,7 +175,7 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 ## Known differences
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
-- The Cecil has its corner blocks, tile roof, canopy and flags. Its pointed arches, lattice balconies and the "Cecil Hotel" lettering are missing, and it has more windows per floor than the real one.
+- The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
 - Omar Effendi was only seen from far away, so its front is mostly a guess.
 - Shop boards have the real names, and the window shows the type of place in OSM. Twenty shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.
