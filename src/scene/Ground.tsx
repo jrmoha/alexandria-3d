@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import type { Area } from '../shared/schema.ts';
 import { COLORS } from './colors.ts';
-import { groundMaterial } from './groundMaterial.ts';
+import { city, groundMaterial } from './groundMaterial.ts';
 import { promenade } from './shore.ts';
 import { flatGeometry, triangulate } from './geometry/flat.ts';
 
@@ -14,6 +14,10 @@ const green = groundMaterial(COLORS.green, 'grass');
 
 /** Land, squares and gardens. Heights differ slightly so the layers don't flicker. */
 export function Ground({ area }: { area: Area }) {
+  useLayoutEffect(() => {
+    const { minX, maxX, minZ, maxZ } = area.bounds;
+    city.value.set(minX, maxX, minZ, maxZ);
+  }, [area]);
   const layers = useMemo(
     () => ({
       squares: flatGeometry(area.squares.flatMap(triangulate)),

@@ -1,4 +1,4 @@
-import { MeshLambertMaterial } from 'three';
+import { MeshLambertMaterial, Vector4 } from 'three';
 import { NOISE } from './glsl.ts';
 import { loaded, surface } from './surfaces.ts';
 
@@ -35,9 +35,17 @@ const PATTERNS = {
     float check = mod(floor(slab.x) + floor(slab.y), 2.0);
     diffuseColor.rgb *= 0.88 + 0.2 * fxCloud(p * 0.25);
     diffuseColor.rgb *= mix(1.0, (0.88 + 0.16 * check) * (1.0 - 0.25 * smoothstep(0.47, 0.49, max(rim.x, rim.y))), near);`,
+  // Worn paving inside the city, and plain earth outside the map.
   dust: /* glsl */ `
     diffuseColor.rgb *= 0.76 + 0.42 * fxCloud(p * 0.17);
-    diffuseColor.rgb *= mix(1.0, 0.9 + 0.2 * fxNoise(p * 9.0), near);`,
+    float city = step(uCity.x, p.x) * step(p.x, uCity.y) * step(uCity.z, p.y) * step(p.y, uCity.w);
+    vec2 slab = p / 0.6;
+    vec2 rim = abs(fract(slab) - 0.5);
+    float gap = smoothstep(0.455, 0.49, max(rim.x, rim.y));
+    vec3 worn = vec3(0.50, 0.455, 0.375) * (0.80 + 0.34 * fxCloud(p * 0.3));
+    worn *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * gap), near);
+    worn *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);
+    diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.9 + 0.2 * fxNoise(p * 9.0), near), worn, city);`,
   grass: /* glsl */ `
     diffuseColor.rgb *= 0.66 + 0.58 * fxCloud(p * 0.4);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.1, 0.7), smoothstep(0.55, 0.8, fxNoise(p * 0.2)) * 0.5);
@@ -47,12 +55,15 @@ const PATTERNS = {
 
 const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
 
+/** The map's edges as min x, max x, min z, max z. */
+export const city = { value: new Vector4() };
+
 /** A plain color with a pattern drawn from the position on the map. */
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshLambertMaterial {
   const material = new MeshLambertMaterial({ color });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'),
+      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;')
@@ -65,7 +76,7 @@ vAlong = position.xz;
 #endif
 vGround = (modelMatrix * groundSpot).xz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nuniform float uLoaded;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nuniform float uLoaded;\nuniform vec4 uCity;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>\n{\nvec2 p = vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,

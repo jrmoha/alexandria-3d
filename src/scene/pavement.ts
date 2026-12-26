@@ -1,4 +1,5 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Box } from './details.ts';
 import { estimateWidth, type Label } from './labels.ts';
@@ -8,10 +9,53 @@ type Street = Area['streets'][number];
 const SIDEWALK = 1.7;
 export const SIDEWALK_TOP = 0.16;
 const PIECE = 1.5;
+/** Paving goes on to the nearest wall, up to this far behind the sidewalk. */
+const FILL = 9;
+const FILL_STEP = 0.75;
+
+const direction = (a: Pt, b: Pt): Pt => {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+};
+
+/**
+ * OSM cuts one street into many pieces. Joining the pieces that run on into each other keeps
+ * lane lines and sidewalks going instead of stopping at every cut.
+ */
+export function joinRoads(streets: readonly Street[]): Street[] {
+  const open = streets.filter((s) => s.kind !== 'foot').map((s) => ({ ...s }));
+  const done: Street[] = [];
+  while (open.length) {
+    const road = open.shift()!;
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const reversed of [false, true]) {
+        if (reversed) road.line = road.line.toReversed();
+        const [before, end] = [road.line.at(-2)!, road.line.at(-1)!];
+        const ahead = direction(before, end);
+        const options = open.flatMap((s, i) => {
+          if (s.kind !== road.kind || s.width !== road.width || s.name !== road.name) return [];
+          return [s.line, s.line.toReversed()].flatMap((line) => {
+            const on = direction(line[0]!, line[1]!);
+            const straight = ahead[0] * on[0] + ahead[1] * on[1];
+            return Math.hypot(line[0]![0] - end[0], line[0]![1] - end[1]) < 0.05 && straight > 0.8 ? [{ i, line, straight }] : [];
+          });
+        }).toSorted((a, b) => b.straight - a.straight);
+        const best = options[0];
+        if (!best) continue;
+        road.line = [...road.line, ...best.line.slice(1)];
+        open.splice(best.i, 1);
+        grew = true;
+      }
+    }
+    done.push(road);
+  }
+  return done;
+}
 
 /** Answers "is this point on a road?" quickly. */
 export function createRoads(area: Area) {
-  const roads = area.streets.filter((s) => s.kind !== 'foot').map((s) => {
+  const roads = joinRoads(area.streets).map((s) => {
     const xs = s.line.map((p) => p[0]);
     const zs = s.line.map((p) => p[1]);
     return { s, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
@@ -47,9 +91,36 @@ function runs(line: readonly Pt[], test: (at: Pt, dir: Pt) => boolean) {
   return found;
 }
 
-/** Raised sidewalks beside every road, left out where roads meet, with a pale curb. */
-export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[] } {
+/** Says how far paving can go before it meets something. It ends just inside walls, so no gap shows. */
+function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) => boolean) {
+  const boxed = (ring: Pt[]) => {
+    const xs = ring.map((p) => p[0]);
+    const zs = ring.map((p) => p[1]);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    return (p: Pt) => p[0] >= x0 && p[0] <= x1 && p[1] >= z0 && p[1] <= z1 && inRing(p, ring);
+  };
+  const walls = area.buildings.map((b) => boxed(b.outer));
+  const open = [...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea].map(boxed);
+  const paths = area.streets.filter((s) => s.kind === 'foot');
+  const tram = area.tram?.line;
+  return (from: Pt, dir: Pt): number => {
+    for (let d = FILL_STEP / 2; d <= FILL; d += FILL_STEP) {
+      const p: Pt = [from[0] + dir[0] * d, from[1] + dir[1] * d];
+      if (walls.some((inside) => inside(p))) return d + 0.2;
+      if (open.some((inside) => inside(p)) || onRoad(p, null, 0.3) || (tram && distToLine(p, tram) < 1.9) ||
+        paths.some((s) => distToLine(p, s.line) < s.width / 2)) return d - FILL_STEP / 2;
+    }
+    return FILL;
+  };
+}
+
+const CURBS = [0xcfc8b8, 0xc3bbaa, 0xd6d0c2, 0xb9b2a4];
+
+/** Raised sidewalks beside every road, left out where roads meet, with a stone curb and paving up to the walls. */
+export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[]; fills: Box[] } {
   const { roads, onRoad } = createRoads(area);
+  const reach = createReach(area, onRoad);
+  const fills: Box[] = [];
   const slabs: Box[] = [];
   const curbs: Box[] = [];
   const tram = area.tram?.line;
@@ -71,15 +142,72 @@ export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[] } {
           return { at: [x, top / 2, z], size: [length + 0.12, top, width], turn, color };
         };
         slabs.push(box(SIDEWALK / 2 + 0.1, SIDEWALK - 0.1, SIDEWALK_TOP, 0xffffff));
-        curbs.push(box(0.1, 0.2, SIDEWALK_TOP + 0.015, 0xcfc8b8));
+        const stones = Math.max(1, Math.round(length / 1.2));
+        for (let i = 0; i < stones; i++) {
+          const along = ((i + 0.5) / stones - 0.5) * length;
+          const stone = box(0.1, 0.2, SIDEWALK_TOP + 0.015, CURBS[hash(`curb/${road.id}/${i}`) % CURBS.length]!);
+          const at: Box['at'] = [stone.at[0] + dir[0] * along, stone.at[1], stone.at[2] + dir[1] * along];
+          if (onRoad([at[0], at[2]], null, -0.05)) continue;
+          curbs.push({
+            ...stone, at,
+            size: [length / stones - (i < stones - 1 ? 0.015 : -0.05), stone.size[1], 0.2],
+          });
+        }
+        // Behind the sidewalk, one strip per piece, joined where the wall stays equally far.
+        const pieces = Math.max(1, Math.round(length / PIECE));
+        const away: Pt = [-dir[1] * side, dir[0] * side];
+        const depth = Array.from({ length: pieces }, (_, k) => {
+          const t = (k + 0.5) / pieces;
+          return reach(out([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir, road.width / 2 + SIDEWALK), away);
+        });
+        for (let k = 0, from = 0; k < pieces; k++) {
+          if (k + 1 < pieces && depth[k + 1] === depth[k]) continue;
+          if (depth[k]! > 0) {
+            const t = (from + k + 1) / 2 / pieces;
+            const [x, z] = out([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir, road.width / 2 + SIDEWALK + depth[k]! / 2);
+            fills.push({
+              at: [x, SIDEWALK_TOP / 2, z], size: [((k + 1 - from) / pieces) * length + 0.02, SIDEWALK_TOP, depth[k]!], turn, color: 0xffffff,
+            });
+          }
+          from = k + 1;
+        }
       }
     }
   }
-  return { slabs, curbs };
+  return { slabs, curbs, fills };
+}
+
+/** Every place where another wide road meets this one, once for each way the road leaves it. */
+function junctions(road: Street, roads: readonly Street[]) {
+  return road.line.flatMap((at, i) => {
+    const other = roads.find((r) => r !== road && r.width >= 7 && distToLine(at, r.line) < 1);
+    if (!other) return [];
+    return [road.line[i - 1], road.line[i + 1]].flatMap((next) => (next ? [{ at, next, other }] : []));
+  });
+}
+
+/** Round iron covers in the middle of a lane. */
+export function manholes(area: Area): Pt[] {
+  const { roads, onRoad } = createRoads(area);
+  return roads.filter((r) => r.width >= 7).flatMap((road) =>
+    road.line.slice(1).flatMap((b, i): Pt[] => {
+      const a = road.line[i]!;
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const dir = direction(a, b);
+      const found: Pt[] = [];
+      for (let d = 6 + (hash(`manhole/${road.id}/${i}`) % 12); d < length - 3; d += 27) {
+        const p: Pt = [a[0] + dir[0] * d - dir[1] * road.width * 0.22, a[1] + dir[1] * d + dir[0] * road.width * 0.22];
+        if (!onRoad(p, road, 1) && !(area.tram && distToLine(p, area.tram.line) < 2.2)) found.push(p);
+      }
+      return found;
+    }));
 }
 
 /** White paint as flat rectangles: middle, direction, length along it, and width. */
 export type Paint = { at: Pt; dir: Pt; length: number; width: number };
+
+const DASH = 2.6;
+const ZEBRA = 2.8;
 
 export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
   const { roads, onRoad } = createRoads(area);
@@ -102,7 +230,7 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
       const at = (along: number, across: number): Pt => [a[0] + dir[0] * along - dir[1] * across, a[1] + dir[1] * along + dir[0] * across];
       for (const lane of lanes) {
         for (let d = 3; d < length - 1.5; d += 7) {
-          if (clear(at(d, lane), road, 1.5)) paint.push({ at: at(d, lane), dir, length: 2.6, width: 0.13 });
+          if (clear(at(d, lane), road, 1.5)) paint.push({ at: at(d, lane), dir, length: DASH, width: 0.13 });
         }
       }
     }
@@ -116,20 +244,22 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
         }
       }
     }
-    // Zebra crossings where this road ends at another wide road.
-    for (const line of [road.line, road.line.toReversed()]) {
-      const [end, next] = [line[0]!, line[1]!];
-      const other = roads.find((r) => r !== road && r.width >= 7 && r.name !== road.name && distToLine(end, r.line) < 1);
+    // Zebra crossings on both sides of every junction with another wide road.
+    const crossed: Pt[] = [];
+    for (const { at: end, next, other } of junctions(road, roads)) {
       const length = Math.hypot(next[0] - end[0], next[1] - end[1]);
-      const back = (other?.width ?? 0) / 2 + 2.6;
-      if (!other || length < back + 3) continue;
-      const dir: Pt = [(next[0] - end[0]) / length, (next[1] - end[1]) / length];
+      const back = other.width / 2 + 2.6;
+      if (length < back + 3) continue;
+      const dir = direction(end, next);
       const middle: Pt = [end[0] + dir[0] * back, end[1] + dir[1] * back];
-      if (!clear(middle, road, 1.5)) continue;
+      if (!clear(middle, road, 1.5) || crossed.some((c) => Math.hypot(c[0] - middle[0], c[1] - middle[1]) < 18)) continue;
+      crossed.push(middle);
       for (let across = -road.width / 2 + 0.6; across <= road.width / 2 - 0.5; across += 1) {
-        paint.push({ at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length: 2.8, width: 0.5 });
+        paint.push({ at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length: ZEBRA, width: 0.5 });
       }
     }
   }
-  return paint;
+  // No lane line runs through a crossing.
+  const stripes = paint.filter((p) => p.length === ZEBRA);
+  return paint.filter((p) => p.length !== DASH || stripes.every((z) => Math.hypot(z.at[0] - p.at[0], z.at[1] - p.at[1]) > 3.4));
 }

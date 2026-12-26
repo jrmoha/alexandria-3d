@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { Boxes } from './Boxes.tsx';
 import { awnings, type RoofItem, roofItems, seaWall } from './details.ts';
-import { flatGeometry, ribbon } from './geometry/flat.ts';
+import { disc, flatGeometry, ribbon } from './geometry/flat.ts';
 import type { Dressed } from './geometry/buildings.ts';
 import { groundMaterial } from './groundMaterial.ts';
 import { buildFront } from './kit/front.ts';
@@ -15,7 +15,7 @@ import { WallShade } from './ContactShade.tsx';
 import { shopSigns, streetLabels } from './labels.ts';
 import { cables } from './cables.ts';
 import { Statue } from './Statue.tsx';
-import { roadPaint, sidewalks } from './pavement.ts';
+import { manholes, roadPaint, sidewalks } from './pavement.ts';
 import type { Pt } from '../shared/geometry.ts';
 
 const legs = [[-0.4, -0.4], [0.4, -0.4], [0.4, 0.4], [-0.4, 0.4]].map(([x = 0, z = 0]) =>
@@ -29,6 +29,8 @@ const dish = mergeGeometries([
 const dishMaterial = new MeshLambertMaterial({ color: '#d9d8d2', side: DoubleSide });
 const paving = groundMaterial('#d2c8b4', 'striped');
 const wireMaterial = new LineBasicMaterial({ color: '#2a2a2a', transparent: true, opacity: 0.75 });
+const fillMaterial = groundMaterial('#c4b8a0', 'paving');
+const ironMaterial = new MeshLambertMaterial({ color: '#34363a' });
 const paintMaterial = new MeshLambertMaterial({ color: '#d8d5c8' });
 
 const wireGeometry = (points: [number, number, number][]) =>
@@ -53,7 +55,7 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 
 /** Decoration that is not in OSM. See docs/decisions/002-decorative-detail.md. */
 export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
-  const { parts, shades, boxes, tanks, dishes, slabs, paint, wires } = useMemo(() => {
+  const { parts, shades, boxes, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building));
     const fronts = dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id)));
     const walk = sidewalks(area);
@@ -69,6 +71,8 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       tanks: roof.tanks,
       dishes: roof.dishes,
       slabs: walk.slabs,
+      fills: walk.fills,
+      iron: flatGeometry(manholes(area).flatMap((p) => disc(p, 0.36))),
       paint: flatGeometry(flat),
       wires: wireGeometry(cables(area)),
     };
@@ -78,7 +82,9 @@ export function Details({ area, dressed }: { area: Area; dressed: Dressed[] }) {
       <Kit parts={parts} />
       <WallShade shades={shades} />
       <Boxes boxes={boxes} castShadow />
-      <Boxes boxes={slabs} material={paving} />
+      <Boxes boxes={slabs} material={paving} whole />
+      <Boxes boxes={fills} material={fillMaterial} whole />
+      <mesh geometry={iron} position-y={0.112} material={ironMaterial} receiveShadow />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />
       <RoofItems items={dishes} geometry={dish} material={dishMaterial} />
       <lineSegments geometry={wires} material={wireMaterial} />

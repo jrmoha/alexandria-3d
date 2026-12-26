@@ -7,12 +7,17 @@ const TILE = 125;
 const geometry = new BoxGeometry();
 const plain = grimy(new MeshLambertMaterial());
 
-/** Many colored boxes in a few draw calls: one per map tile, so tiles out of view are skipped. */
-export function Boxes({ boxes, material = plain, castShadow = false }: { boxes: Box[]; material?: Material; castShadow?: boolean }) {
+/**
+ * Many colored boxes in a few draw calls: one per map tile, so tiles out of view are skipped.
+ * With `whole`, all of them in one draw call, for boxes that are spread thinly.
+ */
+type Props = { boxes: Box[]; material?: Material; castShadow?: boolean; whole?: boolean };
+
+export function Boxes({ boxes, material = plain, castShadow = false, whole = false }: Props) {
   const meshes = useMemo(() => {
     const tiles = new Map<string, Box[]>();
     for (const box of boxes) {
-      const key = `${Math.floor(box.at[0] / TILE)},${Math.floor(box.at[2] / TILE)}`;
+      const key = whole ? 'all' : `${Math.floor(box.at[0] / TILE)},${Math.floor(box.at[2] / TILE)}`;
       const tile = tiles.get(key);
       if (tile) tile.push(box);
       else tiles.set(key, [box]);
@@ -35,6 +40,6 @@ export function Boxes({ boxes, material = plain, castShadow = false }: { boxes: 
       mesh.receiveShadow = true;
       return { key, mesh };
     });
-  }, [boxes, material, castShadow]);
+  }, [boxes, material, castShadow, whole]);
   return meshes.map(({ key, mesh }) => <primitive key={key} object={mesh} />);
 }

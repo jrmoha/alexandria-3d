@@ -33,14 +33,17 @@ export function ribbon(line: readonly Pt[], width: number): Pt[] {
     const [p, q, s, t]: Pt[] = [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]];
     out.push(...faceUp(p!, q!, s!), ...faceUp(p!, s!, t!));
   }
-  for (const [x, z] of line.slice(1, -1)) {
-    const at = (k: number): Pt => {
-      const angle = (k / JOINT_SIDES) * Math.PI * 2;
-      return [x + Math.cos(angle) * r, z + Math.sin(angle) * r];
-    };
-    for (let k = 0; k < JOINT_SIDES; k++) out.push(...faceUp([x, z], at(k), at(k + 1)));
-  }
+  for (const p of line.slice(1, -1)) out.push(...disc(p, r));
   return out;
+}
+
+/** A flat round shape. */
+export function disc([x, z]: Pt, r: number): Pt[] {
+  const at = (k: number): Pt => {
+    const angle = (k / JOINT_SIDES) * Math.PI * 2;
+    return [x + Math.cos(angle) * r, z + Math.sin(angle) * r];
+  };
+  return Array.from({ length: JOINT_SIDES }, (_, k) => faceUp([x, z], at(k), at(k + 1))).flat();
 }
 
 export function flatGeometry(triangles: readonly Pt[]): BufferGeometry {
