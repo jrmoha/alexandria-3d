@@ -13,6 +13,8 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2026-12-26 (S1 to S3, approved by Mostafa):** shop fronts of different widths, some two floors tall, with entrances that fit the type of place.
 
+**Added 2026-12-26 (M1 to M5, approved by Mostafa):** the tram station's roofs, benches, poles and wires.
+
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.

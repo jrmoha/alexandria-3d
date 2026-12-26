@@ -17,6 +17,7 @@ import type { Shopfronts } from './shops/plan.ts';
 import { type Label, streetLabels } from './labels.ts';
 import { landmarkDetails } from './landmarks.ts';
 import { cables } from './cables.ts';
+import { station } from './station.ts';
 import { Statue } from './Statue.tsx';
 import { manholes, roadPaint, sidewalks } from './pavement.ts';
 import type { Pt } from '../shared/geometry.ts';
@@ -69,6 +70,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       landmarkDetails(d.building, d.facade),
     ]);
     const walk = sidewalks(area);
+    const stop = station(area);
     const shaded = new Set(area.places.filter(mayHaveAwning).map((p) => p.id));
     const flat = roadPaint(area, streetLabels(area)).flatMap(({ at, dir, length, width }): Pt[] =>
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
@@ -78,7 +80,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
         ...roof.rooms, ...roof.lofts, ...shopfronts.boxes, ...awnings(signs.filter((s) => shaded.has(s.id))),
-        ...seaWall(area), ...seaSteps(area), ...walk.curbs,
+        ...seaWall(area), ...seaSteps(area), ...walk.curbs, ...stop.boxes,
       ],
       tanks: roof.tanks,
       dishes: roof.dishes,
@@ -86,7 +88,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       fills: walk.fills,
       iron: flatGeometry(manholes(area).flatMap((p) => disc(p, 0.36))),
       paint: flatGeometry(flat),
-      wires: wireGeometry(cables(area)),
+      wires: wireGeometry([...cables(area), ...stop.wires]),
     };
   }, [area, dressed, signs, shopfronts]);
   return (

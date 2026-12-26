@@ -5,6 +5,7 @@ import { Euler } from 'three';
 import type { Area } from '../shared/schema.ts';
 import { pose } from '../state/pose.ts';
 import { parkedIn } from '../life/shared.ts';
+import { stationOutlines } from '../scene/station.ts';
 import { statueOutline } from '../scene/statuePlace.ts';
 import { carOutline } from '../life/traffic.ts';
 import { createCollider } from './collision.ts';
@@ -16,7 +17,7 @@ export const SCENE_ID = 'scene';
 const MAX_FRAME_S = 0.5;
 
 export function Player({ area }: { area: Area }) {
-  const collider = useMemo(() => createCollider(area, [...parkedIn(area).map(carOutline), ...statueOutline(area)]), [area]);
+  const collider = useMemo(() => createCollider(area, [...parkedIn(area).map(carOutline), ...statueOutline(area), ...stationOutlines(area)]), [area]);
   const keys = useRef(new Set<string>());
   const turn = useRef(new Euler(0, 0, 0, 'YXZ'));
 

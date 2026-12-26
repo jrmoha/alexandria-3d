@@ -132,6 +132,12 @@ Red paving squares with grey bands, black and yellow curbs, a low wall, and ston
 
 The camera spots are approximate, because the photo positions come from phones.
 
+## The tram station
+
+From [TRAM at RAML STATION](https://commons.wikimedia.org/wiki/File:TRAM_at_RAML_STATION.jpg) (2025, CC BY-SA 4.0), [El raml tram station](https://commons.wikimedia.org/wiki/File:El_raml_tram_station,_Alexanderia.jpg) (2020, CC BY-SA 4.0) and [AlexBlueTram](https://commons.wikimedia.org/wiki/File:AlexBlueTram.jpg) (2010, CC BY-SA 3.0): blue and cream cars with a split windscreen, a tall frame on the roof, and flat concrete roofs on brown pillars.
+
+The two platforms and two shelters are where OSM has them (`src/scene/station.ts`). The poles and the wire are placed by rule. OSM has a second track, but the map data holds one line, so only one is drawn.
+
 ## Known differences
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
