@@ -67,6 +67,51 @@
       "name": "محمود عقيلة مصطفى",
       "kind": "bicycle",
       "photo": "https://commons.wikimedia.org/wiki/File:El_Nabi_Danial_Street_03.jpg"
+    },
+    "photo/awida": {
+      "at": [
+        121.6,
+        -84.2
+      ],
+      "name": "عويضة",
+      "kind": "mobile_phone",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_restaurant_Taverna.jpg"
+    },
+    "photo/halabi": {
+      "at": [
+        123.9,
+        -86.8
+      ],
+      "name": "الحلبي",
+      "kind": "pastry",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_restaurant_Taverna.jpg"
+    },
+    "photo/london": {
+      "at": [
+        153.8,
+        -120.1
+      ],
+      "name": "نظارات لندن",
+      "kind": "optician",
+      "photo": "https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg"
+    },
+    "photo/omda": {
+      "at": [
+        162.5,
+        -129.7
+      ],
+      "name": "العمدة",
+      "kind": "yes",
+      "photo": "https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg"
+    },
+    "photo/haram": {
+      "at": [
+        132.2,
+        -8.3
+      ],
+      "name": "كشرى الهرم",
+      "kind": "fast_food",
+      "photo": "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_02.jpg"
     }
   }
 }

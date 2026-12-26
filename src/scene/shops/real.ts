@@ -50,7 +50,7 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/9345182231': { bays: 2, board: '#f1f0ec', text: '#23408f', clad: '#2a2b2e' },
   // Bonbon: black, with red letters and a metal door.
   'node/9345182247': { bays: 2, board: '#1a1b1f', text: '#d3222e', shutter: 'middle' },
-  // These four are not in OSM. Dody: black, with copper letters.
+  // The shops with photo/ ids are not in OSM, see docs/decisions/004-shops-from-photos.md. Dody: black, with copper letters.
   'photo/dody': { bays: 2, board: '#15151b', text: '#d8a08e' },
   // قطونيل: a grey-brown sign with white letters, in dark blue.
   'photo/cottonil': { bays: 1, board: '#8b8478', text: '#f6f6f2', clad: '#1c2446' },
@@ -58,6 +58,16 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/fawaz': { bays: 2, board: '#e9e7e0', text: '#23429a', clad: '#c9c5ba', shutter: 'middle' },
   // محمود عقيلة مصطفى: a pale sign with red letters, in a red frame.
   'photo/okaila': { bays: 2, board: '#d2d0ca', text: '#b01f2a', clad: '#a81f28', shutter: 'middle' },
+  // عويضة: white letters on dark grey, with a blue-green awning.
+  'photo/awida': { bays: 1, board: '#3a4043', text: '#f2f2ee', faces: [-1, -1], awning: ['#2f5f6c'] },
+  // الحلبي: red letters on white, in a red-brown front.
+  'photo/halabi': { bays: 1, board: '#f1eeea', text: '#c01f28', clad: '#8e4030', faces: [-1, -1], awning: ['#cbb89c'] },
+  // نظارات لندن: pale letters on black, in a white front.
+  'photo/london': { bays: 1, board: '#1c1c1e', text: '#eef0ee', clad: '#f0efea', faces: [-1, -1], awning: ['#a3a39d'] },
+  // العمدة: white letters on bright red, with a red awning.
+  'photo/omda': { bays: 2, board: '#d01f28', text: '#ffffff', faces: [-1, -1], awning: ['#b5202a'], shutter: 'middle' },
+  // كشرى الهرم: red letters on black, over white metal doors.
+  'photo/haram': { bays: 2, board: '#17171a', text: '#d8392f', faces: [-1, 1], shutter: 'middle' },
   // The food row by the station. KFC: a white sign with red letters in a dark red front, two floors tall.
   'node/6591779089': { bays: 3, board: '#f4f2ee', text: '#d0202c', clad: '#961b32', tall: true },
   // جاد: red letters on grey metal, over a red awning. It faces the station, beside Buffet Misr.

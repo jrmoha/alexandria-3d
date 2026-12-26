@@ -78,3 +78,13 @@ test('the bicycle shop is on the corner, with Bonbon beside it, as in the photo'
   expect(bicycles.at[2]).toBeLessThan(bonbon.at[2]);
   expect(Math.hypot(bicycles.at[0] - bonbon.at[0], bicycles.at[2] - bonbon.at[2])).toBeLessThan(9);
 });
+
+test('the shops by the station stand in the order of the photos, all facing the square', () => {
+  const ids = ['node/9663860002', 'photo/awida', 'photo/halabi', 'node/9379262474', 'node/9663860006', 'photo/london', 'node/9663859999', 'photo/omda'];
+  const row = ids.map((id) => signs.find((s) => s.id === id)!);
+  expect(row.map((s) => s.kind)).toEqual(ids.map(() => 'shop'));
+  // The street runs from south-west to north-east.
+  const along = row.map((s) => s.at[0] - s.at[2]);
+  expect(along).toEqual(along.toSorted((a, b) => a - b));
+  for (const s of row) expect(Math.sin(s.turn) + Math.cos(s.turn)).toBeLessThan(-1);
+});

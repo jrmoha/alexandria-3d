@@ -84,7 +84,7 @@ Five food shops on Al Iskandar Al Akbar Street, all in OSM. No logos are used.
 - [Buffet Misr](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_coffee_shop_Buffet_Misr.jpg), Marsupium, CC BY 4.0, 2024: dark brown stone and a striped awning, under very worn plaster
 - [El Saidy, 2024](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry_in_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria_in_2024.jpg) and [2022](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg), Marsupium, CC BY 4.0: red granite, gold letters and a turquoise awning, under peeling ochre plaster
 
-The outlines are generated, so where each building starts and ends is a guess. The shops between them in the photos (العمدة, نظارات لندن, عويضة, الحلبي) are not in OSM and are left out.
+The outlines are generated, so where each building starts and ends is a guess. The shops between them (العمدة, نظارات لندن, عويضة, الحلبي) are not in OSM and come from these photos, see `docs/decisions/004-shops-from-photos.md`.
 
 ## Alexa Tower (`gen/way/42316059/16/r/4` and `17/r/2`)
 
@@ -102,7 +102,7 @@ OSM has no outline for it, so it stands on two generated plots. Three things say
 
 Seen but not used:
 
-- [Safeya Zaghloul Street 02](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_02.jpg): a black two-floor koshary and liver shop. It is not in OSM
+- [Safeya Zaghloul Street 02](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_02.jpg): a black two-floor koshary and liver shop, كشرى الهرم. It is not in OSM and is on the map as one floor, see `docs/decisions/004-shops-from-photos.md`
 - [Safeya Zaghloul Street 08](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_08.jpg) and [09](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_09_-_fast_food_restaurant_Fayrouz.jpg): Génoise, Rich, Mr. Sanyo and Fayrouz. The photos were taken at the edge of the map, and none of the four is in OSM
 - [Safeya Zaghloul Street 07](https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_07.jpg): Cobra, which already has its colors
 
@@ -210,5 +210,5 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 
 - The tower at 43 Saad Zaghloul St has its lower front block, but where the step is and how high are estimates. The other towers are plain blocks.
 - The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
-- Shop boards have the real names, and the window shows the type of place in OSM. Twenty-six shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Four of them (Dody, قطونيل, فواز and محمود عقيلة مصطفى) are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
+- Shop boards have the real names, and the window shows the type of place in OSM. Thirty-one shops follow the 2024 street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Nine of them are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.
