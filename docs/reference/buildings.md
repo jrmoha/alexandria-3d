@@ -204,6 +204,13 @@ Estimates: which side of the cathedral and the synagogue is the front (the weste
 
 From [TRAM at RAML STATION](https://commons.wikimedia.org/wiki/File:TRAM_at_RAML_STATION.jpg) (2025, CC BY-SA 4.0), [El raml tram station](https://commons.wikimedia.org/wiki/File:El_raml_tram_station,_Alexanderia.jpg) (2020, CC BY-SA 4.0) and [AlexBlueTram](https://commons.wikimedia.org/wiki/File:AlexBlueTram.jpg) (2010, CC BY-SA 3.0): blue and cream cars with a split windscreen, a tall frame on the roof, and flat concrete roofs on brown pillars.
 
+The hall and its clock tower (`way/614224641`, `src/scene/terminal.ts`):
+
+- [Ramleh Station at night](https://commons.wikimedia.org/wiki/File:Ramleh_Station_at_night.jpg), Marsupium, CC BY-SA 4.0, 2021: a round concrete roof on round pillars, brick shops below, and a brick tower with a tall window, a clock, a stone crown and two flags. The Al-Abyad book stand is on the right
+- [Foul Mohamed Ahmed, closed](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_closed_fastfood_restaurant_Foul_Mohamed_Ahmed.jpg), 2024, CC BY 4.0, and [open](https://commons.wikimedia.org/wiki/File:Fast_food_restaurant_at_Ramleh_Station,_Alexandria.jpg), 2021, CC BY-SA 4.0, both Marsupium: the curved brick wall under the roof, with grey frames and metal doors
+
+The roof's outline is from OSM, and the tower stands on OSM's clock (`node/9388509252`). The tower's height, 12.5 m of brick and about 14 m with the crown, is an estimate from the photo's perspective. The number of pillars and shops is a guess. The shop names under the roof are not in OSM and are left out.
+
 The two platforms and two shelters are where OSM has them (`src/scene/station.ts`). The poles and the wire are placed by rule. Both tracks are from OSM. The tram runs on the first one only: at one spot by the square OSM draws the two 1.7 m apart, too close for two trams to pass.
 
 ## Known differences

@@ -1,0 +1,148 @@
+import { useFrame } from '@react-three/fiber';
+import { useMemo } from 'react';
+import {
+  BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry, MeshLambertMaterial,
+  PlaneGeometry, RepeatWrapping, Shape,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Pt } from '../shared/geometry.ts';
+import type { Area } from '../shared/schema.ts';
+import { painted } from './geometry/painted.ts';
+import { grimy } from './grime.ts';
+import { drawing } from './kit/parts.ts';
+import { night } from './night.ts';
+import { SIDEWALK_TOP } from './pavement.ts';
+import { BOOKS, CLOCK, CORE, HALL, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
+
+// Read from the photos listed in docs/reference/buildings.md. No shop names are taken from them.
+const [CREAM, CONCRETE, STONE, DARK] = ['#e2cfa4', '#b7a88f', '#e8dcc2', '#23211e'];
+
+const FLOOR = SIDEWALK_TOP + 0.03;
+
+/** One square meter of bricks, painted over by the color of each wall. */
+const brickMap = drawing(256, 256, (c) => {
+  c.fillStyle = '#a59c90';
+  c.fillRect(0, 0, 256, 256);
+  const [wide, high] = [64, 256 / 12];
+  for (let row = 0; row < 12; row++) for (let i = -1; i < 4; i++) {
+    const light = 205 + ((row * 37 + i * 53 + 90) % 50);
+    c.fillStyle = `rgb(${light},${light},${light})`;
+    c.fillRect(i * wide + (row % 2) * 32 + 2, row * high + 1.5, wide - 4, high - 3);
+  }
+});
+if (brickMap) brickMap.wrapT = RepeatWrapping;
+/** Sizes the bricks: how many meters the shape is across and up. */
+function bricks(shape: BufferGeometry, across: number, up: number, hex: string) {
+  const uv = shape.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * across, uv.getY(i) * up);
+  return painted(shape, hex);
+}
+const box = (x: number, y: number, z: number, wide: number, high: number, deep: number, hex: string) =>
+  painted(new BoxGeometry(wide, high, deep).translate(x, y, z), hex);
+/** From a spot's own axes to the map. */
+const put = (shapes: BufferGeometry[], [x, z]: Pt, turn = TURN) => shapes.map((s) => s.rotateY(turn).translate(x, 0, z));
+
+function tower() {
+  const { half, brick } = TOWER;
+  const walls = [0, 1, 2, 3].map((k) =>
+    bricks(new PlaneGeometry(half * 2, brick).translate(0, brick / 2, half), half * 2, brick, '#a85c3e').rotateY((k * Math.PI) / 2));
+  /** The clock and the tall window are on the front and on the back. */
+  const faces = [0, Math.PI].flatMap((turn) => [
+    box(0, 7.9, half, 1.05, 4.7, 0.12, CREAM),
+    ...[-0.24, 0, 0.24].map((x) => box(x, 7.9, half + 0.08, 0.05, 4.4, 0.05, CREAM)),
+    ...Array.from({ length: 13 }, (_, i) => box(0, 5.8 + i * 0.35, half + 0.08, 0.75, 0.05, 0.05, CREAM)),
+    painted(new CylinderGeometry(0.62, 0.62, 0.1, 24).rotateX(Math.PI / 2).translate(0, 11.35, half + 0.03), DARK),
+    ...Array.from({ length: 12 }, (_, i) => painted(new BoxGeometry(0.04, 0.1, 0.02).translate(0, 0.43, 0).rotateZ((i * Math.PI) / 6).translate(0, 11.35, half + 0.13), DARK)),
+    painted(new BoxGeometry(0.05, 0.4, 0.02).translate(0, 0.17, 0).translate(0, 11.35, half + 0.14), DARK),
+    painted(new BoxGeometry(0.06, 0.28, 0.02).translate(0, 0.12, 0).rotateZ(-0.6).translate(0, 11.35, half + 0.14), DARK),
+  ].map((s) => s.rotateY(turn)));
+  const flags = [[-0.55, ['#b3202a', '#f2f0ea', '#17181a']], [0.55, ['#e3c98a', '#e3c98a', '#d9b45c']]] as const;
+  const solid = [
+    ...faces, box(0, brick + 0.06, 0, half * 2 + 0.1, 0.14, half * 2 + 0.1, STONE),
+    ...flags.flatMap(([x, stripes]) => [
+      painted(new CylinderGeometry(0.035, 0.05, 3, 6).translate(x, brick + 2.6, 0), '#8d8f8c'),
+      ...stripes.map((hex, i) => painted(new BoxGeometry(1.15, 0.24, 0.02).rotateZ(-0.35).translate(x - 0.58, brick + 3.62 - i * 0.24, 0), hex)),
+    ]),
+  ];
+  const glow = [
+    // The stone crown: four posts with a low wall between them.
+    ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i = 0, j = 0]) => [
+      box(i * 0.72, brick + 0.85, j * 0.72, 0.46, 1.5, 0.46, STONE), box(i * 0.72, brick + 1.68, j * 0.72, 0.3, 0.2, 0.3, STONE),
+    ]),
+    box(0, brick + 0.6, 0, 1.4, 1, 1.4, STONE),
+    ...[0, Math.PI].flatMap((turn) => [
+      box(0, 7.9, half + 0.03, 0.75, 4.4, 0.1, '#4a4034').rotateY(turn),
+      painted(new CylinderGeometry(0.52, 0.52, 0.1, 24).rotateX(Math.PI / 2).translate(0, 11.35, half + 0.07), '#f0ebdc').rotateY(turn),
+    ]),
+  ];
+  return { walls: put(walls, CLOCK), solid: put(solid, CLOCK), glow: put(glow, CLOCK) };
+}
+
+function hall(outline: readonly Pt[]) {
+  const shape = new Shape();
+  outline.forEach(([x, z], i) => (i ? shape.lineTo(x, z) : shape.moveTo(x, z)));
+  const roof = new ExtrudeGeometry(shape, { depth: ROOF.high - ROOF.low, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, ROOF.high, 0);
+  // The floor hides the ends of the sidewalk's paving, which stops just inside the outline.
+  const floor = new ExtrudeGeometry(shape, { depth: FLOOR, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, FLOOR, 0);
+  const { at, r } = CORE;
+  // Half a drum that bulges toward the square. Its back is a straight wall.
+  const drum = bricks(new CylinderGeometry(r, r, ROOF.low, 28, 1, true, -Math.PI / 2, Math.PI).translate(0, ROOF.low / 2, 0), Math.PI * r, ROOF.low, '#c4926c');
+  const back = bricks(new PlaneGeometry(r * 2, ROOF.low).rotateY(Math.PI).translate(0, ROOF.low / 2, 0), r * 2, ROOF.low, '#c4926c');
+  // Three shops in grey frames, with metal doors.
+  const shops = [-0.95, 0, 0.95].flatMap((t, i) => [
+    box(0, 1.5, r - 0.05, 2.9, 3, 0.4, '#6a6462'), box(0, 1.15, r + 0.14, 2.3, 2.3, 0.06, i === 1 ? '#d5d8d8' : '#b9bcbb'),
+    ...Array.from({ length: 11 }, (_, k) => box(0, 0.15 + k * 0.2, r + 0.18, 2.3, 0.03, 0.02, '#8f9394')),
+  ].map((s) => s.rotateY(t)));
+  const lamps = [-0.7, 0, 0.7].map((t) => box(0, ROOF.low - 0.05, r + 1.7, 0.4, 0.1, 0.4, '#efe6cf').rotateY(t));
+  return {
+    walls: put([drum, back], at),
+    solid: [
+      painted(roof, CONCRETE), painted(floor, '#a9a294'), ...put(shops, at),
+      ...PILLARS.map(([x, z]) => painted(new CylinderGeometry(PILLAR, PILLAR, ROOF.low, 14).translate(x, ROOF.low / 2, z), '#a97a64')),
+    ],
+    glow: put(lamps, at),
+  };
+}
+
+/** The bookshop's stand: dark green, with shelves of books on the open side. */
+function stand(at: Pt) {
+  const { wide, deep, high } = STAND;
+  const covers = ['#8d3b32', '#d8c48f', '#3d5a73', '#e6e0d0', '#54704d', '#b9793a'];
+  return put([
+    box(0, high / 2, -0.1, wide, high, deep - 0.2, '#2a4034'), box(0, high + 0.06, 0, wide + 0.5, 0.12, deep + 0.7, '#1f2f27'),
+    box(0, 1.15, deep / 2 - 0.18, wide - 0.4, 1.9, 0.04, '#3a2c20'),
+    ...[0.55, 1.05, 1.55].flatMap((y, row) => Array.from({ length: 14 }, (_, i) =>
+      box((i - 6.5) * 0.21, y, deep / 2 - 0.12, 0.17, 0.34, 0.08, covers[(i * 5 + row * 3) % covers.length]!))),
+  ], at);
+}
+
+const stone = grimy(new MeshLambertMaterial({ vertexColors: true }));
+const brick = new MeshLambertMaterial({ vertexColors: true, map: brickMap, emissiveMap: brickMap, emissive: '#b0552c' });
+const lit = new MeshLambertMaterial({ vertexColors: true, emissive: '#ffc070' });
+
+/** The hall of Raml Station and its clock tower. */
+export function Terminal({ area }: { area: Area }) {
+  const model = useMemo(() => {
+    const outline = area.buildings.find((b) => b.id === HALL)?.outer;
+    if (!outline) return null;
+    const [t, h] = [tower(), hall(outline)];
+    const books = area.places.find((p) => p.id === BOOKS);
+    return {
+      walls: mergeGeometries([...t.walls, ...h.walls]),
+      solid: mergeGeometries([...t.solid, ...h.solid, ...(books ? stand(books.at) : [])]),
+      glow: mergeGeometries([...t.glow, ...h.glow]),
+    };
+  }, [area]);
+  useFrame(() => {
+    // Floodlights shine on the tower after dark.
+    brick.emissiveIntensity = night.value * 0.35;
+    lit.emissiveIntensity = night.value * 0.8;
+  });
+  return model && (
+    <group name="terminal">
+      <mesh geometry={model.walls} material={brick} castShadow receiveShadow />
+      <mesh geometry={model.solid} material={stone} castShadow receiveShadow />
+      <mesh geometry={model.glow} material={lit} />
+    </group>
+  );
+}

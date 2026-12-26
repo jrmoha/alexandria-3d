@@ -78,6 +78,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/9663859999': { bays: 2, board: '#3a2620', text: '#d8b25a', clad: '#6e2f28', faces: [-1, -1], awning: ['#3fb3c2'] },
   // تاڤرنا: white letters on red bricks, under a small tile roof.
   'node/9663860002': { bays: 2, board: '#86452f', text: '#f4f2ee', clad: '#86452f', faces: [-1, -1], tiles: true },
+  // Al-Abyad: green letters on black, on its own stand by the station.
+  'node/9407937892': { bays: 1, board: '#101512', text: '#7ccf5a' },
   // Omar Effendi: big blue letters on a pale wall, on the tram side and on the other side.
   'sign/omar-effendi': { bays: 4, board: '#cdc3b4', text: '#0b5a94', clad: '#cdc3b4' },
   'node/9699107062': { bays: 2, board: '#cdc3b4', text: '#0b5a94' },

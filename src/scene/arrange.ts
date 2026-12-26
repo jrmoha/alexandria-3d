@@ -6,6 +6,7 @@ import { type Label, shopSigns } from './labels.ts';
 import { landmarkSigns, OMAR_SIGN } from './landmarks.ts';
 import { type Shopfronts, shopfronts } from './shops/plan.ts';
 import { type StreetPlaces, streetPlaces } from './streetPlaces.ts';
+import { BOOKS, terminalSigns, withoutHall } from './terminal.ts';
 import { withoutVaults, worshipSigns } from './worshipPlace.ts';
 
 export type Arranged = { dressed: Dressed[]; signs: Label[]; fronts: Shopfronts; objects: StreetPlaces };
@@ -15,8 +16,8 @@ const done = new WeakMap<Area, Arranged>();
 export function arrange(area: Area, facades: Facades): Arranged {
   const known = done.get(area);
   if (known) return known;
-  const dressed = withoutVaults(dress(area.buildings, facades));
-  const boards = [...shopSigns({ places: area.places, buildings: dressed.map((d) => d.building) }), ...worshipSigns(area), ...landmarkSigns(area, facades['way/110658142']?.bay)];
+  const dressed = withoutHall(withoutVaults(dress(area.buildings, facades)));
+  const boards = [...shopSigns({ places: area.places.filter((p) => p.id !== BOOKS), buildings: dressed.map((d) => d.building) }), ...worshipSigns(area), ...terminalSigns(area), ...landmarkSigns(area, facades['way/110658142']?.bay)];
   const objects = streetPlaces(area, boards);
   const arranged = { dressed, signs: [...boards, ...objects.stops], fronts: shopfronts(dressed, boards, [...area.places, OMAR_SIGN]), objects };
   done.set(area, arranged);

@@ -5,6 +5,7 @@ import { distToTram } from '../shared/tram.ts';
 import { lampPositions } from './lampPositions.ts';
 import type { Label } from './labels.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
+import { terminalOutlines } from './terminal.ts';
 import { worshipFronts, worshipOutlines } from './worshipPlace.ts';
 
 /** From OSM, in the map's meters, with the ids as keys. raml.json has no field for them. */
@@ -29,7 +30,7 @@ export type StreetPlaces = { kiosks: Placed[]; ads: Placed[]; tables: Placed[]; 
 function createRoom(area: Area) {
   const lamps = lampPositions(area);
   const poles = wirePoles(area).map((p) => p.at);
-  const rings = [...worshipOutlines(area), ...PLATFORMS.values()];
+  const rings = [...worshipOutlines(area), ...terminalOutlines(area), ...PLATFORMS.values()];
   const taken: { at: Pt; r: number }[] = [
     ...lamps.map((at) => ({ at, r: 0.5 })), ...poles.map((at) => ({ at, r: 0.5 })), ...area.trees.map((at) => ({ at, r: 0.8 })),
     ...[...SHELTERS.values()].map((at) => ({ at, r: 2.6 })), ...[...FOUNTAINS.values()].map((at) => ({ at, r: FOUNTAIN_RADIUS + 0.5 })),

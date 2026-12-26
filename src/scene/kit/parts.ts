@@ -90,7 +90,7 @@ const gable = merge([
 ]).translate(0, 0, -0.1);
 
 /** A small drawing repeated on a part. Skipped in tests, which have no canvas. */
-function drawing(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
+export function drawing(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
   const canvas = globalThis.document?.createElement('canvas');
   const pen = canvas?.getContext('2d');
   if (!canvas || !pen) return null;
