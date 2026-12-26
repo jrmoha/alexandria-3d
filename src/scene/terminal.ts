@@ -10,6 +10,9 @@ export const CLOCK: Pt = [121.06, -121.43];
 /** The Al-Abyad bookshop, a stand of its own in front of the hall. */
 export const BOOKS = 'node/9407937892';
 
+/** The fava bean shop under the roof, in the middle of the brick wall. */
+export const FOUL = 'photo/foul-ahmed';
+
 export const ROOF = { low: 3.3, high: 3.95 } as const;
 export const TOWER = { half: 1.5, brick: 12.5 } as const;
 export const PILLAR = 0.38;
@@ -53,12 +56,17 @@ export function terminalOutlines(area: Area): Pt[][] {
   ];
 }
 
-/** The bookshop's name, on its own stand. */
+/** The bookshop's name on its own stand, and the name over the middle shop. */
 export function terminalSigns(area: Pick<Area, 'places'>): Label[] {
+  const sign = (id: string, front: Pt, up: number, maxWidth: number): Label[] => {
+    const place = area.places.find((p) => p.id === id);
+    return place ? [{ id, name: place.name, kind: 'shop', at: [front[0], up, front[1]], turn: TURN, size: 0.46, maxWidth }] : [];
+  };
   const books = stand(area);
-  if (!books) return [];
-  const [x, z] = spotAt(books.at, 0, STAND.deep / 2 + 0.06);
-  return [{ id: books.id, name: books.name, kind: 'shop', at: [x, STAND.high - 0.35, z], turn: TURN, size: 0.46, maxWidth: STAND.wide - 0.3 }];
+  return [
+    ...(books ? sign(BOOKS, spotAt(books.at, 0, STAND.deep / 2 + 0.06), STAND.high - 0.35, STAND.wide - 0.3) : []),
+    ...sign(FOUL, spotAt(CORE.at, 0, CORE.r + 0.2), 2.72, 2.4),
+  ];
 }
 
 /** The hall has its own shape, so it isn't drawn as a block with windows. */

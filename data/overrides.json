@@ -124,6 +124,69 @@
       "name": "كشرى الهرم",
       "kind": "fast_food",
       "photo": "https://commons.wikimedia.org/wiki/File:Safeya_Zaghloul_Street_02.jpg"
+    },
+    "photo/air-arabia": {
+      "at": [
+        -178.4,
+        56.3
+      ],
+      "name": "العربية للطيران",
+      "kind": "travel_agency",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_11.jpg"
+    },
+    "photo/athar": {
+      "at": [
+        -173.4,
+        55.5
+      ],
+      "name": "أثار للسياحة",
+      "kind": "travel_agency",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_11.jpg"
+    },
+    "photo/ibi": {
+      "at": [
+        -134.2,
+        41.5
+      ],
+      "name": "IBI",
+      "kind": "office",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_06.jpg"
+    },
+    "photo/nasco": {
+      "at": [
+        -127.8,
+        38.9
+      ],
+      "name": "Nasco Travel",
+      "kind": "travel_agency",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_06.jpg"
+    },
+    "photo/rocca": {
+      "at": [
+        -139.1,
+        43.6
+      ],
+      "name": "Rocca Travel",
+      "kind": "travel_agency",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_06.jpg"
+    },
+    "photo/hankook": {
+      "at": [
+        -206.3,
+        59.1
+      ],
+      "name": "هنكوك Hankook",
+      "kind": "tyres",
+      "photo": "https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_14.jpg"
+    },
+    "photo/foul-ahmed": {
+      "at": [
+        114.9,
+        -114
+      ],
+      "name": "محمد أحمد",
+      "kind": "fast_food",
+      "photo": "https://commons.wikimedia.org/wiki/File:Fast_food_restaurant_at_Ramleh_Station,_Alexandria.jpg"
     }
   }
 }

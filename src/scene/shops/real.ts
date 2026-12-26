@@ -85,6 +85,18 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   // Rivoli and Anatomic stand side by side on شارع صلاح مصطفى.
   'node/9750965587': { bays: 2, board: '#ece4a8', text: '#1f4a2c', clad: '#d8d4c6', faces: [0.4, 0.92], awning: ['#2f7a4a', '#eef0e6'] },
   'node/9750965582': { bays: 2, board: '#1a1a1c', text: '#f2f2f0', faces: [0.4, 0.92], shutter: 'middle' },
+  // Beside Old street: أثار للسياحة in the same wood, and العربية للطيران, white on red.
+  'photo/athar': { bays: 1, board: '#3a2116', text: '#ff7a4a', clad: '#d9d3c2', faces: [-0.1, -1] },
+  'photo/air-arabia': { bays: 2, board: '#b01f2e', text: '#f6f4f0', clad: '#c9592c', faces: [-0.1, -1] },
+  // Across the side street, on the ground floor of a building with two round bays.
+  'photo/nasco': { bays: 3, board: '#2c323c', text: '#ead84a', faces: [-0.4, -1] },
+  'photo/ibi': { bays: 1, board: '#eeeae0', text: '#7a1d22', clad: '#a89c86', faces: [-0.4, -1] },
+  'photo/rocca': { bays: 2, board: '#1b1f3a', text: '#f0f0f2', clad: '#8f959c', faces: [-0.4, -1] },
+  // Hankook tires: white letters on black, over brown metal doors. K Travel is two floors above.
+  'photo/hankook': { bays: 2, board: '#1d1d1b', text: '#f4f2ea', clad: '#8a7560', faces: [-0.1, -1], shutter: 'sides' },
+  'sign/k-travel': { bays: 2, board: '#4a4c4d', text: '#f6f5f0' },
+  // محمد أحمد: gold letters on grey stone, under the station's roof.
+  'photo/foul-ahmed': { bays: 1, board: '#5a5452', text: '#e6b84a' },
   // The Triomphe Hotel: its English name in OSM. No photo shows the real sign, so this one is plain.
   'sign/triomphe': { bays: 1, board: '#2b211a', text: '#e0c27a' },
   // Omar Effendi: big blue letters on a pale wall, on the tram side and on the other side.

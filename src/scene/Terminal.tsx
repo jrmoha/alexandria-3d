@@ -14,7 +14,7 @@ import { night } from './night.ts';
 import { SIDEWALK_TOP } from './pavement.ts';
 import { BOOKS, CLOCK, CORE, HALL, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
 
-// Read from the photos listed in docs/reference/buildings.md. No shop names are taken from them.
+// Read from the photos listed in docs/reference/buildings.md. See docs/decisions/004-shops-from-photos.md for the one shop name.
 const [CREAM, CONCRETE, STONE, DARK] = ['#e2cfa4', '#b7a88f', '#e8dcc2', '#23211e'];
 
 const FLOOR = SIDEWALK_TOP + 0.03;

@@ -171,9 +171,9 @@ Added in X2 and X3. The photos are by Marsupium, 2024, CC BY 4.0, except the hot
 | Corner across شارع يحيي ابراهيم محمد (`way/1050646538`) | Worn yellow, round-topped windows, iron balconies | Sure: beside Old street in [photo 12](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_12.jpg) |
 | The one after it (`way/1050646537`) | Plainer, stone balconies | Likely: next in the row |
 | Rounded corner across شارع محمد طلعت نعمان (`gen/way/687668605/9/r/0`) | Pale, green shutters, a small dome (left out) | Sure: the street sign in [photo 10](https://commons.wikimedia.org/wiki/File:Al_Ghorfa_Al_Togaria_Street_10.jpg) |
-| Rivoli (`gen/way/509879164/1/r/0`) and Anatomic (`gen/way/509879164/3/r/4`) | Brown with brown shutters, and sand-colored with curved solid balconies | Sure: both signs in [photo 1](https://commons.wikimedia.org/wiki/File:Salah_Moustafa_Street_01.jpg) |
+| Rivoli (`gen/way/509879164/1/r/0`) and Anatomic (`gen/way/509879164/3/r/4`) | Brown with brown shutters, and sand-colored with curved solid balconies | Sure: both signs in [photo 1](https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_01.jpg) |
 
-No photo shows the hotel's sign, so its place on the wall and its colors are a guess. These shops are in the photos but not in OSM, and are left out: IBI, Misco Travel, Air Arabia, Athar Travel, K Travel, Hankook, West & Middle Delta Bus, فيروز, etisalat, and a suit shop whose name is hard to read. Nice Tours is in OSM (`node/12293777106`), but about 100 m from where the photo shows it and with only an English name, which the data script skips.
+No photo shows the hotel's sign, so its place on the wall and its colors are a guess. Shops that only the photos show are in [decision 004](../decisions/004-shops-from-photos.md). Left out: the closed West & Middle Delta Bus office, and a suit shop whose name is hard to read. Nice Tours is in OSM (`node/12293777106`), but about 100 m from where the photo shows it and with only an English name, which the data script skips.
 
 Outlines that start with `gen/` are generated, so only the look of those fronts is real.
 
@@ -222,7 +222,7 @@ The hall and its clock tower (`way/614224641`, `src/scene/terminal.ts`):
 - [Ramleh Station at night](https://commons.wikimedia.org/wiki/File:Ramleh_Station_at_night.jpg), Marsupium, CC BY-SA 4.0, 2021: a round concrete roof on round pillars, brick shops below, and a brick tower with a tall window, a clock, a stone crown and two flags. The Al-Abyad book stand is on the right
 - [Foul Mohamed Ahmed, closed](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_closed_fastfood_restaurant_Foul_Mohamed_Ahmed.jpg), 2024, CC BY 4.0, and [open](https://commons.wikimedia.org/wiki/File:Fast_food_restaurant_at_Ramleh_Station,_Alexandria.jpg), 2021, CC BY-SA 4.0, both Marsupium: the curved brick wall under the roof, with grey frames and metal doors
 
-The roof's outline is from OSM, and the tower stands on OSM's clock (`node/9388509252`). The tower's height, 12.5 m of brick and about 14 m with the crown, is an estimate from the photo's perspective. The number of pillars and shops is a guess. The shop names under the roof are not in OSM and are left out.
+The roof's outline is from OSM, and the tower stands on OSM's clock (`node/9388509252`). The tower's height, 12.5 m of brick and about 14 m with the crown, is an estimate from the photo's perspective. The number of pillars and shops is a guess. One shop name under the roof comes from the photos, see [decision 004](../decisions/004-shops-from-photos.md).
 
 The two platforms and two shelters are where OSM has them (`src/scene/station.ts`). The poles and the wire are placed by rule. Both tracks are from OSM. The tram runs on the first one only: at one spot by the square OSM draws the two 1.7 m apart, too close for two trams to pass.
 

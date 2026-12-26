@@ -14,6 +14,7 @@ const CECIL = 'way/110658142';
 const TOWER = 'way/1284300574';
 /** The Triomphe Hotel is on the fifth floor here. */
 const TRIOMPHE = 'way/1050646530';
+const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
 const ALEXA = ['gen/way/42316059/16/r/4', 'gen/way/42316059/17/r/2'] as const;
@@ -209,6 +210,12 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
     at: [wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out] as Label['at'],
   });
   return buildings.flatMap((building): Label[] => {
+    if (building.id === K_TRAVEL) {
+      // On the balconies two floors above هنكوك.
+      const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
+      const along = wall.dir[0] < 0 ? wall.length * 0.667 : wall.length * 0.333;
+      return [{ ...sign(wall, along, (building.height / 5) * 2 + 0.6, 1), id: 'sign/k-travel', name: 'K Travel', size: 0.6, maxWidth: 6 }];
+    }
     if (building.id === TRIOMPHE) {
       // The address is on the tram street, to the south.
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] > best.normal[1] ? w : best));

@@ -1231,8 +1231,7 @@
         "from": 1
       },
       "roof": "cornice",
-      "ground": "shops",
-      "bay": 4.2
+      "ground": "shops"
     },
     "way/1050646537": {
       "photos": [
@@ -1256,8 +1255,7 @@
         "from": 1
       },
       "roof": "cornice",
-      "ground": "shops",
-      "bay": 4
+      "ground": "shops"
     },
     "gen/way/687668605/9/r/0": {
       "photos": [
@@ -1286,7 +1284,7 @@
     },
     "gen/way/509879164/1/r/0": {
       "photos": [
-        "https://commons.wikimedia.org/wiki/File:Salah_Moustafa_Street_01.jpg"
+        "https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_01.jpg"
       ],
       "floors": 4,
       "wall": "#75655a",
@@ -1309,7 +1307,7 @@
     },
     "gen/way/509879164/3/r/4": {
       "photos": [
-        "https://commons.wikimedia.org/wiki/File:Salah_Moustafa_Street_01.jpg"
+        "https://commons.wikimedia.org/wiki/File:Al_Shahid_Salah_Moustafa_Street_01.jpg"
       ],
       "floors": 5,
       "wall": "#a88c68",
