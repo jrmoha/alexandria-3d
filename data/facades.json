@@ -1816,6 +1816,30 @@
       },
       "roof": "cornice",
       "ground": "windows"
+    },
+    "way/1071216940": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Water_Company_Building.jpg"
+      ],
+      "floors": 5,
+      "wall": "#d9d0b8",
+      "trim": "#ebe4d2",
+      "shutter": "#5a5348",
+      "wear": 0.15,
+      "windows": "tall",
+      "shutters": "none",
+      "heads": [
+        "flat",
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "iron",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "cornice",
+      "ground": "windows"
     }
   }
 }

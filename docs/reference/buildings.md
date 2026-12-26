@@ -249,6 +249,8 @@ All models are in `src/scene/East.tsx`. Photos of 2022 are CC BY 4.0.
 
 **Villa Averino** (`way/1071216926`): [side](https://commons.wikimedia.org/wiki/File:Villa_Averino_in_Alexandria_03.jpg): white, with a pointed red roof on a corner tower. The trees that hide it are left out
 
+**Water Company** (`way/1071216940`): [corner at night](https://commons.wikimedia.org/wiki/File:Water_Company_Building.jpg), CC BY-SA 3.0: cream walls, tall windows without shutters, a heavy ledge. Colors are read from a night photo, so they are less sure. The half basement and the flat columns between the windows are left out
+
 **Column on ميدان الخرطوم** (`node/9349213310`): [column](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_column.jpg), [statue](https://commons.wikimedia.org/wiki/File:Al_Khartoum_Square_in_Alexandria_-_column_-_statues_of_Sekhmet_01.jpg): a granite column, with a dark seated Sekhmet on two sides of its base
 
 **The gate of كنيسة الدبانة** has a [photo](https://commons.wikimedia.org/wiki/File:Kanīsat_ad_Dabbānah_01.jpg), but its position is not exact enough to place it, so it is not drawn.

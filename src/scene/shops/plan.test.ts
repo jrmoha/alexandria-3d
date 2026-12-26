@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { facadesSchema } from '../../shared/facades.ts';
-import { inRing } from '../../shared/geometry.ts';
+import { insideAny } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { shopSigns } from '../labels.ts';
@@ -19,8 +19,8 @@ const isShop = (s: Shop) => (ROOMS as readonly string[]).includes(s.kind);
 
 test('every opening faces open air', () => {
   expect(shops.length).toBeGreaterThan(500);
-  const blocked = shops.filter(({ at, turn }) =>
-    dressed.some((d) => inRing([at[0] + Math.sin(turn) * 0.5, at[2] + Math.cos(turn) * 0.5], d.building.outer)));
+  const inBuilding = insideAny(dressed.map((d) => d.building.outer));
+  const blocked = shops.filter(({ at, turn }) => inBuilding([at[0] + Math.sin(turn) * 0.5, at[2] + Math.cos(turn) * 0.5]));
   expect(blocked).toEqual([]);
 });
 
