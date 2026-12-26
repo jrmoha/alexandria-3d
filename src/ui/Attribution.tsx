@@ -1,8 +1,13 @@
-/** Required by the map data license. Keep it visible at all times. */
+/** Required by the map data licenses. Keep it visible at all times. */
 export function Attribution() {
   return (
-    <a className="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-      © OpenStreetMap contributors
-    </a>
+    <p className="attribution">
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+      {' · Heights: '}
+      <a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank" rel="noreferrer">Google Open Buildings</a>
+      {' ('}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+      {', changed)'}
+    </p>
   );
 }

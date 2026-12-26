@@ -11,6 +11,9 @@ export const project = ([lon = 0, lat = 0]: readonly number[]): Pt => [
   (ORIGIN.lat - lat) * M_PER_DEG,
 ];
 
+/** Back from meters to [lon, lat]. */
+export const unproject = ([x, z]: Pt): [lon: number, lat: number] => [ORIGIN.lon + x / M_PER_DEG_LON, ORIGIN.lat - z / M_PER_DEG];
+
 const [minX, maxZ] = project([BOX.west, BOX.south]);
 const [maxX, minZ] = project([BOX.east, BOX.north]);
 export const BOUNDS = { minX, maxX, minZ, maxZ };

@@ -2,23 +2,27 @@ import { readFileSync } from 'node:fs';
 import type { FeatureCollection } from 'geojson';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../src/shared/geometry.ts';
+import { heightMapSchema } from './satellite.ts';
 import { buildArea, heightOf, longestTrack } from './area.ts';
 
 const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
-const area = buildArea(load(), { buildings: {} });
+const heights = heightMapSchema.parse(JSON.parse(readFileSync('data/raw/heights.json', 'utf8')));
+const area = buildArea(load(), { buildings: {} }, heights);
 const real = area.buildings.filter((b) => !b.id.startsWith('gen/'));
 const filler = area.buildings.filter((b) => b.id.startsWith('gen/'));
 
-test('height order: override, tag, levels, generated', () => {
+test('height order: override, tag, levels, satellite, generated', () => {
   const tags = { height: '20 m', levels: '5' };
   expect(heightOf('way/1', tags, 30)).toEqual({ height: 30, heightSource: 'override' });
   expect(heightOf('way/1', tags)).toEqual({ height: 20, heightSource: 'tag' });
-  expect(heightOf('way/1', { levels: '5' })).toEqual({ height: 16, heightSource: 'levels' });
+  expect(heightOf('way/1', { levels: '5' })).toEqual({ height: 20, heightSource: 'levels' });
+  expect(heightOf('way/1', { levels: '5' }, undefined, 3)).toEqual({ height: 20, heightSource: 'levels' });
+  expect(heightOf('way/1', {}, undefined, 3)).toEqual({ height: 12, heightSource: 'satellite' });
   for (let i = 0; i < 200; i++) {
     const { height, heightSource } = heightOf(`way/${i}`, {});
     expect(heightSource).toBe('generated');
-    expect(height).toBeGreaterThanOrEqual(16);
-    expect(height).toBeLessThanOrEqual(32);
+    expect(height).toBeGreaterThanOrEqual(12);
+    expect(height).toBeLessThanOrEqual(24);
   }
 });
 
@@ -29,7 +33,7 @@ test('longestTrack joins pieces end to end', () => {
 test('building twice gives the same result, whatever the input order', () => {
   const raw = load();
   raw.features.reverse();
-  expect(JSON.stringify(buildArea(raw, { buildings: {} }))).toBe(JSON.stringify(area));
+  expect(JSON.stringify(buildArea(raw, { buildings: {} }, heights))).toBe(JSON.stringify(area));
 });
 
 test('the committed file is up to date', () => {

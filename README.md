@@ -30,4 +30,6 @@ The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measure
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). This covers `data/raw/`, `public/data/` and the maps in `docs/audit/`.
 
+Building heights that OSM lacks are estimated from [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed). See [how good they are](docs/decisions/003-real-facades.md).
+
 Some buildings, all trees and all street lamps are generated, not real. Generated buildings have ids that start with `gen/`. See [the decision](docs/decisions/001-generated-filler.md). Balconies, shop windows, sidewalks, cars, people and other small details are [decoration](docs/decisions/002-decorative-detail.md) and don't show what is really there.

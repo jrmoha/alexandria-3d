@@ -2,12 +2,12 @@ import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { hash } from '../../shared/hash.ts';
 import type { Pt } from '../../shared/geometry.ts';
 import type { Area } from '../../shared/schema.ts';
+import { storeys } from '../../shared/storeys.ts';
 import { triangulate } from './flat.ts';
 
 type Building = Area['buildings'][number];
 
 const TILE = 125;
-export const FLOOR = 3.2;
 /** Window bays along a wall. Walls under 2 m stay plain. */
 export const bayCount = (length: number) => (length < 2 ? 0 : Math.max(1, Math.round(length / 3.4)));
 /** Marks surfaces without windows: roofs and very short walls. */
@@ -50,7 +50,7 @@ function tileGeometry(buildings: readonly Building[]): BufferGeometry {
     paint.setHex(b.color);
     const wall = paint.toArray() as [number, number, number];
     const roof = paint.multiplyScalar(0.82).toArray() as [number, number, number];
-    const floors = Math.max(1, Math.round(b.height / FLOOR));
+    const floors = storeys(b.height).floors;
 
     // Outer rings and holes wind in opposite directions, so one formula
     // points every wall away from the solid part.

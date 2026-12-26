@@ -5,9 +5,11 @@ import {
 } from '../src/shared/geometry.ts';
 import { BOUNDS, project } from '../src/shared/projection.ts';
 import { type Area, areaSchema } from '../src/shared/schema.ts';
+import { heightOfFloors } from '../src/shared/storeys.ts';
 import { clipLine, clipRing, closeSea } from '../src/shared/clip.ts';
 import { fillBuildings, type KeepClear, placeTrees } from './filler.ts';
-import { FLOOR_M, generatedHeight, wallColor } from './style.ts';
+import { type HeightMap, satelliteFloors } from './satellite.ts';
+import { generatedHeight, wallColor } from './style.ts';
 
 export const overridesSchema = z.strictObject({
   buildings: z.record(
@@ -57,13 +59,14 @@ function polygonsOf(f: Feature): { id: string; outer: Pt[]; holes: Pt[][] }[] {
 }
 
 export function heightOf(
-  id: string, tags: { height?: string | undefined; levels?: string | undefined }, override?: number,
+  id: string, tags: { height?: string | undefined; levels?: string | undefined }, override?: number, seen?: number | null,
 ): Pick<Area['buildings'][number], 'height' | 'heightSource'> {
   if (override) return { height: override, heightSource: 'override' };
   const height = positive(tags.height);
   if (height) return { height, heightSource: 'tag' };
   const levels = positive(tags.levels);
-  if (levels) return { height: levels * FLOOR_M, heightSource: 'levels' };
+  if (levels) return { height: heightOfFloors(levels), heightSource: 'levels' };
+  if (seen) return { height: heightOfFloors(seen), heightSource: 'satellite' };
   return { height: generatedHeight(id), heightSource: 'generated' };
 }
 
@@ -91,7 +94,7 @@ const round = (n: number) => Math.round(n * 100) / 100 || 0;
 const roundPt = (p: Pt): Pt => [round(p[0]), round(p[1])];
 const roundAll = (ps: Pt[]) => ps.map(roundPt);
 
-export function buildArea(raw: FeatureCollection, overrides: Overrides): Area {
+export function buildArea(raw: FeatureCollection, overrides: Overrides, heights: HeightMap): Area {
   const features = raw.features.toSorted((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
 
   const buildings: Area['buildings'] = features.filter((f) => tag(f, 'building')).flatMap((f) =>
@@ -100,7 +103,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides): Area {
       const name = fix?.name ?? nameOf(f);
       return {
         ...p,
-        ...heightOf(p.id, { height: tag(f, 'height'), levels: tag(f, 'building:levels') }, fix?.height),
+        ...heightOf(p.id, { height: tag(f, 'height'), levels: tag(f, 'building:levels') }, fix?.height, satelliteFloors(heights, BOUNDS, p.outer)),
         color: wallColor(p.id),
         ...(name ? { name } : {}),
       };
@@ -173,7 +176,9 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides): Area {
     coast,
   };
   const frontage = streets.filter((s) => s.kind !== 'foot' || s.width > 2.5);
-  const filler = fillBuildings(frontage, keep);
+  const filler = fillBuildings(frontage, keep).map((b) => ({
+    ...b, ...heightOf(b.id, {}, undefined, satelliteFloors(heights, BOUNDS, b.outer)),
+  }));
   const allBuildings = [...buildings, ...filler];
   const trees = placeTrees(greens.map((g) => g.outer), streets.filter((s) => s.width === STREET.trunk!.width), {
     ...keep,

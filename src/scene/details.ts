@@ -1,7 +1,8 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { hash, pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
-import { bayCount, FLOOR } from './geometry/buildings.ts';
+import { storeys } from '../shared/storeys.ts';
+import { bayCount } from './geometry/buildings.ts';
 import type { Label } from './labels.ts';
 import { shoreEdges } from './shore.ts';
 
@@ -46,8 +47,7 @@ export function wallsOf(building: Building, others: readonly Building[]): Wall[]
 const RAIL = 0x2c302f;
 const BALCONY_OUT = 0.95;
 
-function balcony(place: (along: number, up: number, out: number) => Box['at'], along: number, floor: number, width: number, turn: number, wall: number, solid: boolean): Box[] {
-  const y = floor * FLOOR;
+function balcony(place: (along: number, up: number, out: number) => Box['at'], along: number, y: number, width: number, turn: number, wall: number, solid: boolean): Box[] {
   const slab: Box = { at: place(along, y + 0.06, BALCONY_OUT / 2), size: [width, 0.14, BALCONY_OUT], turn, color: shade(wall, 1.04) };
   if (solid) {
     const color = shade(wall, 0.96);
@@ -77,7 +77,7 @@ function balcony(place: (along: number, up: number, out: number) => Box['at'], a
 export function facadeBoxes(building: Building, others: readonly Building[]): Box[] {
   const { id, color, height } = building;
   const boxes: Box[] = [];
-  const floors = Math.max(1, Math.round(height / FLOOR));
+  const { floors, each } = storeys(height);
   const pattern = pick(id, 'balcony', 0, 4);
   const solid = pick(id, 'rail', 0, 1) === 0;
   for (const [n, wall] of wallsOf(building, others).entries()) {
@@ -89,7 +89,7 @@ export function facadeBoxes(building: Building, others: readonly Building[]): Bo
     if (!open) continue;
     boxes.push(
       { at: place(length / 2, height - 0.12, 0.16), size: [length + 0.3, 0.3, 0.34], turn, color: shade(color, 1.08) },
-      { at: place(length / 2, 3.42, 0.08), size: [length + 0.1, 0.13, 0.18], turn, color: shade(color, 1.06) },
+      { at: place(length / 2, each * 1.07, 0.08), size: [length + 0.1, 0.13, 0.18], turn, color: shade(color, 1.06) },
     );
     const bays = bayCount(length);
     if (length < 5) continue;
@@ -105,9 +105,9 @@ export function facadeBoxes(building: Building, others: readonly Building[]): Bo
         }));
       for (let floor = 2; floor < floors; floor++) {
         const dice = hash(`${id}/${n}/${i}/${floor}`) % 100;
-        if (room) boxes.push(...balcony(place, along, floor, bay * 0.86, turn, color, solid));
+        if (room) boxes.push(...balcony(place, along, floor * each, bay * 0.86, turn, color, solid));
         else if (dice < 14) {
-          boxes.push({ at: place(along + bay * 0.12, floor * FLOOR + 0.3, 0.2), size: [0.8, 0.5, 0.34], turn, color: 0xd5d6d0 });
+          boxes.push({ at: place(along + bay * 0.12, floor * each + 0.3, 0.2), size: [0.8, 0.5, 0.34], turn, color: 0xd5d6d0 });
         }
       }
     }

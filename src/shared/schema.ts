@@ -18,7 +18,7 @@ export const areaSchema = z.strictObject({
       outer: ring,
       holes: z.array(ring),
       height: z.number().positive(),
-      heightSource: z.enum(['tag', 'levels', 'override', 'generated']),
+      heightSource: z.enum(['tag', 'levels', 'override', 'satellite', 'generated']),
       color: z.int().min(0).max(0xffffff),
       name,
     }),

@@ -63,7 +63,7 @@ if (vFacade.x < 0.0) {
   float dice2 = fract(dice * 91.7);
 
   // Plaster: broad patches, rain streaks from above, and dirt near the street.
-  vec2 meters = vFacade.xy * vec2(3.4, 3.2) + vFacade.z * 13.7;
+  vec2 meters = vFacade.xy * vec2(3.4, 4.0) + vFacade.z * 13.7;
   vec3 wall = diffuseColor.rgb;
   float patches = fxCloud(meters * 0.22);
   float streaks = fxNoise(vec2(meters.x * 2.2, meters.y * 0.18));

@@ -2,9 +2,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { FeatureCollection } from 'geojson';
 import type { Pt } from '../src/shared/geometry.ts';
 import { buildArea, overridesSchema } from './area.ts';
+import { heightMapSchema } from './satellite.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
-const area = buildArea(read('data/raw/raml.geojson') as FeatureCollection, overridesSchema.parse(read('data/overrides.json')));
+const area = buildArea(
+  read('data/raw/raml.geojson') as FeatureCollection,
+  overridesSchema.parse(read('data/overrides.json')),
+  heightMapSchema.parse(read('data/raw/heights.json')),
+);
 
 mkdirSync('public/data', { recursive: true });
 writeFileSync('public/data/raml.json', `${JSON.stringify(area)}\n`);
@@ -13,6 +18,8 @@ const isFiller = (b: { id: string }) => b.id.startsWith('gen/');
 const real = area.buildings.filter((b) => !isFiller(b));
 const filler = area.buildings.filter(isFiller);
 console.log(`buildings: ${real.length} real, ${filler.length} generated`);
+const sources = area.buildings.map((b) => b.heightSource);
+console.log(`heights: ${[...new Set(sources)].map((s) => `${sources.filter((x) => x === s).length} ${s}`).join(', ')}`);
 console.log(`streets: ${area.streets.length}, greens: ${area.greens.length}, squares: ${area.squares.length}`);
 console.log(`sea: ${area.sea.length}, tram points: ${area.tram?.line.length ?? 0}, trees: ${area.trees.length}, places: ${area.places.length}`);
 console.log(`spawn: ${area.spawn.at.join(', ')}, heading ${area.spawn.headingDeg}°`);
