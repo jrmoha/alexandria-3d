@@ -56,15 +56,6 @@ float facadeOpening(vec2 p, vec2 lo, vec2 hi, vec2 px, float arch) {
   vec2 q = vec2((p.x - 0.5) / (0.5 * (hi.x - lo.x)), max(0.0, p.y - (hi.y - rise)) / rise);
   float soft = px.y / rise + 0.02;
   return box * mix(1.0, 1.0 - smoothstep(1.0 - soft, 1.0 + soft, length(q)), arch);
-}
-// The colors of shop frames.
-vec3 shopTrim(float k) {
-  k = floor(fract(k * 7.0) * 5.0);
-  if (k < 1.0) return vec3(0.10, 0.20, 0.14);
-  if (k < 2.0) return vec3(0.22, 0.12, 0.06);
-  if (k < 3.0) return vec3(0.13, 0.22, 0.27);
-  if (k < 4.0) return vec3(0.38, 0.33, 0.24);
-  return vec3(0.17, 0.10, 0.07);
 }`,
       )
       .replace(
@@ -150,33 +141,8 @@ if (vFacade.x < 0.0) {
   float open = (facadeBox(cell, vec2(lo.x - leaf, lo.y), vec2(lo.x - 0.012, hi.y), px)
     + facadeBox(cell, vec2(hi.x + 0.012, lo.y), vec2(hi.x + leaf, hi.y), px)) * isOpen;
 
-  // Shops: some have their metal door rolled down.
-  float rolled = ground * step(0.7, dice2);
-  float ribs = 0.5 + 0.5 * sin(cell.y * 95.0);
-  vec3 metal = mix(vec3(0.27, 0.28, 0.28), vec3(0.24, 0.30, 0.33), fract(dice * 13.0)) * mix(0.85, 0.65 + 0.4 * ribs, near);
-  // Open shops: glass panels with goods behind them, over a painted base.
-  // Some are dark with warm light at the back, some are bright and white.
-  float bright = step(0.8, fract(dice * 11.0));
-  vec3 inside = mix(mix(vec3(0.075, 0.055, 0.04), vec3(0.05, 0.055, 0.06), fract(dice * 7.0)), vec3(0.34, 0.33, 0.30), bright);
-  inside += vec3(0.10, 0.07, 0.03) * (1.0 - smoothstep(0.0, 0.5, abs(cell.x - 0.5) + abs(cell.y - 0.5)));
-  // Three shelves, each with a row of separate items in soft colors.
-  vec2 shelfCell = vec2(cell.x * 16.0, (cell.y - 0.1) * 6.0);
-  vec2 item = floor(shelfCell);
-  vec2 inItem = fract(shelfCell);
-  float itemDice = fxHash(item + id.xy * 3.1 + id.z);
-  float stocked = step(0.25, itemDice) * step(shelfCell.y, 3.0) * step(0.0, shelfCell.y);
-  float shape = step(abs(inItem.x - 0.5), 0.2 + 0.2 * itemDice) * step(inItem.y, 0.35 + 0.45 * fract(itemDice * 9.0)) * stocked;
-  vec3 tint = 0.06 + 0.5 * vec3(fract(itemDice * 17.0), fract(itemDice * 23.0), fract(itemDice * 29.0));
-  tint = mix(vec3(dot(tint, vec3(0.333))), tint, 0.55);
-  vec3 display = mix(inside, tint * mix(vec3(0.75, 0.62, 0.45), vec3(0.75), fract(itemDice * 5.0)), shape * near * 0.75);
-  display *= mix(1.1, 0.6, smoothstep(0.1, 0.75, cell.y));
-  // A faint slanted reflection makes it read as glass.
-  display += 0.03 * smoothstep(0.35, 0.5, fract(cell.x * 0.8 + cell.y * 0.5 + dice)) * vec3(0.8, 1.0, 1.1);
-  float panel = abs(fract((cell.x - lo.x) / (hi.x - lo.x) * 3.0 + 0.5) - 0.5);
-  vec3 trim = shopTrim(fract(style + dice)) * 1.3;
-  display = mix(display, trim, 1.0 - smoothstep(0.035, 0.035 + px.x * 8.0, panel));
-  display = mix(display, trim, 1.0 - smoothstep(0.1, 0.1 + px.y * 2.0, cell.y));
-  pane = mix(pane, mix(display, metal, rolled), ground);
+  // Shop windows are drawn by shops/material.ts. This dark opening is behind them.
+  pane = mix(pane, vec3(0.04, 0.035, 0.03), ground);
   pane = mix(pane, wood, closed);
 
   vec3 detailed = wall * (1.0 - 0.28 * under);
@@ -192,13 +158,11 @@ if (vFacade.x < 0.0) {
   float shuttered = canClose * floor(vLook.z / 16.0) / 11.0;
   diffuseColor.rgb = mix(detailed, mix(wall, mix(vec3(0.13, 0.15, 0.16), vWood.rgb, shuttered), cover), far);
 
-  // Some windows are lit at night. Shops on the ground floor are lit more often.
-  float share = mix(0.38, 0.75, ground);
-  float lit = step(dice, share) * (1.0 - max(closed, rolled)) * (1.0 - bars * 0.7);
+  // Some windows are lit at night.
+  float share = 0.38 * (1.0 - ground);
+  float lit = step(dice, share) * (1.0 - closed) * (1.0 - bars * 0.7);
   vec3 warm = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.62, 0.24), fract(dice * 17.0));
   windowLight = warm * mix(glass * lit, share * 0.7 * cover, far) * uNight * 0.42;
-  // Inside a lit shop the shelves stay visible.
-  windowLight *= mix(vec3(1.0), clamp(pane * 3.2, 0.0, 1.2), ground * (1.0 - far));
 }`,
       )
       .replace(

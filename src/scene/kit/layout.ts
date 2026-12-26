@@ -7,6 +7,9 @@ export const WINDOW = {
   none: { half: 0, low: 0.2, high: 0.8 },
 } as const;
 
+/** A shop opening in its bay and floor, starting at the street. */
+export const SHOP = { half: 0.4, high: 0.76 } as const;
+
 /** Window bays along a wall. Walls under 2 m stay plain. */
 export const bayCount = (length: number) => (length < 2 ? 0 : Math.max(1, Math.round(length / 3.4)));
 

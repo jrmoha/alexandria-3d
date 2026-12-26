@@ -13,6 +13,7 @@ import { Labels } from './Labels.tsx';
 import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
 import { Sea } from './Sea.tsx';
+import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
 import { Streets } from './Streets.tsx';
 import { Tram } from './Tram.tsx';
@@ -28,6 +29,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       <Sea area={area} />
       <Streets streets={area.streets} />
       <Buildings dressed={dressed} />
+      <Shops area={area} dressed={dressed} />
       <Details area={area} dressed={dressed} />
       <ContactShade area={area} />
       <Trees area={area} />

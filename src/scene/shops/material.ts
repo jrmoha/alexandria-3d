@@ -1,0 +1,120 @@
+import { MeshLambertMaterial, Texture } from 'three';
+import { NOISE } from '../glsl.ts';
+import { night } from '../night.ts';
+import { COLUMNS, shopAtlas } from './atlas.ts';
+import { SHOP_KINDS } from './plan.ts';
+
+/**
+ * A shop window on a flat rectangle. The room behind the glass is worked out for every pixel from the
+ * direction you look in, so it has depth without any extra shapes.
+ * `shop` holds the kind, the seed, and the size in meters.
+ */
+export function createShopMaterial(): MeshLambertMaterial {
+  const material = new MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const atlas = { value: shopAtlas() ?? new Texture() };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uNight: night, uAtlas: atlas });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute vec4 shop;
+flat varying vec4 vShop;
+varying vec2 vPane;
+varying vec3 vLookIn;`)
+      .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
+vShop = shop;
+vPane = vec2(position.x, position.y) * shop.zw;
+vec3 spot = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz - cameraPosition;
+vLookIn = vec3(dot(spot, normalize(instanceMatrix[0].xyz)), spot.y, dot(spot, normalize(instanceMatrix[2].xyz)));`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', /* glsl */ `#include <common>
+flat varying vec4 vShop;
+varying vec2 vPane;
+varying vec3 vLookIn;
+uniform float uNight;
+uniform sampler2D uAtlas;
+vec3 shopLight = vec3(0.0);
+${NOISE}
+const float ROOM = 2.6;
+vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
+  vec2 cell = vec2(mod(kind, ${COLUMNS}.0), floor(kind / ${COLUMNS}.0) + row);
+  vec2 uv = (cell + vec2(1.0, 0.0) * clamp(at.x, 0.01, 0.99) + vec2(0.0, 1.0) * clamp(1.0 - at.y, 0.01, 0.99)) / ${COLUMNS}.0;
+  uv.y = 1.0 - uv.y;
+  return textureGrad(uAtlas, uv, dx / ${COLUMNS}.0, dy / ${COLUMNS}.0);
+}`)
+      .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+{
+  float kind = floor(vShop.x + 0.5);
+  float seed = vShop.y;
+  vec2 size = vShop.zw;
+  vec2 px = fwidth(vPane);
+  float near = 1.0 - smoothstep(0.02, 0.08, max(px.x, px.y));
+  vec3 paint = diffuseColor.rgb;
+  if (kind > ${SHOP_KINDS.length - 2}.5) {
+    // A metal door, rolled down: ribs, dirt near the street, and a rail at the bottom.
+    float rib = 0.5 + 0.5 * sin(vPane.y * 62.0);
+    diffuseColor.rgb *= mix(0.80, 0.58 + 0.44 * rib, near);
+    diffuseColor.rgb *= 0.70 + 0.5 * fxCloud(vPane * 1.3 + seed * 40.0);
+    diffuseColor.rgb *= 0.72 + 0.28 * smoothstep(0.0, 0.9, vPane.y);
+    diffuseColor.rgb *= 1.0 - 0.45 * (1.0 - smoothstep(0.07, 0.07 + px.y, vPane.y));
+    diffuseColor.rgb *= 1.0 - 0.4 * smoothstep(size.y - 0.5, size.y, vPane.y);
+  } else {
+    vec3 dir = normalize(vLookIn);
+    float into = max(0.02, -dir.z);
+    vec2 dx = dFdx(vPane) / size;
+    vec2 dy = dFdy(vPane) / size;
+    // Where the line of sight meets the back wall, a side wall, the floor or the ceiling.
+    float toBack = ROOM / into;
+    float toSide = ((dir.x > 0.0 ? size.x * 0.5 : -size.x * 0.5) - vPane.x) / (abs(dir.x) < 1e-4 ? 1e-4 : dir.x);
+    float toFlat = ((dir.y > 0.0 ? size.y : 0.0) - vPane.y) / (abs(dir.y) < 1e-4 ? 1e-4 : dir.y);
+    float t = min(toBack, min(toSide, toFlat));
+    vec3 hit = vec3(vPane, 0.0) + dir * t;
+    float deep = -hit.z / ROOM;
+    vec3 wallTone = drawn(vec2(0.5, 0.985), kind, 0.0, vec2(0.02), vec2(0.02)).rgb;
+    vec3 room;
+    if (t == toBack) room = drawn(vec2(hit.x / size.x + 0.5, hit.y / size.y), kind, 0.0, dx * 1.6, dy * 1.6).rgb;
+    else if (t == toSide) room = drawn(vec2(fract(deep * 0.8), hit.y / size.y), kind, 0.0, dx * 2.5, dy * 2.5).rgb * 0.62;
+    else if (dir.y > 0.0) room = mix(vec3(0.55), vec3(1.5, 1.4, 1.2), step(abs(hit.x), 0.22) * step(abs(deep - 0.5), 0.28));
+    else {
+      vec2 tile = vec2(hit.x, hit.z) / 0.45;
+      room = mix(vec3(0.42, 0.38, 0.32), vec3(0.30, 0.27, 0.23), mod(floor(tile.x) + floor(tile.y), 2.0) * near);
+    }
+    room *= mix(1.0, 0.62, deep) * (0.85 + 0.3 * seed);
+    // The things right behind the glass.
+    vec2 shown = vPane + dir.xy * (0.42 / into);
+    float inRoom = step(abs(shown.x), size.x * 0.5) * step(0.0, shown.y) * step(shown.y, size.y);
+    float flip = seed > 0.5 ? -1.0 : 1.0;
+    vec4 goods = drawn(vec2(flip * shown.x / size.x + 0.5, shown.y / size.y), kind, 2.0, dx * 1.1, dy * 1.1);
+    room = mix(room, goods.rgb / max(goods.a, 0.01) * 0.92, goods.a * inRoom);
+
+    // Three panels: two windows on a painted base, and a door at one side.
+    float part = (vPane.x / size.x + 0.5) * 3.0;
+    float door = abs(floor(part) - (seed > 0.5 ? 0.0 : 2.0)) < 0.5 ? 1.0 : 0.0;
+    float edge = min(fract(part), 1.0 - fract(part)) * size.x / 3.0;
+    float bar = 1.0 - smoothstep(0.035, 0.035 + px.x, edge);
+    float over = size.y * 0.8;
+    bar = max(bar, 1.0 - smoothstep(0.03, 0.03 + px.y, abs(vPane.y - over)));
+    bar = max(bar, smoothstep(size.y - 0.07, size.y - 0.07 + px.y, vPane.y));
+    float base = 1.0 - smoothstep(mix(0.42, 0.1, door), mix(0.42, 0.1, door) + px.y, vPane.y);
+    float handle = door * (1.0 - smoothstep(0.02, 0.02 + px.x, abs(edge - 0.12))) * step(0.5, seed > 0.5 ? fract(part) : 1.0 - fract(part)) * step(0.9, vPane.y) * step(vPane.y, 1.35);
+    float solid = max(max(bar, base), handle);
+    float groove = 1.0 - 0.3 * base * (1.0 - bar) * smoothstep(0.05, 0.02, abs(edge - 0.1)) * near;
+
+    // Glass mirrors more of the sky and street when seen from the side.
+    float mirror = 0.05 + 0.5 * pow(1.0 - into, 3.0);
+    float streak = smoothstep(0.42, 0.5, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed)) * smoothstep(0.75, 0.6, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed));
+    vec3 sky = mix(vec3(0.30, 0.29, 0.27), vec3(0.55, 0.68, 0.80), smoothstep(-0.1, 0.35, dir.y)) * (1.0 - uNight * 0.93);
+    float open = step(0.72, fract(seed * 7.0));
+    float lit = mix(step(0.25, fract(seed * 13.0)) * 0.62, 0.36, 1.0 - uNight);
+    room *= mix(vec3(1.0), vec3(1.15, 0.92, 0.66), uNight);
+    vec3 seen = mix(room * max(lit, 0.012), sky * 0.55, (mirror + streak * 0.05) * (1.0 - 0.7 * uNight));
+    shopLight = seen * (1.0 - solid);
+    // The opening is set back, so its top and sides are in shade.
+    shopLight *= 1.0 - 0.45 * smoothstep(size.y - 0.55, size.y, vPane.y);
+    diffuseColor.rgb = paint * solid * groove * (0.8 + 0.3 * fxCloud(vPane * 2.0 + seed * 30.0)) * (handle > 0.5 ? 2.0 : 1.0);
+  }
+}`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += shopLight;');
+  };
+  material.customProgramCacheKey = () => 'shop';
+  return material;
+}
