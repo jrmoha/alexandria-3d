@@ -48,6 +48,8 @@ export function checkRoads(features: readonly Feature[]) {
   if (lost.length) throw new Error(`Unknown road types: ${lost.map((f) => `${f.id} (${tag(f, 'highway')})`).join(', ')}`);
 }
 const GREEN = new Set(['garden', 'park', 'grass']);
+/** Grounds that have buildings on them. Real outlines may stand there, generated ones may not. */
+const CAMPUS = new Set(['university', 'college', 'school', 'hospital', 'arts_centre']);
 const TRAM_HALF = 3;
 const RAIL_HALF = 5;
 
@@ -211,9 +213,10 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
   if (!shore) throw new Error('No coastline inside the area');
   const headingDeg = (Math.atan2(shore[0] - spawn[0], spawn[1] - shore[1]) * 180) / Math.PI;
 
-  const openGround = features
-    .filter((f) => !tag(f, 'building') && (tag(f, 'historic') !== 'archaeological_site' || tag(f, 'leisure')))
-    .flatMap(polygonsOf);
+  const open = features.filter((f) => !tag(f, 'building') && (tag(f, 'historic') !== 'archaeological_site' || tag(f, 'leisure')));
+  const isCampus = (f: Feature) => CAMPUS.has(tag(f, 'amenity') ?? '') && !tag(f, 'leisure');
+  const campus = open.filter(isCampus).flatMap(polygonsOf);
+  const openGround = open.filter((f) => !isCampus(f)).flatMap(polygonsOf);
   const corridors = [
     ...streets.map((s) => ({ line: s.line, halfWidth: s.width / 2 + 1 })),
     ...rails.flatMap((f) =>
@@ -229,14 +232,14 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
     coast,
   };
   const frontage = streets.filter((s) => s.kind !== 'foot' || s.width > 2.5);
-  const invented = fillBuildings(frontage, keep);
+  const around = (more: { outer: Pt[] }[]): KeepClear => ({ ...keep, rings: [...keep.rings, ...more.map((b) => b.outer)] });
+  const invented = fillBuildings(frontage, around(campus));
   const pinned = invented.filter((b) => mix?.pinned.has(b.id));
   const lost = [...(mix?.pinned ?? [])].filter((id) => !pinned.some((b) => b.id === id));
   if (lost.length) throw new Error(`Generated buildings with their own fronts are gone: ${lost.join(', ')}`);
-  const around = (more: { outer: Pt[] }[]): KeepClear => ({ ...keep, rings: [...keep.rings, ...more.map((b) => b.outer)] });
   // Many of Google's outlines are smaller than the three cells of the height map that other buildings need.
   const traced = mix ? placeOutlines(mix.outlines, around(pinned), (ring) => satelliteFloors(heights, BOUNDS, ring, 1)).placed : [];
-  const rest = mix ? fillBuildings(frontage, around([...pinned, ...traced])) : invented;
+  const rest = mix ? fillBuildings(frontage, around([...campus, ...pinned, ...traced])) : invented;
   const filler: Area['buildings'] = [
     ...[...pinned, ...rest].map((b) => ({
       ...b, ...heightOf(b.id, {}, overrides.buildings[b.id]?.height, satelliteFloors(heights, BOUNDS, b.outer)),

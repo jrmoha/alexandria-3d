@@ -13,13 +13,14 @@ Date: 2026-12-29. Approved by Mostafa.
 | | Before | After |
 |---|---|---|
 | From OSM | 224 | 224 |
-| From Google | 0 | 447 |
-| Generated | 649 | 286 |
+| From Google | 0 | 476 |
+| Generated | 649 | 284 |
 
 **Rules for a Google outline** (`scripts/open-buildings.ts`)
 - It moves 6 m west and 2 m north. That makes it overlap OSM the most, and Google's own height map also fits best at the same move.
 - It is cut back at streets, rails and other buildings. If less than 60% is left, or it still touches something, it is left out.
 - Left out too: under 30 m², over 1,000 m² (often several buildings drawn as one), long thin strips, and places where the satellite heights show no building.
+- University, school, hospital and arts centre grounds may hold Google outlines, but no generated buildings. Parks, squares and the opera house grounds hold neither.
 - When two overlap, the one Google is surer about goes first.
 
 **What to know**

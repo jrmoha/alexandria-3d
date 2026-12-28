@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import type { FeatureCollection } from 'geojson';
 import { expect, test } from 'vitest';
-import { distToLine, inRing, type Pt, ringArea } from '../src/shared/geometry.ts';
+import { distToLine, inRing, type Pt, ringArea, ringCentroid } from '../src/shared/geometry.ts';
+import { project } from '../src/shared/projection.ts';
 import { distToTram, tramTracks } from '../src/shared/tram.ts';
 import { facadesSchema } from '../src/shared/facades.ts';
 import { outlinesSchema, placeOutlines } from './open-buildings.ts';
@@ -135,6 +136,15 @@ test('Google outlines stay off everything real, checked every meter', () => {
     for (const s of streets) if (s.line.some((p) => inRing(p, b.outer) && distToLine(p, border) > 0.03)) bad.add(`${b.id} on a street`);
   }
   expect([...bad]).toEqual([]);
+});
+
+test('real outlines stand on the university campus, generated ones do not', () => {
+  const campus = load().features.find((f) => f.id === 'way/28826289')!;
+  if (campus.geometry.type !== 'Polygon') throw new Error('The campus is not an area');
+  const ring = campus.geometry.coordinates[0]!.map((p) => project(p));
+  const on = (list: typeof area.buildings) => list.filter((b) => inRing(ringCentroid(b.outer), ring)).length;
+  expect(on(traced)).toBeGreaterThan(20);
+  expect(on(filler)).toBe(0);
 });
 
 test('Google outlines are left out when small, large, unseen or taken, and cut back at a street', () => {

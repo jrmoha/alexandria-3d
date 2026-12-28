@@ -29,7 +29,7 @@ The same 100 places on the streets, 3 directions each, on the old and the new ma
 
 | | Before | After |
 |---|---|---|
-| Buildings | 873 | 957 |
+| Buildings | 873 | 984 |
 | Draw calls, at most | 185 | 185 |
-| Triangles, at most | 6.43 million | 6.54 million |
+| Triangles, at most | 6.43 million | 6.61 million |
 | Frame rate in the 5 heaviest views | 60 fps | 60 fps |
