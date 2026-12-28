@@ -34,12 +34,12 @@ function boxOf(points: readonly Pt[]): Bounds {
   return box;
 }
 /** Cheap test: shapes whose boxes are farther apart than this don't need the exact one. */
-function boxesWithin(a: readonly Pt[], b: readonly Pt[], distance: number): boolean {
+export function boxesWithin(a: readonly Pt[], b: readonly Pt[], distance: number): boolean {
   const [p, q] = [boxOf(a), boxOf(b)];
   return p.minX - q.maxX <= distance && q.minX - p.maxX <= distance && p.minZ - q.maxZ <= distance && q.minZ - p.maxZ <= distance;
 }
 
-function isFree(ring: Pt[], keep: KeepClear): boolean {
+export function isFree(ring: Pt[], keep: KeepClear): boolean {
   const overlaps = (other: Pt[]) => boxesWithin(ring, other, 0) && ringsOverlap(ring, other);
   return (
     ring.every((p) => inside(p, keep.bounds)) &&

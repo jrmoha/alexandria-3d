@@ -20,7 +20,7 @@ const METERS_PER_FLOOR = 5;
 const FEWEST_CELLS = 3;
 
 /** Floors seen from space, or null where the map shows too little. */
-export function satelliteFloors(map: HeightMap, bounds: Bounds, ring: readonly Pt[]): number | null {
+export function satelliteFloors(map: HeightMap, bounds: Bounds, ring: readonly Pt[], fewest = FEWEST_CELLS): number | null {
   // Only the cells around the building, not the whole map.
   const cell = (value: number, start: number) => Math.floor((value - start) / map.step);
   const xs = ring.map((p) => cell(p[0], bounds.minX));
@@ -33,6 +33,6 @@ export function satelliteFloors(map: HeightMap, bounds: Bounds, ring: readonly P
     }
   }
   seen.sort((m, n) => m - n);
-  if (seen.length < FEWEST_CELLS) return null;
+  if (seen.length < fewest) return null;
   return Math.max(1, Math.round(seen[Math.floor(seen.length / 2)]! / 10 / METERS_PER_FLOOR));
 }

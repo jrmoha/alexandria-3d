@@ -3,14 +3,21 @@ import type { FeatureCollection } from 'geojson';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt, ringArea } from '../src/shared/geometry.ts';
 import { distToTram, tramTracks } from '../src/shared/tram.ts';
+import { facadesSchema } from '../src/shared/facades.ts';
+import { outlinesSchema, placeOutlines } from './open-buildings.ts';
 import { heightMapSchema } from './satellite.ts';
 import { buildArea, checkRoads, heightOf, joinTracks, offRoads, overridesSchema } from './area.ts';
 
 const load = () => JSON.parse(readFileSync('data/raw/raml.geojson', 'utf8')) as FeatureCollection;
 const heights = heightMapSchema.parse(JSON.parse(readFileSync('data/raw/heights.json', 'utf8')));
 const overrides = overridesSchema.parse(JSON.parse(readFileSync('data/overrides.json', 'utf8')));
-const area = buildArea(load(), overrides, heights);
-const real = area.buildings.filter((b) => !b.id.startsWith('gen/'));
+const outlines = outlinesSchema.parse(JSON.parse(readFileSync('data/raw/outlines.json', 'utf8')));
+const { facades } = facadesSchema.parse(JSON.parse(readFileSync('data/facades.json', 'utf8')));
+const pinned = new Set(Object.keys(facades).filter((id) => id.startsWith('gen/')));
+const mix = { outlines, pinned };
+const area = buildArea(load(), overrides, heights, mix);
+const real = area.buildings.filter((b) => !b.id.startsWith('gen/') && !b.id.startsWith('gob/'));
+const traced = area.buildings.filter((b) => b.id.startsWith('gob/'));
 const filler = area.buildings.filter((b) => b.id.startsWith('gen/'));
 
 test('height order: override, tag, levels, satellite, generated', () => {
@@ -35,7 +42,7 @@ test('joinTracks joins pieces end to end', () => {
 test('building twice gives the same result, whatever the input order', () => {
   const raw = load();
   raw.features.reverse();
-  expect(JSON.stringify(buildArea(raw, overrides, heights))).toBe(JSON.stringify(area));
+  expect(JSON.stringify(buildArea(raw, overrides, heights, mix))).toBe(JSON.stringify(area));
 });
 
 test('the committed file is up to date', () => {
@@ -72,7 +79,7 @@ function mayTouch(a: readonly Pt[], b: readonly Pt[], room = 0): boolean {
 
 test('filler stays off everything real, checked every meter', () => {
   expect(filler.length).toBeGreaterThan(20);
-  const solid = [...real, ...area.greens, ...area.squares].map((p) => p.outer).concat(area.sea);
+  const solid = [...real, ...traced, ...area.greens, ...area.squares].map((p) => p.outer).concat(area.sea);
   const bad: string[] = [];
   for (const b of filler) {
     const [o, u, , v] = b.outer as [Pt, Pt, Pt, Pt];
@@ -96,6 +103,56 @@ test('filler stays off everything real, checked every meter', () => {
     }
   }
   expect([...new Set(bad)]).toEqual([]);
+});
+
+test('OSM buildings and generated ones with their own front are the same with and without Google outlines', () => {
+  const before = buildArea(load(), overrides, heights);
+  const kept = (b: { id: string }) => !b.id.startsWith('gob/') && (!b.id.startsWith('gen/') || pinned.has(b.id));
+  expect(pinned.size).toBeGreaterThan(30);
+  expect(area.buildings.filter(kept)).toHaveLength(real.length + pinned.size);
+  const sorted = (list: typeof area.buildings) => list.filter(kept).toSorted((a, b) => (a.id < b.id ? -1 : 1));
+  expect(sorted(area.buildings)).toEqual(sorted(before.buildings));
+});
+
+test('Google outlines stay off everything real, checked every meter', () => {
+  expect(traced.length).toBeGreaterThan(300);
+  const others = [...area.buildings, ...area.greens, ...area.squares].map((p) => p.outer).concat(area.sea);
+  const bad = new Set<string>();
+  for (const b of traced) {
+    const near = others.filter((r) => r !== b.outer && mayTouch(b.outer, r));
+    const streets = area.streets.filter((s) => mayTouch(b.outer, s.line, s.width / 2));
+    const border = [...b.outer, b.outer[0]!];
+    const [xs, zs] = [b.outer.map((p) => p[0]), b.outer.map((p) => p[1])];
+    const points: Pt[] = [...b.outer];
+    for (let x = Math.min(...xs); x < Math.max(...xs); x++) {
+      for (let z = Math.min(...zs); z < Math.max(...zs); z++) if (inRing([x, z], b.outer)) points.push([x, z]);
+    }
+    for (const p of points) {
+      if (near.some((r) => inRing(p, r) && distToLine(p, [...r, r[0]!]) > 0.03)) bad.add(`${b.id} on another shape`);
+      if (streets.some((s) => distToLine(p, s.line) < s.width / 2)) bad.add(`${b.id} on a street`);
+      if (distToTram(p, area) < 2.5) bad.add(`${b.id} on the tram`);
+    }
+    for (const s of streets) if (s.line.some((p) => inRing(p, b.outer) && distToLine(p, border) > 0.03)) bad.add(`${b.id} on a street`);
+  }
+  expect([...bad]).toEqual([]);
+});
+
+test('Google outlines are left out when small, large, unseen or taken, and cut back at a street', () => {
+  // About 20 m wide and 22 m deep, in the middle of the map.
+  const at = (x: number, z: number): [number, number] => [29.9 + x * 0.0001, 31.2 + z * 0.0001];
+  const box = (size: number): [number, number][] => [at(0, 0), at(size, 0), at(size, size), at(0, size)];
+  const one = (size: number) => ({ source: 'test', outlines: [{ id: 'a', confidence: 0.9, ring: box(size) }] });
+  const empty = { bounds: { minX: -500, maxX: 500, minZ: -500, maxZ: 500 }, rings: [] as Pt[][], corridors: [] as { line: Pt[]; halfWidth: number }[], points: [], sea: [], coast: [] };
+  const [house] = placeOutlines(one(2), empty, () => 3).placed;
+  expect(house).toMatchObject({ id: 'gob/a', floors: 3 });
+  expect(placeOutlines(one(0.3), empty, () => 3).dropped.small).toBe(1);
+  expect(placeOutlines(one(5), empty, () => 3).dropped.large).toBe(1);
+  expect(placeOutlines(one(2), empty, () => null).dropped.unseen).toBe(1);
+  expect(placeOutlines(one(2), { ...empty, rings: [house!.outer] }, () => 3).dropped.taken).toBe(1);
+  const x = Math.min(...house!.outer.map((p) => p[0]));
+  const corridors = [{ line: [[x, -400], [x, 400]] as Pt[], halfWidth: 4 }];
+  const [cut] = placeOutlines(one(2), { ...empty, corridors }, () => 3).placed;
+  expect(Math.min(...cut!.outer.map((p) => p[0])) - x).toBeCloseTo(4, 1);
 });
 
 test('spawn is clear and faces the sea', () => {

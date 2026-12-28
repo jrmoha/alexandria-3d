@@ -17,3 +17,7 @@ Date: 2026-12-25. Approved by Mostafa at Gate A.
 ## Update, 2026-12-25: street lamps
 
 Approved by Mostafa with the T3 plan. OSM has no street lamps in this export, so the app places them by rule along the main streets, about every 25 m. They are made when the app loads and are not in `raml.json`.
+
+## Update, 2026-12-29: fewer generated buildings
+
+Real outlines from Google now come before generated ones, see [008](008-open-buildings.md).

@@ -26,6 +26,7 @@ npm run dev
 | `npm run audit` | Reports what the raw map data contains |
 | `npm run osm` | Downloads the area from OpenStreetMap again |
 | `npm run heights` | Downloads the satellite building heights again |
+| `npm run outlines` | Downloads Google's building outlines again (950 MB, several minutes) |
 | `npm run data` | Rebuilds `public/data/` and `docs/audit/built-map.svg` |
 | `npm run place` | Works out where a scan goes, and how far off each point is |
 | `npm run test-scan` | Writes the made-up board shown by `?scan=test` |
@@ -39,6 +40,8 @@ The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measure
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). This covers `data/raw/`, `public/data/` and the maps in `docs/audit/`.
 
 Building heights that OSM lacks are estimated from [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed). See [how good they are](docs/decisions/003-real-facades.md).
+
+Some building outlines that OSM lacks are from [Google Open Buildings V3](https://sites.research.google/gr/open-buildings/) (2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed). Their ids start with `gob/`. See [the decision](docs/decisions/008-open-buildings.md).
 
 Plaster, asphalt and grass surfaces are from [Poly Haven](https://polyhaven.com) (CC0).
 

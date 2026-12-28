@@ -22,3 +22,14 @@ Measured 2026-12-27 on Mostafa's machine, in Chrome with the development server.
 **Limits:** the browser never goes above 60 fps here, so this doesn't show how much room is left. Slower computers were not tested.
 
 **Battery:** below 20% battery, Chrome holds every page at 30 fps, even an empty one. Measure with the charger connected.
+
+## With Google's outlines, 2026-12-29
+
+The same 100 places on the streets, 3 directions each, on the old and the new map (decision 008). Chrome, development server, 3840 x 1396 pixels, no people or cars.
+
+| | Before | After |
+|---|---|---|
+| Buildings | 873 | 957 |
+| Draw calls, at most | 185 | 185 |
+| Triangles, at most | 6.43 million | 6.54 million |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |

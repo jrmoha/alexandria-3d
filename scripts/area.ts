@@ -8,6 +8,7 @@ import { type Area, areaSchema } from '../src/shared/schema.ts';
 import { heightOfFloors } from '../src/shared/storeys.ts';
 import { clipLine, clipRing, closeSea, cutRing } from '../src/shared/clip.ts';
 import { fillBuildings, type KeepClear, placeTrees } from './filler.ts';
+import { type Outlines, placeOutlines } from './open-buildings.ts';
 import { type HeightMap, satelliteFloors } from './satellite.ts';
 import { generatedHeight, wallColor } from './style.ts';
 
@@ -135,7 +136,11 @@ const round = (n: number) => Math.round(n * 100) / 100 || 0;
 const roundPt = (p: Pt): Pt => [round(p[0]), round(p[1])];
 const roundAll = (ps: Pt[]) => ps.map(roundPt);
 
-export function buildArea(raw: FeatureCollection, overrides: Overrides, heights: HeightMap): Area {
+/** Google's outlines, and the generated buildings that must stay because their fronts were made by hand. */
+export type Mix = { outlines: Outlines; pinned: ReadonlySet<string> };
+
+/** Without a mix, every building that OSM lacks is generated. */
+export function buildArea(raw: FeatureCollection, overrides: Overrides, heights: HeightMap, mix?: Mix): Area {
   const features = raw.features.toSorted((a, b) => (String(a.id) < String(b.id) ? -1 : 1));
   checkRoads(features);
 
@@ -224,9 +229,22 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
     coast,
   };
   const frontage = streets.filter((s) => s.kind !== 'foot' || s.width > 2.5);
-  const filler = fillBuildings(frontage, keep).map((b) => ({
-    ...b, ...heightOf(b.id, {}, overrides.buildings[b.id]?.height, satelliteFloors(heights, BOUNDS, b.outer)),
-  }));
+  const invented = fillBuildings(frontage, keep);
+  const pinned = invented.filter((b) => mix?.pinned.has(b.id));
+  const lost = [...(mix?.pinned ?? [])].filter((id) => !pinned.some((b) => b.id === id));
+  if (lost.length) throw new Error(`Generated buildings with their own fronts are gone: ${lost.join(', ')}`);
+  const around = (more: { outer: Pt[] }[]): KeepClear => ({ ...keep, rings: [...keep.rings, ...more.map((b) => b.outer)] });
+  // Many of Google's outlines are smaller than the three cells of the height map that other buildings need.
+  const traced = mix ? placeOutlines(mix.outlines, around(pinned), (ring) => satelliteFloors(heights, BOUNDS, ring, 1)).placed : [];
+  const rest = mix ? fillBuildings(frontage, around([...pinned, ...traced])) : invented;
+  const filler: Area['buildings'] = [
+    ...[...pinned, ...rest].map((b) => ({
+      ...b, ...heightOf(b.id, {}, overrides.buildings[b.id]?.height, satelliteFloors(heights, BOUNDS, b.outer)),
+    })),
+    ...traced.map(({ id, outer, floors }) => ({
+      id, outer, holes: [], color: wallColor(id), ...heightOf(id, {}, overrides.buildings[id]?.height, floors),
+    })),
+  ];
   const allBuildings = [...buildings, ...filler];
   const trees = placeTrees(greens.map((g) => g.outer), streets.filter((s) => s.width === STREET.trunk!.width), {
     ...keep,

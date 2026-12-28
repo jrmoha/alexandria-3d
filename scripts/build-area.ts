@@ -3,28 +3,31 @@ import type { FeatureCollection } from 'geojson';
 import type { Pt } from '../src/shared/geometry.ts';
 import { facadesSchema } from '../src/shared/facades.ts';
 import { buildArea, overridesSchema } from './area.ts';
+import { outlinesSchema } from './open-buildings.ts';
 import { heightMapSchema } from './satellite.ts';
 import { tramTracks } from '../src/shared/tram.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
+const { facades } = facadesSchema.parse(read('data/facades.json'));
+const isFiller = (b: { id: string }) => b.id.startsWith('gen/');
 const area = buildArea(
   read('data/raw/raml.geojson') as FeatureCollection,
   overridesSchema.parse(read('data/overrides.json')),
   heightMapSchema.parse(read('data/raw/heights.json')),
+  { outlines: outlinesSchema.parse(read('data/raw/outlines.json')), pinned: new Set(Object.keys(facades).filter((id) => isFiller({ id }))) },
 );
 
 mkdirSync('public/data', { recursive: true });
 writeFileSync('public/data/raml.json', `${JSON.stringify(area)}\n`);
 
-const { facades } = facadesSchema.parse(read('data/facades.json'));
 const lost = Object.keys(facades).filter((id) => !area.buildings.some((b) => b.id === id));
 if (lost.length) throw new Error(`data/facades.json describes buildings that are not on the map: ${lost.join(', ')}`);
 writeFileSync('public/data/facades.json', `${JSON.stringify({ facades })}\n`);
 
-const isFiller = (b: { id: string }) => b.id.startsWith('gen/');
-const real = area.buildings.filter((b) => !isFiller(b));
+const traced = area.buildings.filter((b) => b.id.startsWith('gob/'));
+const real = area.buildings.filter((b) => !isFiller(b) && !traced.includes(b));
 const filler = area.buildings.filter(isFiller);
-console.log(`buildings: ${real.length} real, ${filler.length} generated`);
+console.log(`buildings: ${real.length} from OSM, ${traced.length} from Google, ${filler.length} generated`);
 const sources = area.buildings.map((b) => b.heightSource);
 console.log(`heights: ${[...new Set(sources)].map((s) => `${sources.filter((x) => x === s).length} ${s}`).join(', ')}`);
 console.log(`streets: ${area.streets.length}, greens: ${area.greens.length}, squares: ${area.squares.length}`);
@@ -43,6 +46,7 @@ ${fill(area.squares.map((s) => s.outer), '#e6d3a8')}
 ${area.streets.map((s) => `<path d="${d(s.line, false)}" fill="none" stroke="#fff" stroke-width="${s.width}"/>`).join('')}
 ${fill(area.greens.map((g) => g.outer), '#a9c98b')}
 ${fill(real.map((b) => b.outer), '#b5654a')}
+${fill(traced.map((b) => b.outer), '#c98a5e')}
 ${fill(filler.map((b) => b.outer), '#e3a56f')}
 ${tramTracks(area).map((t) => `<path d="${d(t, false)}" fill="none" stroke="#222" stroke-width="1.5"/>`).join('')}
 ${area.trees.map(([x, z]) => `<circle cx="${x}" cy="${z}" r="1.6" fill="#3f7d3a"/>`).join('')}

@@ -16,6 +16,7 @@
     "audit": "tsx scripts/audit.ts",
     "osm": "tsx scripts/osm.ts",
     "heights": "tsx scripts/heights.ts",
+    "outlines": "tsx scripts/outlines.ts",
     "data": "tsx scripts/build-area.ts",
     "test-scan": "tsx scripts/test-scan.ts",
     "place": "tsx scripts/place-scan.ts"
