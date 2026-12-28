@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Facades } from '../shared/facades.ts';
 import { FEATURES } from '../shared/features.ts';
+import type { Scan as ScanData } from '../shared/scans.ts';
 import type { Area } from '../shared/schema.ts';
 import { Life } from '../life/Life.tsx';
 import { Sound } from '../life/Sound.tsx';
@@ -12,6 +13,7 @@ import { Ground } from './Ground.tsx';
 import { Labels } from './Labels.tsx';
 import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
+import { Scan } from './Scan.tsx';
 import { Sea } from './Sea.tsx';
 import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
@@ -38,7 +40,7 @@ import { GATE, HALL_FRONT } from './operaPlace.ts';
 import { RIO } from './rioPlace.ts';
 import { ringCentroid } from '../shared/geometry.ts';
 
-export function Scene({ area, facades }: { area: Area; facades: Facades }) {
+export function Scene({ area, facades, scan }: { area: Area; facades: Facades; scan: ScanData | null }) {
   const { dressed, signs, fronts, objects } = useMemo(() => arrange(area, facades), [area, facades]);
   const where = useMemo(() => {
     const middle = (id: string) => area.buildings.filter((b) => b.id === id).map((b) => ringCentroid(b.outer));
@@ -73,6 +75,7 @@ export function Scene({ area, facades }: { area: Area; facades: Facades }) {
       {FEATURES.sound && <Sound area={area} />}
       <Labels area={area} signs={signs} />
       {area.tram && <Tram area={area} tram={area.tram} />}
+      {scan && <Scan scan={scan} />}
     </>
   );
 }

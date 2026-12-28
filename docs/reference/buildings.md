@@ -1,6 +1,6 @@
 # What the photos show
 
-Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. The values live in `data/facades.json`. Colors are estimated by eye.
+Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. Mostafa's own scans are separate, see [decision 007](../decisions/007-scan-pilot.md). The values live in `data/facades.json`. Colors are estimated by eye.
 
 ## Le Metropole (`way/559460421`)
 

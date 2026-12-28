@@ -8,6 +8,7 @@ import { PHOTO_VIEWS, PhotoCamera } from './scene/PhotoCamera.tsx';
 import { Scene } from './scene/Scene.tsx';
 import { TopCamera } from './scene/TopCamera.tsx';
 import { FEATURES } from './shared/features.ts';
+import { scanNamed } from './shared/scans.ts';
 import { loadWorld, type World as WorldData } from './state/loadArea.ts';
 import { Attribution } from './ui/Attribution.tsx';
 import { Clock } from './ui/Clock.tsx';
@@ -17,6 +18,8 @@ import { SoundButton } from './ui/SoundButton.tsx';
 import { StartScreen } from './ui/StartScreen.tsx';
 
 const params = new URLSearchParams(globalThis.location?.search);
+/** A scan of a real front, only with ?scan= in the address. */
+const scan = scanNamed(params.get('scan'));
 
 export function App() {
   return params.get('check') === 'arabic' ? <ArabicCheck /> : <World />;
@@ -42,7 +45,8 @@ function World() {
         <Canvas
           shadows="percentage"
           // Softer than the default, with colors close to the photos.
-          gl={{ toneMapping: AgXToneMapping, toneMappingExposure: 1.4 }}
+          // Smoothed edges do nothing for scans and slow them down, so they are off with one.
+          gl={{ antialias: !scan, toneMapping: AgXToneMapping, toneMappingExposure: 1.4 }}
           onCreated={(state) => {
             if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
           }}
@@ -54,7 +58,7 @@ function World() {
             far: 2500,
           }}
         >
-          <Scene area={area} facades={facades} />
+          <Scene area={area} facades={facades} scan={scan} />
           {topView ? <TopCamera bounds={area.bounds} /> : photo ? <PhotoCamera view={photo} /> : <Player area={area} facades={facades} />}
         </Canvas>
         {!topView && !photo && <StartScreen />}

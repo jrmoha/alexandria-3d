@@ -16,7 +16,7 @@ A browser app where you walk in first person around Raml Station, Alexandria. St
 
 **Version 1 excludes**
 - Phone support, multiplayer, accounts, any backend
-- Photos of real buildings as textures (repeating CC0 surfaces are allowed, see docs/decisions/003-real-facades.md), building interiors, terrain height
+- Photos of real buildings as textures (repeating CC0 surfaces are allowed, see docs/decisions/003-real-facades.md, and so is one pilot scan, see docs/decisions/007-scan-pilot.md), building interiors, terrain height
 - Areas outside the box below
 
 **Area:** south 31.196, west 29.897, north 31.2025, east 29.9082 (about 1070 x 720 m). It grew on 2026-12-26 and 2026-12-27, see docs/decisions/005-larger-map.md and 006-map-east.md.
