@@ -27,6 +27,8 @@ npm run dev
 | `npm run osm` | Downloads the area from OpenStreetMap again |
 | `npm run heights` | Downloads the satellite building heights again |
 | `npm run data` | Rebuilds `public/data/` and `docs/audit/built-map.svg` |
+| `npm run place` | Works out where a scan goes, and how far off each point is |
+| `npm run test-scan` | Writes the made-up board shown by `?scan=test` |
 
 Add `?view=photo-1` to `photo-6` to the address to stand where real photos were taken. [What those photos show](docs/reference/buildings.md) is how the fronts were described.
 

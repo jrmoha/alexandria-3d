@@ -22,6 +22,8 @@ Other people's photos stay for looking only. The video, the frames and the `.ply
 - `?scan=test&view=photo-1` shows a made-up checkered board. `npm run test-scan` writes it.
 
 **To keep in mind when placing the scan**
+- `npm run place` finds the position, rotation and scale from the point pairs in `data/scans.json`. The average error must stay under 0.3 m.
+- Give 6 points, not 4: with 4 it can't tell which one is wrong. At least one should stand away from the wall, such as the curb. When all are on the wall, a mirrored scan looks correct.
 - Map corner `[73.52, -49.92]` is sharp, but the real corner is round, about 1.4 m away by the model's 3.5 m radius. Don't use it as a point. Measure along the wall from `[50.99, -72.44]` instead.
 - Walls in `scans.json` are counted in `raml.json`. In the scene the ring is reversed and its corners are rounded, so the numbers differ there.
 - The modeled sidewalk also has to go where the scan has its own.

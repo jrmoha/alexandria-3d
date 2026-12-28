@@ -17,7 +17,8 @@
     "osm": "tsx scripts/osm.ts",
     "heights": "tsx scripts/heights.ts",
     "data": "tsx scripts/build-area.ts",
-    "test-scan": "tsx scripts/test-scan.ts"
+    "test-scan": "tsx scripts/test-scan.ts",
+    "place": "tsx scripts/place-scan.ts"
   },
   "dependencies": {
     "@fontsource/cairo": "5.3.1",
