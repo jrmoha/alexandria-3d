@@ -3,6 +3,7 @@ import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { tramTracks } from '../shared/tram.ts';
 import type { Box } from './details.ts';
+import { GROUNDS } from './groundsPlace.ts';
 import { lampPositions } from './lampPositions.ts';
 import { createRoads, linesNear } from './pavement.ts';
 import { promenade } from './shore.ts';
@@ -23,6 +24,8 @@ const STONE = 1.2;
 /** Paving goes on to the nearest wall, up to this far behind the sidewalk. */
 const FILL = 9;
 const FILL_STEP = 0.75;
+/** Car parks and yards have their own ground, so there it only closes a gap this narrow. */
+const YARD_GAP = 2.6;
 /** How round a corner can be, in meters. It gets the first one that fits. */
 const ROUND = [4.5, 3.5, 2.6, 1.8];
 /** Room that a round corner leaves for walking, and beside lamps, trees and bins. */
@@ -109,8 +112,10 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
     ...Array.from({ length: walk.length / 3 }, (_, i) => walk.slice(i * 3, i * 3 + 3)),
   ]);
   const stops = (p: Pt) => open(p) || onRoad(p, null, 0.3) || byTram(p, 1.9) || paths(p).some(({ of, a, b }) => distToSegment(p, a, b) < of.width / 2);
+  const yard = insideAny([...GROUNDS.values()].map((g) => g.outer));
   return (edge: Edge): number => {
     const at = (d: number) => out(edge, SIDEWALK + d);
+    const byWall = [0.5, 1, 1.5, 2, YARD_GAP].some((d) => walled(at(d)));
     let before = 0;
     for (let d = FILL_STEP / 2; d <= FILL; d += FILL_STEP) {
       if (walled(at(d))) {
@@ -118,6 +123,7 @@ function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) =
         // A narrow bit of garden can lie between the sidewalk and the wall.
         return open(at(wall / 2)) ? 0 : wall + 0.2;
       }
+      if (!byWall && yard(at(d))) return yard(at(0.02)) ? 0 : lastGood(before, d, (t) => !yard(at(t)));
       if (stops(at(d))) return before === 0 && stops(at(0.02)) ? 0 : lastGood(before, d, (t) => !stops(at(t)));
       before = d;
     }

@@ -1,3 +1,4 @@
+import { GROUNDS } from './groundsPlace.ts';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, insideAny, nearBox, type Pt } from '../shared/geometry.ts';
@@ -114,6 +115,9 @@ test('joining road pieces keeps every meter of road', () => {
 
 test('paving behind the sidewalk stays off the tram, gardens and sea', () => {
   const { fills } = sidewalks(area);
+  const yards = [...GROUNDS.values()].map((g) => g.outer);
+  const deep = fills.filter((f) => Math.hypot(f.far[0][0] - f.near[0][0], f.far[0][1] - f.near[0][1]) > 3.5 && yards.some((r) => inRing(middle(f), r) && distToLine(middle(f), [...r, r[0]!]) > 0.5));
+  expect(deep).toEqual([]);
   const open = [...area.greens.map((g) => g.outer), ...area.sea];
   // A strip of a few centimeters where the paving ends may touch the grass.
   expect(fills.map(middle).filter((p) => open.some((r) => inRing(p, r) && distToLine(p, [...r, r[0]!]) > 0.1))).toEqual([]);
