@@ -35,8 +35,10 @@ export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string> };
 const UNNAMED: ShopKind[] = [
   'closed', 'closed', 'closed', 'closed', 'closed', 'clothes', 'clothes', 'shoes', 'gowns', 'bags', 'cases', 'food', 'homeware',
 ];
-/** What the ground floor has where there are no shops. Nothing means a plain wall. */
+/** What the ground floor has where there are no shops. Nothing means a plain wall, if the wall has room for one. */
 const QUIET = ['window', 'window', 'window', 'window', 'window', 'window', null, 'garage', 'closed'] as const;
+/** Shorter walls have something in every bay. */
+const PLAIN_FROM = 4;
 /** A window at the street: its sill's height, and its size. */
 const PANE = { up: 1.05, wide: 1.1, high: 1.6 } as const;
 /** Half the width of a street door with its stone surround, as drawn in material.ts. */
@@ -112,7 +114,10 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
         const [x, z] = spot((i + 0.5) * bay, 0);
         const busy = boards.filter((b) => Math.hypot(b.at[0] - x, b.at[2] - z) < NEAR_SHOPS).length >= 2;
         const quiet: (typeof QUIET)[number] = QUIET[hash(`quiet/${key}`) % QUIET.length]!;
-        const kind: ShopKind | null = busy ? UNNAMED[hash(`shop/${key}`) % UNNAMED.length]! : quiet === 'window' ? pane : quiet;
+        // Never two plain bays side by side.
+        const plain: boolean = bays >= PLAIN_FROM && !(i > 0 && free[i - 1] && !used.has(i - 1));
+        const calm: ShopKind | null = quiet === 'window' || (!quiet && !plain) ? pane : quiet;
+        const kind: ShopKind | null = busy ? UNNAMED[hash(`shop/${key}`) % UNNAMED.length]! : calm;
         if (!kind || kind === pane) walled.add(i);
         if (!kind) continue;
         const joins = isRoom(kind) && pick(key, 'joins', 0, 2) === 0 && i + 1 < bays && free[i + 1] && !used.has(i + 1);

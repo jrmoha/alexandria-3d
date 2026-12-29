@@ -5,6 +5,8 @@ import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { shopSigns } from '../labels.ts';
+import { bayCount } from '../kit/layout.ts';
+import { wallsOf } from '../walls.ts';
 import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
 import { entrancesOf, type Shop, shopfronts } from './plan.ts';
 import { REAL_SHOPS } from './real.ts';
@@ -60,6 +62,35 @@ test('windows at the street are of one kind in a building, and the stone base le
     return Math.abs(dx * Math.sin(b.turn) + dz * Math.cos(b.turn)) < 0.2 && Math.abs(b.turn - s.turn) < 0.01 && along < b.size[0] / 2 + 0.9;
   }));
   expect(inTheWay).toEqual([]);
+});
+
+test('no wall at the street has two plain bays side by side, and short walls have none', () => {
+  const inBuilding = insideAny(dressed.map((d) => d.building.outer));
+  const bad: string[] = [];
+  let plain = 0;
+  for (const { building, facade } of dressed) {
+    if (facade.ground !== 'shops' || entrancesOf(building).length) continue;
+    for (const wall of wallsOf(building, [])) {
+      const bays = bayCount(wall.length, facade.bay);
+      const bay = wall.length / Math.max(1, bays);
+      const own = shops.flatMap((s) => {
+        const [dx, dz] = [s.at[0] - wall.a[0], s.at[2] - wall.a[1]];
+        const along = dx * wall.dir[0] + dz * wall.dir[1];
+        return Math.abs(dx * wall.normal[0] + dz * wall.normal[1]) < 0.1 && Math.abs(s.turn - wall.turn) < 0.01 ? [{ along, half: Math.max(bay, s.size[0]) / 2 }] : [];
+      });
+      let before = false;
+      for (let i = 0; i < bays; i++) {
+        const along = (i + 0.5) * bay;
+        const front: [number, number] = [wall.a[0] + wall.dir[0] * along + wall.normal[0] * 0.6, wall.a[1] + wall.dir[1] * along + wall.normal[1] * 0.6];
+        const empty = !inBuilding(front) && !own.some((s) => Math.abs(s.along - along) < s.half);
+        if (empty) plain++;
+        if (empty && (before || bays < 4)) bad.push(`${building.id} ${i}/${bays}`);
+        before = empty;
+      }
+    }
+  }
+  expect(plain).toBeGreaterThan(300);
+  expect(bad).toEqual([]);
 });
 
 test('places are not mistaken for shops', () => {
