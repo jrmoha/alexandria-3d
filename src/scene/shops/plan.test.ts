@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { facadesSchema } from '../../shared/facades.ts';
-import { insideAny } from '../../shared/geometry.ts';
+import { distToLine, insideAny } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { shopSigns } from '../labels.ts';
 import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
-import { type Shop, shopfronts } from './plan.ts';
+import { entrancesOf, type Shop, shopfronts } from './plan.ts';
 import { REAL_SHOPS } from './real.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
@@ -22,6 +22,13 @@ test('every opening faces open air', () => {
   const inBuilding = insideAny(dressed.map((d) => d.building.outer));
   const blocked = shops.filter(({ at, turn }) => inBuilding([at[0] + Math.sin(turn) * 0.5, at[2] + Math.cos(turn) * 0.5]));
   expect(blocked).toEqual([]);
+});
+
+test("no front is cut by a landmark's entrance", () => {
+  const entrances = dressed.flatMap((d) => entrancesOf(d.building));
+  expect(entrances.length).toBeGreaterThanOrEqual(3);
+  const cut = shops.filter((s) => entrances.some((e) => distToLine([s.at[0], s.at[2]], e.line) < e.half + s.size[0] / 2 - 0.1));
+  expect(cut).toEqual([]);
 });
 
 test('every board has its own front, of the right type', () => {

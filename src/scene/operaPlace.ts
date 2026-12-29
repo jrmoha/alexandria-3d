@@ -51,6 +51,8 @@ export function hallBlocks(hall: Building): Building[] {
 export const PASSAGE: readonly [Pt, Pt] = [[219.5, 437.41], [206.95, 410.01]];
 /** Half the width of the cut in the building, and of the part you can walk through. */
 export const ARCH = { cut: 3.3, open: 2.2 } as const;
+/** The width of the stone pier on each side of the cut. */
+export const PIER = 2;
 
 export function gateFront(): Spot & { length: number } {
   const [at, end] = PASSAGE;

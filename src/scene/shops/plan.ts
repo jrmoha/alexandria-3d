@@ -1,12 +1,14 @@
 import { type Facade, shade, toNumber } from '../../shared/facades.ts';
-import { insideAny, type Pt } from '../../shared/geometry.ts';
+import { distToLine, insideAny, type Pt } from '../../shared/geometry.ts';
 import { hash, pick } from '../../shared/hash.ts';
 import type { Area } from '../../shared/schema.ts';
 import type { Box } from '../details.ts';
 import type { Dressed } from '../geometry/buildings.ts';
+import { ADDA, ADDA_DOORS, addaDoors } from '../eastPlace.ts';
 import { floorsOf, tallKey } from '../kit/front.ts';
 import { bayCount, SHOP } from '../kit/layout.ts';
 import { type Label, signColors } from '../labels.ts';
+import { ARCH, GATE, PASSAGE, PIER } from '../operaPlace.ts';
 import { type Wall, wallsOf } from '../walls.ts';
 import { REAL_SHOPS } from './real.ts';
 import { ROOMS, shopKind, type ShopKind } from './kinds.ts';
@@ -45,6 +47,12 @@ const isRoom = (kind: ShopKind) => (ROOMS as readonly string[]).includes(kind);
 
 type Unit = { first: number; count: number; kind: ShopKind; key: string; sign?: Label };
 
+/** The entrances of landmarks that stand in front of the wall. A made-up front there would be cut in half. */
+export function entrancesOf(building: Dressed['building']): { line: readonly Pt[]; half: number }[] {
+  if (building.id === ADDA) return addaDoors({ buildings: [building] }).map((p) => ({ line: [p, p], half: ADDA_DOORS.wide / 2 }));
+  return building.id === GATE ? [{ line: PASSAGE, half: ARCH.cut + PIER }] : [];
+}
+
 /** Doors, shop windows and the fronts around them, for every ground floor with open air in front of it. */
 export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[], places: Area['places']): Shopfronts {
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -54,13 +62,15 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
 
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops') continue;
+    const entrances = entrancesOf(building);
     const walls = wallsOf(building, []).map((wall) => {
       const bays = bayCount(wall.length, facade.bay);
       const bay = wall.length / Math.max(1, bays);
       const spot = (s: number, out: number): Pt => [
         wall.a[0] + wall.dir[0] * s + wall.normal[0] * out, wall.a[1] + wall.dir[1] * s + wall.normal[1] * out,
       ];
-      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6)));
+      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6))
+        && !entrances.some((e) => distToLine(spot((i + 0.5) * bay, 0), e.line) < e.half + bay / 2));
       const units: Unit[] = [];
       const own = boards.filter((l) => {
         const [dx, dz] = [l.at[0] - wall.a[0], l.at[2] - wall.a[1]];

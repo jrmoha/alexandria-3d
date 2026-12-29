@@ -11,7 +11,7 @@ import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { night } from './night.ts';
-import { ARCH, GATE, gateFront, HALL_FRONT, hallFront, MIDDLE, NUBAR_HALF, nubarAt } from './operaPlace.ts';
+import { ARCH, GATE, gateFront, HALL_FRONT, hallFront, MIDDLE, NUBAR_HALF, nubarAt, PIER } from './operaPlace.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. x is along the wall from its middle, y is up
 // and z is out of the wall. All sizes inside the OSM outlines are estimates.
@@ -127,9 +127,9 @@ function gateModel(length: number, height: number) {
     block(0, cut * 2, 7.4, low, -length + 0.8, -0.9, '#e3dccb'),
     // Stone piers in rows of blocks, with pairs of brackets under a heavy balcony.
     ...SIDES.flatMap((s) => {
-      const x = s * (cut + 1);
+      const x = s * (cut + PIER / 2);
       return [
-        block(x, 2, 0, 7, 0, 0.35, STONE), block(x, 2.05, 0, 1.1, 0, 0.42, '#3a3b3d'), block(x, 2.2, 6.9, 7.1, 0, 0.55, PALE),
+        block(x, PIER, 0, 7, 0, 0.35, STONE), block(x, 2.05, 0, 1.1, 0, 0.42, '#3a3b3d'), block(x, 2.2, 6.9, 7.1, 0, 0.55, PALE),
         ...Array.from({ length: 9 }, (_, i) => block(x, 2.02, 1.6 + i * 0.6, 1.64 + i * 0.6, 0.3, 0.36, DARK)),
         ...SIDES.flatMap((k) => [block(x + k * 0.5, 0.6, 7.1, 8.2, 0, 0.8, PALE), painted(new CylinderGeometry(0.3, 0.3, 0.62, 10).rotateZ(Math.PI / 2).translate(x + k * 0.5, 7.9, 0.75), PALE)]),
         block(x, 1.6, 8.7, 9.65, 0.9, 1.35, PALE), block(x, 1.3, 9.65, height - 1, 0, 0.16, '#c2b69f'),
