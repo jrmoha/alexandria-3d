@@ -11,9 +11,10 @@ The loop works from this file. `node .claude/skills/task/backlog.mjs` shows its 
 Approved: yes
 New packages: `playwright`, for development only
 
-### A1 [todo] The same pictures every time
+### A1 [done] The same pictures every time
 Add `npm run shots -- <name>`. It opens the built app and saves pictures from 12 fixed views to `shots/<name>/`, which git ignores: the 6 photo views, plus the Corniche, the station, a shopping street, a quiet side street, a street in the east, and one view from above. Add an `hour` option to the address, and take 4 of the views at night too. People, cars, the sea, the sky and the tram stand still or are hidden.
 Done when: two runs of the same code give 16 pictures each, and no pair differs in more than 0.5% of its pixels.
+Result: PASS. code PASS, look not needed (the map looks the same), map not needed. 16 pictures in about 80 seconds, and the worst pair differs in 0.0001% of its pixels.
 
 ### A2 [todo] One command for speed
 Add `npm run perf`, using the method in `docs/performance.md`. It prints the most draw calls, the most triangles and the download size, and fails over the limits: 200 draw calls and 8 million triangles.
@@ -65,3 +66,5 @@ Done when: the look reviewer names other things than "too clean" in question 7, 
 ## Ideas
 
 Things noticed along the way. Not approved.
+
+- With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.

@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tramNow } from '../life/shared.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import { address } from '../state/address.ts';
 import { flatGeometry, ribbon } from './geometry/flat.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
 import { night } from './night.ts';
@@ -96,6 +97,7 @@ function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
     const station = Math.min(track.length - half, Math.max(half, middle));
     return {
       track,
+      station,
       timetable: createTimetable(half, station, track.length - half),
       bed: flatGeometry(tracks.flatMap((t) => ribbon(t, 2.6))),
       rails: flatGeometry(tracks.flatMap((t) => [RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(t, by), 0.12)))),
@@ -104,7 +106,7 @@ function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
 }
 
 export function Tram({ area, tram }: { area: Area; tram: NonNullable<Area['tram']> }) {
-  const { track, timetable, bed, rails } = useTram(area, tram);
+  const { track, station, timetable, bed, rails } = useTram(area, tram);
   const cars = useRef<Group>(null);
   const seconds = useRef(0);
   const last = useRef(0);
@@ -112,7 +114,7 @@ export function Tram({ area, tram }: { area: Area; tram: NonNullable<Area['tram'
   useFrame((_, delta) => {
     glassMaterial.emissiveIntensity = night.value * 0.8;
     seconds.current += Math.min(delta, 0.5);
-    const middle = timetable.positionAt(seconds.current);
+    const middle = address.still ? station : timetable.positionAt(seconds.current);
     tramNow.moving = Math.abs(middle - last.current) > 0.001;
     last.current = middle;
     cars.current?.children.forEach((car, i) => {

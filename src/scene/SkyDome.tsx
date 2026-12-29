@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { BackSide, type Mesh, ShaderMaterial, SphereGeometry } from 'three';
 import { NOISE } from './glsl.ts';
+import { address } from '../state/address.ts';
 import { night } from './night.ts';
 import { seconds, skyLight } from './skyLight.ts';
 
@@ -57,7 +58,7 @@ const material = new ShaderMaterial({
 export function SkyDome() {
   const mesh = useRef<Mesh>(null);
   useFrame(({ camera }, delta) => {
-    seconds.value += Math.min(delta, 0.1);
+    if (!address.still) seconds.value += Math.min(delta, 0.1);
     mesh.current?.position.copy(camera.position);
   });
   return <mesh ref={mesh} geometry={dome} material={material} frustumCulled={false} renderOrder={-1} />;

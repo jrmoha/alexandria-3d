@@ -11,6 +11,7 @@ import type { Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import { FEATURES } from '../shared/features.ts';
 import type { Area } from '../shared/schema.ts';
+import { address } from '../state/address.ts';
 import { pose } from '../state/pose.ts';
 import { benches, type Walker, walkerAt, walkers } from './people.ts';
 import { benchGeometry, carGeometry, carLights, gullGeometry, personGeometry } from './shapes.ts';
@@ -225,7 +226,7 @@ function People({ area }: { area: Area }) {
 export function Life({ area }: { area: Area }) {
   return (
     <>
-      {FEATURES.cars && <Cars area={area} />}
+      {FEATURES.cars && !address.still && <Cars area={area} />}
       {FEATURES.people && <People area={area} />}
       <Benches area={area} />
       <Gulls area={area} />

@@ -23,6 +23,7 @@ npm run dev
 |---|---|
 | `npm test` | Runs the tests |
 | `npm run typecheck` / `npm run lint` | Checks the code |
+| `npm run shots -- <name>` | Builds the app and saves 16 pictures of it to `shots/<name>/`, always from the same places. Needs `npx playwright install chromium` once |
 | `npm run audit` | Reports what the raw map data contains |
 | `npm run osm` | Downloads the area from OpenStreetMap again |
 | `npm run heights` | Downloads the satellite building heights again |
@@ -32,6 +33,8 @@ npm run dev
 | `npm run test-scan` | Writes the made-up board shown by `?scan=test` |
 
 Add `?view=photo-1` to `photo-6` to the address to stand where real photos were taken. [What those photos show](docs/reference/buildings.md) is how the fronts were described.
+
+The other fixed places are `corniche`, `station`, `shopping`, `side-street`, `east` and `above`. Add `&hour=22` for another time of day, and `&still` to stop everything that moves.
 
 The plan and architecture are in [HANDOFF.md](HANDOFF.md), and the speed measurements in [docs/performance.md](docs/performance.md). Every push to `main` is tested. Publishing to GitHub Pages is manual for now: run the "Test and publish" workflow by hand.
 
