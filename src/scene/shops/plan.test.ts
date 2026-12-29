@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { facadesSchema } from '../../shared/facades.ts';
-import { distToLine, insideAny } from '../../shared/geometry.ts';
+import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { shopSigns } from '../labels.ts';
@@ -39,6 +39,27 @@ test('every board has its own front, of the right type', () => {
     for (const s of own) expect(s.kind).toBe(shopKind(area.places.find((p) => p.id === board.id)!));
   }
   expect(found / boards.length).toBeGreaterThan(0.93);
+});
+
+test('windows at the street are of one kind in a building, and the stone base leaves doors open', () => {
+  const panes = shops.filter((s) => s.kind === 'barred' || s.kind === 'shutters');
+  expect(panes.length).toBeGreaterThan(3000);
+  for (const { building } of dressed.slice(0, 300)) {
+    const border = [...building.outer, building.outer[0]!];
+    const box = nearBox(building.outer, 0.2);
+    const own = panes.filter((s) => box([s.at[0], s.at[2]]) && distToLine([s.at[0], s.at[2]], border) < 0.05);
+    const shared = own.filter((s) => dressed.every((d) => d.building === building || distToLine([s.at[0], s.at[2]], [...d.building.outer, d.building.outer[0]!]) > 0.3));
+    expect(new Set(shared.map((s) => s.kind)).size).toBeLessThan(2);
+  }
+  const bases = boxes.filter((b) => b.size[1] === 0.6);
+  expect(bases.length).toBeGreaterThan(500);
+  const doors = shops.filter((s) => s.kind === 'entry' || s.kind === 'garage');
+  const inTheWay = doors.filter((s) => bases.some((b) => {
+    const [dx, dz] = [s.at[0] - b.at[0], s.at[2] - b.at[2]];
+    const along = Math.abs(dx * Math.cos(b.turn) - dz * Math.sin(b.turn));
+    return Math.abs(dx * Math.sin(b.turn) + dz * Math.cos(b.turn)) < 0.2 && Math.abs(b.turn - s.turn) < 0.01 && along < b.size[0] / 2 + 0.9;
+  }));
+  expect(inTheWay).toEqual([]);
 });
 
 test('places are not mistaken for shops', () => {

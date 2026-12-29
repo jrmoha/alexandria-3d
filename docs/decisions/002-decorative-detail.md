@@ -5,7 +5,7 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 **Problem:** the map data is accurate, but the view looks plain.
 
 **Decision:** the app may add decoration that OSM does not have, in three steps:
-1. Buildings and streets: balconies, shutters, cornices, awnings, AC units, roof tanks and dishes, worn plaster, sidewalks, road paint, lines in car parks, what yards are paved with, sea wall
+1. Buildings and streets: balconies, shutters, cornices, awnings, AC units, roof tanks and dishes, worn plaster, windows and stone bases at the street, sidewalks, road paint, lines in car parks, what yards are paved with, sea wall
 2. Light and air: sky, clouds, stars, soft shading, glow, better water
 3. Life: cars, taxis, people, benches, seagulls, sound
 

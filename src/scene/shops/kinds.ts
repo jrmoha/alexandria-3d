@@ -7,7 +7,7 @@ export const ROOMS = [
   'bicycles',
 ] as const;
 /** Doors and windows drawn flat, with the wall around them left open. */
-export const FLAT = ['mosque', 'garage', 'barred'] as const;
+export const FLAT = ['mosque', 'garage', 'barred', 'shutters'] as const;
 export const SHOP_KINDS = [...ROOMS, 'closed', 'entry', ...FLAT] as const;
 export type Room = (typeof ROOMS)[number];
 export type Flat = (typeof FLAT)[number];

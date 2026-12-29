@@ -59,6 +59,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     vec2 at = vPane / size + vec2(0.5, 0.0);
     vec4 door = drawn(at, kind - ${SHOP_KINDS.indexOf(FLAT[0])}.0, ${ROOM_ROWS * 2}.0, dFdx(at), dFdy(at));
     if (door.a < 0.5) discard;
+    if (kind > ${SHOP_KINDS.indexOf('shutters')}.0 - 0.5) door.rgb *= paint * 1.25;
     diffuseColor.rgb = door.rgb / door.a * (0.75 + 0.4 * fxCloud(vPane * 1.4 + seed * 30.0)) * (0.78 + 0.22 * smoothstep(0.0, 1.4, vPane.y));
   } else if (kind > ${SHOP_KINDS.indexOf('entry')}.0 - 0.5) {
     // The way up to the flats: double wooden doors with an iron fan light, in a stone surround.

@@ -557,13 +557,33 @@ const DOORS: Record<Flat, (c: Pen) => void> = {
     }
     for (const x of [244, 262]) rect(c, '#23292a', x, 280, 7, 46);
   },
+  // Two casements behind an iron grille.
   barred(c) {
-    rect(c, '#d3c8b0', 0, 0, 512, 512);
-    rect(c, '#1d2529', 52, 48, 408, 400);
-    rect(c, '#33424a', 52, 48, 408, 130);
-    rect(c, '#efe6d0', 0, 466, 512, 46);
-    for (let x = 84; x < 460; x += 44) rect(c, '#4a4d4c', x, 48, 11, 400);
-    for (const y of [130, 248, 366]) rect(c, '#4a4d4c', 52, y, 408, 11);
+    rect(c, '#8f8571', 0, 0, 512, 512);
+    for (const x of [26, 266]) {
+      rect(c, '#1c2428', x, 22, 220, 468);
+      rect(c, '#36464e', x, 22, 220, 150);
+      rect(c, '#8f8571', x, 168, 220, 14);
+      rect(c, 'rgba(255,255,255,0.07)', x + 16, 200, 70, 270);
+    }
+    for (let x = 14; x < 512; x += 53) {
+      rect(c, '#2b2d2d', x, 0, 13, 512);
+      rect(c, '#4d504e', x, 0, 4, 512);
+    }
+    for (const y of [26, 176, 326, 470]) rect(c, '#2b2d2d', 0, y, 512, 15);
+  },
+  // Closed wooden shutters, in greys: the material adds the color of the building's other shutters.
+  shutters(c) {
+    rect(c, '#d2d2d2', 0, 0, 512, 512);
+    for (const x of [34, 278]) for (const [from, to] of [[34, 236], [272, 478]] as const) {
+      rect(c, '#6f6f6f', x, from, 200, to - from);
+      for (let y = from + 4; y < to - 10; y += 22) {
+        rect(c, '#e6e6e6', x + 5, y, 190, 9);
+        rect(c, '#a4a4a4', x + 5, y + 9, 190, 6);
+      }
+    }
+    rect(c, '#4a4a4a', 252, 0, 8, 512);
+    for (const y of [70, 430]) for (const x of [0, 482]) rect(c, '#555555', x, y, 30, 16);
   },
 };
 

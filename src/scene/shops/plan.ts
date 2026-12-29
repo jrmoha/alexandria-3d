@@ -36,7 +36,12 @@ const UNNAMED: ShopKind[] = [
   'closed', 'closed', 'closed', 'closed', 'closed', 'clothes', 'clothes', 'shoes', 'gowns', 'bags', 'cases', 'food', 'homeware',
 ];
 /** What the ground floor has where there are no shops. Nothing means a plain wall. */
-const QUIET = ['barred', 'barred', 'barred', 'barred', null, null, null, 'garage', 'closed'] as const;
+const QUIET = ['window', 'window', 'window', 'window', 'window', 'window', null, 'garage', 'closed'] as const;
+/** A window at the street: its sill's height, and its size. */
+const PANE = { up: 1.05, wide: 1.1, high: 1.6 } as const;
+/** Half the width of a street door with its stone surround, as drawn in material.ts. */
+const DOOR_HALF = 1.06;
+const BASE = { high: 0.6, deep: 0.12 } as const;
 const CLAD = ['#24402f', '#4a2c18', '#2d4a57', '#6b5d44', '#3a2a22', '#8a8d8c', '#1f2325', '#5c2220', '#d6d2c6', '#8d8577'];
 const DOORS = ['#8b9296', '#7f8a8f', '#5f7f86', '#4f6f5c', '#8a7a62', '#6f7478', '#9a9c98'];
 
@@ -62,6 +67,8 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
 
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops') continue;
+    // All windows at the street are of one kind in a building.
+    const pane: ShopKind = facade.shutters === 'none' || pick(building.id, 'pane', 0, 1) ? 'barred' : 'shutters';
     const entrances = entrancesOf(building);
     const walls = wallsOf(building, []).map((wall) => {
       const bays = bayCount(wall.length, facade.bay);
@@ -96,17 +103,34 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
     }
 
     for (const { wall, bays, bay, spot, free, units } of walls) {
+      // Bays that keep their wall down to the street get a stone base.
+      const walled = new Set<number>();
       const used = new Set(units.flatMap((u) => Array.from({ length: u.count }, (_, i) => u.first + i)));
       for (let i = 0; i < bays; i++) {
         if (!free[i] || used.has(i)) continue;
         const key = `${building.id}/${wall.seed}/${i}`;
         const [x, z] = spot((i + 0.5) * bay, 0);
         const busy = boards.filter((b) => Math.hypot(b.at[0] - x, b.at[2] - z) < NEAR_SHOPS).length >= 2;
-        const kind = busy ? UNNAMED[hash(`shop/${key}`) % UNNAMED.length]! : QUIET[hash(`quiet/${key}`) % QUIET.length]!;
+        const quiet: (typeof QUIET)[number] = QUIET[hash(`quiet/${key}`) % QUIET.length]!;
+        const kind: ShopKind | null = busy ? UNNAMED[hash(`shop/${key}`) % UNNAMED.length]! : quiet === 'window' ? pane : quiet;
+        if (!kind || kind === pane) walled.add(i);
         if (!kind) continue;
         const joins = isRoom(kind) && pick(key, 'joins', 0, 2) === 0 && i + 1 < bays && free[i + 1] && !used.has(i + 1);
         units.push({ first: i, count: joins ? 2 : 1, kind, key });
         used.add(i).add(joins ? i + 1 : i);
+      }
+      for (let i = 0; i < bays; i++) {
+        if (!walled.has(i) || walled.has(i - 1)) continue;
+        let end = i;
+        while (walled.has(end + 1)) end++;
+        // On to the frame of a door beside it.
+        const beside = (n: number) => {
+          const door = units.find((u) => n >= u.first && n < u.first + u.count)?.kind;
+          return door === 'entry' ? Math.max(0, bay / 2 - DOOR_HALF) : door === 'garage' || door === 'closed' ? bay * (0.5 - SHOP.half) - 0.02 : 0;
+        };
+        const [from, to] = [i * bay - beside(i - 1), (end + 1) * bay + beside(end + 1)];
+        const [x, z] = spot((from + to) / 2, BASE.deep / 2 - 0.02);
+        found.boxes.push({ at: [x, BASE.high / 2, z], size: [to - from, BASE.high, BASE.deep], turn: wall.turn, color: shade(toNumber(facade.trim), 0.72) });
       }
       for (const unit of units) build(found, building, facade, wall, bay, unit);
     }
@@ -126,10 +150,18 @@ function build({ shops, boxes, tall }: Shopfronts, building: Dressed['building']
   const high = each * SHOP.high;
 
   if (!isRoom(kind)) {
-    const small = kind === 'barred';
-    const size: Shop['size'] = small ? [0.95, 0.85] : [bay * SHOP.half * 2, high];
+    if (kind === 'barred' || kind === 'shutters') {
+      const size: Shop['size'] = [Math.min(PANE.wide, bay * 0.6), Math.min(PANE.high, each * 0.94 - PANE.up - 0.3)];
+      // A stone frame around it, and a sill.
+      const trim = toNumber(facade.trim);
+      boxes.push({ at: place(middle, PANE.up + size[1] / 2, 0), size: [size[0] + 0.28, size[1] + 0.28, 0.08], turn: wall.turn, color: trim });
+      boxes.push({ at: place(middle, PANE.up - 0.1, 0.06), size: [size[0] + 0.46, 0.12, 0.24], turn: wall.turn, color: shade(trim, 0.92) });
+      shops.push({ ...base, kind, at: place(middle, PANE.up, 0.03), size, color: facade.shutter, shutter: 'none' });
+      return;
+    }
+    const size: Shop['size'] = [bay * SHOP.half * 2, high];
     const color = kind === 'closed' ? DOORS[pick(key, 'door', 0, DOORS.length - 1)]! : facade.trim;
-    shops.push({ ...base, kind, at: place(middle, small ? 1.75 : 0, 0), size, color, shutter: 'none' });
+    shops.push({ ...base, kind, at: place(middle, 0, 0), size, color, shutter: 'none' });
     if (kind === 'closed') lintel(boxes, place, wall.turn, middle, size[0], high, toNumber(facade.trim));
     return;
   }
