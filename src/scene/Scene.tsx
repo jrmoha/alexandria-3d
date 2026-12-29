@@ -53,7 +53,7 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
       <SkyDome />
       <Ground area={area} />
       <Sea area={area} />
-      <Streets streets={area.streets} />
+      <Streets area={area} />
       <Skyline area={area} />
       <Buildings dressed={dressed} />
       <Shops shops={fronts.shops} />

@@ -13,7 +13,7 @@ export function triangulate({ outer, holes }: Polygon): Pt[] {
   });
 }
 
-function faceUp(a: Pt, b: Pt, c: Pt): Pt[] {
+export function faceUp(a: Pt, b: Pt, c: Pt): Pt[] {
   const up = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]);
   return up >= 0 ? [a, b, c] : [a, c, b];
 }

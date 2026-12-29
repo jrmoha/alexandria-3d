@@ -35,21 +35,44 @@ test('sidewalks and curbs never cover a road', () => {
   expect([...spots, ...curbs.map(({ at }): Pt => [at[0], at[2]])].filter((p) => onRoad(p, null, -0.15))).toEqual([]);
 });
 
-test('curbs of two roads meet at the corner, without a gap', () => {
-  // Two roads that cross at an angle, far from anything else.
+/** Two roads that cross at an angle, far from anything else. */
+const crossing = (trees: Pt[]) => {
   const road = (id: string, line: Pt[]) => ({ id, name: id, kind: 'minor' as const, width: 6, line });
-  const cross = { ...area, buildings: [], greens: [], squares: [], places: [], trees: [], sea: [], tram: undefined, streets: [road('a', [[0, 0], [60, 0]]), road('b', [[13, -40], [43, 40]])] } as unknown as typeof area;
-  const { curbs } = sidewalks(cross);
-  const ends = curbs.flatMap(({ at, size, turn }): Pt[] => [1, -1].map((k): Pt => [at[0] + (Math.cos(turn) * size[0] * k) / 2, at[2] - (Math.sin(turn) * size[0] * k) / 2]));
-  // Where the edges of both roads cross, 3 m from each middle.
-  const slope = 30 / 80;
-  const across = 3 * Math.hypot(1, slope);
-  for (const z of [-3, 3]) {
-    for (const s of [-1, 1]) {
-      const corner: Pt = [28 + z * slope + s * across, z];
-      expect(ends.filter((p) => Math.hypot(p[0] - corner[0], p[1] - corner[1]) < 0.4).length).toBeGreaterThanOrEqual(2);
-    }
+  return { ...area, buildings: [], greens: [], squares: [], places: [], trees, sea: [], tram: undefined, streets: [road('a', [[0, 0], [60, 0]]), road('b', [[13, -40], [43, 40]])] } as unknown as typeof area;
+};
+/** Where the edges of both roads cross, 3 m from each middle. */
+const tips = [-3, 3].flatMap((z) => [-1, 1].map((s): Pt => [28 + z * (30 / 80) + s * 3 * Math.hypot(1, 30 / 80), z]));
+const curbEnds = (map: typeof area) => sidewalks(map).curbs.flatMap(({ at, size, turn }) =>
+  [1, -1].map((k): Pt => [at[0] + (Math.cos(turn) * size[0] * k) / 2, at[2] - (Math.sin(turn) * size[0] * k) / 2]));
+const away = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+
+test('curbs of two roads go round the corner together, without a gap', () => {
+  const map = crossing([]);
+  const { corners } = sidewalks(map);
+  expect(corners).toHaveLength(4);
+  const ends = curbEnds(map);
+  for (const tip of tips) {
+    expect(Math.min(...ends.map((p) => away(p, tip)))).toBeGreaterThan(0.6);
+    const { ring } = corners.toSorted((a, b) => away(a.ring[0]!, tip) - away(b.ring[0]!, tip))[0]!;
+    // Every spot on the curve has a curb beside it.
+    for (const p of ring.slice(2, -1)) expect(Math.min(...ends.map((e) => away(e, p)))).toBeLessThan(0.8);
   }
+});
+
+test('a corner with a tree on it stays sharp, and its curbs still meet', () => {
+  const map = crossing(tips.map(([x, z]): Pt => [x + Math.sign(x - 28) * 0.3, z + Math.sign(z) * 0.3]));
+  expect(sidewalks(map).corners).toEqual([]);
+  for (const tip of tips) expect(curbEnds(map).filter((p) => away(p, tip) < 0.4).length).toBeGreaterThanOrEqual(2);
+});
+
+test('round corners stay clear of walls, trees and other curbs', () => {
+  const { corners, slabs, fills, curbs } = sidewalks(area);
+  expect(corners.length).toBeGreaterThan(300);
+  const inside = (p: Pt) => corners.some(({ ring }) => inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > 0.12);
+  expect([...slabs, ...fills].map(middle).filter(inside)).toEqual([]);
+  expect(curbs.map(({ at }): Pt => [at[0], at[2]]).filter(inside)).toEqual([]);
+  expect(area.trees.filter(inside)).toEqual([]);
+  expect(corners.flatMap((c) => c.ring).filter((p) => area.buildings.some((b) => inRing(p, b.outer)))).toEqual([]);
 });
 
 test('paint lies on roads and leaves the street names free', () => {

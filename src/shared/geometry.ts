@@ -43,7 +43,7 @@ export function nearBox(points: readonly Pt[], margin = 0): (p: Pt) => boolean {
   return ([x, z]) => x >= x0 - margin && x <= x1 + margin && z >= z0 - margin && z <= z1 + margin;
 }
 
-const CELL = 24;
+const CELL = 10;
 /** One number for a square of a grid. Quicker than text as a key. */
 export const cellKey = (i: number, j: number) => i * 65536 + j;
 /** Says whether a point is in any of these rings. It only looks at the rings in the point's square of a coarse grid. */

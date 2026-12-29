@@ -6,7 +6,8 @@ import { project } from '../shared/projection.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { arrange } from './arrange.ts';
-import { BINS, FOUNTAINS, streetOutlines, TAPS } from './streetPlaces.ts';
+import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { streetOutlines } from './streetPlaces.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(name, 'utf8')) as unknown;
 const area = areaSchema.parse(read('public/data/raml.json'));

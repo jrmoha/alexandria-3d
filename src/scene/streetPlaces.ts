@@ -4,24 +4,13 @@ import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { lampPositions } from './lampPositions.ts';
 import type { Label } from './labels.ts';
+import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { sidewalks } from './sidewalks.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
 import { wallsOf } from './walls.ts';
 import { terminalOutlines } from './terminal.ts';
 import { worshipFronts, worshipOutlines } from './worshipPlace.ts';
 
-/** From OSM, in the map's meters, with the ids as keys. raml.json has no field for them. */
-export const FOUNTAINS: ReadonlyMap<string, Pt> = new Map([
-  ['way/1471685007', [-67.12, -48.15]],
-  ['way/1471685008', [-11.67, -88.37]],
-]);
-export const BINS: ReadonlyMap<string, Pt> = new Map([
-  ['node/9641958536', [-29.97, 67.22]], ['node/9641958550', [-8.26, 41.83]], ['node/9641958553', [97.85, -42]],
-  ['node/9641958559', [-100.14, 147.7]], ['node/9641958561', [96.38, -62.58]], ['node/9641958562', [50.21, -22.98]],
-  ['node/9641958563', [74.84, -50.47]], ['node/9641958572', [-31.12, 85.39]],
-]);
-export const TAPS: ReadonlyMap<string, Pt> = new Map([
-  ['node/9388509237', [-68.19, 36]], ['node/9388509239', [-65.62, 38.22]],
-]);
 export const FOUNTAIN_RADIUS = 2.2;
 
 export type Placed = { at: Pt; turn: number; key: string };
@@ -43,10 +32,12 @@ function createRoom(area: Area) {
   const FAR = 12;
   const streets = area.streets.map((s) => ({ ...s, near: nearBox(s.line, s.width / 2 + FAR) }));
   const buildings = area.buildings.map((b) => ({ ring: [...b.outer, b.outer[0]!], near: nearBox(b.outer, FAR) }));
+  const corners = sidewalks(area).corners.map(({ ring }) => ({ ring: [...ring, ring[0]!], near: nearBox(ring, FAR) }));
   const free = (p: Pt, r: number, wall = r) =>
     p[0] > minX + r && p[0] < maxX - r && p[1] > minZ + r && p[1] < maxZ - r &&
     taken.every((t) => Math.hypot(t.at[0] - p[0], t.at[1] - p[1]) > t.r + r) &&
     streets.every((s) => !s.near(p) || distToLine(p, s.line) > s.width / 2 + r) &&
+    corners.every((c) => !c.near(p) || (!inRing(p, c.ring) && distToLine(p, c.ring) > r)) &&
     distToTram(p, area) > 1.8 + r &&
     !area.sea.some((s) => inRing(p, s) || distToLine(p, [...s, s[0]!]) < 2) &&
     !area.greens.some((g) => inRing(p, g.outer)) &&

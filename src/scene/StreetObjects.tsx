@@ -4,7 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash, pick } from '../shared/hash.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
-import { BINS, FOUNTAIN_RADIUS, FOUNTAINS, type Placed, type StreetPlaces, TAPS } from './streetPlaces.ts';
+import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { FOUNTAIN_RADIUS, type Placed, type StreetPlaces } from './streetPlaces.ts';
 
 // Everything is modeled around x = z = 0, standing on y = 0, with its front toward +z.
 const SIDES = [-1, 1];
