@@ -65,6 +65,9 @@
     },
     "way/1117741990": {
       "height": 39.6
+    },
+    "way/1138756356": {
+      "height": 24
     }
   },
   "yards": {
@@ -288,6 +291,15 @@
       "name": "Brazilian Coffee Stores البن البرازيلى",
       "kind": "cafe",
       "photo": "https://commons.wikimedia.org/wiki/File:Deutsche_Schule_der_Borromäerinnen_Alexandria_school_bus_in_Sizostris_Street.jpg"
+    },
+    "photo/medicine": {
+      "at": [
+        712,
+        -157
+      ],
+      "name": "كلية الطب Faculty of Medicine",
+      "kind": "college",
+      "photo": "https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine,_Alexandria_University.jpg"
     }
   }
 }

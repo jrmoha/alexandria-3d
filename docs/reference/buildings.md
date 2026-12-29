@@ -316,3 +316,16 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 - The Cecil's front follows its photos. The two sides that face other buildings are a guess, and its rooftop structures are missing.
 - Shop boards have the real names, and the window shows the type of place in OSM. Thirty-six shops follow the street photos (`src/scene/shops/real.ts`), such as Dar Al Maaref, La Rose, Afrodit, X.Ford, Orphanides and Cavello. Those with a `photo/` id are not in OSM: see `docs/decisions/004-shops-from-photos.md`. Their colors, width and doors are from the photos, without logos. The number of openings each one joins is an estimate.
 - For all other shops the colors, width, lettering and goods are made up, and so are all shops without a board. Those appear only within 26 m of at least two real shops. Elsewhere the ground floor has plain walls, small barred windows, garages and closed doors.
+
+## The Faculty of Medicine, on ميدان الخرطوم
+
+- [The campus road and the gate, from above](https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine-Alexandria-Egypt.JPG), Amr Fayez / TheEgyptian, CC BY-SA 3.0
+- [The gate from the square](https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine,_Alexandria_University.jpg), Abdelrhman 1990, CC BY-SA 4.0, 2023
+
+| Building | What the photos show | Match |
+|---|---|---|
+| Between the two campus roads (`way/1138756356`) | Plain cream, 6 floors, long rows of windows, no balconies | Likely: the photo has no position, but the fork, the gate and the garden behind it fit the roads in OSM (`way/741844236` and `way/761372017`) |
+| Past the road that bends right (`way/1138756359`) | Brown brick with pale bands | Likely: only its edge is in the photo |
+| Left of the gate road (`way/1181248785`) | Plain cream | Likely: its colour and windows. The height is from the satellite, and the lecture hall's stepped roof is not drawn |
+
+The name is on the wall beside the gate, on `way/1138756356`. The gate itself, its grey sign and the round brick tower in the second photo are not drawn.

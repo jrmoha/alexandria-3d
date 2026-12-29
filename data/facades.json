@@ -1936,6 +1936,76 @@
       "roof": "cornice",
       "ground": "shops",
       "corner": 3
+    },
+    "way/1138756356": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine-Alexandria-Egypt.JPG",
+        "https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine,_Alexandria_University.jpg"
+      ],
+      "floors": 6,
+      "wall": "#e2d5b5",
+      "trim": "#cdbd97",
+      "shutter": "#5b6468",
+      "wear": 0.3,
+      "windows": "wide",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "windows"
+    },
+    "way/1138756359": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine-Alexandria-Egypt.JPG"
+      ],
+      "floors": 7,
+      "wall": "#a8745c",
+      "trim": "#e6ddca",
+      "shutter": "#5b6468",
+      "wear": 0.2,
+      "windows": "wide",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "windows",
+      "ribs": true
+    },
+    "way/1181248785": {
+      "photos": [
+        "https://commons.wikimedia.org/wiki/File:Faculty_of_Medicine-Alexandria-Egypt.JPG"
+      ],
+      "wall": "#e6ddc6",
+      "trim": "#d3c8ab",
+      "shutter": "#5b6468",
+      "wear": 0.3,
+      "windows": "wide",
+      "shutters": "none",
+      "heads": [
+        "none"
+      ],
+      "round": [],
+      "balcony": {
+        "rail": "solid",
+        "where": "none",
+        "from": 1
+      },
+      "roof": "plain",
+      "ground": "windows"
     }
   }
 }
