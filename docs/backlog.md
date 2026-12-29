@@ -16,9 +16,10 @@ Add `npm run shots -- <name>`. It opens the built app and saves pictures from 12
 Done when: two runs of the same code give 16 pictures each, and no pair differs in more than 0.5% of its pixels.
 Result: PASS. code PASS, look not needed (the map looks the same), map not needed. 16 pictures in about 80 seconds, and the worst pair differs in 0.0001% of its pixels.
 
-### A2 [todo] One command for speed
+### A2 [blocked] One command for speed
 Add `npm run perf`, using the method in `docs/performance.md`. It prints the most draw calls, the most triangles and the download size, and fails over the limits: 200 draw calls and 8 million triangles.
 Done when: it passes on today's code, and fails in a test with a lower limit. Frame rate is printed, but doesn't fail the command.
+Result: BLOCKED. Today's code is over the triangle limit, so the command can't pass on it: 8.59 million at 375, 33, and the limit is 8 million. Draw calls are fine, 170 at most, and so is the frame rate, 60 fps. The same script gives 6.56 million on commit 784487f, where docs/performance.md says 6.61, so the count is right. O5's campus trees took it from 6.72 to 8.31 million. Passing needs a change to the map, which is outside this task, or a higher limit, which is Mostafa's decision. The command works but wasn't reviewed. It is kept in `git stash list` as "A2: npm run perf, finished but not reviewed".
 
 ## Batch B: real materials and light
 
@@ -68,3 +69,4 @@ Done when: the look reviewer names other things than "too clean" in question 7, 
 Things noticed along the way. Not approved.
 
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
+- Draw the trees in tiles of 90 m, so those out of sight are skipped. Tried in a throwaway copy: 6.49 million triangles instead of 8.59, but 191 draw calls instead of 170. A2 passes with it.
