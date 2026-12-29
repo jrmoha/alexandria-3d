@@ -1,6 +1,7 @@
-import { MeshLambertMaterial, Texture } from 'three';
-import { NOISE } from '../glsl.ts';
+import { MeshStandardMaterial, Texture } from 'three';
+import { MIRROR, NOISE } from '../glsl.ts';
 import { night } from '../night.ts';
+import { skyLight } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
 import { FLAT, SHOP_KINDS } from './kinds.ts';
 import { DARK } from './lit.ts';
@@ -11,11 +12,11 @@ import { DARK } from './lit.ts';
  * `shop` holds the kind, the seed, and the size in meters. `front` is 1 with a metal door between two
  * display windows or 2 with one on each side, and then 1 on the upper floor of a tall shop.
  */
-export function createShopMaterial(): MeshLambertMaterial {
-  const material = new MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export function createShopMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ roughness: 0.65, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const atlas = { value: shopAtlas() ?? new Texture() };
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: night, uAtlas: atlas });
+    Object.assign(shader.uniforms, { uNight: night, uAtlas: atlas, uHorizon: skyLight.uHorizon, uZenith: skyLight.uZenith });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 shop;
@@ -23,12 +24,16 @@ attribute vec2 front;
 flat varying vec4 vShop;
 flat varying vec2 vFront;
 varying vec2 vPane;
-varying vec3 vLookIn;`)
+varying vec3 vLookIn;
+flat varying vec3 vAcross;
+flat varying vec3 vOutward;`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
 vShop = shop;
 vFront = front;
 vPane = vec2(position.x, position.y) * shop.zw;
 vec3 spot = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz - cameraPosition;
+vAcross = normalize(instanceMatrix[0].xyz);
+vOutward = normalize(instanceMatrix[2].xyz);
 vLookIn = vec3(dot(spot, normalize(instanceMatrix[0].xyz)), spot.y, dot(spot, normalize(instanceMatrix[2].xyz)));`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `#include <common>
@@ -36,10 +41,14 @@ flat varying vec4 vShop;
 flat varying vec2 vFront;
 varying vec2 vPane;
 varying vec3 vLookIn;
+flat varying vec3 vAcross;
+flat varying vec3 vOutward;
 uniform float uNight;
 uniform sampler2D uAtlas;
 vec3 shopLight = vec3(0.0);
+float clear = 0.0;
 ${NOISE}
+${MIRROR}
 const float ROOM = 2.6;
 vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 cell = vec2(mod(kind, ${COLUMNS}.0), floor(kind / ${COLUMNS}.0) + row);
@@ -152,7 +161,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     // Glass mirrors more of the sky and street when seen from the side.
     float mirror = 0.05 + 0.5 * pow(1.0 - into, 3.0);
     float streak = smoothstep(0.42, 0.5, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed)) * smoothstep(0.75, 0.6, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed));
-    vec3 sky = mix(vec3(0.30, 0.29, 0.27), vec3(0.55, 0.68, 0.80), smoothstep(-0.1, 0.35, dir.y)) * (1.0 - uNight * 0.93);
+    // Out again from the glass, turned from the shop's own directions to the map's.
+    vec3 pane = cameraPosition + vAcross * vLookIn.x + vec3(0.0, vLookIn.y, 0.0) + vOutward * vLookIn.z;
+    vec3 sky = mirrored(pane, vAcross * dir.x + vec3(0.0, dir.y, 0.0) - vOutward * dir.z);
     float open = step(0.72, fract(seed * 7.0));
     float lit = mix(step(${DARK}, fract(seed * 13.0)) * 0.62, 0.36, 1.0 - uNight);
     room *= mix(vec3(1.0), vec3(1.15, 0.92, 0.66), uNight);
@@ -167,12 +178,18 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     metal *= 1.0 - 0.5 * (1.0 - smoothstep(0.06, 0.06 + px.y, abs(vPane.y - low - 0.03)));
     solid = mix(solid * (1.0 - middle), 1.0, rolledDown);
     shopLight = seen * (1.0 - solid);
+    clear = 1.0 - solid;
     // The opening is set back, so its top and sides are in shade.
     shopLight *= 1.0 - 0.45 * smoothstep(size.y - 0.55, size.y, vPane.y);
     diffuseColor.rgb = paint * solid * groove * (0.8 + 0.3 * fxCloud(vPane * 2.0 + seed * 30.0)) * (handle > 0.5 ? 2.0 : 1.0);
     diffuseColor.rgb = mix(diffuseColor.rgb, metal, rolledDown);
   }
 }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughness, 0.12, clear);')
+      // The glass has its mirror image in shopLight already, and a shop front stands deep in the street's shade.
+      .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nradiance *= 0.08 * (1.0 - clear);')
+      // Dusty old paint hardly shines, and on dark wood any shine would look like fading.
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= mix(0.08, 1.0, clear);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += shopLight;');
   };
   material.customProgramCacheKey = () => 'shop';
