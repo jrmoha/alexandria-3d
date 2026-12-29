@@ -4,11 +4,12 @@ import { AgXToneMapping } from 'three';
 import { Player, SCENE_ID } from './player/Player.tsx';
 import { EYE_HEIGHT } from './player/motion.ts';
 import { ArabicCheck } from './scene/ArabicCheck.tsx';
-import { PHOTO_VIEWS, PhotoCamera } from './scene/PhotoCamera.tsx';
+import { PhotoCamera } from './scene/PhotoCamera.tsx';
 import { Scene } from './scene/Scene.tsx';
 import { TopCamera } from './scene/TopCamera.tsx';
 import { FEATURES } from './shared/features.ts';
 import { scanNamed } from './shared/scans.ts';
+import { viewNamed } from './shared/views.ts';
 import { loadWorld, type World as WorldData } from './state/loadArea.ts';
 import { Attribution } from './ui/Attribution.tsx';
 import { Clock } from './ui/Clock.tsx';
@@ -36,9 +37,9 @@ function World() {
   if (!world) return <p className="message">Loading Alexandria…</p>;
   const { area, facades } = world;
   const { at, headingDeg } = area.spawn;
-  const view = params.get('view') ?? '';
+  const view = params.get('view');
   const topView = view === 'top';
-  const photo = PHOTO_VIEWS[view];
+  const photo = viewNamed(view);
   return (
     <>
       <div id={SCENE_ID} className="scene">
@@ -48,7 +49,8 @@ function World() {
           // Smoothed edges do nothing for scans and slow them down, so they are off with one.
           gl={{ antialias: !scan, toneMapping: AgXToneMapping, toneMappingExposure: 1.4 }}
           onCreated={(state) => {
-            if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
+            // npm run perf reads the counters of the built app.
+            if (import.meta.env.DEV || params.has('perf')) Object.assign(globalThis, { sceneForChecks: state });
           }}
           camera={{
             position: [at[0], EYE_HEIGHT, at[1]],

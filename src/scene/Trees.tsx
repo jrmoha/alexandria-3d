@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  DoubleSide, InstancedBufferAttribute, type InstancedMesh, type Material, MeshDepthMaterial, MeshLambertMaterial, Object3D,
+  BufferGeometry, DoubleSide, InstancedBufferAttribute, type InstancedMesh, type Material, MeshDepthMaterial, MeshLambertMaterial, Object3D,
   RGBADepthPacking,
 } from 'three';
 import type { Area } from '../shared/schema.ts';
@@ -36,14 +36,32 @@ if (abs(kind - treeKind) > 0.5) transformed = vec3(0.0);`,
 const material = keepOwnKind(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
 const depthMaterial = keepOwnKind(new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide }));
 
-export function Trees({ area: { trees, greens } }: { area: Area }) {
-  const mesh = useRef<InstancedMesh>(null);
-  const geometry = useMemo(() => {
-    const shape = treeGeometry();
-    shape.setAttribute('treeKind', new InstancedBufferAttribute(new Float32Array(trees.map((t) => treeKind(t, greens))), 1));
-    return shape;
-  }, [trees, greens]);
+/** Trees are drawn in squares of this many meters, so the ones out of sight cost nothing. */
+const TILE = 130;
 
+export function Trees({ area: { trees, greens } }: { area: Area }) {
+  const tiles = useMemo(() => {
+    const shape = treeGeometry();
+    const groups = new Map<string, Area['trees']>();
+    for (const tree of trees) {
+      const key = `${Math.floor(tree[0] / TILE)},${Math.floor(tree[1] / TILE)}`;
+      const group = groups.get(key);
+      if (group) group.push(tree);
+      else groups.set(key, [tree]);
+    }
+    return [...groups].map(([key, list]) => {
+      // All tiles share one shape. Only the kind of each tree is their own.
+      const geometry = new BufferGeometry().setIndex(shape.index);
+      for (const [name, attribute] of Object.entries(shape.attributes)) geometry.setAttribute(name, attribute);
+      geometry.setAttribute('treeKind', new InstancedBufferAttribute(new Float32Array(list.map((t) => treeKind(t, greens))), 1));
+      return { key, list, geometry };
+    });
+  }, [trees, greens]);
+  return tiles.map(({ key, list, geometry }) => <TreeTile key={key} trees={list} geometry={geometry} />);
+}
+
+function TreeTile({ trees, geometry }: { trees: Area['trees']; geometry: BufferGeometry }) {
+  const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     if (!mesh.current) return;
     const place = new Object3D();
@@ -59,7 +77,6 @@ export function Trees({ area: { trees, greens } }: { area: Area }) {
     mesh.current.computeBoundingSphere();
   }, [trees]);
 
-  if (!trees.length) return null;
   return (
     <instancedMesh ref={mesh} args={[geometry, material, trees.length]} customDepthMaterial={depthMaterial} castShadow />
   );

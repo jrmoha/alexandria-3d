@@ -1,6 +1,6 @@
 # Alexandria 3D: Claude Code handoff
 
-Status: section 3 (architecture) approved by Mostafa on 2026-12-25.
+Status: section 3 (architecture) approved by Mostafa on 2026-12-25. This file is the reference for the architecture and the data contract. Work comes from [docs/backlog.md](docs/backlog.md), and the rules are in [CLAUDE.md](CLAUDE.md).
 
 ## 1. Goal
 
@@ -164,79 +164,34 @@ Open https://overpass-turbo.eu, run this query, then Export > GeoJSON. Save it a
 out geom;
 ```
 
-## 5. Tasks
+## 5. Tasks of version 1
 
-One branch per task. To roll back, revert that branch. Stop at each **gate** and wait for Mostafa.
+The first plan, kept as a record. New work is in [docs/backlog.md](docs/backlog.md).
 
 | ID | Task | Needs | Done when | Size |
 |---|---|---|---|---|
 | T0.1 | Project setup, strict TypeScript, tests, lint, CLAUDE.md | Data file | `dev`, `build`, `test` and `typecheck` all pass | S |
 | T0.2 | Audit script | T0.1 | Prints counts of buildings, share with height or floors, broken shapes, named streets, shops, and every railway tag found | S |
 | T0.3 | Arabic text check | T0.1 | Screenshot shows "محطة الرمل" joined and right to left, with no outside font request | S |
-| **Gate A** | Review audit and screenshot | T0.2, T0.3 | Mostafa confirms the area is good enough | |
-| T1.1 | Shared schema and projection | Gate A | Tests cover origin, axis directions and a known distance | S |
+| T1.1 | Shared schema and projection | T0.2, T0.3 | Tests cover origin, axis directions and a known distance | S |
 | T1.2 | Data build script | T1.1 | Output passes the schema, running twice gives identical files, tests cover clipping, sea side and height order | L |
 | T2.1 | Ground, streets, squares, greens | T1.2 | Top-down screenshot matches OSM | M |
 | T2.2 | Buildings with window pattern | T1.2 | Whole area draws, holes work, no inside-out walls | L |
 | T2.3 | Walking and collision | T1.2 | Tests: no wall crossing at run speed or 10 fps, sliding works, spawn is clear | M |
-| **Gate B** | First walk | T2.1 to T2.3 | Mostafa walks from the square to the Corniche and recognizes it | |
-| T3.1 | Sea | Gate B | Waves move, no gap at the shore | S |
-| T3.2 | Day and night | Gate B | Clock slider moves the sun, windows and street lamps light up at night | M |
-| T3.3 | Street names and shop signs | Gate B | Names lie on streets, signs sit on the nearest wall within 15 m and face out, limit of 40 holds | M |
-| T3.4 | Tram | Gate B | Tram follows the line smoothly, turns with it, stops at the station | M |
-| T3.5 | Minimap | Gate B | Shows position and direction, north is up, no re-render per frame | S |
-| T3.6 | Trees | Gate B | Drawn with one instanced mesh | S |
+| T3.1 | Sea | T2.1 to T2.3 | Waves move, no gap at the shore | S |
+| T3.2 | Day and night | T2.1 to T2.3 | Clock slider moves the sun, windows and street lamps light up at night | M |
+| T3.3 | Street names and shop signs | T2.1 to T2.3 | Names lie on streets, signs sit on the nearest wall within 15 m and face out, limit of 40 holds | M |
+| T3.4 | Tram | T2.1 to T2.3 | Tram follows the line smoothly, turns with it, stops at the station | M |
+| T3.5 | Minimap | T2.1 to T2.3 | Shows position and direction, north is up, no re-render per frame | S |
+| T3.6 | Trees | T2.1 to T2.3 | Drawn with one instanced mesh | S |
 | T4.1 | Performance pass | T3.x | Targets in section 3 met, numbers written down | M |
 | T4.2 | Start screen, controls help, attribution, deploy | T4.1 | Static site is live, "© OpenStreetMap contributors" always visible with a link | S |
-| **Gate C** | Release | T4.2 | Mostafa approves | |
 
 **Order:** T0 > T1 > T2 > T3 > T4. T2.1, T2.2 and T2.3 can run in parallel, and so can all T3 tasks.
 
 **Tram fallback:** if the audit finds no usable line, add a hand-drawn one to `data/overrides.json`.
 
-## 6. CLAUDE.md for the repo
-
-```md
-# Alexandria 3D
-Read HANDOFF.md before any task. It holds the architecture, data contract and task list.
-
-- Work on one task ID at a time. Don't touch files outside its scope.
-- Investigate and give a short plan first. Write code after the plan is approved.
-- Stop at gates A, B and C.
-- Don't add packages, change the data contract or change a decision without asking.
-- Never edit data/raw or public/data by hand. Fix data in overrides.json or the script.
-- Never invent map data. If something is missing in OSM, report it.
-- Don't copy geometry or images from Google Maps or Street View.
-- No React state updates per frame. Use refs in useFrame.
-- After each task: run typecheck, tests and build, attach a screenshot for visual work, then report PASS, FLAG or BLOCK against the "Done when" column.
-```
-
-## 7. Prompts
-
-**First prompt**
-
-```
-Read HANDOFF.md fully. Don't write code yet.
-
-1. Check that data/raw/raml.geojson exists and summarize the feature types and tags in it.
-2. List anything in HANDOFF.md that the real data contradicts.
-3. Give me a plan for T0.1, T0.2 and T0.3: files to create, commands, and how you will verify each one.
-
-Wait for my approval before you start.
-```
-
-**Prompt for every later task**
-
-```
-Task: <ID> from HANDOFF.md section 5.
-
-Read the task row, plus the architecture parts it touches. Look at the existing code first.
-Then give me: files you will change, approach, edge cases, and tests. Wait for approval.
-
-After approval: implement only this task, run typecheck, tests and build, take a screenshot if it is visual, and report PASS, FLAG or BLOCK against "Done when".
-```
-
-## 8. Later ideas
+## 6. Later ideas
 
 - Your own photos as facades around the square
 - Blender models of the Cecil Hotel and the Saad Zaghloul statue
