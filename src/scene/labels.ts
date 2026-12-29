@@ -32,6 +32,20 @@ export type Label = {
 export const estimateWidth = (name: string, size: number) =>
   [...name].reduce((sum, c) => sum + (c === ' ' ? 0.3 : scriptOf(c) === 'arabic' ? 0.52 : 0.62), 0) * size;
 
+/** From this far in front of a shop, nothing on the sidewalk should stand before its name. */
+const NAME_VIEW = 8;
+
+/** Whether something this wide on each side of a point would cover the name on a shop's board. */
+export function namesBehind(signs: readonly Label[]): (p: Pt, half: number) => boolean {
+  const names = signs.filter((s) => s.kind === 'shop').map(({ at, turn, name, size, maxWidth }) => (
+    { x: at[0], z: at[2], sin: Math.sin(turn), cos: Math.cos(turn), half: Math.min(maxWidth, estimateWidth(name, size)) / 2 }));
+  return ([x, z], half) => names.some((n) => {
+    const [dx, dz] = [x - n.x, z - n.z];
+    const out = dx * n.sin + dz * n.cos;
+    return out > 0 && out < NAME_VIEW && Math.abs(dx * n.cos - dz * n.sin) < n.half + half;
+  });
+}
+
 const REPEAT = 90;
 
 /** Names lying on the road, along its straight parts, readable with north up. */

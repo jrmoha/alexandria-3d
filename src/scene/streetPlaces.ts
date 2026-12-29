@@ -3,7 +3,7 @@ import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { lampPositions } from './lampPositions.ts';
-import type { Label } from './labels.ts';
+import { type Label, namesBehind } from './labels.ts';
 import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
 import { sidewalks } from './sidewalks.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
@@ -85,6 +85,7 @@ function alongStreets(area: Area, every: number, behind: number): Placed[] {
  */
 export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces {
   const { free, take } = createRoom(area);
+  const hides = namesBehind(signs);
   const found: StreetPlaces = { kiosks: [], ads: [], tables: [], pots: [], stops: [] };
   const add = (list: Placed[], spot: Placed, r: number, apart = 0, wall = r) => {
     if (!free(spot.at, r, wall) || list.some((o) => Math.hypot(o.at[0] - spot.at[0], o.at[1] - spot.at[1]) < apart)) return false;
@@ -129,10 +130,10 @@ export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces 
   }
 
   for (const spot of alongStreets(area, 19, 1.7)) {
-    if (pick(spot.key, 'kiosk', 0, 2) === 0) add(found.kiosks, spot, 1.35, 75, 2.6);
+    if (pick(spot.key, 'kiosk', 0, 2) === 0 && !hides(spot.at, 1.1)) add(found.kiosks, spot, 1.35, 75, 2.6);
   }
   for (const spot of alongStreets(area, 23, 0.75)) {
-    if (pick(spot.key, 'ad', 0, 2) < 2) add(found.ads, { ...spot, turn: spot.turn + Math.PI / 2 }, 0.6, 55, 0.9);
+    if (pick(spot.key, 'ad', 0, 2) < 2 && !hides(spot.at, 0.7)) add(found.ads, { ...spot, turn: spot.turn + Math.PI / 2 }, 0.6, 55, 0.9);
   }
   return found;
 }
