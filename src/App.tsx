@@ -49,7 +49,8 @@ function World() {
           // Smoothed edges do nothing for scans and slow them down, so they are off with one.
           gl={{ antialias: !scan, toneMapping: AgXToneMapping, toneMappingExposure: 1.4 }}
           onCreated={(state) => {
-            if (import.meta.env.DEV) Object.assign(globalThis, { __scene: state });
+            // npm run perf reads the counters of the built app.
+            if (import.meta.env.DEV || params.has('perf')) Object.assign(globalThis, { sceneForChecks: state });
           }}
           camera={{
             position: [at[0], EYE_HEIGHT, at[1]],

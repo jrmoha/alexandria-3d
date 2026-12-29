@@ -33,3 +33,16 @@ The same 100 places on the streets, 3 directions each, on the old and the new ma
 | Draw calls, at most | 185 | 185 |
 | Triangles, at most | 6.43 million | 6.61 million |
 | Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+
+## One command, 2026-12-30
+
+`npm run perf` measures the built app at 1920 x 1080, at 10:00, with everything standing still. It visits 115 places at equal distances along the streets, 3 directions each, and waits until the nearby details are swapped in before it counts. The counts include the shadows. It fails over 200 draw calls or 8 million triangles. `--draw-calls 100` or `--triangles 5000000` sets a stricter limit for one run. Frame rate is only printed.
+
+| | Before | With trees in tiles |
+|---|---|---|
+| Draw calls, at most | 170 | 182 |
+| Triangles, at most | 8.59 million | 6.49 million |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+| Download | 2.60 MB | 2.60 MB |
+
+**Trees:** the campus trees took the map over the limit, because all 395 trees were one mesh and were always drawn. They are now drawn in tiles of 130 m, and the ones out of sight are skipped. Tiles of 90 m took 191 draw calls for the same number of triangles, and tiles of 180 m took 180 for 6.73 million.
