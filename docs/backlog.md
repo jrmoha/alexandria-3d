@@ -12,7 +12,7 @@ Approved: no
 New packages: `playwright`, for development only
 
 ### A1 [todo] The same pictures every time
-Add `npm run shots -- <name>`. It opens the built app and saves pictures from 12 fixed views to `shots/<name>/`, which git ignores: the 6 photo views, plus the Corniche, the station, a shopping street, a quiet side street, a street in the east, and one view from above. Add an `hour` option to the address, and take 4 of the views at night too. People and cars stand still or are hidden.
+Add `npm run shots -- <name>`. It opens the built app and saves pictures from 12 fixed views to `shots/<name>/`, which git ignores: the 6 photo views, plus the Corniche, the station, a shopping street, a quiet side street, a street in the east, and one view from above. Add an `hour` option to the address, and take 4 of the views at night too. People, cars, the sea, the sky and the tram stand still or are hidden.
 Done when: two runs of the same code give 16 pictures each, and no pair differs in more than 0.5% of its pixels.
 
 ### A2 [todo] One command for speed
