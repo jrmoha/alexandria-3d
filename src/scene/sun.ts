@@ -9,6 +9,8 @@ const DUSK_TOP = new Color('#5d6396');
 const NIGHT_TOP = new Color('#050a1d');
 const SUN = new Color('#fff1d6');
 const LOW_SUN = new Color('#ff9d57');
+/** Asphalt and paving, seen together, with a good part of it in shade. */
+const GROUND = new Color('#6f675c');
 const MOON = new Color('#9db8ff');
 
 export type Sky = {
@@ -20,7 +22,12 @@ export type Sky = {
   sky: Color;
   /** Straight up. */
   zenith: Color;
+  /** How strongly the sky lights the city. */
   ambient: number;
+  /** What the ground throws back up. */
+  ground: Color;
+  /** Haze over the city lit from below by its own lamps, at night. */
+  cityGlow: number;
   night: number;
 };
 
@@ -32,13 +39,21 @@ export function skyAt(hour: number): Sky {
   const direction = new Vector3(Math.cos(angle) * up, Math.abs(height) * 0.87, Math.abs(height) * 0.5).normalize();
   const day = smoothstep(height, 0.02, 0.35);
   const dark = 1 - smoothstep(height, -0.3, 0.02);
+  const intensity = height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.45 * smoothstep(-height, 0, 0.25);
+  const color = height >= 0 ? LOW_SUN.clone().lerp(SUN, smoothstep(height, 0.05, 0.5)) : MOON.clone();
+  const sky = DUSK.clone().lerp(DAY, day).lerp(NIGHT, dark);
+  const zenith = DUSK_TOP.clone().lerp(DAY_TOP, day).lerp(NIGHT_TOP, dark);
+  // Light from the sun and from the whole sky lands on it, and it sends a part back in every direction.
+  const ground = color.clone().multiplyScalar((intensity * direction.y) / Math.PI).add(sky.clone().lerp(zenith, 0.5)).multiply(GROUND);
   return {
     direction,
-    intensity: height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.45 * smoothstep(-height, 0, 0.25),
-    color: height >= 0 ? LOW_SUN.clone().lerp(SUN, smoothstep(height, 0.05, 0.5)) : MOON.clone(),
-    sky: DUSK.clone().lerp(DAY, day).lerp(NIGHT, dark),
-    zenith: DUSK_TOP.clone().lerp(DAY_TOP, day).lerp(NIGHT_TOP, dark),
-    ambient: lerp(lerp(0.9, 1.5, day), 0.4, dark),
+    intensity,
+    color,
+    sky,
+    zenith,
+    ground,
+    ambient: lerp(0.95, 3, dark),
+    cityGlow: 0.17 * dark,
     night: 1 - smoothstep(height, -0.1, 0.15),
   };
 }

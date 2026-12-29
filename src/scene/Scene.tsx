@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import type { Facades } from '../shared/facades.ts';
 import { FEATURES } from '../shared/features.ts';
 import type { Scan as ScanData } from '../shared/scans.ts';
@@ -13,6 +13,7 @@ import { Ground } from './Ground.tsx';
 import { Labels } from './Labels.tsx';
 import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
+import { showRoofs } from './roofs.ts';
 import { Scan } from './Scan.tsx';
 import { Sea } from './Sea.tsx';
 import { lightPools } from './shops/lit.ts';
@@ -50,6 +51,7 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
     const statue = darwishAt(area);
     return { feiter: middle(FEITER), cinema: [...middle(METRO), ...(statue ? [statue] : [])], opera: [...middle(HALL_FRONT), ...middle(GATE)], rio: middle(RIO), east: [COLUMN, ...EAST.flatMap(middle)], fuel: middle(FUEL_PLOT) };
   }, [area]);
+  useLayoutEffect(() => showRoofs(area), [area]);
   return (
     <>
       <Lighting />

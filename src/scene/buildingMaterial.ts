@@ -1,7 +1,7 @@
 import { MeshStandardMaterial } from 'three';
-import { MIRROR, NOISE } from './glsl.ts';
-import { night } from './night.ts';
-import { skyLight } from './skyLight.ts';
+import { MIRROR, NOISE, SKY } from './glsl.ts';
+import { roofs } from './roofs.ts';
+import { sky } from './skyLight.ts';
 import { loaded, surface } from './surfaces.ts';
 
 /** How rough each surface is: 0 is a mirror, 1 is chalk. */
@@ -17,8 +17,7 @@ export function createBuildingMaterial(): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: ROUGH.roof });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      uNight: night, uLoaded: loaded, uPlaster: surface('plaster'), uPeeling: surface('peeling'), uRelief: surface('peeling-relief'),
-      uHorizon: skyLight.uHorizon, uZenith: skyLight.uZenith,
+      ...sky, ...roofs, uLoaded: loaded, uPlaster: surface('plaster'), uPeeling: surface('peeling'), uRelief: surface('peeling-relief'),
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -43,7 +42,6 @@ flat varying vec4 vLook;
 flat varying vec4 vWood;
 flat varying vec4 vTrim;
 varying vec3 vOut;
-uniform float uNight;
 uniform float uLoaded;
 uniform sampler2D uPlaster;
 uniform sampler2D uPeeling;
@@ -56,6 +54,7 @@ float glassy = 0.0;
 float sheen = 1.0;
 vec2 lean = vec2(0.0);
 ${NOISE}
+${SKY}
 ${MIRROR}
 // 1 inside the box, 0 outside, with edges softened to one pixel.
 float facadeBox(vec2 p, vec2 lo, vec2 hi, vec2 px) {
@@ -213,7 +212,7 @@ if (abs(vOut.y) < 0.5) {
 radiance *= 0.5 * sheen;
 if (glassy > 0.0) {
   vec3 outward = transformNormalByInverseViewMatrix(normal, viewMatrix);
-  radiance = mix(radiance, mirrored(vSpot, reflect(normalize(vSpot - cameraPosition), outward)) * ${MIRRORING.toFixed(2)}, glassy);
+  radiance = mix(radiance, mirrored(vSpot, outward, reflect(normalize(vSpot - cameraPosition), outward)) * ${MIRRORING.toFixed(2)}, glassy);
 }`,
       )
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= sheen;')

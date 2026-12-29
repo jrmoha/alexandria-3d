@@ -1,7 +1,7 @@
 import { MeshStandardMaterial, Texture } from 'three';
-import { MIRROR, NOISE } from '../glsl.ts';
-import { night } from '../night.ts';
-import { skyLight } from '../skyLight.ts';
+import { MIRROR, NOISE, SKY } from '../glsl.ts';
+import { roofs } from '../roofs.ts';
+import { sky } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
 import { FLAT, SHOP_KINDS } from './kinds.ts';
 import { DARK } from './lit.ts';
@@ -16,7 +16,7 @@ export function createShopMaterial(): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ roughness: 0.65, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const atlas = { value: shopAtlas() ?? new Texture() };
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uNight: night, uAtlas: atlas, uHorizon: skyLight.uHorizon, uZenith: skyLight.uZenith });
+    Object.assign(shader.uniforms, { ...sky, ...roofs, uAtlas: atlas });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 shop;
@@ -43,11 +43,11 @@ varying vec2 vPane;
 varying vec3 vLookIn;
 flat varying vec3 vAcross;
 flat varying vec3 vOutward;
-uniform float uNight;
 uniform sampler2D uAtlas;
 vec3 shopLight = vec3(0.0);
 float clear = 0.0;
 ${NOISE}
+${SKY}
 ${MIRROR}
 const float ROOM = 2.6;
 vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
@@ -163,7 +163,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     float streak = smoothstep(0.42, 0.5, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed)) * smoothstep(0.75, 0.6, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed));
     // Out again from the glass, turned from the shop's own directions to the map's.
     vec3 pane = cameraPosition + vAcross * vLookIn.x + vec3(0.0, vLookIn.y, 0.0) + vOutward * vLookIn.z;
-    vec3 sky = mirrored(pane, vAcross * dir.x + vec3(0.0, dir.y, 0.0) - vOutward * dir.z);
+    vec3 sky = mirrored(pane, vOutward, vAcross * dir.x + vec3(0.0, dir.y, 0.0) - vOutward * dir.z);
     float open = step(0.72, fract(seed * 7.0));
     float lit = mix(step(${DARK}, fract(seed * 13.0)) * 0.62, 0.36, 1.0 - uNight);
     room *= mix(vec3(1.0), vec3(1.15, 0.92, 0.66), uNight);

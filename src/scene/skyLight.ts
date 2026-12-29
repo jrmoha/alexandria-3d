@@ -1,6 +1,7 @@
 import { Color, Vector3 } from 'three';
+import { night } from './night.ts';
 
-/** Sky values shared by the sky dome and the water. Lighting.tsx updates them when the clock changes. */
+/** Sky values shared by the sky dome, the light, glass and the water. Lighting.tsx updates them when the clock changes. */
 export const skyLight = {
   uHorizon: { value: new Color() },
   uZenith: { value: new Color() },
@@ -11,3 +12,5 @@ export const skyLight = {
 };
 /** Seconds since the start, for clouds and waves. */
 export const seconds = { value: 0 };
+/** Every uniform that SKY in glsl.ts needs. */
+export const sky = { ...skyLight, uNight: night, uTime: seconds };
