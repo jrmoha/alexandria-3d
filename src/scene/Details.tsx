@@ -23,6 +23,7 @@ import { cables } from './cables.ts';
 import { station } from './station.ts';
 import { Statue } from './Statue.tsx';
 import { manholes, roadPaint } from './pavement.ts';
+import { edgeLines } from './edgeLines.ts';
 import { sidewalks } from './sidewalks.ts';
 import { slabGeometry } from './geometry/slabs.ts';
 import type { Pt } from '../shared/geometry.ts';
@@ -80,7 +81,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
     const walk = sidewalks(area);
     const stop = station(area);
     const shaded = new Set(area.places.filter(mayHaveAwning).map((p) => p.id));
-    const flat = roadPaint(area, streetLabels(area)).flatMap(({ at, dir, length, width }): Pt[] =>
+    const flat = [...roadPaint(area, streetLabels(area)), ...edgeLines(area)].flatMap(({ at, dir, length, width }): Pt[] =>
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
     return {
       parts: fronts.flatMap((f) => f.parts),

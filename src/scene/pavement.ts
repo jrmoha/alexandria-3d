@@ -6,7 +6,6 @@ import { estimateWidth, type Label } from './labels.ts';
 
 type Street = Area['streets'][number];
 
-const PIECE = 1.5;
 /** Lines are looked up in squares of this size, with room for the largest margin that is asked for. */
 const CELL = 12;
 const ROOM = 3;
@@ -81,29 +80,6 @@ export function createRoads(area: Area) {
   return { roads, onRoad, near };
 }
 
-/** Walks along a line in short pieces and joins neighbouring pieces that pass the test. */
-function runs(line: readonly Pt[], test: (at: Pt, dir: Pt) => boolean) {
-  const found: { a: Pt; b: Pt; dir: Pt }[] = [];
-  for (let i = 1; i < line.length; i++) {
-    const [a, b] = [line[i - 1]!, line[i]!];
-    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (length < 0.05) continue;
-    const dir: Pt = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-    const pieces = Math.max(1, Math.round(length / PIECE));
-    const at = (k: number): Pt => [a[0] + ((b[0] - a[0]) * k) / pieces, a[1] + ((b[1] - a[1]) * k) / pieces];
-    let from = -1;
-    for (let k = 0; k <= pieces; k++) {
-      const ok = k < pieces && test(at(k + 0.5), dir);
-      if (ok && from < 0) from = k;
-      if (!ok && from >= 0) {
-        found.push({ a: at(from), b: at(k), dir });
-        from = -1;
-      }
-    }
-  }
-  return found;
-}
-
 /** Every place where another wide road meets this one, once for each way the road leaves it. */
 function junctions(road: Street, roads: readonly Street[]) {
   return road.line.flatMap((at, i) => {
@@ -157,16 +133,6 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
       for (const lane of lanes) {
         for (let d = 3; d < length - 1.5; d += 7) {
           if (clear(at(d, lane), road, 1.5)) paint.push({ at: at(d, lane), dir, length: DASH, width: 0.13 });
-        }
-      }
-    }
-    if (road.kind === 'major') {
-      for (const side of [1, -1]) {
-        const inset = side * (road.width / 2 - 0.35);
-        const off = (p: Pt, d: Pt): Pt => [p[0] - d[1] * inset, p[1] + d[0] * inset];
-        for (const { a, b, dir } of runs(road.line, (p, d) => !onRoad(off(p, d), road, 0.4) && distToTram(off(p, d), area) >= 1.8)) {
-          const [p, q] = [off(a, dir), off(b, dir)];
-          paint.push({ at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], dir, length: Math.hypot(q[0] - p[0], q[1] - p[1]), width: 0.12 });
         }
       }
     }

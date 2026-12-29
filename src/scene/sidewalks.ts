@@ -29,6 +29,12 @@ const ROUND = [4.5, 3.5, 2.6, 1.8];
 const PASS = 1;
 const BESIDE = 0.5;
 
+/** Where the white line lies, seen from the road's edge. */
+const LINE = -0.35;
+/** Parts that aren't straight: around a bend, and around a corner into a smaller street. */
+const CURVE = -1;
+const AWAY = -2;
+
 /** A point on the edge of a road: the way out from the road, meters from the start, and how far the paving goes. */
 type Edge = { p: Pt; n: Pt; s: number; part: number; wide: number; fill: number };
 /** Raised paving with four corners: two along the road, then the two behind them. `s` is meters along the road at each end. */
@@ -79,15 +85,15 @@ function edgeOf(road: Street, side: 1 | -1, round: readonly [boolean, boolean]):
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const angle = Math.atan2(b[1] - a[1], b[0] - a[0]) + (side * Math.PI) / 2;
     const n: Pt = [Math.cos(angle), Math.sin(angle)];
-    if (i === 1 && round[0]) arc(a, angle + (side * Math.PI) / 2, (-side * Math.PI) / 2, -1);
+    if (i === 1 && round[0]) arc(a, angle + (side * Math.PI) / 2, (-side * Math.PI) / 2, CURVE);
     const pieces = Math.max(1, Math.round(length / STEP));
     for (let k = 0; k <= pieces; k++) add([mix(a[0], b[0], k / pieces), mix(a[1], b[1], k / pieces)], n, i);
     const next = line[i + 1];
     if (next) {
       const ahead = Math.atan2(next[1] - b[1], next[0] - b[0]) + (side * Math.PI) / 2 - angle;
       const turn = Math.atan2(Math.sin(ahead), Math.cos(ahead));
-      if (turn * side < 0) arc(b, angle, turn, -1);
-    } else if (round[1]) arc(b, angle, (-side * Math.PI) / 2, -1);
+      if (turn * side < 0) arc(b, angle, turn, CURVE);
+    } else if (round[1]) arc(b, angle, (-side * Math.PI) / 2, CURVE);
   }
   return edge;
 }
@@ -238,6 +244,7 @@ function roundCorners(runs: readonly Run[], blocked: (p: Pt) => boolean, things:
       const crossed = curbs.some((p) => Math.hypot(p[0] - tip[0], p[1] - tip[1]) < back && inRing(p, ring) && distToLine(p, [...ring, tip]) > CURB + 0.02);
       if (crossed || arc.some((e) => blocked(out(e, PASS)) || blocked(out(e, CURB))) || beside.some((t) => Math.hypot(t[0] - tip[0], t[1] - tip[1]) < back + BESIDE && (inRing(t, ring) || distToLine(t, [...ring, tip]) < BESIDE))) continue;
 
+      const into = a.run.road.kind === b.run.road.kind ? CURVE : AWAY;
       const step = (Math.abs(turn) * r) / half / 2;
       for (const [end, mine] of [[a, arc.slice(0, half + 1)], [b, arc.slice(half).toReversed()]] as const) {
         const { points, measured, jumps } = end.run;
@@ -251,10 +258,10 @@ function roundCorners(runs: readonly Run[], blocked: (p: Pt) => boolean, things:
         const capped = (e: Edge): Edge => {
           const full = measured(e);
           const wide = Math.min(full.wide, r);
-          return { ...full, part: -1, wide, fill: Math.min(full.fill, r - wide) };
+          return { ...full, part: into, wide, fill: Math.min(full.fill, r - wide) };
         };
         const joined = mine.map((e, j): Edge => {
-          const spot = { ...e, s: s + sign * step * j, part: j === 0 ? start.part : -1, wide: 0, fill: 0 };
+          const spot = { ...e, s: s + sign * step * j, part: j === 0 ? start.part : into, wide: 0, fill: 0 };
           return j === 0 ? measured(spot) : capped(spot);
         }).flatMap((e, j, line) => (j ? [...jumps(line[j - 1]!, e, capped), e] : [e]));
         const line = [...joined.toReversed(), ...list.slice(at)];
@@ -273,7 +280,7 @@ function roundCorners(runs: readonly Run[], blocked: (p: Pt) => boolean, things:
   return corners;
 }
 
-type Sidewalks = { slabs: Slab[]; fills: Slab[]; curbs: Box[]; lanes: { a: Pt; b: Pt }[]; corners: Corner[] };
+type Sidewalks = { slabs: Slab[]; fills: Slab[]; curbs: Box[]; lanes: { a: Pt; b: Pt }[]; corners: Corner[]; edges: Pt[][] };
 const done = new WeakMap<Area, Sidewalks>();
 
 /** The roads, the details and the people share one result per map. */
@@ -365,6 +372,7 @@ function buildSidewalks(area: Area): Sidewalks {
   const things = [...lampPositions(area), ...area.trees, ...wirePoles(area).map((p) => p.at), ...BINS.values(), ...TAPS.values()];
   const corners = roundCorners(all, blocked, things);
   // A short bit of curb along the old edge would be left standing in front of a round corner.
+  const edges: Pt[][] = [];
   const stranded = (points: readonly Edge[]) => points.at(-1)!.s - points[0]!.s < 4 && corners.some(({ ring }) =>
     Math.hypot(ring[0]![0] - points[0]!.p[0], ring[0]![1] - points[0]!.p[1]) < CELL &&
     points.every((e) => inRing(out(e, CURB), ring) || distToLine(out(e, CURB), [...ring, ring[0]!]) < 0.05));
@@ -385,6 +393,7 @@ function buildSidewalks(area: Area): Sidewalks {
         s: [a.s, b.s], top: SIDEWALK_TOP - 0.008, ends: [i === 1, i === deep.length - 1],
       });
     }
+    if (road.kind === 'major') edges.push(simpler(points.filter((e) => e.part !== AWAY), 'wide').map((e) => out(e, LINE)));
     curbs.push(...stones(points, road, top + 0.015));
     for (let i = 0, from = 0; i < points.length; i++) {
       const next = points[i + 1];
@@ -394,5 +403,5 @@ function buildSidewalks(area: Area): Sidewalks {
       from = i + 1;
     }
   }
-  return { slabs, fills, curbs, lanes, corners };
+  return { slabs, fills, curbs, lanes, corners, edges };
 }

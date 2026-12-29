@@ -4,6 +4,7 @@ import { distToLine, inRing, insideAny, nearBox, type Pt } from '../shared/geome
 import { areaSchema } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { awnings, roofItems, seaSteps, seaWall } from './details.ts';
+import { edgeLines } from './edgeLines.ts';
 import { shopSigns, streetLabels } from './labels.ts';
 import { createRoads, joinRoads, manholes, roadPaint } from './pavement.ts';
 import { sidewalks, type Slab } from './sidewalks.ts';
@@ -84,6 +85,22 @@ test('paint lies on roads and leaves the street names free', () => {
   expect(paint.filter((p) => !onRoad(p.at, null))).toEqual([]);
   const dashes = paint.filter((p) => p.length === 2.6);
   expect(dashes.filter((p) => names.some((n) => Math.hypot(n.at[0] - p.at[0], n.at[2] - p.at[1]) < 1.4))).toEqual([]);
+});
+
+test('white edge lines run beside a curb, on the road, and none is a stray bit', () => {
+  const { onRoad } = createRoads(area);
+  const lines = edgeLines(area);
+  expect(lines.reduce((sum, l) => sum + l.length, 0)).toBeGreaterThan(5000);
+  const { corners, curbs } = sidewalks(area);
+  const bits = corners.map(({ ring }) => ({ ring, near: nearBox(ring) }));
+  expect(lines.filter(({ at }) => !onRoad(at, null) && !bits.some((c) => c.near(at) && inRing(at, c.ring)))).toEqual([]);
+  // Spots along each line, and the curbs in the squares around them.
+  const square = ([x, z]: Pt) => `${Math.floor(x / 3)},${Math.floor(z / 3)}`;
+  const near = new Map<string, Pt[]>();
+  for (const { at: [x, , z] } of curbs) near.set(square([x, z]), [...(near.get(square([x, z])) ?? []), [x, z]]);
+  const alone = lines.flatMap(({ at, dir, length }) => [-0.5, 0, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k])).filter((p) =>
+    ![-3, 0, 3].some((i) => [-3, 0, 3].some((j) => near.get(square([p[0] + i, p[1] + j]))?.some((c) => Math.hypot(c[0] - p[0], c[1] - p[1]) < 1.2))));
+  expect(alone).toEqual([]);
 });
 
 test('joining road pieces keeps every meter of road', () => {
