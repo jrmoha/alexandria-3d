@@ -22,7 +22,9 @@ import { landmarkDetails } from './landmarks.ts';
 import { cables } from './cables.ts';
 import { station } from './station.ts';
 import { Statue } from './Statue.tsx';
-import { manholes, roadPaint, sidewalks } from './pavement.ts';
+import { manholes, roadPaint } from './pavement.ts';
+import { sidewalks } from './sidewalks.ts';
+import { slabGeometry } from './geometry/slabs.ts';
 import type { Pt } from '../shared/geometry.ts';
 
 /** Grand buildings without water tanks and dishes on the roof. */
@@ -91,8 +93,8 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       rooms: [...roof.rooms, ...roof.lofts],
       tanks: roof.tanks,
       dishes: roof.dishes,
-      slabs: walk.slabs,
-      fills: walk.fills,
+      slabs: slabGeometry(walk.slabs),
+      fills: slabGeometry(walk.fills),
       iron: flatGeometry(manholes(area).flatMap((p) => disc(p, 0.36))),
       paint: flatGeometry(flat),
       wires: wireGeometry([...cables(area), ...stop.wires]),
@@ -104,8 +106,8 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       <WallShade shades={shades} />
       <Boxes boxes={boxes} castShadow reach={260} />
       <Boxes boxes={rooms} castShadow whole />
-      <Boxes boxes={slabs} material={paving} whole />
-      <Boxes boxes={fills} material={fillMaterial} whole />
+      <mesh geometry={slabs} material={paving} receiveShadow />
+      <mesh geometry={fills} material={fillMaterial} receiveShadow />
       <mesh geometry={iron} position-y={0.112} material={ironMaterial} receiveShadow />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />
       <RoofItems items={dishes} geometry={dish} material={dishMaterial} />

@@ -5,9 +5,12 @@ import { areaSchema } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { awnings, roofItems, seaSteps, seaWall } from './details.ts';
 import { shopSigns, streetLabels } from './labels.ts';
-import { createRoads, joinRoads, manholes, roadPaint, sidewalks } from './pavement.ts';
+import { createRoads, joinRoads, manholes, roadPaint } from './pavement.ts';
+import { sidewalks, type Slab } from './sidewalks.ts';
 
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
+
+const middle = ({ near: [a, b], far: [d, c] }: Slab): Pt => [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4];
 
 test('roof items stand on their roof', () => {
   const { tanks, dishes, rooms, lofts } = roofItems(area.buildings);
@@ -28,8 +31,25 @@ test('sidewalks and curbs never cover a road', () => {
   const { slabs, curbs, fills } = sidewalks(area);
   expect(slabs.length).toBeGreaterThan(200);
   expect(fills.length).toBeGreaterThan(200);
-  const covered = [...slabs, ...curbs, ...fills].filter((s) => onRoad([s.at[0], s.at[2]], null, -0.15));
-  expect(covered).toEqual([]);
+  const spots = [...slabs, ...fills].flatMap((s) => [middle(s), ...s.near, ...s.far]);
+  expect([...spots, ...curbs.map(({ at }): Pt => [at[0], at[2]])].filter((p) => onRoad(p, null, -0.15))).toEqual([]);
+});
+
+test('curbs of two roads meet at the corner, without a gap', () => {
+  // Two roads that cross at an angle, far from anything else.
+  const road = (id: string, line: Pt[]) => ({ id, name: id, kind: 'minor' as const, width: 6, line });
+  const cross = { ...area, buildings: [], greens: [], squares: [], places: [], trees: [], sea: [], tram: undefined, streets: [road('a', [[0, 0], [60, 0]]), road('b', [[13, -40], [43, 40]])] } as unknown as typeof area;
+  const { curbs } = sidewalks(cross);
+  const ends = curbs.flatMap(({ at, size, turn }): Pt[] => [1, -1].map((k): Pt => [at[0] + (Math.cos(turn) * size[0] * k) / 2, at[2] - (Math.sin(turn) * size[0] * k) / 2]));
+  // Where the edges of both roads cross, 3 m from each middle.
+  const slope = 30 / 80;
+  const across = 3 * Math.hypot(1, slope);
+  for (const z of [-3, 3]) {
+    for (const s of [-1, 1]) {
+      const corner: Pt = [28 + z * slope + s * across, z];
+      expect(ends.filter((p) => Math.hypot(p[0] - corner[0], p[1] - corner[1]) < 0.4).length).toBeGreaterThanOrEqual(2);
+    }
+  }
 });
 
 test('paint lies on roads and leaves the street names free', () => {
@@ -54,8 +74,9 @@ test('joining road pieces keeps every meter of road', () => {
 test('paving behind the sidewalk stays off the tram, gardens and sea', () => {
   const { fills } = sidewalks(area);
   const open = [...area.greens.map((g) => g.outer), ...area.sea];
-  expect(fills.filter(({ at }) => open.some((r) => inRing([at[0], at[2]], r)))).toEqual([]);
-  expect(fills.filter(({ at }) => distToTram([at[0], at[2]], area) < 1.5)).toEqual([]);
+  // A strip of a few centimeters where the paving ends may touch the grass.
+  expect(fills.map(middle).filter((p) => open.some((r) => inRing(p, r) && distToLine(p, [...r, r[0]!]) > 0.1))).toEqual([]);
+  expect(fills.map(middle).filter((p) => distToTram(p, area) < 1.5)).toEqual([]);
 });
 
 test('the stone blocks lie in the water, not on the walkway', () => {

@@ -11,7 +11,7 @@ import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { drawing } from './kit/parts.ts';
 import { night } from './night.ts';
-import { SIDEWALK_TOP } from './pavement.ts';
+import { SIDEWALK_TOP } from './sidewalks.ts';
 import { BOOKS, CLOCK, CORE, HALL, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. See docs/decisions/004-shops-from-photos.md for the one shop name.

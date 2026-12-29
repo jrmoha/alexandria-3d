@@ -1,19 +1,15 @@
-import { distToLine, inRing, insideAny, type Pt } from '../shared/geometry.ts';
+import { cellKey, distToLine, distToSegment, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
-import type { Box } from './details.ts';
 import { estimateWidth, type Label } from './labels.ts';
-import { promenade } from './shore.ts';
 
 type Street = Area['streets'][number];
 
-const SIDEWALK = 1.7;
-export const SIDEWALK_TOP = 0.16;
 const PIECE = 1.5;
-/** Paving goes on to the nearest wall, up to this far behind the sidewalk. */
-const FILL = 9;
-const FILL_STEP = 0.75;
+/** Lines are looked up in squares of this size, with room for the largest margin that is asked for. */
+const CELL = 12;
+const ROOM = 3;
 
 const direction = (a: Pt, b: Pt): Pt => {
   const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -55,19 +51,34 @@ export function joinRoads(streets: readonly Street[]): Street[] {
   return done;
 }
 
+type Piece<T> = { of: T; a: Pt; b: Pt };
+/** Finds the pieces of lines near a point quickly. It misses none that are closer than `room`, given for each line. */
+export function linesNear<T extends { line: readonly Pt[] }>(lines: readonly T[], room: (line: T) => number): (p: Pt) => readonly Piece<T>[] {
+  const cells = new Map<number, Piece<T>[]>();
+  const cell = (n: number) => Math.floor(n / CELL);
+  for (const of of lines) {
+    const r = room(of);
+    of.line.slice(1).forEach((b, i) => {
+      const a = of.line[i]!;
+      for (let x = cell(Math.min(a[0], b[0]) - r); x <= cell(Math.max(a[0], b[0]) + r); x++) {
+        for (let z = cell(Math.min(a[1], b[1]) - r); z <= cell(Math.max(a[1], b[1]) + r); z++) {
+          const list = cells.get(cellKey(x, z));
+          if (list) list.push({ of, a, b });
+          else cells.set(cellKey(x, z), [{ of, a, b }]);
+        }
+      }
+    });
+  }
+  return (p) => cells.get(cellKey(cell(p[0]), cell(p[1]))) ?? [];
+}
+
 /** Answers "is this point on a road?" quickly. */
 export function createRoads(area: Area) {
-  const roads = joinRoads(area.streets).map((s) => {
-    const xs = s.line.map((p) => p[0]);
-    const zs = s.line.map((p) => p[1]);
-    return { s, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
-  });
+  const roads = joinRoads(area.streets);
+  const near = linesNear(roads, (s) => s.width / 2 + ROOM);
   const onRoad = (p: Pt, except: Street | null, margin = 0) =>
-    roads.some(({ s, x0, x1, z0, z1 }) => {
-      const r = s.width / 2 + margin;
-      return s !== except && p[0] > x0 - r && p[0] < x1 + r && p[1] > z0 - r && p[1] < z1 + r && distToLine(p, s.line) < r;
-    });
-  return { roads: roads.map((r) => r.s), onRoad };
+    near(p).some(({ of, a, b }) => of !== except && distToSegment(p, a, b) < of.width / 2 + margin);
+  return { roads, onRoad, near };
 }
 
 /** Walks along a line in short pieces and joins neighbouring pieces that pass the test. */
@@ -91,103 +102,6 @@ function runs(line: readonly Pt[], test: (at: Pt, dir: Pt) => boolean) {
     }
   }
   return found;
-}
-
-/** Says how far paving can go before it meets something. It ends just inside walls, so no gap shows. */
-function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) => boolean) {
-  const walled = insideAny(area.buildings.map((b) => b.outer));
-  const paths = area.streets.filter((s) => s.kind === 'foot').map(({ line, width }) => {
-    const [xs, zs, half] = [line.map((p) => p[0]), line.map((p) => p[1]), width / 2];
-    const [x0, x1, z0, z1] = [Math.min(...xs) - half, Math.max(...xs) + half, Math.min(...zs) - half, Math.max(...zs) + half];
-    return (p: Pt) => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1 && distToLine(p, line) < half;
-  });
-  // The Corniche has its own paving.
-  const walk = promenade(area);
-  const open = insideAny([
-    ...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea,
-    ...Array.from({ length: walk.length / 3 }, (_, i) => walk.slice(i * 3, i * 3 + 3)),
-  ]);
-  return (from: Pt, dir: Pt): number => {
-    for (let d = FILL_STEP / 2; d <= FILL; d += FILL_STEP) {
-      const p: Pt = [from[0] + dir[0] * d, from[1] + dir[1] * d];
-      if (walled(p)) {
-        // A narrow bit of garden can lie between the sidewalk and the wall.
-        const half: Pt = [from[0] + (dir[0] * (d + 0.2)) / 2, from[1] + (dir[1] * (d + 0.2)) / 2];
-        return open(half) ? 0 : d + 0.2;
-      }
-      if (open(p) || onRoad(p, null, 0.3) || distToTram(p, area) < 1.9 ||
-        paths.some((onPath) => onPath(p))) return d - FILL_STEP / 2;
-    }
-    return FILL;
-  };
-}
-
-const CURBS = [0xcfc8b8, 0xc3bbaa, 0xd6d0c2, 0xb9b2a4];
-/** Main streets have worn black and yellow curbs, as in the photos of the Cecil. */
-const PAINTED = [[0x3a3a38, 0x47453f], [0xc9a94a, 0xb99c4c]] as const;
-const curbColor = (road: Street, i: number) => {
-  const dice = hash(`curb/${road.id}/${i}`);
-  return road.kind === 'major' ? PAINTED[Math.floor(i / 2) % 2]![dice % 2]! : CURBS[dice % CURBS.length]!;
-};
-
-/** Raised sidewalks beside every road, left out where roads meet, with a stone curb and paving up to the walls. */
-export function sidewalks(area: Area): { slabs: Box[]; curbs: Box[]; fills: Box[] } {
-  const { roads, onRoad } = createRoads(area);
-  const reach = createReach(area, onRoad);
-  const fills: Box[] = [];
-  const slabs: Box[] = [];
-  const curbs: Box[] = [];
-  for (const road of roads) {
-    for (const side of [1, -1]) {
-      const out = (p: Pt, dir: Pt, d: number): Pt => [p[0] - dir[1] * d * side, p[1] + dir[0] * d * side];
-      const free = (p: Pt, dir: Pt) =>
-        [0.1, SIDEWALK / 2, SIDEWALK].every((d) => {
-          const q = out(p, dir, road.width / 2 + d);
-          return !onRoad(q, road) && distToLine(q, road.line) > road.width / 2 - 0.05 &&
-            !area.sea.some((s) => inRing(q, s)) && distToTram(q, area) >= 1.6;
-        });
-      for (const { a, b, dir } of runs(road.line, free)) {
-        const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        const middle: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        const turn = Math.atan2(-dir[1] * side, dir[0] * side);
-        const box = (d: number, width: number, top: number, color: number): Box => {
-          const [x, z] = out(middle, dir, road.width / 2 + d);
-          return { at: [x, top / 2, z], size: [length + 0.12, top, width], turn, color };
-        };
-        slabs.push(box(SIDEWALK / 2 + 0.1, SIDEWALK - 0.1, SIDEWALK_TOP, 0xffffff));
-        const stones = Math.max(1, Math.round(length / 1.2));
-        for (let i = 0; i < stones; i++) {
-          const along = ((i + 0.5) / stones - 0.5) * length;
-          const stone = box(0.1, 0.2, SIDEWALK_TOP + 0.015, curbColor(road, i));
-          const at: Box['at'] = [stone.at[0] + dir[0] * along, stone.at[1], stone.at[2] + dir[1] * along];
-          if (onRoad([at[0], at[2]], null, -0.05)) continue;
-          curbs.push({
-            ...stone, at,
-            size: [length / stones - (i < stones - 1 ? 0.015 : -0.05), stone.size[1], 0.2],
-          });
-        }
-        // Behind the sidewalk, one strip per piece, joined where the wall stays equally far.
-        const pieces = Math.max(1, Math.round(length / PIECE));
-        const away: Pt = [-dir[1] * side, dir[0] * side];
-        const depth = Array.from({ length: pieces }, (_, k) => {
-          const t = (k + 0.5) / pieces;
-          return reach(out([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir, road.width / 2 + SIDEWALK), away);
-        });
-        for (let k = 0, from = 0; k < pieces; k++) {
-          if (k + 1 < pieces && depth[k + 1] === depth[k]) continue;
-          if (depth[k]! > 0) {
-            const t = (from + k + 1) / 2 / pieces;
-            const [x, z] = out([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir, road.width / 2 + SIDEWALK + depth[k]! / 2);
-            fills.push({
-              at: [x, SIDEWALK_TOP / 2, z], size: [((k + 1 - from) / pieces) * length + 0.02, SIDEWALK_TOP, depth[k]!], turn, color: 0xffffff,
-            });
-          }
-          from = k + 1;
-        }
-      }
-    }
-  }
-  return { slabs, curbs, fills };
 }
 
 /** Every place where another wide road meets this one, once for each way the road leaves it. */

@@ -33,17 +33,20 @@ export function ribbon(line: readonly Pt[], width: number): Pt[] {
     const [p, q, s, t]: Pt[] = [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]];
     out.push(...faceUp(p!, q!, s!), ...faceUp(p!, s!, t!));
   }
-  for (const p of line.slice(1, -1)) out.push(...disc(p, r));
+  for (const p of line.slice(1, -1)) out.push(...joint(p, width));
   return out;
 }
 
+/** The round joint of a band. Wide roads get a rounder one, so curbs fit against it. */
+export const joint = (p: Pt, width: number): Pt[] => disc(p, width / 2, width > 3 ? 24 : JOINT_SIDES);
+
 /** A flat round shape. */
-export function disc([x, z]: Pt, r: number): Pt[] {
+export function disc([x, z]: Pt, r: number, sides = JOINT_SIDES): Pt[] {
   const at = (k: number): Pt => {
-    const angle = (k / JOINT_SIDES) * Math.PI * 2;
+    const angle = (k / sides) * Math.PI * 2;
     return [x + Math.cos(angle) * r, z + Math.sin(angle) * r];
   };
-  return Array.from({ length: JOINT_SIDES }, (_, k) => faceUp([x, z], at(k), at(k + 1))).flat();
+  return Array.from({ length: sides }, (_, k) => faceUp([x, z], at(k), at(k + 1))).flat();
 }
 
 export function flatGeometry(triangles: readonly Pt[]): BufferGeometry {

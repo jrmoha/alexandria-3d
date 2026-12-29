@@ -1,7 +1,7 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
-import { sidewalks } from '../scene/pavement.ts';
+import { sidewalks } from '../scene/sidewalks.ts';
 import { shoreEdges } from '../scene/shore.ts';
 import type { Placed } from './traffic.ts';
 
@@ -31,11 +31,7 @@ export function walkers(area: Area, count: number, parked: readonly Pt[][] = [])
     }
     paths.push({ a, b, length, ground });
   };
-  for (const { at, size, turn } of sidewalks(area).slabs) {
-    const [x, z] = [at[0] + Math.sin(turn) * 0.45, at[2] + Math.cos(turn) * 0.45];
-    const [dx, dz] = [(Math.cos(turn) * (size[0] - 0.6)) / 2, (-Math.sin(turn) * (size[0] - 0.6)) / 2];
-    add([x - dx, z - dz], [x + dx, z + dz], 0.16);
-  }
+  for (const { a, b } of sidewalks(area).lanes) add(a, b, 0.16);
   for (const { a, b, toSea } of shoreEdges(area)) {
     for (const inland of [1.6, 3]) {
       add([a[0] - toSea[0] * inland, a[1] - toSea[1] * inland], [b[0] - toSea[0] * inland, b[1] - toSea[1] * inland], 0.03);

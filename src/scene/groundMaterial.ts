@@ -82,10 +82,10 @@ export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): M
       uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore,
     });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;')
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;${pattern === 'striped' ? '\nattribute vec2 along;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
 vec4 groundSpot = vec4(position, 1.0);
-vAlong = position.xz;
+vAlong = ${pattern === 'striped' ? 'along' : 'position.xz'};
 #ifdef USE_INSTANCING
   groundSpot = instanceMatrix * groundSpot;
   vAlong *= vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz));

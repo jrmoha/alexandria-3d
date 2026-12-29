@@ -44,17 +44,19 @@ export function nearBox(points: readonly Pt[], margin = 0): (p: Pt) => boolean {
 }
 
 const CELL = 24;
+/** One number for a square of a grid. Quicker than text as a key. */
+export const cellKey = (i: number, j: number) => i * 65536 + j;
 /** Says whether a point is in any of these rings. It only looks at the rings in the point's square of a coarse grid. */
 export function insideAny(rings: readonly (readonly Pt[])[]): (p: Pt) => boolean {
-  const cells = new Map<string, (readonly Pt[])[]>();
+  const cells = new Map<number, (readonly Pt[])[]>();
   const cell = (n: number) => Math.floor(n / CELL);
   for (const ring of rings) {
     const [xs, zs] = [ring.map((p) => cell(p[0])), ring.map((p) => cell(p[1]))];
     for (let i = Math.min(...xs); i <= Math.max(...xs); i++) {
-      for (let j = Math.min(...zs); j <= Math.max(...zs); j++) cells.set(`${i},${j}`, [...(cells.get(`${i},${j}`) ?? []), ring]);
+      for (let j = Math.min(...zs); j <= Math.max(...zs); j++) cells.set(cellKey(i, j), [...(cells.get(cellKey(i, j)) ?? []), ring]);
     }
   }
-  return (p) => cells.get(`${cell(p[0])},${cell(p[1])}`)?.some((ring) => inRing(p, ring)) ?? false;
+  return (p) => cells.get(cellKey(cell(p[0]), cell(p[1])))?.some((ring) => inRing(p, ring)) ?? false;
 }
 
 export function nearestOnSegment(p: Pt, a: Pt, b: Pt): Pt {
