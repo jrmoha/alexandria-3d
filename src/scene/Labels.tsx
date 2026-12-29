@@ -7,6 +7,11 @@ import {
 } from './labels.ts';
 import { NameText } from './NameText.tsx';
 import { facesOf, inFront, PrintedNames, textColor } from './PrintedNames.tsx';
+import { surfaceOf } from './materials.ts';
+
+const signMaterial = surfaceOf({ roughness: 0.6, sheen: 0.08 });
+const postMaterial = surfaceOf({ color: '#3a3d40', roughness: 0.5 });
+const boardMaterial = surfaceOf({ color: '#1d4f91', roughness: 0.5 });
 
 const CHECK_EVERY_S = 0.25;
 const EMPTY: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
@@ -89,9 +94,8 @@ function Boards({ signs }: { signs: Label[] }) {
     mesh.current.computeBoundingSphere();
   }, [signs]);
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, signs.length]}>
+    <instancedMesh ref={mesh} args={[undefined, signMaterial, signs.length]}>
       <boxGeometry />
-      <meshLambertMaterial />
     </instancedMesh>
   );
 }
@@ -102,14 +106,12 @@ function StationBoard({ area }: { area: Area }) {
   return (
     <group position={[sign.at[0], 0, sign.at[1]]} rotation-y={sign.turn}>
       {[-1.7, 1.7].map((x) => (
-        <mesh key={x} position={[x, 1.5, 0]} castShadow>
+        <mesh key={x} position={[x, 1.5, 0]} material={postMaterial} castShadow>
           <boxGeometry args={[0.1, 3, 0.1]} />
-          <meshLambertMaterial color="#3a3d40" />
         </mesh>
       ))}
-      <mesh position-y={2.7} castShadow>
+      <mesh position-y={2.7} material={boardMaterial} castShadow>
         <boxGeometry args={[4, 0.95, 0.1]} />
-        <meshLambertMaterial color="#1d4f91" />
       </mesh>
       {[0, Math.PI].map((turn) => (
         <group key={turn} position-y={2.55} rotation-y={turn}>

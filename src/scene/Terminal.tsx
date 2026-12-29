@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry, MeshLambertMaterial,
+  BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry,
   PlaneGeometry, RepeatWrapping, Shape,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -13,6 +13,7 @@ import { drawing } from './kit/parts.ts';
 import { night } from './night.ts';
 import { SIDEWALK_TOP } from './sidewalks.ts';
 import { BOOKS, CLOCK, CORE, HALL, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. See docs/decisions/004-shops-from-photos.md for the one shop name.
 const [CREAM, CONCRETE, STONE, DARK] = ['#e2cfa4', '#b7a88f', '#e8dcc2', '#23211e'];
@@ -116,9 +117,9 @@ function stand(at: Pt) {
   ], at);
 }
 
-const stone = grimy(new MeshLambertMaterial({ vertexColors: true }));
-const brick = new MeshLambertMaterial({ vertexColors: true, map: brickMap, emissiveMap: brickMap, emissive: '#b0552c' });
-const lit = new MeshLambertMaterial({ vertexColors: true, emissive: '#ffc070' });
+const stone = grimy(surfaceOf({ vertexColors: true }));
+const brick = surfaceOf({ vertexColors: true, map: brickMap, emissiveMap: brickMap, emissive: '#b0552c' });
+const lit = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#ffc070' });
 
 /** The hall of Raml Station and its clock tower. */
 export function Terminal({ area }: { area: Area }) {

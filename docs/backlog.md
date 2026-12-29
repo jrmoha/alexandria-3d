@@ -36,9 +36,10 @@ Light the scene from the sky's own colors, and update it when the hour changes, 
 Done when: pictures at 7:00, 12:00, 18:00 and 22:00 differ in color and brightness as the sky does, and glass shows the sky.
 Result: PASS. code PASS, look FLAG (shaded roads are slightly blue by day), map not needed. Wall and shop windows show the sky, or the real roofs in front of it. The glass of enclosed balconies and of the blue tower doesn't yet, and moves to B3. 182 draw calls, 6.49 million triangles, 60 fps.
 
-### B3 [todo] The rest of the materials
+### B3 [done] The rest of the materials
 Change the other 38 basic materials where light matters. Keep the cheap one for far things, and write down which and why.
 Done when: no view got worse, and `npm run perf` passes.
+Result: PASS. code FLAG and look FLAG, both without a BLOCK. Fixed after the reviews, and not reviewed again: manhole covers that vanished in the road, signs that shone too much, colored glass that lost its color, and one wrong sentence. Left: the blue tower looks pale from high above. map not needed. 182 draw calls, 6.49 million triangles, 60 fps. The cheap materials are listed in docs/performance.md.
 
 ### B4 [todo] Sharp shadows close by
 Sharp shadows within about 40 m, softer ones beyond that, with no visible line between them.
@@ -75,3 +76,4 @@ Things noticed along the way. Not approved.
 - Older faults the look reviewer saw in B1: a thin white line across the shop windows in photo-6; paving stretched into streaks on curb faces (corniche, photo-6); dark dashes in the haze on the horizon (above); a half-closed roller door that hangs in the middle of a shop window (shopping); a gap in the trunk of the front palm in photo-2; two crossing stripes that overlap (east).
 - The station clock shows 1:00 at every hour.
 - White buildings are bright for such a dark sky at night (corniche, station), and stars show at 18:00 while the sky is still pink.
+- The new materials of cars and people were not looked at, because both are switched off.

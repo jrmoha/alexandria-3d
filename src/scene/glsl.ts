@@ -2,6 +2,8 @@ import { TALLEST } from './roofs.ts';
 
 /** Smooth random patterns for plaster, asphalt and paving. */
 export const NOISE = /* glsl */ `
+#ifndef FX_NOISE
+#define FX_NOISE
 float fxHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -15,7 +17,8 @@ float fxNoise(vec2 p) {
 }
 float fxCloud(vec2 p) {
   return fxNoise(p) * 0.5 + fxNoise(p * 2.1 + 7.3) * 0.3 + fxNoise(p * 4.3 + 1.7) * 0.2;
-}`;
+}
+#endif`;
 
 /**
  * The color of the sky in a direction, with clouds and the glow around the sun or moon. The dome, the light and glass

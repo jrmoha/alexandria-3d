@@ -92,7 +92,7 @@ function tools({ boxes, parts }: Front, { a, dir, normal, turn }: Wall) {
   ];
   return {
     slab: (along: number, up: number, out: number, size: Box['size'], color: number, tilt = 0) =>
-      boxes.push({ at: place(along, up, out), size, turn, color, tilt }),
+      boxes.push({ at: place(along, up, out), size, turn, color, tilt, ...((color === DARK_GLASS || color === BLUE_GLASS) && { glass: true }) }),
     add: (kind: Part['kind'], along: number, up: number, out: number, scale: Part['scale'], color: number) =>
       parts.push({ kind, at: place(along, up, out), scale, turn, color }),
   };

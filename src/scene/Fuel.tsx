@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo } from 'react';
-import { CylinderGeometry, ExtrudeGeometry, MeshLambertMaterial, Shape, TorusGeometry } from 'three';
+import { CylinderGeometry, ExtrudeGeometry, Shape, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { fuelFront, ISLAND, PRICES } from './fuelPlace.ts';
@@ -9,6 +9,7 @@ import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { night } from './night.ts';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photo listed in docs/reference/buildings.md. x is along the wall from its middle, y is up
 // and z is out of the wall. The company's sign is left out, only its name is written.
@@ -76,8 +77,8 @@ function model(length: number) {
   return { solid: mergeGeometries([...solid, ...shelves, ...screens]), glow: mergeGeometries(glow) };
 }
 
-const paint = grimy(new MeshLambertMaterial({ vertexColors: true }));
-const lit = new MeshLambertMaterial({ vertexColors: true, emissive: '#fff0cf', emissiveIntensity: 0 });
+const paint = grimy(surfaceOf({ vertexColors: true }));
+const lit = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#fff0cf', emissiveIntensity: 0 });
 
 /** The Misr gas station: a round blue roof over two pumps, and its small shop. */
 export function Fuel({ area }: { area: Area }) {

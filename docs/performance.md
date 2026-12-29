@@ -46,3 +46,18 @@ The same 100 places on the streets, 3 directions each, on the old and the new ma
 | Download | 2.60 MB | 2.60 MB |
 
 **Trees:** the campus trees took the map over the limit, because all 395 trees were one mesh and were always drawn. They are now drawn in tiles of 130 m, and the ones out of sight are skipped. Tiles of 90 m took 191 draw calls for the same number of triangles, and tiles of 180 m took 180 for 6.73 million.
+
+## Which materials stay cheap, 2026-12-30
+
+Everything you can walk up to uses `MeshStandardMaterial`, made by `surfaceOf()` in `src/scene/materials.ts`, `createBuildingMaterial()` or `createShopMaterial()`. It costs more per pixel, but no extra draw calls. These keep a cheaper one on purpose:
+
+| What | Material | Why |
+|---|---|---|
+| Trees and palms | Lambert | Leaves are dull, and they are a large share of the triangles |
+| Water tanks and dishes on roofs | Lambert | Small, and always seen from the street far below |
+| The fort across the bay, and the gulls | Lambert | Always far away |
+| Sea | Lambert | Works out its own mirror image and glitter |
+| Lamp bulbs and headlights | Basic | They are lights, so nothing shines on them |
+| Printed names | Basic | Flat letters that must stay readable at any hour |
+
+The Lambert ones still take their light from the sky map, because three.js gives it to them too.

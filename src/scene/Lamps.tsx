@@ -2,13 +2,14 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending, CircleGeometry, Color, CylinderGeometry, type InstancedMesh, type Material,
-  Float32BufferAttribute, MeshBasicMaterial, MeshLambertMaterial, Object3D, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry, TorusGeometry,
+  Float32BufferAttribute, MeshBasicMaterial, Object3D, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { lampPositions } from './lampPositions.ts';
 import { night } from './night.ts';
+import { surfaceOf } from './materials.ts';
 
 const HEIGHT = 5;
 /** Two lanterns hang from hooks on each post, as in the photos of the square. */
@@ -29,7 +30,7 @@ const pole = mergeGeometries([
     new CylinderGeometry(0.06, 0.27, 0.2, 10).translate(s * ARM, HEIGHT + 0.2, 0),
   ]),
 ]);
-const poleMaterial = new MeshLambertMaterial({ color: '#a9aeaa' });
+const poleMaterial = surfaceOf({ color: '#a9aeaa', roughness: 0.5, metalness: 0.3, sheen: 0.7 });
 const bulb = mergeGeometries(both((s) => [new SphereGeometry(0.17, 8, 6).translate(s * ARM, HEIGHT + 0.04, 0)]));
 const bulbMaterial = new MeshBasicMaterial();
 const pool = new CircleGeometry(7, 24).rotateX(-Math.PI / 2).translate(0, 0.2, 0);

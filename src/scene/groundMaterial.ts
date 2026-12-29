@@ -1,5 +1,6 @@
-import { MeshLambertMaterial, Vector2, Vector4 } from 'three';
+import { type MeshStandardMaterial, Vector2, Vector4 } from 'three';
 import { NOISE } from './glsl.ts';
+import { change, surfaceOf } from './materials.ts';
 import { loaded, surface } from './surfaces.ts';
 
 /** `p` is the spot on the ground in meters, and `near` fades fine detail out with distance. */
@@ -69,15 +70,20 @@ const PATTERNS = {
 
 const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', promenade: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
 
+/** How rough each one is, and how much of its shine is left. Worn stone in the square is the smoothest. */
+const FINISH: Record<keyof typeof PATTERNS, { roughness: number; sheen: number }> = {
+  asphalt: { roughness: 0.9, sheen: 0.2 }, paving: { roughness: 0.85, sheen: 0.4 }, striped: { roughness: 0.8, sheen: 0.4 },
+  promenade: { roughness: 0.75, sheen: 0.5 }, square: { roughness: 0.75, sheen: 0.35 }, dust: { roughness: 0.95, sheen: 0.3 }, grass: { roughness: 1, sheen: 0.1 },
+};
+
 /** The city's edges as min x, max x, min z, max z. */
 export const city = { value: new Vector4() };
 /** The direction of the shore, for paving that follows it. */
 export const shore = { value: new Vector2(1, 0) };
 
 /** A plain color with a pattern drawn from the position on the map. */
-export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshLambertMaterial {
-  const material = new MeshLambertMaterial({ color });
-  material.onBeforeCompile = (shader) => {
+export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshStandardMaterial {
+  return change(surfaceOf({ color, ...FINISH[pattern] }), `ground-${pattern}`, (shader) => {
     Object.assign(shader.uniforms, {
       uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore,
     });
@@ -101,8 +107,5 @@ vGround = (modelMatrix * groundSpot).xz;`);
         '#include <normal_fragment_maps>',
         '#include <normal_fragment_maps>\nnormal = normalize(normal + (viewMatrix * vec4(groundRelief.x, 0.0, -groundRelief.y, 0.0)).xyz * 0.8);',
       );
-  };
-  // Same shader code would otherwise be shared between patterns.
-  material.customProgramCacheKey = () => `ground-${pattern}`;
-  return material;
+  });
 }

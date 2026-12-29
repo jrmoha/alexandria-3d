@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo } from 'react';
 import {
-  type BufferGeometry, CapsuleGeometry, ConeGeometry, CylinderGeometry, MeshLambertMaterial, Path, Shape, SphereGeometry,
+  type BufferGeometry, CapsuleGeometry, ConeGeometry, CylinderGeometry, Path, Shape, SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
@@ -12,6 +12,7 @@ import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { night } from './night.ts';
 import { ARCH, GATE, gateFront, HALL_FRONT, hallFront, MIDDLE, NUBAR_HALF, nubarAt, PIER } from './operaPlace.ts';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. x is along the wall from its middle, y is up
 // and z is out of the wall. All sizes inside the OSM outlines are estimates.
@@ -176,8 +177,8 @@ const nubar = (() => {
   ]);
 })();
 
-const stone = grimy(new MeshLambertMaterial({ vertexColors: true }));
-const lit = new MeshLambertMaterial({ vertexColors: true, emissive: '#ffcf85' });
+const stone = grimy(surfaceOf({ vertexColors: true }));
+const lit = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#ffcf85' });
 
 /** The Alexandria Opera House, its gate on Al Horeya Road, and the statue of Nubar Pasha between them. */
 export function Opera({ area }: { area: Area }) {

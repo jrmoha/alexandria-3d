@@ -5,6 +5,7 @@ import { seconds, skyLight } from './skyLight.ts';
 
 /** Water that mirrors the sky at low angles and glitters under the sun. With `waves`, it also moves up and down. */
 export function waterMaterial(waves: boolean): MeshLambertMaterial {
+  // It works out its own mirror image and glitter below, so the cheap material does.
   const material = new MeshLambertMaterial({ color: COLORS.sea });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, skyLight, { uTime: seconds });

@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, ExtrudeGeometry, type Group, MeshLambertMaterial, Shape,
+  BoxGeometry, type BufferGeometry, ExtrudeGeometry, type Group, Shape,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tramNow } from '../life/shared.ts';
@@ -13,6 +13,7 @@ import { painted, paintedBox as box } from './geometry/painted.ts';
 import { night } from './night.ts';
 import { WIRE } from './station.ts';
 import { createTimetable, createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
+import { mirroring, surfaceOf } from './materials.ts';
 
 const CAR = 13;
 const CAR_GAP = 0.7;
@@ -80,7 +81,10 @@ const glass = mergeGeometries([
     ...DOOR_AT.flatMap((z) => ENDS.map((k) => new BoxGeometry(0.05, 1.25, 0.36).translate(x * 1.25, 2.02, z + k * 0.29))),
   ]),
 ]);
-const glassMaterial = new MeshLambertMaterial({ color: '#22343d', emissive: '#ffdca0' });
+const bodyMaterial = surfaceOf({ vertexColors: true, roughness: 0.5, sheen: 0.3 });
+const bedMaterial = surfaceOf({ color: '#a39a88' });
+const railMaterial = surfaceOf({ color: '#6b665e', roughness: 0.4, metalness: 0.7, sheen: 0.8 });
+const glassMaterial = mirroring(surfaceOf({ color: '#22343d', emissive: '#ffdca0' }), 'everywhere');
 
 function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
   return useMemo(() => {
@@ -129,18 +133,12 @@ export function Tram({ area, tram }: { area: Area; tram: NonNullable<Area['tram'
 
   return (
     <>
-      <mesh geometry={bed} position-y={0.12} receiveShadow>
-        <meshLambertMaterial color="#a39a88" />
-      </mesh>
-      <mesh geometry={rails} position-y={0.15}>
-        <meshLambertMaterial color="#4a4640" />
-      </mesh>
+      <mesh geometry={bed} position-y={0.12} material={bedMaterial} receiveShadow />
+      <mesh geometry={rails} position-y={0.15} material={railMaterial} receiveShadow />
       <group ref={cars}>
         {CARS.map((offset) => (
           <group key={offset}>
-            <mesh geometry={body} castShadow>
-              <meshLambertMaterial vertexColors />
-            </mesh>
+            <mesh geometry={body} material={bodyMaterial} castShadow />
             <mesh geometry={glass} material={glassMaterial} />
           </group>
         ))}
