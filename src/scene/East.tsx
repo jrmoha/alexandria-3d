@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import {
-  ADDA, AVERINO, COLUMN, FENCE, LOOK, MUSEUM, PARASKEVAS, PORCH, PORTICO, sideOf, SINIGALLIA, SOCIETE, societeCorner, SUEZ, TOWER, turretAt, TURRET_HALF,
+  ADDA, ADDA_DOORS, AVERINO, COLUMN, FENCE, LOOK, MUSEUM, PARASKEVAS, PORCH, PORTICO, sideOf, SINIGALLIA, SOCIETE, societeCorner, SUEZ, TOWER, turretAt, TURRET_HALF,
 } from './eastPlace.ts';
 import { arch, block, deep, flat, pillar, rim } from './geometry/arches.ts';
 import { painted } from './geometry/painted.ts';
@@ -109,7 +109,7 @@ function societe(height: number): Pieces {
 /** Two narrow towers in the front of the Adda Building, each over a door and under its own tile roof. */
 function adda(height: number): Pieces {
   const each = height / 5;
-  return [-13, 13].flatMap((x) => [
+  return ADDA_DOORS.x.flatMap((x) => [
     block(x, 3.8, 0, height + 1.6, -1, 0.55, '#a48a6c'), ...SIDES.map((s) => block(x + s * 1.75, 0.5, each, height + 1.4, 0, 0.75, '#c4b190')),
     ...every(4, (k) => [
       block(x, 1.6, each * (k + 1) + 0.6, each * (k + 1) + 3.1, 0, 0.62, '#cbbba0'), block(x, 1.15, each * (k + 1) + 0.75, each * (k + 1) + 2.9, 0, 0.68, k % 2 ? '#4a7a5e' : '#46545a'),

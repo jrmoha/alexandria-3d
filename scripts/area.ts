@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection } from 'geojson';
 import { z } from 'zod';
-import {
+import { insideAny,
   distToLine, inRing, nearestOnSegment, type Pt, ringArea, ringCentroid, selfIntersects,
 } from '../src/shared/geometry.ts';
 import { BOUNDS, project } from '../src/shared/projection.ts';
@@ -8,6 +8,7 @@ import { type Area, areaSchema } from '../src/shared/schema.ts';
 import { heightOfFloors } from '../src/shared/storeys.ts';
 import { clipLine, clipRing, closeSea, cutRing } from '../src/shared/clip.ts';
 import { fillBuildings, type KeepClear, placeTrees } from './filler.ts';
+import { type Overture, overtureShops } from './overture.ts';
 import { type Outlines, placeOutlines } from './open-buildings.ts';
 import { type HeightMap, satelliteFloors } from './satellite.ts';
 import { generatedHeight, wallColor } from './style.ts';
@@ -139,7 +140,7 @@ const roundPt = (p: Pt): Pt => [round(p[0]), round(p[1])];
 const roundAll = (ps: Pt[]) => ps.map(roundPt);
 
 /** Google's outlines, and the generated buildings that must stay because their fronts were made by hand. */
-export type Mix = { outlines: Outlines; pinned: ReadonlySet<string> };
+export type Mix = { outlines: Outlines; pinned: ReadonlySet<string>; shops?: Overture };
 
 /** Without a mix, every building that OSM lacks is generated. */
 export function buildArea(raw: FeatureCollection, overrides: Overrides, heights: HeightMap, mix?: Mix): Area {
@@ -216,6 +217,7 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
   const open = features.filter((f) => !tag(f, 'building') && (tag(f, 'historic') !== 'archaeological_site' || tag(f, 'leisure')));
   const isCampus = (f: Feature) => CAMPUS.has(tag(f, 'amenity') ?? '') && !tag(f, 'leisure');
   const campus = open.filter(isCampus).flatMap(polygonsOf);
+  if (mix?.shops) places.push(...overtureShops(mix.shops, places, insideAny(campus.map((c) => c.outer))));
   const openGround = open.filter((f) => !isCampus(f)).flatMap(polygonsOf);
   const corridors = [
     ...streets.map((s) => ({ line: s.line, halfWidth: s.width / 2 + 1 })),

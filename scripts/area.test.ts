@@ -5,6 +5,7 @@ import { distToLine, inRing, type Pt, ringArea, ringCentroid } from '../src/shar
 import { project } from '../src/shared/projection.ts';
 import { distToTram, tramTracks } from '../src/shared/tram.ts';
 import { facadesSchema } from '../src/shared/facades.ts';
+import { overtureSchema } from './overture.ts';
 import { outlinesSchema, placeOutlines } from './open-buildings.ts';
 import { heightMapSchema } from './satellite.ts';
 import { buildArea, checkRoads, heightOf, joinTracks, offRoads, overridesSchema } from './area.ts';
@@ -15,7 +16,7 @@ const overrides = overridesSchema.parse(JSON.parse(readFileSync('data/overrides.
 const outlines = outlinesSchema.parse(JSON.parse(readFileSync('data/raw/outlines.json', 'utf8')));
 const { facades } = facadesSchema.parse(JSON.parse(readFileSync('data/facades.json', 'utf8')));
 const pinned = new Set(Object.keys(facades).filter((id) => id.startsWith('gen/')));
-const mix = { outlines, pinned };
+const mix = { outlines, shops: overtureSchema.parse(JSON.parse(readFileSync('data/raw/overture.json', 'utf8'))), pinned };
 const area = buildArea(load(), overrides, heights, mix);
 const real = area.buildings.filter((b) => !b.id.startsWith('gen/') && !b.id.startsWith('gob/'));
 const traced = area.buildings.filter((b) => b.id.startsWith('gob/'));

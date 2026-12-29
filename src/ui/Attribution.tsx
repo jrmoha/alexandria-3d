@@ -7,7 +7,8 @@ export function Attribution() {
       <a href="https://sites.research.google/gr/open-buildings/" target="_blank" rel="noreferrer">Google Open Buildings</a>
       {' ('}
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-      {', changed)'}
+      {', changed) · Some shops: '}
+      <a href="https://docs.overturemaps.org/attribution" target="_blank" rel="noreferrer">Overture Maps</a>
     </p>
   );
 }

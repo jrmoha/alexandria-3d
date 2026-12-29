@@ -4,6 +4,7 @@ import type { Pt } from '../src/shared/geometry.ts';
 import { facadesSchema } from '../src/shared/facades.ts';
 import { buildArea, overridesSchema } from './area.ts';
 import { outlinesSchema } from './open-buildings.ts';
+import { overtureSchema } from './overture.ts';
 import { heightMapSchema } from './satellite.ts';
 import { tramTracks } from '../src/shared/tram.ts';
 
@@ -14,7 +15,7 @@ const area = buildArea(
   read('data/raw/raml.geojson') as FeatureCollection,
   overridesSchema.parse(read('data/overrides.json')),
   heightMapSchema.parse(read('data/raw/heights.json')),
-  { outlines: outlinesSchema.parse(read('data/raw/outlines.json')), pinned: new Set(Object.keys(facades).filter((id) => isFiller({ id }))) },
+  { outlines: outlinesSchema.parse(read('data/raw/outlines.json')), pinned: new Set(Object.keys(facades).filter((id) => isFiller({ id }))), shops: overtureSchema.parse(read('data/raw/overture.json')) },
 );
 
 mkdirSync('public/data', { recursive: true });
@@ -31,7 +32,7 @@ console.log(`buildings: ${real.length} from OSM, ${traced.length} from Google, $
 const sources = area.buildings.map((b) => b.heightSource);
 console.log(`heights: ${[...new Set(sources)].map((s) => `${sources.filter((x) => x === s).length} ${s}`).join(', ')}`);
 console.log(`streets: ${area.streets.length}, greens: ${area.greens.length}, squares: ${area.squares.length}`);
-console.log(`sea: ${area.sea.length}, tram points: ${area.tram?.line.length ?? 0}, trees: ${area.trees.length}, places: ${area.places.length}`);
+console.log(`sea: ${area.sea.length}, tram points: ${area.tram?.line.length ?? 0}, trees: ${area.trees.length}, places: ${area.places.length} (${area.places.filter((p) => p.id.startsWith('ovt/')).length} from Overture)`);
 console.log(`spawn: ${area.spawn.at.join(', ')}, heading ${area.spawn.headingDeg}°`);
 
 const { minX, maxX, minZ, maxZ } = area.bounds;

@@ -23,6 +23,9 @@ export const FENCE = { out: 22.6, gate: 2.6, half: 10.4 } as const;
 export const TOWER = { radius: 3.4, inside: 3 } as const;
 export const TURRET_HALF = 1.6;
 
+/** The two entrances of the Adda Building, from the middle of its front. */
+export const ADDA_DOORS = { x: [-13, 13], wide: 4.6 } as const;
+
 export type Side = { at: Pt; turn: number; length: number };
 
 /** The side of a building that looks a certain way, as [east, south]. Straight sides can have points in the middle. */
@@ -40,6 +43,14 @@ export function sideOf(building: Building, look: Pt): Side {
 export const LOOK = {
   [MUSEUM]: [-1, 0.4], [ADDA]: [0.4, 1], [PARASKEVAS]: [-0.4, -1], [SUEZ]: [0.4, 1], [SINIGALLIA]: [-0.4, -1],
 } as const satisfies Record<string, Pt>;
+
+/** Where the Adda Building's entrances cover the wall behind them. */
+export function addaDoors(area: Pick<Area, 'buildings'>): Pt[] {
+  const building = area.buildings.find((b) => b.id === ADDA);
+  if (!building) return [];
+  const { at, turn } = sideOf(building, LOOK[ADDA]);
+  return ADDA_DOORS.x.map((x): Pt => [at[0] + Math.cos(turn) * x, at[1] - Math.sin(turn) * x]);
+}
 
 /** The round corner of the Société Immobilière on Al Horeya Road: the middle of the tower, and the way it looks. */
 export function societeCorner(building: Building): { at: Pt; turn: number } {

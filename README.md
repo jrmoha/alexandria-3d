@@ -43,6 +43,8 @@ Building heights that OSM lacks are estimated from [Google Open Buildings 2.5D T
 
 Some building outlines that OSM lacks are from [Google Open Buildings V3](https://sites.research.google/gr/open-buildings/) (2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed). Their ids start with `gob/`. See [the decision](docs/decisions/008-open-buildings.md).
 
+Some shops that OSM lacks are from [Overture Maps](https://docs.overturemaps.org/attribution) (December 2026, changed, [licenses](public/licenses/overture.txt)). Their ids start with `ovt/`, and their spots are approximate. See [the decision](docs/decisions/009-overture-shops.md).
+
 Plaster, asphalt and grass surfaces are from [Poly Haven](https://polyhaven.com) (CC0).
 
 Some buildings, all trees and all street lamps are generated, not real. Generated buildings have ids that start with `gen/`. See [the decision](docs/decisions/001-generated-filler.md). Balconies, shop windows, sidewalks, cars, people and other small details are [decoration](docs/decisions/002-decorative-detail.md) and don't show what is really there.

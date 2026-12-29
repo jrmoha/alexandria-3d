@@ -1,3 +1,4 @@
+import { addaDoors } from './eastPlace.ts';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
@@ -87,4 +88,16 @@ test('the shops by the station stand in the order of the photos, all facing the 
   const along = row.map((s) => s.at[0] - s.at[2]);
   expect(along).toEqual(along.toSorted((a, b) => a - b));
   for (const s of row) expect(Math.sin(s.turn) + Math.cos(s.turn)).toBeLessThan(-1);
+});
+
+test('shops from Overture take only free fronts, and move no other sign', () => {
+  const before = shopSigns({ places: area.places.filter((p) => !p.id.startsWith('ovt/')), buildings: area.buildings });
+  const after = shopSigns(area);
+  expect(after.filter((s) => !s.id.startsWith('ovt/'))).toEqual(before);
+  const added = after.filter((s) => s.id.startsWith('ovt/'));
+  expect(added.length).toBeGreaterThan(70);
+  expect(added.filter((s) => s.kind !== 'shop')).toEqual([]);
+  const doors = addaDoors(area);
+  expect(doors).toHaveLength(2);
+  expect(added.filter((s) => doors.some((d) => Math.hypot(s.at[0] - d[0], s.at[2] - d[1]) < s.maxWidth / 2 + 2))).toEqual([]);
 });

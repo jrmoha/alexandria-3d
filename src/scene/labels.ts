@@ -1,3 +1,4 @@
+import { ADDA_DOORS, addaDoors } from './eastPlace.ts';
 import { distToLine, inRing, insideAny, nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import { pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
@@ -88,6 +89,9 @@ function facesRight(id: string, normal: Pt) {
   return !faces || (normal[0] * faces[0] + normal[1] * faces[1]) / Math.hypot(...faces) > 0.8;
 }
 
+/** From Overture Maps: the shop is real, but its spot is only about right. */
+const isGuess = (id: string) => id.startsWith('ovt/');
+
 const NOT_SHOPS = new Set(['square', 'tram_stop', 'artwork', 'attraction', 'bus_station']);
 /** Projecting signs stand out from the wall by this much at their middle. */
 const BLADE_OUT = 1;
@@ -96,28 +100,31 @@ const BLADE_WIDTH = 1.5;
 /**
  * One sign per named place, on the nearest wall that has open air in front of it: a wide board over
  * its own window bays, or, where the boards are taken, a sign that sticks out from the wall above.
+ * Shops from Overture come last and only get a free front. `plain` buildings have no shop fronts, so they get none.
  */
-export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'buildings'>): Label[] {
+export function shopSigns({ places, buildings, plain }: Pick<Area, 'places' | 'buildings'> & { plain?: ReadonlySet<string> }): Label[] {
   const built = insideAny(buildings.map((b) => b.outer));
   const walls = buildings.flatMap((b) => {
     const { each } = storeys(b.height);
-    return wallsOf(b, []).filter((w) => w.length >= 1.5).map((w) => ({ ...w, key: `${b.id}/${w.seed}`, each }));
+    return wallsOf(b, []).filter((w) => w.length >= 1.5).map((w) => ({ ...w, key: `${b.id}/${w.seed}`, of: b.id, each }));
   });
+  const doors = addaDoors({ buildings });
   const taken = new Map<string, { s: number; width: number; row: number }[]>();
   const signs: Label[] = [];
 
   // Shops placed by a photo choose their wall first, then others whose look is known from one.
-  const rank = ({ id }: { id: string }) => (id.startsWith('photo/') ? 0 : REAL_SHOPS.has(id) ? 1 : 2);
+  const rank = ({ id }: { id: string }) => (id.startsWith('photo/') ? 0 : REAL_SHOPS.has(id) ? 1 : isGuess(id) ? 3 : 2);
   const order = places.toSorted((a, b) => rank(a) - rank(b));
   for (const place of order) {
     if (NOT_SHOPS.has(place.kind) || hasOwnShape(place.id)) continue;
+    const guess = isGuess(place.id);
     const near = walls
       .map((wall) => {
         const { a, dir, length } = wall;
         const q = nearestOnSegment(place.at, a, [a[0] + dir[0] * length, a[1] + dir[1] * length]);
         return { wall, q, gap: Math.hypot(q[0] - place.at[0], q[1] - place.at[1]) };
       })
-      .filter((w) => w.gap <= SIGN_REACH && facesRight(place.id, w.wall.normal))
+      .filter((w) => w.gap <= SIGN_REACH && facesRight(place.id, w.wall.normal) && !(guess && plain?.has(w.wall.of)))
       .toSorted((x, y) => x.gap - y.gap);
 
     search: for (const { wall, q } of near) {
@@ -132,7 +139,7 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
       const most = Math.min(bays, Math.max(least, frontBays(place)));
       // A place known from photos has a door at the street, so it looks for a wall with room for one.
       // First as wide as the shop wants to be, then narrower, then as a sign that sticks out.
-      const tries = [...Array.from({ length: most - least + 1 }, (_, i) => ({ row: 0, wide: most - i })), ...(real ? [] : [1, 2, 3]).map((row) => ({ row, wide: least }))];
+      const tries = [...Array.from({ length: most - least + 1 }, (_, i) => ({ row: 0, wide: most - i })), ...(real || guess ? [] : [1, 2, 3]).map((row) => ({ row, wide: least }))];
       for (const { row, wide } of tries) {
         const width = row ? 0.3 : wide * bay - 0.16;
         const spots = row
@@ -141,6 +148,7 @@ export function shopSigns({ places, buildings }: Pick<Area, 'places' | 'building
         for (const s of spots.toSorted((m, n) => Math.abs(m - wanted) - Math.abs(n - wanted))) {
           const [x, z] = along(s);
           if (Math.hypot(x - place.at[0], z - place.at[1]) > SIGN_REACH) continue;
+          if (guess && doors.some((d) => Math.hypot(x - d[0], z - d[1]) < (width + ADDA_DOORS.wide) / 2)) continue;
           if (others.some((o) => o.row === row && Math.abs(o.s - s) < (o.width + width) / 2 + 0.05)) continue;
           const reach = row ? [0.15, 1, BLADE_OUT + BLADE_WIDTH / 2] : [0.15, 1];
           const open = [-0.5, 0, 0.5].every((k) => {

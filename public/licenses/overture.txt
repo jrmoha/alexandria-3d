@@ -1,0 +1,8 @@
+Some shops on this map come from Overture Maps Foundation, release 2026-12-16.0, https://overturemaps.org
+
+From Meta and Microsoft: CDLA Permissive 2.0, see cdla-permissive-2.0.txt.
+From AllThePlaces: CC0 1.0.
+From Foursquare: Copyright 2024 Foursquare Labs, Inc. All rights reserved. Apache License 2.0, see apache-2.0.txt.
+
+Changed on 2026-12-29: only some places were kept, names were shortened, types were renamed as in OpenStreetMap,
+and each shop's sign was put on the nearest free shop front. The full list of rules is in scripts/overture.ts.
