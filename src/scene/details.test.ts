@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { distToLine, inRing, insideAny, nearBox, type Pt } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { awnings, roofItems, seaSteps, seaWall } from './details.ts';
@@ -68,11 +68,12 @@ test('a corner with a tree on it stays sharp, and its curbs still meet', () => {
 test('round corners stay clear of walls, trees and other curbs', () => {
   const { corners, slabs, fills, curbs } = sidewalks(area);
   expect(corners.length).toBeGreaterThan(300);
-  const inside = (p: Pt) => corners.some(({ ring }) => inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > 0.12);
+  const boxed = corners.map(({ ring }) => ({ ring, near: nearBox(ring) }));
+  const inside = (p: Pt) => boxed.some(({ ring, near }) => near(p) && inRing(p, ring) && distToLine(p, [...ring, ring[0]!]) > 0.12);
   expect([...slabs, ...fills].map(middle).filter(inside)).toEqual([]);
   expect(curbs.map(({ at }): Pt => [at[0], at[2]]).filter(inside)).toEqual([]);
   expect(area.trees.filter(inside)).toEqual([]);
-  expect(corners.flatMap((c) => c.ring).filter((p) => area.buildings.some((b) => inRing(p, b.outer)))).toEqual([]);
+  expect(corners.flatMap((c) => c.ring).filter(insideAny(area.buildings.map((b) => b.outer)))).toEqual([]);
 });
 
 test('paint lies on roads and leaves the street names free', () => {
