@@ -1,6 +1,7 @@
-import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
+import { distToLine, inRing, insideAny, nearBox, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { GROUNDS } from '../scene/groundsPlace.ts';
 import { sidewalks } from '../scene/sidewalks.ts';
 import { shoreEdges } from '../scene/shore.ts';
 import type { Placed } from './traffic.ts';
@@ -57,7 +58,7 @@ export function walkerAt({ a, b, length, speed, start }: Walker, seconds: number
   };
 }
 
-/** Benches facing the sea along the Corniche, and beside the garden paths. */
+/** Benches facing the sea along the Corniche, and beside the garden paths and the campus roads. */
 export function benches(area: Area): Placed[] {
   const found: Placed[] = [];
   const add = (at: Pt, turn: number) => {
@@ -84,6 +85,22 @@ export function benches(area: Area): Placed[] {
         const out = width / 2 + 0.6;
         const at: Pt = [a[0] + dir[0] * d - dir[1] * out, a[1] + dir[1] * d + dir[0] * out];
         if (area.greens.some((g) => inRing(at, g.outer))) add(at, Math.atan2(dir[1], -dir[0]));
+      }
+    }
+  }
+  // On the grounds of the campus and the school, behind the sidewalk and facing the road.
+  const yard = insideAny([...GROUNDS.values()].filter((g) => g.kind === 'yard').map((g) => g.outer));
+  const walls = area.buildings.map((b) => ({ ring: [...b.outer, b.outer[0]!], near: nearBox(b.outer, 1) }));
+  for (const { line, width } of area.streets) {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const dir: Pt = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      for (let d = 9, k = 0; d < length - 2; d += 18, k++) {
+        const side = k % 2 ? 1 : -1;
+        const out = (width / 2 + 2.4) * side;
+        const at: Pt = [a[0] + dir[0] * d - dir[1] * out, a[1] + dir[1] * d + dir[0] * out];
+        if (yard(at) && walls.every((w) => !w.near(at) || (!inRing(at, w.ring) && distToLine(at, w.ring) > 0.9))) add(at, Math.atan2(dir[1] * side, -dir[0] * side));
       }
     }
   }

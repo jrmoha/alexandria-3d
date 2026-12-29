@@ -3,15 +3,22 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash } from '../../shared/hash.ts';
-import { inRing, type Pt } from '../../shared/geometry.ts';
+import { inRing, insideAny, type Pt } from '../../shared/geometry.ts';
 import type { Area } from '../../shared/schema.ts';
+import { GROUNDS } from '../groundsPlace.ts';
 
 export const ROUND = 0;
 export const PALM = 1;
 
+const inYard = insideAny([...GROUNDS.values()].filter((g) => g.kind === 'yard').map((g) => g.outer));
+
 /** Mostly palms, as in the photos of the square and the Corniche. Some garden trees are round. */
-export const treeKind = (at: Pt, greens: Area['greens']) =>
-  greens.some((g) => inRing(at, g.outer)) && hash(at.join()) % 5 === 0 ? ROUND : PALM;
+export const treeKind = (at: Pt, greens: Area['greens']) => {
+  const dice = hash(at.join()) % 5;
+  // A yard mostly has round trees, for the shade.
+  if (inYard(at)) return dice === 0 ? PALM : ROUND;
+  return dice === 0 && greens.some((g) => inRing(at, g.outer)) ? ROUND : PALM;
+};
 
 const roll = (key: string) => (hash(key) % 1000) / 1000;
 

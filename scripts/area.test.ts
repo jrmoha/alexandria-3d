@@ -5,6 +5,8 @@ import { distToLine, inRing, type Pt, ringArea, ringCentroid } from '../src/shar
 import { project } from '../src/shared/projection.ts';
 import { distToTram, tramTracks } from '../src/shared/tram.ts';
 import { facadesSchema } from '../src/shared/facades.ts';
+import { GROUNDS } from '../src/scene/groundsPlace.ts';
+import { GATE } from '../src/scene/medicinePlace.ts';
 import { overtureSchema } from './overture.ts';
 import { outlinesSchema, placeOutlines } from './open-buildings.ts';
 import { heightMapSchema } from './satellite.ts';
@@ -182,6 +184,16 @@ test('trees stand on land, off streets and out of buildings', () => {
   for (const t of area.trees) {
     expect([...area.sea, ...area.buildings.map((b) => b.outer)].some((r) => inRing(t, r))).toBe(false);
     expect(area.streets.some((s) => distToLine(t, s.line) < s.width / 2)).toBe(false);
+  }
+});
+
+test('the campus and the school have trees, away from walls and from the gate', () => {
+  const yards = [...GROUNDS.values()].filter((g) => g.kind === 'yard').map((g) => g.outer);
+  const there = area.trees.filter((t) => yards.some((y) => inRing(t, y)));
+  expect(there.length).toBeGreaterThan(60);
+  for (const t of there) {
+    expect(area.buildings.every((b) => distToLine(t, [...b.outer, b.outer[0]!]) > 2.9)).toBe(true);
+    expect(Math.hypot(t[0] - GATE.at[0], t[1] - GATE.at[1])).toBeGreaterThan(13.9);
   }
 });
 

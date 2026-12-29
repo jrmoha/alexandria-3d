@@ -7,10 +7,11 @@ import { BOUNDS, project } from '../src/shared/projection.ts';
 import { type Area, areaSchema } from '../src/shared/schema.ts';
 import { heightOfFloors } from '../src/shared/storeys.ts';
 import { clipLine, clipRing, closeSea, cutRing } from '../src/shared/clip.ts';
-import { fillBuildings, type KeepClear, placeTrees } from './filler.ts';
+import { fillBuildings, type KeepClear, placeTrees, placeYardTrees } from './filler.ts';
 import { type Overture, overtureShops } from './overture.ts';
 import { type Outlines, placeOutlines } from './open-buildings.ts';
 import { type HeightMap, satelliteFloors } from './satellite.ts';
+import { GATE, stairsAt } from '../src/scene/medicinePlace.ts';
 import { generatedHeight, wallColor } from './style.ts';
 
 export const overridesSchema = z.strictObject({
@@ -251,11 +252,20 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
     })),
   ];
   const allBuildings = [...buildings, ...filler];
-  const trees = placeTrees(greens.map((g) => g.outer), streets.filter((s) => s.width === STREET.trunk!.width), {
+  const inParks = placeTrees(greens.map((g) => g.outer), streets.filter((s) => s.width === STREET.trunk!.width), {
     ...keep,
     rings: allBuildings.map((b) => b.outer),
     points: [{ at: spawn, radius: 3 }],
   });
+  // Car parks, clinics and theaters stay as they are.
+  const yards = open.filter((f) => ['university', 'school'].includes(tag(f, 'amenity') ?? '') && isCampus(f)).flatMap(polygonsOf).map((p) => p.outer);
+  const stairs = stairsAt({ buildings: allBuildings });
+  const trees = [...inParks, ...placeYardTrees(yards, streets, {
+    ...keep,
+    rings: [...allBuildings, ...greens, ...squares].map((b) => b.outer),
+    // The Faculty of Medicine's gate and round tower stay in view.
+    points: [{ at: GATE.at, radius: 14 }, ...(stairs ? [{ at: stairs, radius: 8 }] : [])],
+  }, inParks)];
 
   const shape = <T extends { outer: Pt[]; holes: Pt[][] }>(p: T): T => ({
     ...p, outer: roundAll(p.outer), holes: p.holes.map(roundAll),

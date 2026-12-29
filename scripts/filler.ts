@@ -103,6 +103,56 @@ export function fillBuildings(streets: readonly Street[], keep: KeepClear): Area
   return placed;
 }
 
+const ROW_SPACING = 9;
+/** Behind the sidewalk of a road, from its edge. */
+const ROW_OUT = 3;
+const GROUP_SPACING = 12;
+/** Room for the crown of a tree beside a wall. */
+const CROWN = 3;
+
+/** Trees on the grounds of a campus or a school: along the roads there, and a few in the open. `trees` are already placed. */
+export function placeYardTrees(yards: readonly Pt[][], streets: readonly Street[], keep: KeepClear, trees: readonly Pt[]): Pt[] {
+  const placed: Pt[] = [];
+  const walls = keep.rings.map((r) => [...r, r[0]!]);
+  const free = (p: Pt) =>
+    inside(p, keep.bounds) &&
+    yards.some((y) => inRing(p, y) && distToLine(p, [...y, y[0]!]) > 1.5) &&
+    keep.points.every(({ at, radius }) => Math.hypot(p[0] - at[0], p[1] - at[1]) > radius) &&
+    streets.every((s) => distToLine(p, s.line) > s.width / 2 + ROW_OUT - 0.4) &&
+    walls.every((w) => !inRing(p, w) && distToLine(p, w) > CROWN) &&
+    [...trees, ...placed].every((t) => Math.hypot(p[0] - t[0], p[1] - t[1]) > 6);
+  const nudge = (key: string) => ((hash(key) % 1000) / 1000 - 0.5) * 2;
+
+  for (const { id, line, width } of streets) {
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1]!, line[i]!];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [ux, uz] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+      for (let d = ROW_SPACING / 2, k = 0; d < length; d += ROW_SPACING, k++) {
+        for (const side of [1, -1]) {
+          const key = `row/${id}/${i}/${k}/${side}`;
+          if (pick(key, 'gap', 0, 5) === 0) continue;
+          const [along, out] = [d + nudge(`${key}/a`), (width / 2 + ROW_OUT + Math.abs(nudge(`${key}/o`)) * 0.5) * side];
+          const p: Pt = [a[0] + ux * along - uz * out, a[1] + uz * along + ux * out];
+          if (free(p)) placed.push(p);
+        }
+      }
+    }
+  }
+  for (const yard of yards) {
+    const [xs, zs] = [yard.map((p) => p[0]), yard.map((p) => p[1])];
+    for (let gx = Math.floor(Math.min(...xs) / GROUP_SPACING); gx * GROUP_SPACING < Math.max(...xs); gx++) {
+      for (let gz = Math.floor(Math.min(...zs) / GROUP_SPACING); gz * GROUP_SPACING < Math.max(...zs); gz++) {
+        const key = `yard/${gx}/${gz}`;
+        if (pick(key, 'stands', 0, 9) > 3) continue;
+        const p: Pt = [(gx + 0.5 + nudge(`${key}/x`) * 0.3) * GROUP_SPACING, (gz + 0.5 + nudge(`${key}/z`) * 0.3) * GROUP_SPACING];
+        if (free(p)) placed.push(p);
+      }
+    }
+  }
+  return placed;
+}
+
 const PARK_SPACING = 8;
 const PALM_SPACING = 12;
 

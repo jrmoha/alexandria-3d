@@ -4,6 +4,7 @@ import { distToLine, inRing } from '../shared/geometry.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { createCollider } from '../player/collision.ts';
 import { lampPositions } from '../scene/lampPositions.ts';
+import { GROUNDS } from '../scene/groundsPlace.ts';
 import { benches, walkerAt, walkers } from './people.ts';
 import { carOutline, createTraffic, parkedCars } from './traffic.ts';
 
@@ -64,5 +65,8 @@ test('people never walk through a building, into the sea or through a parked car
 test('benches stand clear of roads and paths', () => {
   const list = benches(area);
   expect(list.length).toBeGreaterThan(10);
+  const yards = [...GROUNDS.values()].filter((g) => g.kind === 'yard').map((g) => g.outer);
+  expect(list.filter(({ at }) => yards.some((y) => inRing(at, y))).length).toBeGreaterThan(8);
+  for (const { at } of list) expect(area.buildings.some((b) => inRing(at, b.outer))).toBe(false);
   for (const { at } of list) expect(area.streets.every((s) => distToLine(at, s.line) > s.width / 2)).toBe(true);
 });
