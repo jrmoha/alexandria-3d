@@ -8,7 +8,7 @@ The loop works from this file. `node .claude/skills/task/backlog.mjs` shows its 
 
 ## Batch A: measure first
 
-Approved: no
+Approved: yes
 New packages: `playwright`, for development only
 
 ### A1 [todo] The same pictures every time
