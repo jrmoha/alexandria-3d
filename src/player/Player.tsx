@@ -11,6 +11,7 @@ import { stationOutlines } from '../scene/station.ts';
 import { streetOutlines } from '../scene/streetPlaces.ts';
 import { darwishOutline } from '../scene/cinemaPlace.ts';
 import { eastOutlines } from '../scene/eastPlace.ts';
+import { medicineOutlines } from '../scene/medicinePlace.ts';
 import { fuelOutlines } from '../scene/fuelPlace.ts';
 import { operaOutlines, openGate } from '../scene/operaPlace.ts';
 import { RIO, rioBuilding } from '../scene/rioPlace.ts';
@@ -32,7 +33,7 @@ export function Player({ area, facades }: { area: Area; facades: Facades }) {
   const { collider, landing } = useMemo(() => {
     const buildings = openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b));
     const solids = [
-      ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...operaOutlines(area), ...fuelOutlines(area), ...eastOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
+      ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...operaOutlines(area), ...fuelOutlines(area), ...eastOutlines(area), ...medicineOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
       ...streetOutlines(arrange(area, facades).objects),
     ];
     const walls = createCollider({ ...area, buildings }, solids);

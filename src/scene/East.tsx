@@ -8,8 +8,11 @@ import {
 } from './eastPlace.ts';
 import { arch, block, deep, flat, pillar, rim } from './geometry/arches.ts';
 import { painted } from './geometry/painted.ts';
+import { gate, SIGN_LINES, SIGN_Z, stairs } from './medicineModel.ts';
+import { FACULTY, GATE, stairsAt } from './medicinePlace.ts';
 import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
+import { Near } from './Near.tsx';
 
 // Read from the photos listed in docs/reference/buildings.md. Heights are estimates.
 // Every model stands on y = 0 with its front toward +z, and x = 0 in the middle of its wall.
@@ -198,6 +201,7 @@ function column(): Pieces {
   ];
 }
 
+const AT_GATE = [GATE.at];
 // The dome's ribs and the glass roof are thin, so both sides are drawn.
 const stone = grimy(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
 
@@ -230,6 +234,9 @@ export function East({ area }: { area: Area }) {
       shapes.push(...placed(societe(round.height), at, turn));
     }
     if (villa) shapes.push(...placed(turret(villa.height), turretAt(villa), sideOf(villa, [1, -0.5]).turn));
+    const [faculty, tower] = [of(FACULTY), stairsAt(area)];
+    if (faculty) shapes.push(...placed(gate(), GATE.at, GATE.turn));
+    if (faculty && tower) shapes.push(...placed(stairs(faculty.height), tower, 0));
     return { geometry: mergeGeometries(shapes), name: temple3 };
   }, [area]);
   return (
@@ -244,6 +251,14 @@ export function East({ area }: { area: Area }) {
           </Suspense>
         </group>
       )}
+      {/* Each line of text is a draw call, and nobody can read them from farther away. */}
+      <Near at={AT_GATE} reach={130}>
+        <group position={[GATE.at[0], 0, GATE.at[1]]} rotation-y={GATE.turn}>
+          <Suspense fallback={null}>
+            {SIGN_LINES.map(([text, y, size]) => <NameText key={text} name={text} fontSize={size} color="#25292b" position={[-0.9, y, SIGN_Z]} />)}
+          </Suspense>
+        </group>
+      </Near>
     </>
   );
 }

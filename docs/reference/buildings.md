@@ -328,4 +328,6 @@ The two platforms and two shelters are where OSM has them (`src/scene/station.ts
 | Past the road that bends right (`way/1138756359`) | Brown brick with pale bands | Likely: only its edge is in the photo |
 | Left of the gate road (`way/1181248785`) | Plain cream | Likely: its colour and windows. The height is from the satellite, and the lecture hall's stepped roof is not drawn |
 
-The name is on the wall beside the gate, on `way/1138756356`. The gate itself, its grey sign and the round brick tower in the second photo are not drawn.
+**The gate** (`src/scene/medicineModel.ts`): a deep grey canopy on thick pillars, four lines of text, two round crests, a cream guard's booth and a brick wall. It stands where OSM has a gate (`node/8428401438`). In the photo the canopy has an angled side toward the square; here it is straight, and the crests are plain discs. The doors stand open, so you can walk in.
+
+**The round stair tower** beside `way/1138756356`: plain brick with thin grooves. The photo shows it just left of the main block, with the pharmacy faculty's gate farther left, which fits OSM (`node/8428401437`). Its exact spot, width and height are estimates.
