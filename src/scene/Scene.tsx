@@ -15,6 +15,7 @@ import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
 import { Scan } from './Scan.tsx';
 import { Sea } from './Sea.tsx';
+import { ShopGlow } from './shops/ShopGlow.tsx';
 import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
 import { Skyline } from './Skyline.tsx';
@@ -57,6 +58,7 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
       <Skyline area={area} />
       <Buildings dressed={dressed} />
       <Shops shops={fronts.shops} />
+      <ShopGlow shops={fronts.shops} />
       <Details area={area} dressed={dressed} signs={signs} fronts={fronts} />
       <Worship area={area} />
       <Terminal area={area} />

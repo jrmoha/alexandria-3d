@@ -3,6 +3,7 @@ import { NOISE } from '../glsl.ts';
 import { night } from '../night.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
 import { FLAT, SHOP_KINDS } from './kinds.ts';
+import { DARK } from './lit.ts';
 
 /**
  * A shop window on a flat rectangle. The room behind the glass is worked out for every pixel from the
@@ -61,6 +62,14 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     if (door.a < 0.5) discard;
     if (kind > ${SHOP_KINDS.indexOf('shutters')}.0 - 0.5) door.rgb *= paint * 1.25;
     diffuseColor.rgb = door.rgb / door.a * (0.75 + 0.4 * fxCloud(vPane * 1.4 + seed * 30.0)) * (0.78 + 0.22 * smoothstep(0.0, 1.4, vPane.y));
+    if (abs(kind - ${SHOP_KINDS.indexOf('barred')}.0) < 0.5 && fract(seed * 11.0) < 0.36) {
+      // Someone is home: light behind the two casements, with the bars dark in front, as drawn in atlas.ts.
+      vec2 dot2 = vec2(at.x, 1.0 - at.y) * 512.0;
+      float glass = step(abs(abs(dot2.x - 256.0) - 120.0), 110.0) * step(22.0, dot2.y) * step(dot2.y, 490.0) * (1.0 - step(168.0, dot2.y) * step(dot2.y, 182.0));
+      float bars = max(step(mod(dot2.x - 14.0, 53.0), 13.0), step(mod(dot2.y - 26.0, 150.0), 15.0));
+      float seen = mix(0.55, glass * (1.0 - bars), near);
+      shopLight = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.62, 0.24), fract(seed * 5.0)) * seen * (0.7 + 0.3 * at.y) * uNight * 0.42;
+    }
   } else if (kind > ${SHOP_KINDS.indexOf('entry')}.0 - 0.5) {
     // The way up to the flats: double wooden doors with an iron fan light, in a stone surround.
     float half2 = min(0.85, size.x * 0.36);
@@ -145,7 +154,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     float streak = smoothstep(0.42, 0.5, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed)) * smoothstep(0.75, 0.6, fract((vPane.x + vPane.y * 0.6) * 0.33 + seed));
     vec3 sky = mix(vec3(0.30, 0.29, 0.27), vec3(0.55, 0.68, 0.80), smoothstep(-0.1, 0.35, dir.y)) * (1.0 - uNight * 0.93);
     float open = step(0.72, fract(seed * 7.0));
-    float lit = mix(step(0.25, fract(seed * 13.0)) * 0.62, 0.36, 1.0 - uNight);
+    float lit = mix(step(${DARK}, fract(seed * 13.0)) * 0.62, 0.36, 1.0 - uNight);
     room *= mix(vec3(1.0), vec3(1.15, 0.92, 0.66), uNight);
     vec3 seen = mix(room * max(lit, 0.012), sky * 0.55, (mirror + streak * 0.05) * (1.0 - 0.7 * uNight));
     // A metal door between the display windows, rolled down all the way or half way.
