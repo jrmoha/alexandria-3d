@@ -15,6 +15,7 @@ import { Lamps } from './Lamps.tsx';
 import { Lighting } from './Lighting.tsx';
 import { Scan } from './Scan.tsx';
 import { Sea } from './Sea.tsx';
+import { lightPools } from './shops/lit.ts';
 import { ShopGlow } from './shops/ShopGlow.tsx';
 import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
@@ -43,6 +44,7 @@ import { ringCentroid } from '../shared/geometry.ts';
 
 export function Scene({ area, facades, scan }: { area: Area; facades: Facades; scan: ScanData | null }) {
   const { dressed, signs, fronts, objects } = useMemo(() => arrange(area, facades), [area, facades]);
+  const pools = useMemo(() => lightPools(fronts.shops, objects.kiosks), [fronts, objects]);
   const where = useMemo(() => {
     const middle = (id: string) => area.buildings.filter((b) => b.id === id).map((b) => ringCentroid(b.outer));
     const statue = darwishAt(area);
@@ -58,7 +60,7 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
       <Skyline area={area} />
       <Buildings dressed={dressed} />
       <Shops shops={fronts.shops} />
-      <ShopGlow shops={fronts.shops} />
+      <ShopGlow pools={pools} />
       <Details area={area} dressed={dressed} signs={signs} fronts={fronts} />
       <Worship area={area} />
       <Terminal area={area} />

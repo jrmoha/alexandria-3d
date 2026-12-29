@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
-import { type BufferGeometry, CylinderGeometry, MeshLambertMaterial, SphereGeometry, TorusGeometry } from 'three';
+import { type BufferGeometry, CylinderGeometry, Float32BufferAttribute, MeshLambertMaterial, SphereGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash, pick } from '../shared/hash.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { night } from './night.ts';
+import { kioskLight } from './shops/lit.ts';
 import { FOUNTAIN_RADIUS, type Placed, type StreetPlaces } from './streetPlaces.ts';
 
 // Everything is modeled around x = z = 0, standing on y = 0, with its front toward +z.
@@ -28,6 +30,8 @@ function kiosk({ key }: Placed): BufferGeometry[] {
     ...SIDES.map((s) => box(0.08, 2.3, 2, s * 0.96, 1.25, 0, color)),
     box(1.84, 1.2, 0.06, 0, 1.65, -0.88, '#e4dcc8'),
     box(2.3, 0.14, 2.3, 0, 2.45, 0, color), box(2.32, 0.34, 0.06, 0, 2.3, 1.02, '#f0ead9'),
+    // The lamp under the roof.
+    box(1.1, 0.05, 0.16, 0, 2.33, 0.2, '#ffffff'),
     box(2.1, 0.06, 0.5, 0, 1.05, 1.02, '#cfc7b6'), box(2.2, 0.04, 0.95, 0, 2.2, 1.45, '#efe6d2', 0.35),
     ...[1.2, 1.55, 1.9].flatMap((y, row) => [
       box(1.8, 0.03, 0.26, 0, y, -0.72, '#a99f8a'),
@@ -91,16 +95,36 @@ const fountain = (): BufferGeometry[] => [
 ];
 const posts = (): BufferGeometry[] => SIDES.map((s) => box(0.1, 2.8, 0.1, s * 1.3, 1.4, 0, '#3a3d40'));
 
+/** How much each corner of a shape is lit by a kiosk's lamp at night. */
+function lamplit(g: BufferGeometry, light: (x: number, y: number, z: number) => number): BufferGeometry {
+  const at = g.getAttribute('position');
+  return g.setAttribute('lamp', new Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => light(at.getX(i), at.getY(i), at.getZ(i))), 1));
+}
+
 const material = grimy(new MeshLambertMaterial({ vertexColors: true }));
+const dirt = material.onBeforeCompile;
+material.onBeforeCompile = (shader, renderer) => {
+  dirt.call(material, shader, renderer);
+  shader.uniforms.uNight = night;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float lamp;\nvarying float vLamp;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLamp = lamp;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vLamp;\nuniform float uNight;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.76, 0.46) * vLamp * uNight * 0.75;');
+};
+material.customProgramCacheKey = () => 'street-objects';
+
 
 /** Kiosks, bus stops, fountains, bins, café tables and other small things on the sidewalks, in one draw call. */
 export function StreetObjects({ places }: { places: StreetPlaces }) {
   const geometry = useMemo(() => {
-    const set = (list: Placed[], make: (p: Placed) => BufferGeometry[], y = 0.1) => list.flatMap((p) =>
-      make(p).map((g) => g.rotateY(p.turn).translate(p.at[0], y, p.at[1])));
+    const none = () => 0;
+    const set = (list: Placed[], make: (p: Placed) => BufferGeometry[], y = 0.1, light: typeof kioskLight = none) => list.flatMap((p) =>
+      make(p).map((g) => lamplit(g, light).rotateY(p.turn).translate(p.at[0], y, p.at[1])));
     const real = (map: ReadonlyMap<string, [number, number]>): Placed[] => [...map].map(([key, at]) => ({ key, at, turn: 0 }));
     return mergeGeometries([
-      ...set(places.kiosks, kiosk), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
+      ...set(places.kiosks, kiosk, 0.1, kioskLight), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
       ...set(real(BINS), bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
       ...set(places.stops.map((s) => ({ key: s.id, at: [s.at[0], s.at[2]], turn: s.turn })), posts, 0),
     ]);

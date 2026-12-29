@@ -2,12 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { AdditiveBlending, InstancedMesh, Object3D, PlaneGeometry, ShaderMaterial } from 'three';
 import { night } from '../night.ts';
-import { isLit } from './lit.ts';
-import type { Shop } from './plan.ts';
-
-const REACH = 4.4;
-/** How far the light spreads past each side of the window. */
-const SPREAD = 0.9;
+import type { Pool } from './lit.ts';
 
 const material = new ShaderMaterial({
   uniforms: { uNight: night },
@@ -30,24 +25,23 @@ const material = new ShaderMaterial({
   depthWrite: false,
 });
 
-/** Light from the shop windows on the ground in front of them, in one draw call. Not drawn by day. */
-export function ShopGlow({ shops }: { shops: Shop[] }) {
+/** Light from shops and kiosks on the ground in front of them, in one draw call. Not drawn by day. */
+export function ShopGlow({ pools }: { pools: Pool[] }) {
   const glow = useRef<InstancedMesh>(null);
   const mesh = useMemo(() => {
-    const lit = shops.filter(isLit);
     // The far edge of the plane is the wall, the near edge is out on the street.
-    const all = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), material, lit.length);
+    const all = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), material, pools.length);
     const place = new Object3D();
-    lit.forEach(({ at, size, turn }, i) => {
-      place.position.set(at[0], 0.21, at[2]);
+    pools.forEach(({ at, turn, wide, far }, i) => {
+      place.position.set(at[0], 0.21, at[1]);
       place.rotation.y = turn;
-      place.scale.set(size[0] + SPREAD * 2, 1, REACH);
+      place.scale.set(wide, 1, far);
       place.updateMatrix();
       all.setMatrixAt(i, place.matrix);
     });
     all.computeBoundingSphere();
     return all;
-  }, [shops]);
+  }, [pools]);
   useFrame(() => {
     if (glow.current) glow.current.visible = night.value > 0;
   });
