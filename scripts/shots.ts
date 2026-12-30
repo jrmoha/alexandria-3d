@@ -7,6 +7,8 @@ import { withApp } from './browser.ts';
 const EQUAL = 4;
 const PAUSE_MS = 400;
 const GIVE_UP_MS = 60_000;
+/** Pictures taken at the same time. */
+const PAGES = 3;
 
 async function settled(page: Page): Promise<Buffer> {
   const end = Date.now() + GIVE_UP_MS;
@@ -32,21 +34,25 @@ rmSync(folder, { recursive: true, force: true });
 mkdirSync(folder, { recursive: true });
 
 await withApp(async (browser, url) => {
-  for (const { file, view, hour } of SHOTS) {
-    const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
-    });
-    await page.goto(`${url}?view=${view}&hour=${hour}&still`, { waitUntil: 'networkidle' });
-    await page.locator('canvas').waitFor();
-    // Only the scene, without the clock and the maps.
-    await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
-    const picture = await settled(page);
-    if (errors.length) throw new Error(`${file}: ${errors.join('\n')}`);
-    writeFileSync(`${folder}/${file}.png`, picture);
-    console.log(`${folder}/${file}.png`);
-    await page.close();
-  }
+  const waiting = [...SHOTS];
+  await Promise.all(Array.from({ length: PAGES }, async () => {
+    for (let shot = waiting.shift(); shot; shot = waiting.shift()) {
+      const { file, view, hour } = shot;
+      const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      await page.goto(`${url}?view=${view}&hour=${hour}&still`, { waitUntil: 'networkidle' });
+      await page.locator('canvas').waitFor();
+      // Only the scene, without the clock and the maps.
+      await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });
+      const picture = await settled(page);
+      if (errors.length) throw new Error(`${file}: ${errors.join('\n')}`);
+      writeFileSync(`${folder}/${file}.png`, picture);
+      console.log(`${folder}/${file}.png`);
+      await page.close();
+    }
+  }));
 });

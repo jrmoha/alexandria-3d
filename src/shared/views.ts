@@ -39,10 +39,16 @@ export const viewNamed = (name: string | null): View | null =>
 
 const DAY = 10;
 const NIGHT = 22;
-const AT_NIGHT: readonly ViewName[] = ['corniche', 'station', 'shopping', 'side-street'];
+/** Sunset, when the sky is pink. */
+const DUSK = 18;
+const AT_NIGHT: readonly ViewName[] = [
+  'corniche', 'station', 'shopping', 'side-street',
+  'photo-6', 'saad-west', 'saad-east', 'nabi-daniel', 'talaat-noaman', 'hassan-fadaly',
+];
 
 /** The pictures `npm run shots` takes. */
 export const SHOTS: readonly { file: string; view: ViewName; hour: number }[] = [
   ...(Object.keys(VIEWS) as ViewName[]).map((view) => ({ file: view, view, hour: DAY })),
   ...AT_NIGHT.map((view) => ({ file: `${view}-night`, view, hour: NIGHT })),
+  { file: 'corniche-dusk', view: 'corniche', hour: DUSK },
 ];

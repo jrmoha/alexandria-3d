@@ -110,10 +110,11 @@ New packages: none
 No new streets and no new map data. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
 Limits at the start: 185 of 200 draw calls, 7.45 of 8 million triangles, 2.64 MB at the start. This batch may add at most 2 draw calls and 50,000 triangles in total.
 
-### E1 [todo] Night pictures of the kit streets
+### E1 [done] Night pictures of the kit streets
 Add pictures at 22:00 for `photo-6`, `saad-west`, `saad-east`, `nabi-daniel`, `talaat-noaman` and `hassan-fadaly`, and one of `corniche` at 18:00, for the stars at sunset. That makes 28 pictures instead of 21. This comes first, so that the other tasks have "before" pictures. Nothing in the scene changes.
 Changes: no view. Seven new pictures.
 Done when: `npm run shots` takes all 28 without an error, the 21 old ones are the same as before to the pixel, and the test in `views.test.ts` counts the new ones. The look reviewer has looked at the seven new ones, and what it finds is in E4 or under Ideas.
+Result: PASS. code FLAG, look FLAG, both without a BLOCK, map not needed. All 28 pictures are there, and the 21 old ones are the same to the byte. `npm run shots` takes three pictures at once now, which wasn't in the task: 28 in 61 seconds, before that 21 in 101 seconds. The findings about light at night that fit E4 are listed there, the others are under Ideas. The scene didn't change, so `npm run perf` wasn't run.
 
 ### E2 [todo] Shop fronts without drawing faults
 - The thin white line across shop windows at eye height. Cause: where the line of sight is almost level, `shops/material.ts` divides by a number with the wrong sign, and gets the ceiling.
@@ -135,6 +136,12 @@ Done when: the look reviewer sees no streaks in `corniche`, `photo-6` and `nabi-
 - Stars show at 18:00 while the sky is still pink. They should come out as the sky gets dark.
 - Lit windows close by are flat, cream-colored areas. Give them some depth: darker toward the edges, with curtains in some, so that neighbors differ.
 - What the look reviewer found in E1, if it belongs to the light at night.
+  - All walls are too bright, not only white ones, and evenly so from the street to the roof.
+  - Moonlight falls in hard blue-grey patches beside the brown lamplight, and looks like wet paving.
+  - Street names on the road stay bright white, brighter than the crossings beside them.
+  - Lit windows with bars at the street lose their bars from farther away, or keep only scraps of them (`hassan-fadaly-night` at 1187, 520).
+  - The arms of the street lamps shine white like neon tubes.
+  - Stars shine through clouds.
 Changes: every night picture, and `corniche` at 18:00. The pictures by day must stay the same.
 Done when: that wall is under 80, and the road in the dark part of `talaat-noaman` stays at 20 or more, so that no street turns black. No star shows at 18:00, and they do at 20:00. The pictures by day match the ones from E3 within 0.5% of their pixels. The look reviewer finds no BLOCK, and `npm run perf` passes.
 
@@ -152,13 +159,11 @@ Things noticed along the way. Not approved.
 
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - On about six walls the first cable box sits up to 13 cm inside the end of a window head, about 7.6 m up.
-- `talaat-noaman` and `hassan-fadaly` have no night picture either.
 - Rain marks under the wide windows of `gob/8G3F5WX2+VFP8` are spaced like a comb.
 - A shop's side pillar and the end of the step in front of it are in the same place, which gives a comb of fine stripes at the foot of some shops. Seen on Nabi Daniel Street at -16, 104, looking south. It was there before D3.
-- The view `nabi-daniel` and the rest of that street have no night picture.
+- Nabi Daniel Street has a night picture from one place only.
 - Corner houses on Saad Zaghloul Street change style at the corner: the side street keeps the older, cleaner front.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
-- No night picture shows Saad Zaghloul Street.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - `npm run perf` looks 3 ways at each place. The code reviewer looked 9 ways and found 187 draw calls by day and 188 at night, so about 12 are left, not 18.
 - Older faults the look reviewer saw in B1: a thin white line across the shop windows in photo-6; paving stretched into streaks on curb faces (corniche, photo-6); dark dashes in the haze on the horizon (above); a half-closed roller door that hangs in the middle of a shop window (shopping); a gap in the trunk of the front palm in photo-2; two crossing stripes that overlap (east).
@@ -170,3 +175,6 @@ Things noticed along the way. Not approved.
 - On other streets, rain pipes can run in front of a shop or its sign. C3 fixed it only on Saad Zaghloul Street.
 - Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
+- From the look review of E1, at sunset: the sea has no path of light under the low sun, nothing on land picks up the color of the sky, and benches have no shadow or darker ground under them.
+- From the look review of E1, at night: some lit shops hardly light the sidewalk in front of them, no shop sign is lit, and the sidewalk right under a lamp is burnt out.
+- From the look review of E1, at any hour: thin railings break up into dots from far away, neighboring clothes shops show the same red dress and blue shirt, and a manhole cover in `hassan-fadaly-night` looks like a puddle.
