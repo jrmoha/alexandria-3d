@@ -12,6 +12,9 @@ vec4 where = vec4(position, 1.0);
 #ifdef USE_INSTANCING
   where = instanceMatrix * where;
 #endif
+#ifdef USE_BATCHING
+  where = batchingMatrix * where;
+#endif
 vWhere = (modelMatrix * where).xyz;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWhere;\n${NOISE}`)

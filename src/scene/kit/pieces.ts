@@ -1,0 +1,109 @@
+import { BatchedMesh, BufferAttribute, type BufferGeometry, Color, Mesh, Object3D, ShaderChunk } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { grimy } from '../grime.ts';
+import { change, mirroring, surfaceOf } from '../materials.ts';
+import type { Piece, PieceKind } from './street.ts';
+
+export type Version = 'detailed' | 'simple';
+export type Shapes = Map<`${PieceKind}/${Version}`, BufferGeometry>;
+
+/** The height of one slat, as in scripts/kit/parts.py. */
+const SLAT = 0.075;
+
+/** What a surface is, as written by scripts/kit/shape.py. */
+const PAINT = 1;
+const GLASS = 2;
+
+let loading: Promise<Shapes> | null = null;
+/** The shapes of these parts, from the files that `npm run kit` makes. */
+export function loadShapes(pieces: readonly Piece[]): Promise<Shapes> {
+  loading ??= readShapes([...new Set(pieces.map((p) => p.kind.slice(0, p.kind.indexOf('/'))))]);
+  return loading;
+}
+
+async function readShapes(files: string[]): Promise<Shapes> {
+  const loader = new GLTFLoader();
+  const shapes: Shapes = new Map();
+  const scenes = await Promise.all(files.map((file) => loader.loadAsync(`${import.meta.env.BASE_URL}kit/${file}.glb`)));
+  for (const { scene } of scenes) {
+    scene.traverse((thing) => {
+      if (!(thing instanceof Mesh)) return;
+      const { geometry, userData } = thing as Mesh;
+      const kind = geometry.getAttribute('_kind');
+      const only = (wanted: number) => new BufferAttribute(Float32Array.from({ length: kind.count }, (_, i) => (Math.round(kind.getX(i)) === wanted ? 1 : 0)), 1);
+      geometry.setAttribute('painted', only(PAINT)).setAttribute('glass', only(GLASS)).deleteAttribute('_kind');
+      const { name } = userData as { name: `${PieceKind}/${Version}` };
+      // The simple shutters have flat fields, a little darker than their frame. The shader draws slats on those.
+      const color = geometry.getAttribute('color');
+      const drawn = name.startsWith('shutters') && name.endsWith('simple');
+      geometry.setAttribute('slats', new BufferAttribute(Float32Array.from({ length: color.count }, (_, i) => (drawn && color.getX(i) < 0.95 ? 1 : 0)), 1));
+      shapes.set(name, geometry);
+    });
+  }
+  return shapes;
+}
+
+const TINT = 'vColor *= getBatchingColor( getIndirectIndex( gl_DrawID ) );';
+/** Paints only the surfaces that take the building's paint. */
+const material = change(mirroring(grimy(surfaceOf({ vertexColors: true, roughness: 0.75, sheen: 0.2 })), 'attribute'), 'kit', (shader) => {
+  if (!ShaderChunk.color_vertex.includes(TINT)) throw new Error('three.js colors batches in another way now. See src/scene/kit/pieces.ts');
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float painted;\nattribute float slats;\nvarying vec2 vSlats;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSlats = vec2(slats, position.y / ${SLAT});`)
+    .replace('#include <color_vertex>', ShaderChunk.color_vertex.replace(TINT, `if (painted > 0.5) ${TINT}`));
+  // The window over a house door is lit at night.
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vSlats;')
+    // Fades out before a slat is smaller than two pixels, so it can't turn into waves.
+    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + 0.4 * step(0.5, vSlats.x) * sin(vSlats.y * 6.2832) * (1.0 - smoothstep(0.2, 0.5, fwidth(vSlats.y)));\n{\n  // Rain left dark threads and dust on everything that hangs on these walls.\n  float along = vWhere.x - vWhere.z;\n  float bent = along + 0.5 * fxNoise(vec2(along * 0.9, vWhere.y * 0.4));\n  float thread = smoothstep(0.4, 0.95, fxNoise(vec2(bent * 5.0, vWhere.y * 0.9))) * smoothstep(0.45, 0.75, fxNoise(vec2(along * 0.8, vWhere.y * 0.3 + 9.0)));\n  diffuseColor.rgb *= 1.0 - 0.3 * thread - 0.16 * fxCloud(vec2(along, vWhere.y) * 0.6);\n}')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vGlass > 0.5) totalEmissiveRadiance += vec3(1.0, 0.55, 0.2) * uNight * 0.3;');
+});
+
+const place = new Object3D();
+function matrixOf({ at, scale, turn }: Piece) {
+  place.position.set(...at);
+  place.rotation.y = turn;
+  place.scale.set(...scale);
+  place.updateMatrix();
+  return place.matrix;
+}
+
+function shapeOf(shapes: Shapes, name: `${PieceKind}/${Version}`): BufferGeometry {
+  const shape = shapes.get(name);
+  if (!shape) throw new Error(`public/kit has no ${name}. Run: npm run kit`);
+  return shape;
+}
+
+/** All pieces in one fixed mesh, already painted. */
+export function merged(pieces: readonly Piece[], shapes: Shapes, version: Version): Mesh {
+  const paint = new Color();
+  const all = mergeGeometries(pieces.map((piece) => {
+    const shape = shapeOf(shapes, `${piece.kind}/${version}`).clone().applyMatrix4(matrixOf(piece));
+    const [color, painted] = [shape.getAttribute('color'), shape.getAttribute('painted')];
+    paint.setHex(piece.color);
+    for (let i = 0; i < color.count; i++) if (painted.getX(i)) color.setXYZ(i, color.getX(i) * paint.r, color.getY(i) * paint.g, color.getZ(i) * paint.b);
+    return shape;
+  }));
+  return new Mesh(all, material);
+}
+
+/** All pieces in one draw call, each in one of two versions. `ids` are the numbers of the shapes inside it. */
+export function batch(pieces: readonly Piece[], shapes: Shapes) {
+  const names = [...new Set(pieces.map((p) => p.kind))].flatMap((kind) => (['detailed', 'simple'] as const).map((v) => `${kind}/${v}` as const));
+  const used = names.map((name) => shapeOf(shapes, name));
+  const total = (count: (g: BufferGeometry) => number) => used.reduce((sum, g) => sum + count(g), 0);
+  const mesh = new BatchedMesh(pieces.length, total((g) => g.getAttribute('position').count), total((g) => g.index!.count), material);
+  // Nothing here is see-through, so the order doesn't matter.
+  mesh.sortObjects = false;
+  const ids = new Map(names.map((name, i) => [name, mesh.addGeometry(used[i]!)]));
+  const color = new Color();
+  for (const piece of pieces) {
+    const instance = mesh.addInstance(ids.get(`${piece.kind}/simple`)!);
+    mesh.setMatrixAt(instance, matrixOf(piece));
+    mesh.setColorAt(instance, color.setHex(piece.color));
+  }
+  mesh.computeBoundingBox();
+  mesh.computeBoundingSphere();
+  return { mesh, ids };
+}

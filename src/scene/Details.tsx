@@ -11,6 +11,9 @@ import type { Dressed } from './geometry/buildings.ts';
 import { groundMaterial } from './groundMaterial.ts';
 import { buildFront } from './kit/front.ts';
 import { Kit } from './kit/Kit.tsx';
+import { StreetKit } from './kit/StreetKit.tsx';
+import { StreetWear } from './kit/StreetWear.tsx';
+import { streetDirt } from './kit/wear.ts';
 import { WallShade } from './ContactShade.tsx';
 import { mayHaveAwning } from './shops/kinds.ts';
 import type { Shopfronts } from './shops/plan.ts';
@@ -73,13 +76,11 @@ function RoofItems({ items, geometry, material }: { items: RoofItem[]; geometry:
 type Props = { area: Area; dressed: Dressed[]; signs: Label[]; fronts: Shopfronts };
 
 export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
-  const { parts, shades, boxes, rooms, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
+  const { parts, pieces, marks, hanging, shades, boxes, rooms, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && !BARE_ROOFS.has(b.id)));
     const around = [...area.buildings, ...area.buildings.filter((b) => b.id === GATE).map(passageBlock)];
-    const fronts = dressed.flatMap((d) => [
-      buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall),
-      landmarkDetails(d.building, d.facade),
-    ]);
+    const built = dressed.map((d) => buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall));
+    const fronts = dressed.flatMap((d, i) => [built[i]!, landmarkDetails(d.building, d.facade)]);
     const walk = sidewalks(area);
     const stop = station(area);
     const shaded = new Set(area.places.filter(mayHaveAwning).map((p) => p.id));
@@ -87,6 +88,9 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
     return {
       parts: fronts.flatMap((f) => f.parts),
+      pieces: [...built.flatMap((f) => f.pieces), ...shopfronts.pieces],
+      marks: [...built.flatMap((f) => f.marks), ...streetDirt(dressed, shopfronts.boxes, shopfronts.pieces)],
+      hanging: built.flatMap((f) => f.cables),
       shades: fronts.flatMap((f) => f.shades),
       boxes: [
         ...fronts.flatMap((f) => f.boxes),
@@ -106,6 +110,8 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
   return (
     <>
       <Kit parts={parts} />
+      <StreetKit pieces={pieces} />
+      <StreetWear marks={marks} cables={hanging} />
       <WallShade shades={shades} />
       <Boxes boxes={boxes} castShadow reach={260} />
       <Boxes boxes={rooms} castShadow whole />

@@ -52,21 +52,25 @@ Approved: no
 New packages: none
 Needs: Blender installed on the Mac
 
-### C1 [todo] Choose the street and the styles
+### C1 [done] Choose the street and the styles
 Choose one street of about 100 m. From the photos in `docs/reference/`, describe 3 building styles: which parts, sizes, colors and wear.
 Done when: `docs/reference/kit.md` lists each part with its size and the photo it is based on.
+Result: PASS. code FLAG, map FLAG, both without a BLOCK. Their findings are fixed and were not reviewed again. look not needed. The street is about 90 m of Saad Zaghloul Street. All sizes are estimates, about 25% either way. No photo shows a house entrance door clearly, so that part has no source yet.
 
-### C2 [todo] First 10 parts
+### C2 [done] First 10 parts
 Make balconies, shutters, cornices, doors, shopfronts and AC units with Blender scripts in `scripts/kit/`, so they can be made again. Each has a detailed and a simple version.
 Done when: one command makes all files, together under 3 MB, and a picture shows every part next to a 1.7 m figure.
+Result: PASS. code FLAG, look FLAG, both without a BLOCK. Their findings are fixed and were not reviewed again. map not needed, because the map doesn't use the parts yet. 10 parts in 20 kinds, 2.5 MB together. The entrance door is a guess, because no photo shows one clearly.
 
-### C3 [todo] Dress the street
+### C3 [done] Dress the street
 Place the parts by rule on that street only, instanced, and the same on every build.
 Done when: the street has no two equal fronts side by side, nothing blocks doors or signs, and `npm run perf` passes.
+Result: PASS. look BLOCK then FLAG, code FLAG, map FLAG. The BLOCK (shutters through balcony ends, waves on shutters) was fixed and confirmed. The code and map findings, and the last look findings, are fixed and were not reviewed again. 184 draw calls, 6.9 million triangles, 60 fps. The download grew from 2.6 to 5.4 MB. Picture: docs/screenshots/c3-street.jpg.
 
-### C4 [todo] Wear and dirt
+### C4 [done] Wear and dirt
 Rain marks under balconies, dirt at the base, faded paint, cables. Vary them per building.
 Done when: the look reviewer names other things than "too clean" in question 7, and no stain repeats side by side.
+Result: PASS. look BLOCK, BLOCK, then FLAG. code FLAG, map FLAG. Both parts of "Done when" are met: "too clean" is no longer in the look reviewer's top three, and it found no stain that repeats side by side. The BLOCKs (cables with loose ends, a cable through the tower's ribs) were fixed and confirmed. The code and map findings are fixed and were not reviewed again. After the last look review the cables moved up about 0.3 m, because they cut into open shutters in 9 spots: measured against the real shapes, not reviewed again. Left as they are: bare plaster looks flat up close, number 47's white paint ends too softly, the tower's cable boxes are deep. 186 draw calls, 6.91 million triangles, 60 fps. Picture: docs/screenshots/c4-wear.jpg (the top row is before).
 
 ## Ideas
 
@@ -80,3 +84,8 @@ Things noticed along the way. Not approved.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
 - A thin white line crosses the shop windows in photo-6, at the same height on both sides of the street.
+- On other streets, rain pipes can run in front of a shop or its sign. C3 fixed it only on Saad Zaghloul Street.
+- Load the building kit (2.8 MB) only when someone comes near Saad Zaghloul Street.
+- Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
+- Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
+- Decision 002 lists worn plaster, but not rain marks or cables on fronts. One line would complete it.

@@ -1,0 +1,185 @@
+# The building kit: street, styles and parts
+
+For batch C. Written on 2026-12-30 from free photos, which are **for looking only**: none is in the app or in this repository. More about the buildings is in [buildings.md](buildings.md).
+
+## The street
+
+**Saad Zaghloul Street, about 90 m**, from the corner pharmacy at (-95, 144) to the far end of the Dar Al Maaref building at (-34, 80). In OSM it is part of `way/29230136`.
+
+Why this one: ten free photos were taken here or just past its end within ten minutes, both sides are visible, and three kinds of building stand next to each other. The views `photo-4`, `photo-5` and `photo-6` already look at it.
+
+| Side | Building | On the street | Height on the map | Style | Photos |
+|---|---|---|---|---|---|
+| South-east | Corner pharmacy, `gen/way/29230136/9/r/4` | 12 m | 16 m | A | 07 |
+| South-east | Tower at number 43, `way/1284300574` | 19 m | 54 m | C | 09, 10 |
+| South-east | Number 47, `way/1275993677` | 51 m | 16 m | A | 04, 05, 09 |
+| North-west | Chicurel Building, `way/1050646527` | first 16 m, opposite the pharmacy | 43 m | none, stays as it is | 01, far away and from the side |
+| North-west | `way/1275993679` | 18 m | 16 m | A, likely | 01, from the side |
+| North-west | Premark.s, `way/1050646529` | 20 m | 16 m | B | 01, from the side |
+| North-west | One-floor shop, `way/1051627084` | 3 m | 4 m | none | 03, left edge |
+| North-west | Dar Al Maaref, `way/1050646528` | 27 m | 24 m | B | 03, ground and first floor only |
+
+## Photos
+
+All by Marsupium, 18 May 2024, CC BY 4.0. "04" below means the photo that ends in 04.
+
+[01](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_01.jpg) ·
+[02](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_02.jpg) ·
+[03](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_03.jpg) ·
+[04](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_04.jpg) ·
+[05](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_05.jpg) ·
+[06](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_06.jpg) ·
+[07](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_07.jpg) ·
+[08](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_08.jpg) ·
+[09](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_09.jpg) ·
+[10](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_10.jpg)
+
+06 shows only the sign that names number 47. 08 shows the row just past the south-west end, and is used for shapes and wear.
+
+## How sure are the sizes?
+
+**Every size is an estimate.** No photo has a measured object in it.
+
+- **Upper floors in 04, 07 and 10:** scaled by the floor height the map uses, 4 m, or 3.6 m for the tower.
+- **Ground floor in 03 and 05:** scaled by things with an assumed size: an AC unit 0.8 m wide, and a roller door 2.6 m high.
+- **Expect errors of about 25%.** The two scales don't agree: by the floor height, the AC units in 04 would be 1.0 to 1.1 m wide.
+- **Sizes from 01** are guesses, because it looks along the street at a steep angle.
+- **Depths** can't be read from a photo taken from the front. They are marked "guess".
+- **Colors** are averages of small areas in the photos. Light differs per photo: 01 and 09 are warm, 07 and 10 are pale. So each color is a starting point, to be judged on the map.
+
+## Style A: plaster house with iron balconies
+
+Number 47 (04, 09) and the corner pharmacy (07).
+
+- **Layout:** shops, then 3 floors. Blocks that stand slightly forward have 3 windows per floor and long balconies. Between them are single windows about 4 m apart, without balconies.
+- **Number 47** is 51 m long, and this pattern repeats. 04 shows about 27 m of it: one balcony block with two single windows on each side. A second balcony block follows toward the tower, and then one more single window (01, 09). It has balconies on all 3 floors.
+- **The pharmacy** has one block, in the middle, with balconies on the second and third floors only (07).
+- **Window heads at number 47:** on the first floor, curved over the single windows and flat on brackets in the balcony block. On the second, flat on brackets. On the third, a thin flat ledge (04).
+- **Window heads at the pharmacy:** on the first floor, triangles over the 3 middle windows and flat at the side. On the second, a triangle in the middle and flat ones beside it. On the third, almost none (07).
+- **Between floors:** a double ledge. Number 47 also has small panels with three round knobs under some second-floor windows.
+- **Roof edge:** a stepped cornice with a plain wall about 1 m high above it.
+
+| | Color |
+|---|---|
+| Wall, clean and streaked | `#d2cbbd`, `#a89d8d` (04) |
+| Wall repainted by one tenant | `#bebbb8` (04) |
+| Shutters: grey, blue-grey, dark green, faded green | `#434646`, `#565b5e`, `#2f3f40`, `#648889` (04) |
+| Iron | nearly black, some railings dark green (01, 02) |
+| Under the balconies | `#333130` (04) |
+
+**Wear:**
+- dark streaks run down from ledges and from both ends of window sills (04)
+- plaster has come off in patches at the roof edge, exactly under the sills and at corners (04, 07)
+- undersides of balconies are almost black, and a piece is missing from two of them (04)
+- one tenant's part is painted white, and it ends in a hard line at the next tenant (04)
+- shutters differ window by window: closed, half open, missing, another color (04, 07)
+
+## Style B: house with stone balconies
+
+Dar Al Maaref (03) and Premark.s (01).
+
+- **Layout:** shops, then 3 floors at Premark.s. OSM says 4 floors in all for Premark.s and 6 for Dar Al Maaref.
+- **Balconies at Dar Al Maaref**, first floor: two short ones curve forward, on two carved brackets with leaves. A third, at the edge of 03, is straight, with a square corner post, and stands farther out.
+- **Balconies at Premark.s:** straight, and only on the middle part. The windows on both sides have none (01).
+- **Windows:** tall, in flat grooved surrounds. Premark.s has plain flat ledges as heads.
+- **Wall:** at Dar Al Maaref, flat pillars run up at the left edge and between the second and third balcony, not between every window, and part of its ground floor has deep horizontal grooves.
+- **Roof edge at Premark.s:** a deep cornice with a row of small blocks under it.
+
+| | Color |
+|---|---|
+| Wall, clean and stained | `#d0bfa3`, `#978e7a` (03) |
+| Wall in warm light | `#b2956e` (01) |
+| Balusters | `#69655b`, with white repairs (03) |
+| Shutters | dark grey-green (03) |
+
+**Wear:** balusters are broken, missing or patched with white plaster (03). The wall is darkest just above the ledge over the shops (03). A rusty frame for a sign stands around the balconies (03).
+
+## Style C: concrete tower with a window grid
+
+The tower at number 43 (09, 10).
+
+- **Layout:** the front block hangs over the shops. It is about 12.5 m wide, not the full 19 m, and has 5 equal bays, split by thin upright ribs, with a thin ledge at every floor. Each bay is a wide window above a plain panel. A taller part stands behind it, with ribs that stick out above the roof.
+- **Beside it**, toward number 47, is a lower front of about 4 floors in striped brown-grey stone, over the shop Sara (09, 10). On the map it is inside the tower's outline.
+- **No** shutters, cornices or curved shapes.
+- **Every window is different:** dark glass, roller blinds, wooden grids, metal bars, boards, enclosed or open (10).
+
+| | Color |
+|---|---|
+| Wall | `#cdb37f` in warm light (09), almost white in 10, where the photo is too bright |
+| Dirty panels | `#d7cec3` (10) |
+| Windows | `#646565` (10) |
+
+**Wear:** soot-like stains under AC units and on the lowest panels (10). Little peeling. Doctors' and lawyers' signs hang at many heights (09, 10).
+
+## Parts
+
+Made in C2, except part 11, which came with C3. Width x height x depth, in meters.
+
+| # | Part | Style | Size | Shape | Based on |
+|---|---|---|---|---|---|
+| 1 | Long iron balcony | A | 9.6 x 0.95 rail (about 8.0 in 04; longer here because the map's windows are farther apart), slab 0.15 thick, 1.0 deep (guess) | Three rows between thin rails: circles on top, long rounded links, circles at the bottom. 8 square-ended brackets under it, about 0.6 high. The pharmacy's is about 7.5 wide, with 6 brackets | 04; pharmacy: 07 |
+| 2 | Curved stone balcony | B | 1.7 x 0.85 rail, 0.6 deep, slab 0.12 thick, brackets 0.45 high (all three guesses) | Front curves out. 12 turned balusters when whole, thick handrail, two leaf brackets | 03 |
+| 3 | Pair of slatted shutters | A, B | 1.25 x 2.2, on the first floor 1.25 x 2.5, 0.05 thick (guess). C3 fits them to the window | Two leaves, each with two fields of slats. Second kind: four narrow leaves that fold. States: closed, one side open, both open | two leaves: 04; four: 07 and the left window in 03 |
+| 4 | Curved window head | A | 2.0 x 1.1, 0.25 deep (guess) | A low arch on two scroll brackets, with a plain field under it | 04 |
+| 5 | Flat window head | A | 1.8 x 0.6, 0.25 deep (guess) | Stepped ledge on two scroll brackets | 04 |
+| 6 | Triangular window head | A | 1.9 x 0.6, 0.25 deep (guess) | Low triangle with a double edge | 07 |
+| 7 | Cornice, 1 m long | A, B | 1.0 x 0.5, 0.5 deep (guess) | Three steps. With small blocks for B, about 8 per meter (guess) | 04, 07; blocks: 01 |
+| 8 | Entrance door | A, B | 1.6 x 2.8 x 0.1 (guess) | **No photo shows one clearly**, see below | none |
+| 9 | Shopfront with a roller door | all | opening 1.8 x 2.6 (height assumed), up to 3.5 wide. Sign 1.0 high above it, 0.25 deep (guess) | Slats about 0.08 high, side rails, box for the sign. States: closed, open | 1.8 wide: 03; 3.5 wide: 07; slats: 05 |
+| 10 | AC unit | all | 0.8 x 0.6 x 0.3 | Outdoor unit with a round fan, on a steel bracket or in a row on a shop roof. Second kind: a window unit, 0.65 x 0.45 x 0.5 (depth guessed) | 04, 05; window unit: 04, 10 |
+| 11 | Straight stone balcony, in the file of part 2 | B | 3.0 x 0.91, 0.85 deep, slab 0.12 thick (all guesses) | Square post at each corner, turned balusters, three brackets | 01; corner post: 03 |
+
+Not made yet:
+
+| Part | Style | Size | Based on |
+|---|---|---|---|
+| Flat pillar with a foot | B | 0.6 wide, 0.1 deep (guess), one or more floors high | 03 |
+| Grooved window surround | B | 0.25 wide on each side, 0.08 deep (guess) | 03 |
+| Plain flat ledge over a window | A, B | 1.6 x 0.15, 0.2 deep (guess) | 04, third floor; 01 |
+| Double ledge between floors, 1 m long | A | two strips of 0.1, 0.35 apart, 0.1 deep (guess) | 04 |
+| Upright rib and floor ledge | C | rib 0.15 wide, ledge 0.12 high, both 0.2 deep (guess) | 10 |
+| Window bay of the tower, with 5 fillings | C | 2.5 x 3.6: window 1.7 high, panel 1.6 high | 10 |
+| Ionic column, one floor high | A | 0.5 x 3.5 | 07 |
+| Panel with three knobs | A | 1.4 x 0.45 | 04 |
+| Two-floor glass shopfront in a red frame | all | 5 x 7 | 07 |
+| Hanging doctor's sign | all | 1.5 x 0.8, without real names | 09, 10 |
+
+Roller doors are navy `#303641` (03), grey `#605d58` (05) or cream `#8c8274` (07).
+
+## What the photos don't settle
+
+- **Entrance doors:** none of the ten photos shows a house door clearly. 01 has a yellow-brown panel at the street that could be one, too far away to copy. Part 8 needs another photo, or stays the simple door the map has now.
+- **The pharmacy's width:** the photo suggests about 19 m, and the map has 12 m. Its outline is missing in OSM and was generated. The map isn't changed for this.
+- **The low stone front with Sara:** it may be part of the tower or a building of its own.
+- **The end of number 47 toward Dar Al Maaref** is not fully shown, so a third balcony block there is possible but not proven.
+- **The upper floors of Dar Al Maaref** are in no photo.
+
+## On the map
+
+The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fronts use the kit.
+
+| House | From the photos | By rule or guess |
+|---|---|---|
+| Number 47 | from the tower: one window, a balcony block, two windows, a block, two windows. Heads per floor, four shutter colors | the last four windows, which no photo shows, have no balconies. Which window has which shutters |
+| Corner pharmacy | one block on the second and third floors, triangles on the first floor, and the first floor painted lighter (07) | two windows in the block, not three, because the map's front is narrower. On the second floor both have a triangle, and the real one has only one, in the middle |
+| `way/1275993679` | iron balconies on two floors, seen from the side | which two floors, three windows per balcony, heads, colors, shutters, roof edge. That it is more worn than Premark.s is from 01, and how much is a guess |
+| Premark.s | one long stone balcony per floor in the middle, flat ledges, cornice with blocks | it passes two windows. It is made of two pieces, so it has posts in its middle |
+| Dar Al Maaref | first floor, south-west end: two curved balconies side by side, a pillar, a straight balcony | the other end mirrors this one, and the floors above repeat it |
+| Tower at number 43 | AC units | which windows have one. The map's six equal windows across the full front were there before, and don't match "Style C" |
+
+- **Balconies** sit 0.45 to 0.65 m above their floor's ledge, so their brackets end above the shop signs. The curved head is drawn a third lower than in the table, because the map has less room above the windows.
+- **Real shops** keep their fronts and signs. Only made-up closed shops and house doors come from the kit. Those shops have no sign (`shopfront/no-sign`).
+- **Wear** is in `src/scene/kit/wear.ts`: rain marks, dirt, bare plaster and cables. Where the marks are is by rule, from what the photos show in general. How many follows the house's wear in `data/facades.json`, times `wet` in `street.ts`. `way/1275993679` isn't in that file, so its wear is made up from its id. The tower has no bare plaster, and 10 shows almost none.
+- **Lighter paint:** the white first floor with dark green shutters at number 47 is from 04, and the pharmacy's is from 07. Number 47's colors are a little warmer than measured, because they turn blue in the shade. Both leave the window heads in the house's own color, and in the photos those are light too.
+- **Guesses in the wear:** the grey boxes where cables end (01 and 04 show tangles on brackets), where cables come down from the roof, and the thin ledge at every floor of Dar Al Maaref, whose upper floors are in no photo.
+- **Corrected in C3:** Premark.s had iron balconies in our notes, and the pharmacy's heads were one floor off.
+
+## The files
+
+`npm run kit` makes all parts again with Blender 5.3, from the scripts in `scripts/kit/`, and draws [a picture of them](../screenshots/c2-kit.jpg). The files are in `public/kit/`, one per part.
+
+- **Names:** `part/kind/version`, such as `shutters/half-open/detailed`. The version is `detailed` or `simple`. three.js takes the slashes out of `name`, so read `userData.name`.
+- **Place:** the wall is at z = 0 and the part comes toward +z. The middle is at x = 0. Zero height is the balcony's floor, the bottom of a head's brackets, and the bottom of everything else. Only the AC units' supports hang below it, by up to 0.25 m.
+- **Colors:** each version is one mesh with a color per corner. `_KIND` (`_kind` in three.js) says what it is: 0 keeps its color, 1 is multiplied by the building's paint, 2 is glass.
+- **Shop signs** are empty boxes. The map puts the name on them.
+- **Weight:** the iron balcony has about 14,000 triangles in detail and 1,300 in the simple version, so the detailed one is for close by only.

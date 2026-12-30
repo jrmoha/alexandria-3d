@@ -70,7 +70,7 @@ Cream 1940s tower, 12 floors, solid rounded balconies on the narrow end, small w
 
 ## Corner pharmacy building (`gen/way/29230136/9/r/4`)
 
-4 floors, triangular heads on the second floor, dark shutters, iron balconies over three windows. Its outline is missing in OSM, so its footprint is generated.
+4 floors, triangular heads over the three middle windows of the first floor and over one window of the second, dark shutters, and iron balconies along three windows on the second and third floors. The map's front is narrower, so there the balconies pass two, and both have triangles on both floors. Its outline is missing in OSM, so its footprint is generated.
 
 - [Saad Zaghloul Street in Alexandria in 2024 07](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_07.jpg), Marsupium, CC BY 4.0, 2024
 
@@ -114,7 +114,7 @@ Stone balusters on the first-floor balconies, brown-cream plaster.
 
 ## Building of Premark.s (`way/1050646529`)
 
-4 floors, yellow-cream, dark shutters, iron balconies.
+4 floors, yellow-cream, dark shutters. One long, straight stone balcony per floor, on the middle part only, flat ledges over the windows, and a cornice with small blocks.
 
 - [Saad Zaghloul Street in Alexandria in 2024 01](https://commons.wikimedia.org/wiki/File:Saad_Zaghloul_Street_in_Alexandria_in_2024_01.jpg), Marsupium, CC BY 4.0, 2024
 

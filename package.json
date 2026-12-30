@@ -21,7 +21,8 @@
     "outlines": "tsx scripts/outlines.ts",
     "data": "tsx scripts/build-area.ts",
     "test-scan": "tsx scripts/test-scan.ts",
-    "place": "tsx scripts/place-scan.ts"
+    "place": "tsx scripts/place-scan.ts",
+    "kit": "blender --background --factory-startup --python-exit-code 1 --python scripts/kit/make.py"
   },
   "dependencies": {
     "@fontsource/cairo": "5.3.1",
