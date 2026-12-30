@@ -1,13 +1,14 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import { BoxGeometry, Color, InstancedMesh, type Material, MeshLambertMaterial, Object3D } from 'three';
+import { BoxGeometry, BufferGeometry, Color, InstancedBufferAttribute, InstancedMesh, type Material, Object3D } from 'three';
 import type { Box } from './details.ts';
 import { grimy } from './grime.ts';
 import { HIGH } from './Near.tsx';
+import { mirroring, surfaceOf } from './materials.ts';
 
 const TILE = 250;
-const geometry = new BoxGeometry();
-const plain = grimy(new MeshLambertMaterial());
+const shape = new BoxGeometry();
+const plain = mirroring(grimy(surfaceOf()), 'attribute');
 
 /**
  * Many colored boxes in a few draw calls: one per map tile, so tiles out of view are skipped.
@@ -29,6 +30,10 @@ export function Boxes({ boxes, material = plain, castShadow = false, whole = fal
     place.rotation.order = 'YXZ';
     const color = new Color();
     return [...tiles].map(([key, list]) => {
+      // All tiles share one box. Only which of them are glass is their own.
+      const geometry = new BufferGeometry().setIndex(shape.index);
+      for (const [name, attribute] of Object.entries(shape.attributes)) geometry.setAttribute(name, attribute);
+      geometry.setAttribute('glass', new InstancedBufferAttribute(new Float32Array(list.map((box) => (box.glass ? 1 : 0))), 1));
       const mesh = new InstancedMesh(geometry, material, list.length);
       list.forEach((box, i) => {
         place.position.set(...box.at);

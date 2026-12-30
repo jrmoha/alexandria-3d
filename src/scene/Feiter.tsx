@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry, MeshLambertMaterial, Shape, SphereGeometry, TorusGeometry,
+  BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry, Shape, SphereGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { FEITER, feiterFront, LOW } from './feiterPlace.ts';
 import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. x is along the street from the middle
 // of the front, to the east, y is up and z is out of the wall.
@@ -96,7 +97,7 @@ function model(length: number, height: number): BufferGeometry {
   ].map((g) => (g.index ? g.toNonIndexed() : g)));
 }
 
-const stone = grimy(new MeshLambertMaterial({ vertexColors: true }));
+const stone = grimy(surfaceOf({ vertexColors: true }));
 
 /** The towers, crowns and white shop front of the Mohammed Feiter Building. */
 export function Feiter({ area }: { area: Area }) {

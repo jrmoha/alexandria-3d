@@ -46,3 +46,34 @@ The same 100 places on the streets, 3 directions each, on the old and the new ma
 | Download | 2.60 MB | 2.60 MB |
 
 **Trees:** the campus trees took the map over the limit, because all 395 trees were one mesh and were always drawn. They are now drawn in tiles of 130 m, and the ones out of sight are skipped. Tiles of 90 m took 191 draw calls for the same number of triangles, and tiles of 180 m took 180 for 6.73 million.
+
+## Which materials stay cheap, 2026-12-30
+
+Everything you can walk up to uses `MeshStandardMaterial`, made by `surfaceOf()` in `src/scene/materials.ts`, `createBuildingMaterial()` or `createShopMaterial()`. It costs more per pixel, but no extra draw calls. These keep a cheaper one on purpose:
+
+| What | Material | Why |
+|---|---|---|
+| Trees and palms | Lambert | Leaves are dull, and they are a large share of the triangles |
+| Water tanks and dishes on roofs | Lambert | Small, and always seen from the street far below |
+| The fort across the bay, and the gulls | Lambert | Always far away |
+| Sea | Lambert | Works out its own mirror image and glitter |
+| Lamp bulbs and headlights | Basic | They are lights, so nothing shines on them |
+| Printed names | Basic | Flat letters that must stay readable at any hour |
+
+The Lambert ones still take their light from the sky map, because three.js gives it to them too.
+
+## Two shadow pictures, 2026-12-30
+
+The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to the sides and 14 m behind before it fades (80 m wide, 4096 pixels, about 2 cm each) and a softer one beyond it (150 m wide, 2048 pixels, about 7 cm each). See `src/scene/sunShadows.ts`.
+
+| | One picture | Two pictures |
+|---|---|---|
+| Draw calls, at most | 182 | 183 |
+| Triangles, at most | 6.49 million | 6.83 million |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+| Graphics memory for shadows, calculated | 34 MB | 168 MB |
+
+- **Only one is drawn per frame:** the far one in one of every four frames, the near one in the others. So a moving shadow can be one frame late close by, and three frames late far away.
+- **Railings** cast a shadow in the near picture only. All the nearby ones are copied into one mesh per kind. With one per map tile, the corner at -210, 20 took 201 draw calls at 17:30. Now it takes 189.
+- **4096 pixels are needed:** with 3072 the upright bars of the railings vanish from their shadows.
+- **`npm run perf`** counts the heaviest frame of the last 0.3 seconds, because frames now differ. It still measures only at 10:00 and in 3 directions, so other hours can take a few more calls.

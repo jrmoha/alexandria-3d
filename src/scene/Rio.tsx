@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo } from 'react';
-import { type BufferGeometry, CylinderGeometry, DoubleSide, MeshLambertMaterial } from 'three';
+import { type BufferGeometry, CylinderGeometry, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { block } from './geometry/arches.ts';
@@ -9,6 +9,7 @@ import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { night } from './night.ts';
 import { RIO, RIO_WALL, rioFront } from './rioPlace.ts';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. Heights are estimates. Everything is placed by its
 // angle around the curved front: y is up and z is out of the wall.
@@ -77,8 +78,8 @@ function model(radius: number, angle: number) {
 }
 
 // The curved bands are open at their ends, so both sides are drawn.
-const stone = grimy(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
-const lit = new MeshLambertMaterial({ vertexColors: true, emissive: '#d9862e', emissiveIntensity: 0 });
+const stone = grimy(surfaceOf({ vertexColors: true, side: DoubleSide }));
+const lit = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#d9862e', emissiveIntensity: 0 });
 
 /** Cinema Rio's round front on Al Horeya Road. */
 export function Rio({ area }: { area: Area }) {

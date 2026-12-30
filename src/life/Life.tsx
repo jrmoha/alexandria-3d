@@ -17,6 +17,7 @@ import { benches, type Walker, walkerAt, walkers } from './people.ts';
 import { benchGeometry, carGeometry, carLights, gullGeometry, personGeometry } from './shapes.ts';
 import { parkedIn, tramNow } from './shared.ts';
 import { carOutline, createTraffic } from './traffic.ts';
+import { change, surfaceOf } from '../scene/materials.ts';
 
 const CARS = 26;
 const PEOPLE = 90;
@@ -35,7 +36,8 @@ const put = (mesh: InstancedMesh | null, i: number, at: Pt, y: number, turn: num
 };
 const tint = (mesh: InstancedMesh | null, i: number, hex: string) => mesh?.setColorAt(i, new Color(hex));
 
-const paintwork = new MeshLambertMaterial({ vertexColors: true });
+const paintwork = surfaceOf({ vertexColors: true, roughness: 0.35, sheen: 0.8 });
+const wood = surfaceOf({ vertexColors: true, roughness: 0.75, sheen: 0.2 });
 const lamps = new MeshBasicMaterial({ vertexColors: true });
 const LIGHTS_OFF = new Color(0.55, 0.55, 0.55);
 const LIGHTS_ON = new Color(1.6, 1.6, 1.6);
@@ -122,8 +124,7 @@ function Cars({ area }: { area: Area }) {
   );
 }
 
-const walking = new MeshLambertMaterial({ vertexColors: true });
-walking.onBeforeCompile = (shader) => {
+const walking = change(surfaceOf({ vertexColors: true, sheen: 0.1 }), 'walking', (shader) => {
   shader.uniforms.uTime = seconds;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute float swing;\nattribute float pivot;\nattribute vec2 gait;\nuniform float uTime;')
@@ -131,7 +132,7 @@ walking.onBeforeCompile = (shader) => {
       '#include <begin_vertex>',
       '#include <begin_vertex>\nfloat stride = sin(uTime * gait.y * 4.6 + gait.x) * 0.5;\ntransformed.z += swing * stride * max(pivot - position.y, 0.0);\ntransformed.y += abs(cos(uTime * gait.y * 4.6 + gait.x)) * 0.025;',
     );
-};
+});
 
 function Crowd({ people, robe }: { people: Walker[]; robe: boolean }) {
   const mesh = useRef<InstancedMesh>(null);
@@ -162,9 +163,10 @@ function Benches({ area }: { area: Area }) {
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current?.computeBoundingSphere();
   }, [list]);
-  return <instancedMesh ref={mesh} args={[shape, paintwork, list.length]} castShadow receiveShadow />;
+  return <instancedMesh ref={mesh} args={[shape, wood, list.length]} castShadow receiveShadow />;
 }
 
+// Always far away, over the water, so the cheap material does.
 const flying = new MeshLambertMaterial({ vertexColors: true });
 flying.onBeforeCompile = (shader) => {
   shader.uniforms.uTime = seconds;

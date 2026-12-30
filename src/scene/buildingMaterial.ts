@@ -1,17 +1,23 @@
-import { MeshLambertMaterial } from 'three';
-import { NOISE } from './glsl.ts';
-import { night } from './night.ts';
+import { MeshStandardMaterial } from 'three';
+import { MIRROR, NOISE, SKY } from './glsl.ts';
+import { roofs } from './roofs.ts';
+import { sky } from './skyLight.ts';
 import { loaded, surface } from './surfaces.ts';
+
+/** How rough each surface is: 0 is a mirror, 1 is chalk. */
+const ROUGH = { roof: 0.95, plaster: 0.9, paint: 0.6, glass: 0.12 };
+/** Glass mirrors on both faces and the room behind it is dark, so it shows more than one plain surface would. */
+const MIRRORING = 2.4;
 
 /**
  * Walls with windows, shutters, shop fronts and worn plaster, drawn from the `facade`
  * attribute: bays across, floors up, wall number, and 1 where people repainted their own part. The rest is per building.
  */
-export function createBuildingMaterial(): MeshLambertMaterial {
-  const material = new MeshLambertMaterial({ vertexColors: true });
+export function createBuildingMaterial(): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: ROUGH.roof });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      uNight: night, uLoaded: loaded, uPlaster: surface('plaster'), uPeeling: surface('peeling'), uRelief: surface('peeling-relief'),
+      ...sky, ...roofs, uLoaded: loaded, uPlaster: surface('plaster'), uPeeling: surface('peeling'), uRelief: surface('peeling-relief'),
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -36,14 +42,20 @@ flat varying vec4 vLook;
 flat varying vec4 vWood;
 flat varying vec4 vTrim;
 varying vec3 vOut;
-uniform float uNight;
 uniform float uLoaded;
 uniform sampler2D uPlaster;
 uniform sampler2D uPeeling;
 uniform sampler2D uRelief;
 vec2 wallRelief = vec2(0.0);
 vec3 windowLight = vec3(0.0);
+// How rough this spot is, how much of it is glass, and how its pane leans.
+float rough = ${ROUGH.roof.toFixed(2)};
+float glassy = 0.0;
+float sheen = 1.0;
+vec2 lean = vec2(0.0);
 ${NOISE}
+${SKY}
+${MIRROR}
 // 1 inside the box, 0 outside, with edges softened to one pixel.
 float facadeBox(vec2 p, vec2 lo, vec2 hi, vec2 px) {
   vec2 a = smoothstep(lo - px, lo + px, p) * (1.0 - smoothstep(hi - px, hi + px, p));
@@ -131,8 +143,8 @@ if (vFacade.x < 0.0) {
   wall *= 1.0 - stoneWall * mix(0.0, 0.3, near) * smoothstep(0.46, 0.49, max(joint.x, joint.y));
   wall *= 1.0 + stoneWall * 0.16 * (fxHash(floor(block)) - 0.5);
 
-  // Glass: a little sky toward the top, and thin bars.
-  vec3 pane = mix(vec3(0.05, 0.075, 0.09), vec3(0.17, 0.25, 0.30), smoothstep(lo.y, hi.y, cell.y) * (0.5 + 0.5 * dice2));
+  // Glass: the dark room behind it, and thin bars. What it mirrors is added with the light.
+  vec3 pane = mix(vec3(0.030, 0.036, 0.040), vec3(0.075, 0.080, 0.078), dice2);
   float bars = max(
     1.0 - smoothstep(0.008, 0.008 + px.x * 2.0, abs(cell.x - 0.5)),
     1.0 - smoothstep(0.008, 0.008 + px.y * 2.0, abs(cell.y - mix(lo.y, hi.y, 0.68)))
@@ -161,11 +173,20 @@ if (vFacade.x < 0.0) {
   pane *= 1.0 - 0.45 * smoothstep(hi.y - 0.07, hi.y, cell.y);
   detailed = mix(detailed, pane, glass);
   wallRelief *= 1.0 - max(glass, open);
+  float clear = glass * (1.0 - bars) * (1.0 - closed) * (1.0 - open);
+  rough = mix(mix(${ROUGH.plaster.toFixed(2)}, ${ROUGH.paint.toFixed(2)}, max(open, glass)), ${ROUGH.glass.toFixed(2)}, clear);
+  // Dusty old paint hardly shines, and on dark wood any shine would look like fading.
+  sheen = 1.0 - 0.92 * max(open, glass * closed);
+  // The two halves of an old window never close quite the same, so each mirrors another bit of the sky.
+  lean = (vec2(fxHash(id.xy + id.z * 1.7 + step(0.5, cell.x) * 5.3), dice2) - 0.5) * vec2(0.10, 0.07) * clear;
 
   // Far away a window is smaller than a pixel. Blend to the average to avoid shimmer.
   float cover = (hi.x - lo.x) * (hi.y - lo.y);
   float shuttered = canClose * floor(vLook.z / 16.0) / 11.0;
   diffuseColor.rgb = mix(detailed, mix(wall, mix(vec3(0.13, 0.15, 0.16), vWood.rgb, shuttered), cover), far);
+  // One rough wall from far away, or single panes would sparkle.
+  rough = mix(rough, ${ROUGH.plaster.toFixed(2)}, far);
+  glassy = mix(clear, cover * hasWindow * (1.0 - shuttered), far);
 
   // Some windows are lit at night.
   float share = 0.38 * (1.0 - ground);
@@ -180,8 +201,21 @@ if (vFacade.x < 0.0) {
 if (abs(vOut.y) < 0.5) {
   vec3 along = normalize(cross(vec3(0.0, 1.0, 0.0), vOut));
   normal = normalize(normal + (viewMatrix * vec4(along * wallRelief.x + vec3(0.0, wallRelief.y, 0.0), 0.0)).xyz);
+  normal = normalize(normal + (viewMatrix * vec4(along * lean.x + vec3(0.0, lean.y, 0.0), 0.0)).xyz);
 }`,
       )
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
+      .replace(
+        '#include <lights_fragment_maps>',
+        /* glsl */ `#include <lights_fragment_maps>
+// The street hides about half of the sky from a wall.
+radiance *= 0.5 * sheen;
+if (glassy > 0.0) {
+  vec3 outward = transformNormalByInverseViewMatrix(normal, viewMatrix);
+  radiance = mix(radiance, mirrored(vSpot, outward, reflect(normalize(vSpot - cameraPosition), outward)) * ${MIRRORING.toFixed(2)}, glassy);
+}`,
+      )
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= sheen;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += windowLight;');
   };
   return material;

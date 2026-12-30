@@ -1,9 +1,10 @@
 import {
   BoxGeometry, type BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry,
-  type Material, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, Shape, SRGBColorSpace, Vector2,
+  type Material, PlaneGeometry, RepeatWrapping, Shape, SRGBColorSpace, Vector2,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { grimy } from '../grime.ts';
+import { surfaceOf } from '../materials.ts';
 
 /** Every part is modeled around a wall: x along it, y up, z out of it. */
 export type PartKind =
@@ -188,11 +189,11 @@ const laundry = merge(CLOTHES.map(([x, width, drop, color], i) => {
   return cloth.setAttribute('color', new Float32BufferAttribute(Array.from({ length: spot.count }, () => paint).flat(), 3));
 }));
 
-const stone = grimy(new MeshLambertMaterial());
-const wood = new MeshLambertMaterial({ map: slats });
-const coolerMaterial = new MeshLambertMaterial({ map: fan });
-const cloth = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
-const metal = new MeshLambertMaterial({ map: wrought, alphaMap: wrought, alphaTest: 0.35, side: DoubleSide });
+const stone = grimy(surfaceOf());
+const wood = surfaceOf({ map: slats, roughness: 0.75, sheen: 0.1 });
+const coolerMaterial = surfaceOf({ map: fan, roughness: 0.55 });
+const cloth = surfaceOf({ vertexColors: true, side: DoubleSide, roughness: 1, sheen: 0 });
+const metal = surfaceOf({ roughness: 0.55, map: wrought, alphaMap: wrought, alphaTest: 0.35, side: DoubleSide });
 
 export const PARTS: Record<PartKind, { geometry: BufferGeometry; material: Material }> = {
   frame: { geometry: frame, material: stone },

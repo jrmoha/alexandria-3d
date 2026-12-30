@@ -1,5 +1,5 @@
 import { Suspense, useMemo } from 'react';
-import { type BufferGeometry, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, MeshLambertMaterial, Shape, SphereGeometry } from 'three';
+import { type BufferGeometry, CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Shape, SphereGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
@@ -13,6 +13,7 @@ import { FACULTY, GATE, stairsAt } from './medicinePlace.ts';
 import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { Near } from './Near.tsx';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. Heights are estimates.
 // Every model stands on y = 0 with its front toward +z, and x = 0 in the middle of its wall.
@@ -203,7 +204,7 @@ function column(): Pieces {
 
 const AT_GATE = [GATE.at];
 // The dome's ribs and the glass roof are thin, so both sides are drawn.
-const stone = grimy(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
+const stone = grimy(surfaceOf({ vertexColors: true, side: DoubleSide }));
 
 /** The landmarks in the east of the map, from the Graeco-Roman Museum to the Adda Building, in one shape. */
 export function East({ area }: { area: Area }) {

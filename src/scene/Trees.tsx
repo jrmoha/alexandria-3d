@@ -33,6 +33,7 @@ if (abs(kind - treeKind) > 0.5) transformed = vec3(0.0);`,
   };
   return material;
 }
+// Leaves are dull and make up most of the triangles, so the cheap material does.
 const material = keepOwnKind(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
 const depthMaterial = keepOwnKind(new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide }));
 

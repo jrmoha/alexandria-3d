@@ -14,6 +14,8 @@ export type Box = {
   turn: number;
   tilt?: number;
   color: number;
+  /** Glass mirrors the sky and the buildings around it. */
+  glass?: boolean;
 };
 export type RoofItem = { at: [number, number, number]; turn: number; scale: number; color: number };
 

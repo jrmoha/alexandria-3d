@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useMemo } from 'react';
 import {
   BoxGeometry, type BufferGeometry, CircleGeometry, ConeGeometry, CylinderGeometry,
-  MeshLambertMaterial, Shape, SphereGeometry, TorusGeometry,
+  Shape, SphereGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
@@ -11,6 +11,7 @@ import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { night } from './night.ts';
 import { CATHEDRAL, SYNAGOGUE, worshipFronts } from './worshipPlace.ts';
+import { surfaceOf } from './materials.ts';
 
 // Both are modeled around the middle of the entrance wall: x along it, y up, z out of it.
 // The shapes are read from the photos listed in docs/reference/buildings.md.
@@ -183,8 +184,8 @@ function synagogue(): Model {
   return { solid, glow };
 }
 
-const stone = grimy(new MeshLambertMaterial({ vertexColors: true }));
-const lit = new MeshLambertMaterial({ vertexColors: true, emissive: '#ffcf85' });
+const stone = grimy(surfaceOf({ vertexColors: true }));
+const lit = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#ffcf85' });
 
 /** St. Mark's Cathedral and the front of the Eliyahu Hanavi synagogue, on their places in OSM. */
 export function Worship({ area }: { area: Area }) {

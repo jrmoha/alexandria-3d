@@ -31,6 +31,7 @@ const geometry: BufferGeometry = mergeGeometries([
   painted(new CylinderGeometry(0.15, 0.15, 12, 5).translate(0, 30, -8), DARK),
 ]).rotateY(Math.PI / 4);
 // The haze would hide it completely, so the colors are already pale.
+// Always far away, so the cheap material does.
 const material = new MeshLambertMaterial({ vertexColors: true, fog: false });
 
 export const Fort = () => <mesh name="qaitbay" geometry={geometry} material={material} position={[FORT[0], 0, FORT[1]]} />;

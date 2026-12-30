@@ -1,9 +1,10 @@
-import type { MeshLambertMaterial } from 'three';
+import type { MeshStandardMaterial } from 'three';
 import { NOISE } from './glsl.ts';
+import { change } from './materials.ts';
 
 /** Adds soft dirt from the position in the world, so painted stone doesn't look like plastic. */
-export function grimy<T extends MeshLambertMaterial>(material: T): T {
-  material.onBeforeCompile = (shader) => {
+export function grimy<T extends MeshStandardMaterial>(material: T): T {
+  return change(material, `grime${material.map ? '-map' : ''}`, (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWhere;')
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
@@ -19,7 +20,5 @@ vWhere = (modelMatrix * where).xyz;`);
   vec2 p = vec2(vWhere.x + vWhere.z, vWhere.y + 0.3 * vWhere.x);
   diffuseColor.rgb *= (0.8 + 0.34 * fxCloud(p * 0.9)) * (0.92 + 0.16 * fxNoise(p * 7.0));
 }`);
-  };
-  material.customProgramCacheKey = () => `grime${material.map ? '-map' : ''}`;
-  return material;
+  });
 }

@@ -25,6 +25,7 @@ import { Statue } from './Statue.tsx';
 import { manholes, roadPaint } from './pavement.ts';
 import { edgeLines } from './edgeLines.ts';
 import { sidewalks } from './sidewalks.ts';
+import { surfaceOf } from './materials.ts';
 import { slabGeometry } from './geometry/slabs.ts';
 import type { Pt } from '../shared/geometry.ts';
 
@@ -33,6 +34,7 @@ const BARE_ROOFS: ReadonlySet<string> = new Set([HALL_FRONT, MUSEUM, SINIGALLIA,
 const legs = [[-0.4, -0.4], [0.4, -0.4], [0.4, 0.4], [-0.4, 0.4]].map(([x = 0, z = 0]) =>
   new CylinderGeometry(0.04, 0.04, 0.7, 4).translate(x, 0.35, z));
 const tank = mergeGeometries([new CylinderGeometry(0.62, 0.62, 1.4, 12).translate(0, 1.4, 0), ...legs]);
+// Small and high up on the roofs, so the cheap material does.
 const tankMaterial = new MeshLambertMaterial({});
 const dish = mergeGeometries([
   new SphereGeometry(0.75, 10, 4, 0, Math.PI * 2, 0, 0.9).translate(0, -0.6, 0).rotateX(-2.2).translate(0, 1, 0),
@@ -42,8 +44,8 @@ const dishMaterial = new MeshLambertMaterial({ side: DoubleSide });
 const paving = groundMaterial('#d2c8b4', 'striped');
 const wireMaterial = new LineBasicMaterial({ color: '#2a2a2a', transparent: true, opacity: 0.75 });
 const fillMaterial = groundMaterial('#c4b8a0', 'paving');
-const ironMaterial = new MeshLambertMaterial({ color: '#34363a' });
-const paintMaterial = new MeshLambertMaterial({ color: '#d8d5c8' });
+const ironMaterial = surfaceOf({ color: '#34363a', roughness: 0.5, metalness: 0.4, sheen: 0.08 });
+const paintMaterial = surfaceOf({ color: '#d8d5c8', roughness: 0.7 });
 
 const wireGeometry = (points: [number, number, number][]) =>
   new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points.flat(), 3));

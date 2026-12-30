@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, CapsuleGeometry, CylinderGeometry, MeshLambertMaterial, SphereGeometry,
+  BoxGeometry, type BufferGeometry, CapsuleGeometry, CylinderGeometry, SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
@@ -11,6 +11,7 @@ import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { night } from './night.ts';
+import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. x is along the street from the corner,
 // y is up and z is out of the wall.
@@ -92,8 +93,8 @@ const darwish = (() => {
   ]);
 })();
 
-const solidMaterial = grimy(new MeshLambertMaterial({ vertexColors: true }));
-const glowMaterial = new MeshLambertMaterial({ vertexColors: true, emissive: '#d99a2e', emissiveIntensity: 0 });
+const solidMaterial = grimy(surfaceOf({ vertexColors: true }));
+const glowMaterial = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#d99a2e', emissiveIntensity: 0 });
 
 /** Metro Cinema on its corner, and the statue in front of the opera house. */
 export function Cinema({ area }: { area: Area }) {

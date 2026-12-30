@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import {
-  BoxGeometry, type BufferGeometry, CapsuleGeometry, CylinderGeometry, LatheGeometry, MeshLambertMaterial, SphereGeometry, Vector2,
+  BoxGeometry, type BufferGeometry, CapsuleGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, Vector2,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { grimy } from './grime.ts';
 import { STATUE_TURN, statueAt, STEPS } from './statuePlace.ts';
+import { surfaceOf } from './materials.ts';
 
 const BASE = 9.6;
 const STEP = 0.2;
@@ -52,8 +53,8 @@ const winged: BufferGeometry = mergeGeometries([
   ]),
 ]).translate(0, low + 1.5, 1.75);
 
-const stone = grimy(new MeshLambertMaterial({ color: '#9a6f50' }));
-const metal = grimy(new MeshLambertMaterial({ color: '#4f7364' }));
+const stone = grimy(surfaceOf({ color: '#9a6f50' }));
+const metal = grimy(surfaceOf({ color: '#4f7364', roughness: 0.55, metalness: 0.35, sheen: 0.8 }));
 const figure = mergeGeometries([bronze, panel, winged]);
 
 /** The Saad Zaghloul statue, at its place in OSM. Shape from photos listed in docs/reference/buildings.md. */

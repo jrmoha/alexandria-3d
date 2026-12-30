@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { type BufferGeometry, CylinderGeometry, Float32BufferAttribute, MeshLambertMaterial, SphereGeometry, TorusGeometry } from 'three';
+import { type BufferGeometry, CylinderGeometry, Float32BufferAttribute, SphereGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash, pick } from '../shared/hash.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
@@ -8,6 +8,7 @@ import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
 import { night } from './night.ts';
 import { kioskLight } from './shops/lit.ts';
 import { FOUNTAIN_RADIUS, type Placed, type StreetPlaces } from './streetPlaces.ts';
+import { change, surfaceOf } from './materials.ts';
 
 // Everything is modeled around x = z = 0, standing on y = 0, with its front toward +z.
 const SIDES = [-1, 1];
@@ -101,10 +102,7 @@ function lamplit(g: BufferGeometry, light: (x: number, y: number, z: number) => 
   return g.setAttribute('lamp', new Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => light(at.getX(i), at.getY(i), at.getZ(i))), 1));
 }
 
-const material = grimy(new MeshLambertMaterial({ vertexColors: true }));
-const dirt = material.onBeforeCompile;
-material.onBeforeCompile = (shader, renderer) => {
-  dirt.call(material, shader, renderer);
+const material = change(grimy(surfaceOf({ vertexColors: true })), 'street-objects', (shader) => {
   shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute float lamp;\nvarying float vLamp;')
@@ -112,9 +110,7 @@ material.onBeforeCompile = (shader, renderer) => {
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\nvarying float vLamp;\nuniform float uNight;')
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.76, 0.46) * vLamp * uNight * 0.75;');
-};
-material.customProgramCacheKey = () => 'street-objects';
-
+});
 
 /** Kiosks, bus stops, fountains, bins, café tables and other small things on the sidewalks, in one draw call. */
 export function StreetObjects({ places }: { places: StreetPlaces }) {
