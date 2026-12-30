@@ -193,15 +193,16 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   const inner = wide - PILLAR * 2;
   const two = real ? Boolean(real.tall) && floors > 2 : Boolean(sign) && count > 1 && floors > 2 && ['clothes', 'gowns', 'shoes', 'food', 'bank'].includes(kind) && pick(key, 'tall', 0, 9) < 4;
   const top = two ? each * 1.93 : each * 0.985;
-  // Pillars on both sides, a band behind the sign, and a step.
+  // Pillars on both sides, a band behind the sign, and a step. Band and step end a little beside the pillars' sides, because two
+  // surfaces in the same place would show as a comb of stripes.
   for (const s of [-1, 1]) boxes.push({ at: place(middle + s * (wide - PILLAR) / 2, top / 2, 0.08), size: [PILLAR, top, 0.2], turn: wall.turn, color: paint });
-  boxes.push({ at: place(middle, (high + each * 0.985) / 2, 0.06), size: [wide, each * 0.985 - high, 0.14], turn: wall.turn, color: shade(paint, 0.94) });
-  boxes.push({ at: place(middle, 0.12, 0.14), size: [wide, 0.24, 0.32], turn: wall.turn, color: 0x9a948a });
+  boxes.push({ at: place(middle, (high + each * 0.985) / 2, 0.06), size: [wide - 0.03, each * 0.985 - high, 0.14], turn: wall.turn, color: shade(paint, 0.94) });
+  boxes.push({ at: place(middle, 0.12, 0.14), size: [wide + 0.03, 0.24, 0.32], turn: wall.turn, color: 0x9a948a });
   const shutter: Shutter = real ? (real.shutter ?? 'none') : count > 1 && ['shoes', 'clothes', 'bags', 'gowns', 'books', 'cases'].includes(kind) && pick(key, 'shutter', 0, 9) < 5 ? 'middle' : 'none';
   shops.push({ ...base, kind, at: place(middle, 0.24, 0), size: [inner, high - 0.24], color, shutter });
   if (!two) return;
   shops.push({ ...base, kind, at: place(middle, each * 1.06, 0.02), size: [inner, each * 0.78], color, shutter: 'none', upper: true });
-  boxes.push({ at: place(middle, each * 1.02, 0.1), size: [wide, each * 0.09, 0.22], turn: wall.turn, color: paint });
+  boxes.push({ at: place(middle, each * 1.02, 0.1), size: [wide + 0.03, each * 0.09, 0.22], turn: wall.turn, color: paint });
   boxes.push({ at: place(middle, each * 1.885, 0.12), size: [wide + 0.1, each * 0.1, 0.3], turn: wall.turn, color: paint });
   for (let i = 0; i < count; i++) tall.add(tallKey(building.id, wall.seed, first + i));
 }

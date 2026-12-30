@@ -116,13 +116,14 @@ Changes: no view. Seven new pictures.
 Done when: `npm run shots` takes all 28 without an error, the 21 old ones are the same as before to the pixel, and the test in `views.test.ts` counts the new ones. The look reviewer has looked at the seven new ones, and what it finds is in E4 or under Ideas.
 Result: PASS. code FLAG, look FLAG, both without a BLOCK, map not needed. All 28 pictures are there, and the 21 old ones are the same to the byte. `npm run shots` takes three pictures at once now, which wasn't in the task: 28 in 61 seconds, before that 21 in 101 seconds. The findings about light at night that fit E4 are listed there, the others are under Ideas. The scene didn't change, so `npm run perf` wasn't run.
 
-### E2 [todo] Shop fronts without drawing faults
+### E2 [done] Shop fronts without drawing faults
 - The thin white line across shop windows at eye height. Cause: where the line of sight is almost level, `shops/material.ts` divides by a number with the wrong sign, and gets the ceiling.
 - The comb of stripes at the foot of some shops. Cause: in `shops/plan.ts` the step and the pillars end in exactly the same plane.
 - The half-closed metal door that hangs in the middle of a shop window. Give it rails down to the ground and a dark opening under it, or close it.
 - Rain pipes in front of a shop or its sign on streets without the kit. Let them end above it, as on the kit streets.
 Changes: every view with shops, by day and at night.
 Done when: no picture shows the white line, and none of the stripes show at -16, 104 looking south. A test shows that no step and pillar share a plane, and that no rain pipe on the map crosses a shop or a sign. The look reviewer finds no BLOCK, and `npm run perf` passes.
+Result: PASS. code PASS, look FLAG without a BLOCK, map not needed. All four faults are gone, and two new tests fail on the old code: one for planes that parts share, one for rain pipes over the whole map. The band behind the sign had the same fault as the step, and is fixed too. After the look review the door rails became smooth, the mannequins left the doorway, and the opening got darker at night. The look reviewer didn't see that last version. 185 draw calls, 7.45 million triangles, 60 fps, 2.64 MB at the start.
 
 ### E3 [todo] Ground and trees up close
 - Paving stretched into streaks on the sides of sidewalks and curbs. Cause: `groundMaterial.ts` draws every pattern from above, so on an upright side it has no height to go by.
@@ -160,21 +161,19 @@ Things noticed along the way. Not approved.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - On about six walls the first cable box sits up to 13 cm inside the end of a window head, about 7.6 m up.
 - Rain marks under the wide windows of `gob/8G3F5WX2+VFP8` are spaced like a comb.
-- A shop's side pillar and the end of the step in front of it are in the same place, which gives a comb of fine stripes at the foot of some shops. Seen on Nabi Daniel Street at -16, 104, looking south. It was there before D3.
 - Nabi Daniel Street has a night picture from one place only.
 - Corner houses on Saad Zaghloul Street change style at the corner: the side street keeps the older, cleaner front.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - `npm run perf` looks 3 ways at each place. The code reviewer looked 9 ways and found 187 draw calls by day and 188 at night, so about 12 are left, not 18.
-- Older faults the look reviewer saw in B1: a thin white line across the shop windows in photo-6; paving stretched into streaks on curb faces (corniche, photo-6); dark dashes in the haze on the horizon (above); a half-closed roller door that hangs in the middle of a shop window (shopping); a gap in the trunk of the front palm in photo-2; two crossing stripes that overlap (east).
+- Older faults the look reviewer saw in B1: paving stretched into streaks on curb faces (corniche, photo-6); dark dashes in the haze on the horizon (above); a gap in the trunk of the front palm in photo-2; two crossing stripes that overlap (east).
 - The station clock shows 1:00 at every hour.
 - White buildings are bright for such a dark sky at night (corniche, station), and stars show at 18:00 while the sky is still pink.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
-- A thin white line crosses the shop windows in photo-6, at the same height on both sides of the street.
-- On other streets, rain pipes can run in front of a shop or its sign. C3 fixed it only on Saad Zaghloul Street.
 - Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
 - From the look review of E1, at sunset: the sea has no path of light under the low sun, nothing on land picks up the color of the sky, and benches have no shadow or darker ground under them.
 - From the look review of E1, at night: some lit shops hardly light the sidewalk in front of them, no shop sign is lit, and the sidewalk right under a lamp is burnt out.
 - From the look review of E1, at any hour: thin railings break up into dots from far away, neighboring clothes shops show the same red dress and blue shirt, and a manhole cover in `hassan-fadaly-night` looks like a puddle.
+- A loose-looking end of a step between the green and the red shop in `saad-east` (215, 688). It was there before E2.
