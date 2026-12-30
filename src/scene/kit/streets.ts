@@ -14,6 +14,20 @@ export const NABI_DANIEL: readonly Pt[] = [
   [-59.29, 52.59], [-67.43, 45], [-71.27, 39.54], [-74.93, 31.6], [-76.92, 23.1], [-78.94, 15.63], [-80.66, 10.83], [-81.88, 7.94], [-82.63, 6.27], [-117.5, -74.34], [-121.74, -83.87],
 ];
 
+/**
+ * The middle of Mohamed Talaat Noaman Street, from Saad Zaghloul Street toward the sea. The same line as way/97409669 and way/97409640 in OSM,
+ * which end on the two sides of El Ghorfa El Togaria Street, 9.4 m apart.
+ */
+export const TALAAT_NOAMAN: readonly Pt[] = [
+  [-82.1, 131.19], [-112.43, 100.41], [-136.59, 76.73], [-144.71, 72.97], [-146.96, 70.89], [-148.98, 68.58], [-150.76, 66.09], [-158.4, 44.74],
+  [-161.02, 35.76], [-191.89, -47.18], [-195.23, -55.89],
+];
+
+/** The middle of Dr Hassan Fadaly Street, from Nabi Daniel Street to the east. The same line as way/178199821 in OSM. */
+export const HASSAN_FADALY: readonly Pt[] = [
+  [-11.03, 118.68], [19.26, 100.69], [33.01, 92.52], [36.14, 90.66], [62.05, 75.26], [71.34, 69.75], [93.19, 56.77], [112.33, 45.4], [152.11, 21.76],
+];
+
 /** Walls that get the building kit by rule: how many meters along the street their middle is, and the building. */
 type Walls = readonly (readonly [along: number, id: string])[];
 /** The six houses in street.ts are not here. */
@@ -39,11 +53,23 @@ const ON_NABI_DANIEL: Walls = [
   [338, 'gen/way/1283326434/1/l/90'], [355, 'gen/way/1283326434/2/l/4'], [369, 'gen/way/1283326434/2/l/18'], [382, 'gen/way/1283326434/2/l/32'],
   [455, 'way/1050646528'], [550, 'way/1008650744'], [308, 'gen/way/1283326434/1/r/61'], [408, 'way/1275993677'],
 ];
+const ON_TALAAT_NOAMAN: Walls = [
+  [54, 'way/1328553978'], [67, 'way/1328553978'], [101, 'way/1050646536'], [141, 'gen/way/687668605/9/r/0'], [159, 'gen/way/97409640/1/l/24'], [191, 'way/1306905710'],
+  [24, 'way/1275993679'], [59, 'way/1113132942'], [103, 'way/649207650'], [154, 'way/1050646530'], [182, 'gen/way/97409640/1/r/48'], [197, 'gen/way/97409640/1/r/61'],
+];
+const ON_HASSAN_FADALY: Walls = [
+  [11, 'gen/way/1283326434/3/r/8'], [28, 'gen/way/178199821/1/l/18'], [45, 'gob/8G3F5WX2+R28V'], [70, 'gob/8G3F5WX2+V469'], [104, 'way/1050646546'],
+  [133, 'gob/8G3F5WX2+X969'], [153, 'gob/8G3F5WX2+XCV9'], [166, 'gob/8G3F6W22+2FFH'], [176, 'gen/way/42316059/14/r/4'],
+  [19, 'way/655976365'], [41, 'gen/way/1434536438/1/r/0'], [61, 'gen/way/1434536438/1/l/0'], [73, 'gen/way/178199821/4/r/12'], [82, 'gob/8G3F5WX2+Q6WC'],
+  [147, 'gob/8G3F5WX2+VFP8'],
+];
 
 /** The streets with the kit. A new one goes at the end, because the places in these lists give the walls their stains. */
 export const STREETS: readonly { name: string; line: readonly Pt[]; walls: Walls }[] = [
   { name: 'Saad Zaghloul Street', line: SAAD, walls: ON_SAAD },
   { name: 'Nabi Daniel Street', line: NABI_DANIEL, walls: ON_NABI_DANIEL },
+  { name: 'Mohamed Talaat Noaman Street', line: TALAAT_NOAMAN, walls: ON_TALAAT_NOAMAN },
+  { name: 'Dr Hassan Fadaly Street', line: HASSAN_FADALY, walls: ON_HASSAN_FADALY },
 ];
 
 /** Houses on these streets that keep their old front, and why. */
@@ -52,6 +78,10 @@ export const LEFT_OUT: ReadonlyMap<string, string> = new Map([
   ['way/1051627084', 'It has one floor, and the kit is for the floors above the shops'],
   ['gob/8G3F5WW2+PF7V', 'It stands 19 m from the middle of Nabi Daniel Street, far behind the houses beside it'],
   ['way/1162853381', 'It has one floor, and the kit is for the floors above the shops'],
+  ['gen/way/178199821/5/r/2', 'It has one floor, and the kit is for the floors above the shops'],
+  ['gob/8G3F5WX2+V878', 'It has one floor, and the kit is for the floors above the shops'],
+  ['gen/way/178199821/8/r/20', 'It has one floor, and the kit is for the floors above the shops'],
+  ['way/1262955454', 'Its front on Mohamed Talaat Noaman Street is 2.6 m wide, and the kit is for walls from 3 m'],
   ['way/1104033793', 'The Chamber of Commerce has columns and no windows, balconies or shops'],
   ['way/1113132943', 'The balconies of the New Capry Hotel run around its corner, and the kit has none like that'],
   ['way/110658142', 'The Cecil Hotel has balconies and window heads of its own, made from its photos, in landmarks.ts'],

@@ -97,15 +97,20 @@ Changes: `nabi-daniel`.
 Done when: the tests of D1 pass for this street too, the look reviewer finds no BLOCK in `nabi-daniel`, and `npm run perf` passes.
 Result: PASS. code PASS, look BLOCK then FLAG, map FLAG. The BLOCK was a striped patch that was there before D3, see Ideas. 40 walls of 37 houses have the kit now. Five buildings are left out with a reason. One of them is the New Capry Hotel: the kit broke the line of its balconies around the corner. After the map check, the Moassat Building and الاهرام got straight balconies again, because their photos show no curved ones. The code and map reviewers didn't see these last changes. Still open from the look review: a cable in front of the curved window heads in photo-6, and closed shops that look like flat boards from far away. The test for the six houses of batch C now leaves out their walls on this street, and its number is the same as before. 186 draw calls, 7.34 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/d3-nabi-daniel.jpg
 
-### D4 [todo] Mohamed Talaat Noaman and Dr Hassan Fadaly streets
+### D4 [done] Mohamed Talaat Noaman and Dr Hassan Fadaly streets
 Use the rule from D1 on both: about 27 walls and 460 m, 8 houses with photos. Add one fixed view for each, `talaat-noaman` and `hassan-fadaly`.
 Changes: `talaat-noaman`, `hassan-fadaly`.
 Done when: the tests of D1 pass for both streets, the look reviewer finds no BLOCK in the two views, and `npm run perf` passes.
+Result: PASS. code FLAG, look BLOCK twice and then FLAG, map FLAG. 27 walls of 26 houses have the kit now, and 5 buildings are left out with a reason. The look reviewer's BLOCK was about glazed balconies and rain pipes. Fixing it changed the rule for all four streets: glazed and solid balconies start at their ledge again, windows inside a glazed one have no shutters, cables stop beside it, and rain pipes reach the ground where the wall is plain. So these views from before changed too: saad-west and photo-1 most, and nabi-daniel, photo-5, photo-6, saad-east, above and corniche a little. The look reviewer saw saad-west, photo-1 and nabi-daniel in their last version, and the others only in earlier ones. The map checker didn't see the fixes. A new test covers the shutters and cables. 185 draw calls, 7.45 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/d4-side-streets.jpg (before on the left).
 
 ## Ideas
 
 Things noticed along the way. Not approved.
 
+- Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
+- On about six walls the first cable box sits up to 13 cm inside the end of a window head, about 7.6 m up.
+- `talaat-noaman` and `hassan-fadaly` have no night picture either.
+- Rain marks under the wide windows of `gob/8G3F5WX2+VFP8` are spaced like a comb.
 - A shop's side pillar and the end of the step in front of it are in the same place, which gives a comb of fine stripes at the foot of some shops. Seen on Nabi Daniel Street at -16, 104, looking south. It was there before D3.
 - The view `nabi-daniel` and the rest of that street have no night picture.
 - Corner houses on Saad Zaghloul Street change style at the corner: the side street keeps the older, cleaner front.

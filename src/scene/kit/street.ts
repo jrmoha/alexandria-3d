@@ -141,8 +141,8 @@ export type Dress = {
   id: string; wall: Wall; facade: Facade; front: StreetFront; bays: number; floors: number; each: number;
   /** Whether a shop of two floors covers this bay of the first floor. */
   hidden: (floor: number, bay: number) => boolean;
-  /** Draws a balcony from the old small parts, if the kit has none for it or someone made a room of it. */
-  drawn: (kind: Balcony['kind'], middle: number, width: number, up: number, floor: number) => boolean;
+  /** Draws a balcony from the old small parts, if the kit has none for it or someone made a room of it. Gives its height, and whether it is a room. */
+  drawn: (kind: Balcony['kind'], middle: number, width: number, up: number, floor: number) => { up: number; room: boolean } | null;
   colors: { trim: number; wood: number };
   place: Place;
   tint: (color: number, by: number) => number;
@@ -161,6 +161,8 @@ export type StreetWork = {
   /** Parts of the first floor behind a shop two floors tall. */
   covered: { from: number; to: number }[];
   tenant: { from: number; to: number; floor: number; color: number } | null;
+  /** Balconies on the first floor that became a room. */
+  rooms: { from: number; to: number }[];
 };
 
 const PALE = 0xa3a59c;
@@ -170,7 +172,7 @@ const faded = (color: number, much: number) =>
 
 /** Everything above the shops. */
 export function dressStreet({ id, wall, facade, front, bays, floors, each, hidden, drawn, colors, place, tint }: Dress): StreetWork {
-  const work: StreetWork = { pieces: [], frames: [], blocks: [], shades: [], windows: [], units: [], covered: [], tenant: null };
+  const work: StreetWork = { pieces: [], frames: [], blocks: [], shades: [], windows: [], units: [], covered: [], tenant: null, rooms: [] };
   const bay = wall.length / bays;
   const { half, low, high } = windowOf(facade);
   const wide = half * 2 * bay;
@@ -189,11 +191,16 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
     const heads = front.heads[Math.min(floor, front.heads.length) - 1]!;
     const up = (floor + low) * each;
     const over = balconies.filter((b) => floor >= front.from && !Array.from({ length: b.count }, (_, i) => hidden(floor, b.first + i)).includes(true));
+    /** Windows inside a balcony that became a room. */
+    const inRoom = Array.from({ length: bays }, () => false);
     for (const { kind, first, count, width } of over) {
       const middle = (first + count / 2) * bay;
       const y = floor * each + (kind.startsWith('stone') ? LIFT.stone : LIFT.iron);
-      if (drawn(kind, middle, width, y, floor)) {
-        work.shades.push({ from: middle - width / 2, to: middle + width / 2, up: y - 0.02 });
+      const old = drawn(kind, middle, width, y, floor);
+      if (old) {
+        work.shades.push({ from: middle - width / 2, to: middle + width / 2, up: old.up - 0.02 });
+        if (old.room) inRoom.fill(true, first, first + count);
+        if (old.room && floor === 1) work.rooms.push({ from: middle - width / 2, to: middle + width / 2 });
         continue;
       }
       if (kind === 'own') continue;
@@ -230,6 +237,8 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
       if (head === 'triangle') add('triangle-head/plain', middle, top + 0.04, 0, [0.9, 1, 1], colors.trim);
       if (head === 'ledge') work.blocks.push({ along: middle, up: top + 0.14, out: 0.1, size: [wide + 0.44, 0.15, 0.2] });
 
+      // Leaves would go through the sides of the room.
+      if (inRoom[i]) continue;
       const state = shutterAt(facade, windowState(i, floor, wall.seed));
       const other = front.shutters[Math.floor(dice / 14)];
       const theirs = tenant && floor === tenant.floor && i >= tenant.first && i < tenant.first + tenant.count ? tenant.shutter ?? null : null;

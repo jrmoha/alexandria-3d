@@ -140,14 +140,14 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
 
   // Too low for cables: they would touch the roof edge.
   if (floors < 3) return found;
-  // Cables along the first floor, just under the balconies of the second. They stop at shops two floors tall, and every
-  // run has a box at both ends. In between they are clamped to the wall every few windows.
+  // Cables along the first floor, just under the balconies of the second. They stop at shops two floors tall and at
+  // balconies that became a room, and every run has a box at both ends. In between they are clamped to the wall every few windows.
   const line = 2 * each - 0.3;
   /** They hang no lower than this, because open shutters reach that high. */
   const lowest = (1 + window[2]) * each + 0.08;
   const free: [from: number, to: number][] = [];
   let start = 0;
-  for (const { from, to } of [...work.covered, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {
+  for (const { from, to } of [...work.covered, ...work.rooms, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {
     if (from - start > 1.5) free.push([start || !pipe ? start + 0.35 : 0.7, from - 0.35]);
     start = Math.max(start, to);
   }

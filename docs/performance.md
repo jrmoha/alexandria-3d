@@ -130,3 +130,14 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 | Frame rate in the 5 heaviest views | 54 to 60 fps | 60 fps |
 
 The nearest wall with the kit is 85 m from where the map opens, so nothing of the kit is loaded there. Another run, with a busy browser page beside it, gave 50 to 60 fps.
+
+## After D4: two more side streets
+
+| | After D3 | After D4 |
+|---|---|---|
+| Draw calls, at most | 186 | 185 |
+| Triangles, at most | 7.34 million | 7.45 million |
+| Download at the start | 2.64 MB | 2.64 MB |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+
+About half a million triangles are left before the limit of 8 million, so another street needs a saving first or a look at `npm run perf` early on.

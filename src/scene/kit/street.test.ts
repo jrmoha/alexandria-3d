@@ -10,12 +10,12 @@ import { wallsOf } from '../walls.ts';
 import { buildFront } from './front.ts';
 import { streetDirt } from './wear.ts';
 import { DOOR, houseNumber, type Piece, streetFront } from './street.ts';
-import { LEFT_OUT, NABI_DANIEL, placeOn, SAAD, STREETS } from './streets.ts';
+import { HASSAN_FADALY, LEFT_OUT, NABI_DANIEL, placeOn, SAAD, STREETS, TALAAT_NOAMAN } from './streets.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const area = areaSchema.parse(read('public/data/raml.json'));
 const { dressed, signs, fronts: ground } = arrange(area, facadesSchema.parse(read('public/data/facades.json')).facades);
-const build = () => dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id), ground.tall));
+const build = () => dressed.map((d) => buildFront(d.building, d.facade, area.buildings.filter((o) => o.id !== d.building.id), ground.tall, ground.bare));
 const built = build();
 const upper = built.flatMap((f) => f.pieces);
 /** Ledges, pillars and pipes on the same walls. */
@@ -66,24 +66,35 @@ const SIX = ['way/1275993677', 'gen/way/29230136/9/r/4', 'way/1275993679', 'way/
 
 test('the streets have the same lines as on the map', () => {
   const lineOf = (id: string) => area.streets.find((s) => s.id === id)!.line;
-  expect(lineOf('way/29230136')).toEqual(SAAD);
-  const parts = ['way/25380975', 'way/1283326434', 'way/1283326435'].map(lineOf);
-  // Each part starts where the one before it ends.
-  expect(parts.flatMap((line, i) => (i ? line.slice(1) : line))).toEqual(NABI_DANIEL);
-  for (const [i, line] of parts.entries()) if (i) expect(line[0]).toEqual(parts[i - 1]!.at(-1));
+  const known: [readonly Pt[], string[]][] = [
+    [SAAD, ['way/29230136']],
+    [NABI_DANIEL, ['way/25380975', 'way/1283326434', 'way/1283326435']],
+    [TALAAT_NOAMAN, ['way/97409669', 'way/97409640']],
+    [HASSAN_FADALY, ['way/178199821']],
+  ];
+  expect(known.map(([line]) => line)).toEqual(STREETS.map((s) => s.line));
+  for (const [whole, ids] of known) {
+    const parts = ids.map(lineOf);
+    // Each part starts where the one before it ends. Only Mohamed Talaat Noaman Street has a gap, where it crosses the two lanes of another street.
+    const gap = whole === TALAAT_NOAMAN;
+    for (const [i, line] of parts.entries()) if (i && !gap) expect(line[0]).toEqual(parts[i - 1]!.at(-1));
+    expect(parts.flatMap((line, i) => (i && !gap ? line.slice(1) : line))).toEqual(whole);
+  }
 });
 
-test.each(STREETS)('every house on $name is dressed, or left out for a reason', ({ name, line }) => {
+test.each(STREETS)('every house on $name is dressed, or left out for a reason', ({ name, line, walls: listed }) => {
   // Only buildings around the street, because comparing every pair on the map takes seconds.
   const around = (o: { outer: readonly Pt[] }) => o.outer.some((p) => distToLine(p, line) < 40);
   const close = area.buildings.filter(around);
   const facing = dressed.filter((d) => around(d.building)).flatMap(({ building, facade }) => wallsOf(building, close.filter((o) => o.id !== building.id))
     // Wider than the limit in the code, so that a house just past it is noticed.
-    .filter((w) => w.open && w.length >= 3 && placeOn(line, w, 20)).map((wall) => ({ id: building.id, dressed: streetFront(building.id, facade, wall) !== null, near: placeOn(line, wall) !== null, at: wall.a })));
+    .filter((w) => w.open && w.length >= 2 && placeOn(line, w, 20)).map((wall) => ({ id: building.id, short: wall.length < 3, dressed: streetFront(building.id, facade, wall) !== null, near: placeOn(line, wall) !== null, at: wall.a })));
   const houses = new Set(walls.filter((w) => w.street.name === name).map((w) => w.id));
-  expect(facing.length).toBeGreaterThan(35);
-  // A part that stands farther back may stay plain, if the front of the same house is dressed.
-  const fine = facing.filter((w) => (LEFT_OUT.has(w.id) ? !w.dressed : w.dressed || (!w.near && houses.has(w.id))));
+  // The two long streets have more than 35, and the two short ones more than 10.
+  expect(facing.length).toBeGreaterThan(line === SAAD || line === NABI_DANIEL ? 35 : 10);
+  expect(facing.length).toBeGreaterThanOrEqual(listed.length);
+  // A part that stands farther back or is narrow may stay plain, if the front of the same house is dressed.
+  const fine = facing.filter((w) => (LEFT_OUT.has(w.id) ? !w.dressed : w.dressed || ((!w.near || w.short) && houses.has(w.id))));
   expect(facing.filter((w) => !fine.includes(w)).map((w) => `${w.id} at ${w.at.map(Math.round).join()}`)).toEqual([]);
 });
 
@@ -290,6 +301,24 @@ test('no cable goes through a rib, a pillar, a ledge or a rain pipe', () => {
       expect([...new Set(hits)]).toEqual([]);
     }
   }
+});
+
+test('no shutter goes through a balcony that became a room, and no cable goes through it or close over it', () => {
+  let rooms = 0;
+  for (const wall of walls) {
+    // The glass of a room is the only glass this deep.
+    const glass = on(wall, plain.filter((b) => b.glass && b.size[2] > 0.7), 1).filter(({ thing }) => Math.abs(thing.turn - wall.wall.turn) < 0.01)
+      .map(({ thing: { at, size }, along }): Box => ({ name: 'room', from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 }));
+    rooms += glass.length;
+    const leaves = on(wall, upper.filter((p) => p.kind.startsWith('shutters/'))).map(boxOf);
+    for (const room of glass) {
+      // A cable that passes behind the edge of the roof looks as if it goes in, so none is close above it either.
+      expect(leaves.filter((l) => meet(l, room, 0.02)).map((l) => `${wall.id}: ${l.name} at ${l.from.toFixed(1)}, ${l.low.toFixed(1)}, room ${room.from.toFixed(1)} to ${room.to.toFixed(1)}`)).toEqual([]);
+      const inside = cables.flatMap((c) => on(wall, c.map((at) => ({ at })), 1)).filter(({ thing: { at }, along }) => along > room.from && along < room.to && at[1] > room.low && at[1] < room.high + 1.2);
+      expect(inside.map(({ thing: { at } }) => `${wall.id}: ${at.map((v) => v.toFixed(1)).join()}`)).toEqual([]);
+    }
+  }
+  expect(rooms).toBeGreaterThan(20);
 });
 
 test('cables along the first floor hang above the shutters', () => {

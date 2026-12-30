@@ -188,10 +188,11 @@ Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones
 | Wear | the number in `data/facades.json` where there is a photo. Elsewhere made up, so that neighbors differ |
 | Doors, roller doors, AC units, cables, and which shutters fold | made up |
 
-- **Balconies** hang about 0.6 m higher than on the map's other streets, so that their brackets end above the shop signs. On corner houses the side street keeps the old height.
+- **Balconies** hang about 0.6 m higher than on the map's other streets, so that their brackets end above the shop signs. Solid ones and ones that became a room have no brackets, so since D4 they start at the ledge again. Cables stop at a box on both sides of such a room. Rain pipes reach the ground where the wall below is plain, and end in an elbow above a shop or door. On corner houses the side street keeps the old height.
 - **Left out:** the Chicurel Building, which the photos show only from far away, and the shop with one floor.
 - **Nabi Daniel Street** follows the same rule since D3, on 40 walls of 37 houses. 12 of these houses have photos, and 4 of those are matched only roughly, see [buildings.md](buildings.md). The other 25 fronts are made up. Five buildings keep their old front: the Cecil Hotel, the New Capry Hotel and the Chamber of Commerce, which look different from what the kit has, a shop with one floor, and a house that stands 19 m from the middle of the street.
-- **Houses on both streets** keep their doors, window heads, shutter colors and wear around the corner. Number 47 and Dar Al Maaref are described from photos of Saad Zaghloul Street only, so their balconies on Nabi Daniel Street follow the rule.
+- **Mohamed Talaat Noaman and Dr Hassan Fadaly streets** follow it since D4, on 12 walls of 11 houses and 15 walls of 15 houses. 7 and 3 of these have photos, some matched only roughly and `gen/way/97409640/1/r/61` only in style, see [buildings.md](buildings.md). The other 16 fronts are made up. Three shops with one floor, the Chicurel Building and a house whose front is only 2.6 m wide keep their old front.
+- **Houses on two of these streets** keep their doors, window heads, shutter colors and wear around the corner. Number 47 and Dar Al Maaref are described from photos of Saad Zaghloul Street only, so their balconies on Nabi Daniel Street follow the rule. The same goes for `way/1275993679` on Mohamed Talaat Noaman Street, where the map has balconies on three floors and the photo of its other side shows two.
 - **The single iron balcony** is 2.8 m wide with three brackets, in the pattern of part 1. Its width isn't from a photo: it fits one window of the map.
 
 ## The files
