@@ -35,6 +35,7 @@ export function Lighting() {
     skyLight.uSunColor.value.copy(sky.color);
     skyLight.uSunDir.value.copy(sky.direction);
     skyLight.uSunUp.value = Math.min(1, Math.max(0, sky.direction.y + 0.05) * 8);
+    skyLight.uStars.value = sky.stars;
     map.draw(sky.ground, sky.ambient);
   }, [sky, map]);
 
@@ -64,8 +65,8 @@ export function Lighting() {
     <>
       <color attach="background" args={[sky.sky]} />
       <fog attach="fog" args={[sky.sky, 200, 1000]} />
-      {/* The night sky alone would leave streets without lamps black. */}
-      <hemisphereLight args={['#d2cfd0', '#857d72']} intensity={sky.cityGlow} />
+      {/* The night sky alone would leave streets without lamps black. Little of it comes back up from dark roads, so walls get less. */}
+      <hemisphereLight args={['#d2cfd0', '#38332e']} intensity={sky.cityGlow} />
       <primitive object={targets.far} />
       <primitive object={targets.near} />
       {/* The shader counts on this order: first the light that shines, then the one that only carries the near shadows. */}

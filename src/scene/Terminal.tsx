@@ -13,10 +13,14 @@ import { drawing } from './kit/parts.ts';
 import { night } from './night.ts';
 import { SIDEWALK_TOP } from './sidewalks.ts';
 import { BOOKS, CLOCK, CORE, HALL, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
-import { surfaceOf } from './materials.ts';
+import { change, surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. See docs/decisions/004-shops-from-photos.md for the one shop name.
 const [CREAM, CONCRETE, STONE, DARK] = ['#e2cfa4', '#b7a88f', '#e8dcc2', '#23211e'];
+
+/** Where the lamps under the roof hang, as angles around the shops, and how far from the middle. */
+const LAMPS = [-0.7, 0, 0.7];
+const LAMPS_OUT = CORE.r + 1.7;
 
 const FLOOR = SIDEWALK_TOP + 0.03;
 
@@ -59,6 +63,11 @@ function tower() {
   ].map((s) => s.rotateY(turn)));
   const flags = [[-0.55, ['#b3202a', '#f2f0ea', '#17181a']], [0.55, ['#e3c98a', '#e3c98a', '#d9b45c']]] as const;
   const solid = [
+    // The stone crown: four posts with a low wall between them.
+    ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i = 0, j = 0]) => [
+      box(i * 0.72, brick + 0.85, j * 0.72, 0.46, 1.5, 0.46, STONE), box(i * 0.72, brick + 1.68, j * 0.72, 0.3, 0.2, 0.3, STONE),
+    ]),
+    box(0, brick + 0.6, 0, 1.4, 1, 1.4, STONE),
     ...faces, box(0, brick + 0.06, 0, half * 2 + 0.1, 0.14, half * 2 + 0.1, STONE),
     ...flags.flatMap(([x, stripes]) => [
       painted(new CylinderGeometry(0.035, 0.05, 3, 6).translate(x, brick + 2.6, 0), '#8d8f8c'),
@@ -66,11 +75,6 @@ function tower() {
     ]),
   ];
   const glow = [
-    // The stone crown: four posts with a low wall between them.
-    ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i = 0, j = 0]) => [
-      box(i * 0.72, brick + 0.85, j * 0.72, 0.46, 1.5, 0.46, STONE), box(i * 0.72, brick + 1.68, j * 0.72, 0.3, 0.2, 0.3, STONE),
-    ]),
-    box(0, brick + 0.6, 0, 1.4, 1, 1.4, STONE),
     ...[0, Math.PI].flatMap((turn) => [
       box(0, 7.9, half + 0.03, 0.75, 4.4, 0.1, '#4a4034').rotateY(turn),
       painted(new CylinderGeometry(0.52, 0.52, 0.1, 24).rotateX(Math.PI / 2).translate(0, 11.35, half + 0.07), '#f0ebdc').rotateY(turn),
@@ -94,7 +98,7 @@ function hall(outline: readonly Pt[]) {
     box(0, 1.5, r - 0.05, 2.9, 3, 0.4, '#6a6462'), box(0, 1.15, r + 0.14, 2.3, 2.3, 0.06, i === 1 ? '#d5d8d8' : '#b9bcbb'),
     ...Array.from({ length: 11 }, (_, k) => box(0, 0.15 + k * 0.2, r + 0.18, 2.3, 0.03, 0.02, '#8f9394')),
   ].map((s) => s.rotateY(t)));
-  const lamps = [-0.7, 0, 0.7].map((t) => box(0, ROOF.low - 0.05, r + 1.7, 0.4, 0.1, 0.4, '#efe6cf').rotateY(t));
+  const lamps = LAMPS.map((t) => box(0, ROOF.low - 0.05, LAMPS_OUT, 0.4, 0.1, 0.4, '#efe6cf').rotateY(t));
   return {
     walls: put([drum, back], at),
     solid: [
@@ -117,7 +121,21 @@ function stand(at: Pt) {
   ], at);
 }
 
-const stone = grimy(surfaceOf({ vertexColors: true }));
+/** At night the lamps under the roof light the concrete around them, and a weak floodlight reaches the tower's crown. */
+const stone = change(grimy(surfaceOf({ vertexColors: true })), 'terminal', (shader) => {
+  shader.uniforms.uNight = night;
+  const lamps = LAMPS.map((t) => [CORE.at[0] + Math.sin(TURN + t) * LAMPS_OUT, CORE.at[1] + Math.cos(TURN + t) * LAMPS_OUT]);
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uNight;')
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{
+  float lamp = 0.0;
+  ${lamps.map(([x, z]) => `lamp += 1.0 / (1.0 + dot(vWhere.xz - vec2(${x!.toFixed(2)}, ${z!.toFixed(2)}), vWhere.xz - vec2(${x!.toFixed(2)}, ${z!.toFixed(2)})) * 0.45);`).join('\n  ')}
+  lamp *= 1.0 - step(${ROOF.low.toFixed(2)} + 0.01, vWhere.y);
+  float flood = 0.13 * step(${TOWER.brick.toFixed(2)}, vWhere.y);
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.76, 0.46) * (lamp * 0.3 + flood) * uNight;
+}`);
+});
 const brick = surfaceOf({ vertexColors: true, map: brickMap, emissiveMap: brickMap, emissive: '#b0552c' });
 const lit = surfaceOf({ roughness: 0.35, sheen: 0.6, vertexColors: true, emissive: '#ffc070' });
 
@@ -136,7 +154,7 @@ export function Terminal({ area }: { area: Area }) {
   }, [area]);
   useFrame(() => {
     // Floodlights shine on the tower after dark.
-    brick.emissiveIntensity = night.value * 0.35;
+    brick.emissiveIntensity = night.value * 0.13;
     lit.emissiveIntensity = night.value * 0.8;
   });
   return model && (

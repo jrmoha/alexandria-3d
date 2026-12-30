@@ -30,7 +30,7 @@ uniform float uSunUp, uNight, uTime;
 vec3 skyToward(vec3 dir, vec3 behind) {
   float up = max(dir.y, 0.0);
   // The haze on buildings has the horizon color, so the two must match at the bottom.
-  vec3 color = mix(uHorizon, uZenith, pow(smoothstep(0.0, 0.75, up), 0.65)) + behind;
+  vec3 color = mix(uHorizon, uZenith, pow(smoothstep(0.0, 0.75, up), 0.65));
   float toward = max(dot(dir, uSunDir), 0.0);
   float glow = pow(toward, 350.0) * 0.5 + pow(toward, 14.0) * 0.16;
   color += uSunColor * glow * mix(1.0, 0.35, uNight) * uSunUp;
@@ -41,7 +41,28 @@ vec3 skyToward(vec3 dir, vec3 behind) {
   float cover = smoothstep(0.50, 0.74, puff) * smoothstep(0.02, 0.2, up);
   vec3 bright = mix(uHorizon * 0.6 + uSunColor * 0.45, uZenith * 2.0 + 0.012, uNight);
   vec3 shade = mix(uHorizon * 0.85, uZenith * 1.4, uNight);
+  // At night no star shines through a cloud.
+  color += behind * (1.0 - cover * uNight);
   return mix(color, mix(bright, shade, smoothstep(0.6, 0.9, puff)), cover * 0.8);
+}`;
+
+/**
+ * How bright a lit room looks through its window, at `at` from its lower left corner (0, 0) to its upper right one (1, 1).
+ * Some have drawn curtains, some have them pushed aside, and some have none, with a lamp somewhere behind the glass.
+ */
+export const LIT_ROOM = /* glsl */ `
+float litRoom(vec2 at, float dice) {
+  float kind = fract(dice * 53.0);
+  vec2 lamp = vec2(0.25 + 0.5 * fract(dice * 29.0), 0.78);
+  vec2 away = (at - lamp) * vec2(1.0, 0.8);
+  float room = 0.34 + 1.0 * exp(-dot(away, away) * 6.0);
+  // Furniture and the far wall's foot are darker.
+  room *= 1.0 - 0.4 * (1.0 - smoothstep(0.22, 0.3, at.y + 0.1 * step(fract(dice * 71.0), at.x)));
+  float side = abs(at.x - 0.5);
+  float folds = 0.8 + 0.2 * sin(at.x * 46.0 + sin(at.x * 17.0 + dice * 40.0) * 1.6);
+  float open = kind < 0.3 ? 0.0 : kind < 0.75 ? 0.2 + 0.14 * fract(dice * 97.0) : 1.0;
+  float cloth = smoothstep(open - 0.015, open + 0.015, side);
+  return mix(room, folds * (0.3 + 0.55 * exp(-dot(away, away) * 3.0)), cloth);
 }`;
 
 /**

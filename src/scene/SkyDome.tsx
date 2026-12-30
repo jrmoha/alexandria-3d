@@ -18,6 +18,7 @@ const material = new ShaderMaterial({
     }`,
   fragmentShader: /* glsl */ `
     varying vec3 vDir;
+    uniform float uStars;
     ${NOISE}
     ${SKY}
     void main() {
@@ -28,7 +29,7 @@ const material = new ShaderMaterial({
       vec3 cell = floor(grid);
       float dice = fxHash(cell.xy + cell.z * 17.3);
       float star = step(0.985, dice) * (1.0 - smoothstep(0.05, 0.3, length(fract(grid) - 0.5)));
-      vec3 behind = vec3(star * (0.4 + 0.6 * fract(dice * 977.0)) * uNight * smoothstep(0.05, 0.3, max(dir.y, 0.0)));
+      vec3 behind = vec3(star * (0.4 + 0.6 * fract(dice * 977.0)) * uStars * smoothstep(0.05, 0.3, max(dir.y, 0.0)));
 
       // Sun or moon.
       float toward = max(dot(dir, uSunDir), 0.0);

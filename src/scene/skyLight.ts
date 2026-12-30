@@ -9,6 +9,8 @@ export const skyLight = {
   uSunDir: { value: new Vector3(0, 1, 0) },
   /** 0 when the sun or moon sits on the horizon, 1 when it is up. */
   uSunUp: { value: 1 },
+  /** 0 while the sky is bright, 1 when all stars show. */
+  uStars: { value: 0 },
 };
 /** Seconds since the start, for clouds and waves. */
 export const seconds = { value: 0 };

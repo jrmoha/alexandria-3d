@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, Texture } from 'three';
-import { MIRROR, NOISE, SKY } from '../glsl.ts';
+import { LIT_ROOM, MIRROR, NOISE, SKY } from '../glsl.ts';
 import { roofs } from '../roofs.ts';
 import { sky } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
@@ -49,6 +49,14 @@ float clear = 0.0;
 ${NOISE}
 ${SKY}
 ${MIRROR}
+${LIT_ROOM}
+// How much of a pixel, wide across, bars cover that come every gap and start at first.
+float barsAt(float at, float first, float gap, float thick, float wide) {
+  float inside = thick * 0.5 - abs(mod(at - first, gap) - thick * 0.5);
+  float other = thick * 0.5 - abs(mod(at - first, gap) - gap - thick * 0.5);
+  float sharp = clamp(max(inside, other) / max(wide, 1.0) + 0.5, 0.0, 1.0);
+  return mix(sharp, thick / gap, smoothstep(0.35, 0.8, wide / gap));
+}
 const float ROOM = 2.6;
 vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 cell = vec2(mod(kind, ${COLUMNS}.0), floor(kind / ${COLUMNS}.0) + row);
@@ -75,8 +83,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
       // Someone is home: light behind the two casements, with the bars dark in front, as drawn in atlas.ts.
       vec2 dot2 = vec2(at.x, 1.0 - at.y) * 512.0;
       float glass = step(abs(abs(dot2.x - 256.0) - 120.0), 110.0) * step(22.0, dot2.y) * step(dot2.y, 490.0) * (1.0 - step(168.0, dot2.y) * step(dot2.y, 182.0));
-      float bars = max(step(mod(dot2.x - 14.0, 53.0), 13.0), step(mod(dot2.y - 26.0, 150.0), 15.0));
-      float seen = mix(0.55, glass * (1.0 - bars), near);
+      vec2 wide = fwidth(dot2);
+      float bars = max(barsAt(dot2.x, 14.0, 53.0, 13.0, wide.x), barsAt(dot2.y, 26.0, 150.0, 15.0, wide.y));
+      float seen = glass * (1.0 - bars) * litRoom(at, fract(seed * 7.0));
       shopLight = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.62, 0.24), fract(seed * 5.0)) * seen * (0.7 + 0.3 * at.y) * uNight * 0.42;
     }
   } else if (kind > ${SHOP_KINDS.indexOf('entry')}.0 - 0.5) {

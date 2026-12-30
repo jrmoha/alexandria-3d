@@ -133,7 +133,7 @@ Changes: `corniche`, `photo-2`, `photo-6`, `nabi-daniel`, `east`, and a little i
 Done when: the look reviewer sees no streaks in `corniche`, `photo-6` and `nabi-daniel`, and no gap in the trunk in `photo-2`. A test shows that no two crossing stripes on the map overlap. `npm run perf` passes.
 Result: PASS. code PASS, look FLAG without a BLOCK, map not needed. Streaks, overlap and gap are gone. The new test finds the one overlapping pair in the old code. After the code review the search for overlaps looks only at stripes close by, because it made the start 0.1 seconds slower. Small things left: the space beside the repaired stripe in `east` is a little wider than the others, and the lowest rings of the palms have a pale rim. 185 draw calls, 7.48 million triangles, 60 fps, 2.64 MB at the start.
 
-### E4 [todo] Night that looks like night
+### E4 [done] Night that looks like night
 - White walls are too bright for the dark sky. In `station-night` the wall on the left has a brightness of about 107 of 255, and the moonlit road in `talaat-noaman` about 35.
 - Stars show at 18:00 while the sky is still pink. They should come out as the sky gets dark.
 - Lit windows close by are flat, cream-colored areas. Give them some depth: darker toward the edges, with curtains in some, so that neighbors differ.
@@ -146,6 +146,7 @@ Result: PASS. code PASS, look FLAG without a BLOCK, map not needed. Streaks, ove
   - Stars shine through clouds.
 Changes: every night picture, and `corniche` at 18:00. The pictures by day must stay the same.
 Done when: that wall is under 80, and the road in the dark part of `talaat-noaman` stays at 20 or more, so that no street turns black. No star shows at 18:00, and they do at 20:00. The pictures by day match the ones from E3 within 0.5% of their pixels. The look reviewer finds no BLOCK, and `npm run perf` passes.
+Result: PASS. code PASS, look BLOCK then FLAG, map not needed. The BLOCK was the station: the underside of its roof turned black, and its tower and bricks seemed to glow. Now the three lamps under the roof light it, and the metal doors below too. On average the station wall went from 107 to 78, and the dark road stayed at 20 (`talaat-noaman`) or a little above. No star shows at 18:00, some at 19:00, and all at 20:00. The day pictures differ by at most 0.1% of their pixels. Everything on the list is done, though walls far from lamps are still evenly lit from bottom to top. Also darker at night: the sea, because it stood out beside the darker city. After the last reviews only the balance of lamps and city light moved a little, and the wall's window light is skipped by day. Both limits have little room, so a later change to the night light should measure them again. 185 draw calls, 7.48 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/e4-night.jpg (before on the left).
 
 ### E5 [todo] Small faults far away and high up
 - Dark dashes in the haze on the horizon (`above`). The cause isn't known yet.
@@ -169,7 +170,6 @@ Things noticed along the way. Not approved.
 - `npm run perf` looks 3 ways at each place. The code reviewer looked 9 ways and found 187 draw calls by day and 188 at night, so about 12 are left, not 18.
 - Older faults the look reviewer saw in B1: dark dashes in the haze on the horizon (above).
 - The station clock shows 1:00 at every hour.
-- White buildings are bright for such a dark sky at night (corniche, station), and stars show at 18:00 while the sky is still pink.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
 - Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
@@ -178,3 +178,4 @@ Things noticed along the way. Not approved.
 - From the look review of E1, at night: some lit shops hardly light the sidewalk in front of them, no shop sign is lit, and the sidewalk right under a lamp is burnt out.
 - From the look review of E1, at any hour: thin railings break up into dots from far away, neighboring clothes shops show the same red dress and blue shirt, and a manhole cover in `hassan-fadaly-night` looks like a puddle.
 - A loose-looking end of a step between the green and the red shop in `saad-east` (215, 688). It was there before E2.
+- From the look review of E4, at night: undersides of ledges and balconies are nearly black, the glass over some house doors is a flat cream area, palms and grass are a strong green, and a faint patch of moonlight with a sharp edge is left on Nabi Daniel Street.
