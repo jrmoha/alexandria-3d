@@ -10,7 +10,7 @@ import { wallsOf } from '../walls.ts';
 import { buildFront } from './front.ts';
 import { streetDirt } from './wear.ts';
 import { DOOR, houseNumber, type Piece, streetFront } from './street.ts';
-import { LEFT_OUT, placeOn, SAAD } from './streets.ts';
+import { LEFT_OUT, NABI_DANIEL, placeOn, SAAD, STREETS } from './streets.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const area = areaSchema.parse(read('public/data/raml.json'));
@@ -31,9 +31,12 @@ for (const file of new Set(pieces.map((p) => p.kind.split('/')[0]!))) {
   for (const { name, primitives } of meshes) sizes.set(name, accessors[primitives[0]!.attributes.POSITION]!);
 }
 
-const walls = dressed.flatMap(({ building, facade }) => wallsOf(building, []).filter((w) => streetFront(building.id, facade, w)).map((wall) => ({ id: building.id, height: building.height, wall, ...placeOn(SAAD, wall)! })));
-/** The walls on each side of the street, in order. */
-const rows = ([-1, 1] as const).map((side) => walls.filter((w) => w.side === side).toSorted((a, b) => a.along - b.along));
+const walls = dressed.flatMap(({ building, facade }) => wallsOf(building, []).filter((w) => streetFront(building.id, facade, w)).map((wall) => {
+  const street = STREETS.find(({ line }) => placeOn(line, wall))!;
+  return { id: building.id, height: building.height, wall, street, ...placeOn(street.line, wall)! };
+}));
+/** The walls on each side of each street, in order. */
+const rows = STREETS.flatMap((street) => ([-1, 1] as const).map((side) => walls.filter((w) => w.street === street && w.side === side).toSorted((a, b) => a.along - b.along)));
 type Spot = { along: number; out: number };
 const spotOn = ({ wall }: (typeof walls)[number], [x, , z]: readonly [number, number, number]): Spot => {
   const [dx, dz] = [x - wall.a[0], z - wall.a[1]];
@@ -61,26 +64,36 @@ const meet = (a: Box, b: Box, gap = 0.01) => a.from < b.to - gap && a.to > b.fro
 /** The houses that batch C described from photos. */
 const SIX = ['way/1275993677', 'gen/way/29230136/9/r/4', 'way/1275993679', 'way/1050646529', 'way/1050646528', 'way/1284300574'];
 
-test('every house on the street is dressed, or left out for a reason', () => {
-  expect(area.streets.find((s) => s.id === 'way/29230136')?.line).toEqual(SAAD);
+test('the streets have the same lines as on the map', () => {
+  const lineOf = (id: string) => area.streets.find((s) => s.id === id)!.line;
+  expect(lineOf('way/29230136')).toEqual(SAAD);
+  const parts = ['way/25380975', 'way/1283326434', 'way/1283326435'].map(lineOf);
+  // Each part starts where the one before it ends.
+  expect(parts.flatMap((line, i) => (i ? line.slice(1) : line))).toEqual(NABI_DANIEL);
+  for (const [i, line] of parts.entries()) if (i) expect(line[0]).toEqual(parts[i - 1]!.at(-1));
+});
+
+test.each(STREETS)('every house on $name is dressed, or left out for a reason', ({ name, line }) => {
   // Only buildings around the street, because comparing every pair on the map takes seconds.
-  const around = (o: { outer: readonly Pt[] }) => o.outer.some((p) => distToLine(p, SAAD) < 40);
+  const around = (o: { outer: readonly Pt[] }) => o.outer.some((p) => distToLine(p, line) < 40);
   const close = area.buildings.filter(around);
   const facing = dressed.filter((d) => around(d.building)).flatMap(({ building, facade }) => wallsOf(building, close.filter((o) => o.id !== building.id))
     // Wider than the limit in the code, so that a house just past it is noticed.
-    .filter((w) => w.open && w.length >= 3 && placeOn(SAAD, w, 20)).map((wall) => ({ id: building.id, dressed: streetFront(building.id, facade, wall) !== null, near: placeOn(SAAD, wall) !== null, at: wall.a })));
-  const houses = new Set(walls.map((w) => w.id));
+    .filter((w) => w.open && w.length >= 3 && placeOn(line, w, 20)).map((wall) => ({ id: building.id, dressed: streetFront(building.id, facade, wall) !== null, near: placeOn(line, wall) !== null, at: wall.a })));
+  const houses = new Set(walls.filter((w) => w.street.name === name).map((w) => w.id));
   expect(facing.length).toBeGreaterThan(35);
   // A part that stands farther back may stay plain, if the front of the same house is dressed.
   const fine = facing.filter((w) => (LEFT_OUT.has(w.id) ? !w.dressed : w.dressed || (!w.near && houses.has(w.id))));
   expect(facing.filter((w) => !fine.includes(w)).map((w) => `${w.id} at ${w.at.map(Math.round).join()}`)).toEqual([]);
-  // Every wall has a number of its own.
+});
+
+test('every wall has a number of its own', () => {
   expect(walls.map((w) => houseNumber(w.id, w.wall)).toSorted((a, b) => a - b)).toEqual(walls.map((_, i) => i));
 });
 
-test('nothing outside the street uses the kit', () => {
+test('nothing outside these streets uses the kit', () => {
   expect(pieces.length).toBeGreaterThan(900);
-  expect(pieces.length).toBeLessThan(2500);
+  expect(pieces.length).toBeLessThan(5000);
   const lost = pieces.filter((p) => !walls.some((w) => on(w, [p]).length));
   expect(lost).toEqual([]);
 });
@@ -88,7 +101,15 @@ test('nothing outside the street uses the kit', () => {
 test('the six houses of batch C are exactly as they were', () => {
   const six = dressed.flatMap((d, i) => (SIX.includes(d.building.id) ? [built[i]!] : []));
   expect(six).toHaveLength(7);
-  const rounded = JSON.stringify(six.map(({ pieces: p, marks: m, cables: c }) => [p, m, c]), (_, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v));
+  // Two of them also have a wall on Nabi Daniel Street, which batch C didn't dress.
+  const others = walls.filter((w) => SIX.includes(w.id) && w.street.line !== SAAD);
+  const elsewhere = (at: readonly [number, number, number]) => others.some((w) => on(w, [{ at: [at[0], 1, at[2]] as const }], 0.6).length);
+  const ofBatchC = six.map(({ pieces: p, marks: m, cables: c }) => [
+    p.filter(({ at, turn }) => !others.some((w) => Math.abs(w.wall.turn - turn) < 0.01) || !elsewhere(at)),
+    m.filter(({ dir }) => !others.some((w) => w.wall.dir[0] === dir[0] && w.wall.dir[1] === dir[1])),
+    c.filter((cable) => !cable.every(elsewhere)),
+  ]);
+  const rounded = JSON.stringify(ofBatchC, (_, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v));
   expect(createHash('sha256').update(rounded).digest('hex').slice(0, 16)).toBe('3c6ca69d77fd3ae8');
 });
 
@@ -109,7 +130,7 @@ test('no two equal fronts are side by side', () => {
 });
 
 test('the two halves of number 47 are not copies of each other', () => {
-  const house = walls.find((w) => w.id === 'way/1275993677')!;
+  const house = walls.find((w) => w.id === 'way/1275993677' && w.street.line === SAAD)!;
   const balconies = on(house, upper).filter(({ thing }) => thing.kind === 'iron-balcony/long');
   const middles = [...new Set(balconies.map(({ along }) => along.toFixed(2)))].map(Number);
   expect(middles).toHaveLength(2);
@@ -158,9 +179,10 @@ test('nothing blocks a door or a shop window', () => {
 });
 
 test('neighbors have doors in different colors', () => {
-  for (const kind of ['door/plain', 'shopfront/no-sign'] as const) {
+  for (const { name } of STREETS) for (const kind of ['door/plain', 'shopfront/no-sign'] as const) {
     // One house has one color, also if two of its walls are on the street.
-    const colors = [...new Set(walls.map((w) => w.id))].map((id) => walls.filter((w) => w.id === id).flatMap((w) => on(w, ground.pieces.filter((p) => p.kind === kind)).map(({ thing }) => thing.color))).filter((c) => c.length);
+    const there = walls.filter((w) => w.street.name === name);
+    const colors = [...new Set(there.map((w) => w.id))].map((id) => there.filter((w) => w.id === id).flatMap((w) => on(w, ground.pieces.filter((p) => p.kind === kind)).map(({ thing }) => thing.color))).filter((c) => c.length);
     expect(new Set(colors.flat()).size).toBe(colors.length);
   }
 });
@@ -198,15 +220,15 @@ test('pieces keep clear of each other', () => {
   }
 });
 
-test('rain marks and dirt are the same on every build, and only on this street', () => {
+test('rain marks and dirt are the same on every build, and only on these streets', () => {
   expect(build().flatMap((f) => f.marks)).toEqual(built.flatMap((f) => f.marks));
   expect(build().flatMap((f) => f.cables)).toEqual(cables);
   expect(marks.length).toBeGreaterThan(300);
-  expect(marks.length).toBeLessThan(4000);
+  expect(marks.length).toBeLessThan(8000);
   expect(marks.filter((m) => !walls.some((w) => on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length))).toEqual([]);
 });
 
-test('no two marks on the whole street have the same pattern number', () => {
+test('no two marks on these streets have the same pattern number', () => {
   // The shader draws each stain from this number. What it draws can only be judged in pictures.
   const seeds = marks.map((m) => m.seed).toSorted((a, b) => a - b);
   expect(seeds.filter((s, i) => i && s - seeds[i - 1]! < 0.005)).toEqual([]);

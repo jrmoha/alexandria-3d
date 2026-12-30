@@ -119,3 +119,14 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 - **Until then** plain boxes stand in for the pieces, in one draw call, with the map's older railings and shutters in front of them close by. They also stay if the files can't be loaded. Rain marks and cables don't need the files.
 - **The change** waits until the graphics card is ready. With the files held back until the camera stood on the street, the longest frame was 23 ms.
 - **`npm run perf`** also opens the map as a visitor does. It fails over 2.7 MB, if a kit file is loaded there, or if one is missing after going to the street.
+
+## After D3: Nabi Daniel Street
+
+| | After D2 | After D3 |
+|---|---|---|
+| Draw calls, at most | 186 | 186 |
+| Triangles, at most | 7.07 million | 7.34 million |
+| Download at the start | 2.64 MB | 2.64 MB |
+| Frame rate in the 5 heaviest views | 54 to 60 fps | 60 fps |
+
+The nearest wall with the kit is 85 m from where the map opens, so nothing of the kit is loaded there. Another run, with a busy browser page beside it, gave 50 to 60 fps.

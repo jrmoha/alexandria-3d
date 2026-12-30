@@ -10,17 +10,19 @@ const SHUTTERS = [0x565b5e, 0x2f3f40, 0x648889, 0x5a4632, 0x365a3c, 0x8b8a7c, 0x
 /** How worn a house is where no photo shows it. Neighbors get different numbers. */
 const WORN = [0.62, 0.95, 0.25, 0.7, 0.4];
 
-/** No two houses share one: every round through the list is a little lighter. */
-const colorOf = (list: readonly number[], n: number) => shade(list[n % list.length]!, 0.86 + 0.08 * Math.floor(n / list.length));
+/** No two houses on a street share one: every round through the list is a little lighter, up to eight times. */
+const colorOf = (list: readonly number[], n: number) => shade(list[n % list.length]!, 0.86 + 0.08 * (Math.floor(n / list.length) % 8));
 
 /** Balconies of a wall as the map has them, with the kit's piece for each. Solid ones, small iron ones at a window, and ones around a whole house have none. */
-function balconiesOf({ balcony, bay: apart }: Facade, windows: number, length: number): Balcony[] {
+function balconiesOf({ balcony, bay: apart, source }: Facade, windows: number, length: number): Balcony[] {
   const bays = bayCount(length, apart);
   const bay = length / Math.max(1, bays);
   const { rail, where } = balcony;
   const stone = rail === 'stone';
+  // The kit's curved ones are Dar Al Maaref's. Other houses with photos have straight ones at their windows.
+  const curved = stone && source === 'typical';
   return balconySpans(where, bays, length).map(([first, count]): Balcony => {
-    if (rail === 'solid' || where === 'ends' || balcony.lattice || (where === 'every' && !stone)) return { kind: 'own', first, count, width: where === 'ends' ? length + 0.1 : where === 'every' ? windows * bay + 0.5 : count * bay - 0.6 };
+    if (rail === 'solid' || where === 'ends' || balcony.lattice || (where === 'every' && !curved)) return { kind: 'own', first, count, width: where === 'ends' ? length + 0.1 : where === 'every' ? windows * bay + 0.5 : count * bay - 0.6 };
     if (where === 'every') return { kind: 'stone-balcony/curved', first, count, width: 1.7 };
     // One window gets one piece, so that no railing runs across its middle.
     const width = Math.min(count * bay - 0.6, count > 1 ? Infinity : 3.2);

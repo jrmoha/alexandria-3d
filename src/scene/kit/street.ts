@@ -7,7 +7,7 @@ import { frontByRule } from './rule.ts';
 import { firstNumber, wallNumber } from './streets.ts';
 
 /**
- * The fronts on Saad Zaghloul Street that use the building kit from public/kit. Six are described here, from the photos
+ * The fronts on the streets in streets.ts that use the building kit from public/kit. Six on Saad Zaghloul Street are described here, from the photos
  * listed in docs/reference/kit.md. The others follow the rule in rule.ts. Small differences between windows are by rule too.
  */
 
@@ -95,9 +95,10 @@ const FRONTS: Record<string, StreetFront> = {
   'way/1284300574': { ...HOUSE, heads: [{ single: 'none', block: 'none' }], cornice: null, door: 0x4b5154, cooled: 34, proud: 0.28 },
 };
 
+type Side = Pick<Wall, 'a' | 'dir' | 'normal' | 'length'>;
 const SIX = Object.keys(FRONTS);
 /** A number for every wall, so that no two share a stain. */
-export const houseNumber = (id: string, wall: Pick<Wall, 'a' | 'dir' | 'normal' | 'length'>) => (FRONTS[id] ? SIX.indexOf(id) : SIX.length + wallNumber(id, wall));
+export const houseNumber = (id: string, wall: Side) => (FRONTS[id] && amongSix(wall) ? SIX.indexOf(id) : SIX.length + wallNumber(id, wall));
 
 /** The part with the six houses, from the corner pharmacy to the end of the Dar Al Maaref building. */
 const STREET: [Pt, Pt] = [[-95, 144], [-34, 80]];
@@ -106,19 +107,25 @@ const ALONG: Pt = [(STREET[1][0] - STREET[0][0]) / LENGTH, (STREET[1][1] - STREE
 /** Walls farther from the middle of the street look at another one. */
 const HALF_STREET = 12;
 
-/** What a wall gets from the kit, or nothing if it isn't on the street. */
-export function streetFront(id: string, facade: Facade, wall: Pick<Wall, 'a' | 'dir' | 'normal' | 'length'>): StreetFront | null {
-  if (wall.length < 3) return null;
-  const front = FRONTS[id];
-  if (!front) {
-    const n = wallNumber(id, wall);
-    return n < 0 ? null : frontByRule(id, facade, wall.length, firstNumber(id));
-  }
-  const { a, dir, normal, length } = wall;
+/** Whether a wall looks at the part of the street with the six houses. */
+function amongSix({ a, dir, normal, length }: Side): boolean {
   const [x, z] = [a[0] + (dir[0] * length) / 2 - STREET[0][0], a[1] + (dir[1] * length) / 2 - STREET[0][1]];
   const off = x * -ALONG[1] + z * ALONG[0];
   const facing = normal[0] * -ALONG[1] + normal[1] * ALONG[0];
-  return Math.abs(off) < HALF_STREET && facing * off < 0 && Math.abs(facing) > 0.98 ? front : null;
+  return Math.abs(off) < HALF_STREET && facing * off < 0 && Math.abs(facing) > 0.98;
+}
+
+/** What a wall gets from the kit, or nothing if it isn't on a street that has it. */
+export function streetFront(id: string, facade: Facade, wall: Side): StreetFront | null {
+  if (wall.length < 3) return null;
+  const front = FRONTS[id];
+  if (front && amongSix(wall)) return front;
+  if (wallNumber(id, wall) < 0) return null;
+  const byRule = frontByRule(id, facade, wall.length, firstNumber(id));
+  if (!front) return byRule;
+  // Around the corner the house stays the same one.
+  const { heads, cornice, shutters, door, roller, cooled, wet } = front;
+  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet };
 }
 
 /** Balconies stand this far above the ledge of their floor, so the brackets end above the shop signs. */

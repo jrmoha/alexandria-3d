@@ -6,7 +6,7 @@ import { type Wall, wallsOf } from '../walls.ts';
 import type { Piece, StreetWork } from './street.ts';
 import { houseNumber, streetFront } from './street.ts';
 
-/** Rain marks, dirt, missing plaster and cables on Saad Zaghloul Street, as in the photos listed in docs/reference/kit.md. */
+/** Rain marks, dirt, missing plaster and cables on the streets with the building kit, as in the photos of Saad Zaghloul Street listed in docs/reference/kit.md. */
 
 /** `run` is rain that ran down, `bare` is plaster that came off, `paint` is one tenant's own paint, `dirt` rises from below. */
 export type MarkKind = 'run' | 'bare' | 'paint' | 'dirt';

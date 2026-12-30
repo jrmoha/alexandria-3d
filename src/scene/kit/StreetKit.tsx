@@ -18,7 +18,7 @@ const EXTRA = 2;
 /** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. */
 export const LOAD_FROM = 70;
 
-/** The dressed fronts of Saad Zaghloul Street: one draw call, and one for their shadows. Boxes and older parts until the files are there. */
+/** The dressed fronts of the streets with the building kit: one draw call, and one for their shadows. Boxes and older parts until the files are there. */
 export function StreetKit({ pieces }: { pieces: Piece[] }) {
   const [boxes, parts] = useMemo(() => [pieces.flatMap(standIn), pieces.flatMap(oldParts)], [pieces]);
   const [wanted, setWanted] = useState(false);

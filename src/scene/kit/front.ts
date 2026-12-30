@@ -134,7 +134,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
   const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
 
   if (kit && bays) {
-    const front = { ...kit, balconies: kit.balconies.filter((b) => !kit.fromWall || clear((b.first + b.count / 2) * bay - b.width / 2, (b.first + b.count / 2) * bay + b.width / 2, 1)) };
+    const front = { ...kit, balconies: kit.balconies.filter((b) => !kit.fromWall || clear((b.first + b.count / 2) * bay - b.width / 2, (b.first + b.count / 2) * bay + b.width / 2, Math.max(1, out))) };
     const work = dressStreet({
       id: building.id, wall, facade, front, drawn: (...b) => kit.fromWall === true && drawn(...b), bays, floors, each, place, tint: shade, colors: { trim, wood }, hidden: (floor, i) => hidden(floor, i, 1),
     });

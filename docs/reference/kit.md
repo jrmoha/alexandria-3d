@@ -181,7 +181,7 @@ Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones
 | | What the rule does |
 |---|---|
 | Windows and their heads | the same as before, with the kit's heads |
-| Balconies | the same places. Iron ones get the long, short or single piece, stone ones the straight or curved one |
+| Balconies | the same places. Iron ones get the long, short or single piece, stone ones the straight or curved one. Where a photo shows a small stone balcony at every window, the old straight ones stay: those of the Moassat Building and الاهرام aren't curved |
 | Kept from the old parts | solid balconies, small iron ones at a window, balconies made into a room, windows with a round top, and roof edges with balusters or scrolls |
 | Shutters | some tenants have another color, but not where a photo shows the house |
 | Roof edge | houses with a cornice get the plain one or the one with blocks, in turn. This is a guess, also for houses with photos. The two halves of Omar Effendi get the same one |
@@ -190,6 +190,8 @@ Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones
 
 - **Balconies** hang about 0.6 m higher than on the map's other streets, so that their brackets end above the shop signs. On corner houses the side street keeps the old height.
 - **Left out:** the Chicurel Building, which the photos show only from far away, and the shop with one floor.
+- **Nabi Daniel Street** follows the same rule since D3, on 40 walls of 37 houses. 12 of these houses have photos, and 4 of those are matched only roughly, see [buildings.md](buildings.md). The other 25 fronts are made up. Five buildings keep their old front: the Cecil Hotel, the New Capry Hotel and the Chamber of Commerce, which look different from what the kit has, a shop with one floor, and a house that stands 19 m from the middle of the street.
+- **Houses on both streets** keep their doors, window heads, shutter colors and wear around the corner. Number 47 and Dar Al Maaref are described from photos of Saad Zaghloul Street only, so their balconies on Nabi Daniel Street follow the rule.
 - **The single iron balcony** is 2.8 m wide with three brackets, in the pattern of part 1. Its width isn't from a photo: it fits one window of the map.
 
 ## The files
