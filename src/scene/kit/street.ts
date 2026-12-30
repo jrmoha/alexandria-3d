@@ -42,26 +42,36 @@ export type StreetFront = {
   /** The paint of the house door and of closed shops. Roller doors have colors from the photos. No photo shows a house door clearly. */
   door: number;
   roller: number;
+  /** How worn the wall is, compared to the wear of its facade. That one is in data/facades.json, or made up from the building's id. */
+  wet: number;
+  /** How far its pillars or ribs stand out from the wall. Cables pass in front of them. */
+  proud: number;
+  /** A part that one tenant painted, with its own shutters. */
+  tenant?: { first: number; count: number; floor: number; wall: number; shutter?: number };
   /** Of 100 places for an AC unit, how many have one. */
   cooled: number;
 };
 
-const HOUSE: StreetFront = { balconies: [], from: 1, heads: [{ single: 'flat', block: 'flat' }], cornice: 'plain', shutters: [], pillars: [], door: 0x5d4030, roller: 0x605d58, cooled: 18 };
+const HOUSE: StreetFront = { balconies: [], from: 1, heads: [{ single: 'flat', block: 'flat' }], cornice: 'plain', shutters: [], pillars: [], door: 0x5d4030, roller: 0x605d58, cooled: 18, wet: 1, proud: 0 };
 const block = (first: number, width: number): Balcony => ({ kind: 'iron-balcony/long', first, count: 3, width });
 const FRONTS: Record<string, StreetFront> = {
   // Number 47. No photo shows the last four windows, so a third block there is possible but not proven.
   'way/1275993677': {
     ...HOUSE, balconies: [block(1, 9.6), block(6, 9.6)], shutters: [0x565b5e, 0x2f3f40, 0x648889],
     heads: [{ single: 'arch', block: 'flat' }, { single: 'flat', block: 'flat' }, { single: 'ledge', block: 'ledge' }],
+    // White around the balcony over ابو الاولاد and هيلتون, with green shutters, as in photo 04. Both are warmer than measured there, because they turn blue in the shade.
+    tenant: { first: 6, count: 3, floor: 1, wall: 0xccc3b2, shutter: 0x2b4133 },
   },
   // The corner pharmacy. The map's front is narrower than the real one, so its block has two windows and not three.
   // The real second floor has one triangle, over the middle window. Here both middle windows get one.
   'gen/way/29230136/9/r/4': {
     ...HOUSE, balconies: [{ kind: 'iron-balcony/short', first: 1, count: 2, width: 6.6 }], from: 2, door: 0x33453a, roller: 0x8c8274,
+    // The whole first floor is painted lighter than the floors above, as in photo 07.
+    tenant: { first: 0, count: 4, floor: 1, wall: 0xe0dad1 },
     heads: [{ single: 'flat', block: 'triangle' }, { single: 'flat', block: 'triangle' }, { single: 'none', block: 'none' }],
   },
-  // The house beside Premark.s. Only seen from the side: iron balconies on two floors. The rest is the map's own.
-  'way/1275993679': { ...HOUSE, balconies: [block(1, 10)], from: 2, roller: 0x303641, heads: [{ single: 'flat', block: 'flat' }, { single: 'none', block: 'none' }], cornice: null },
+  // The house beside Premark.s. Only seen from the side: iron balconies on two floors, and more worn than Premark.s. The rest is the map's own.
+  'way/1275993679': { ...HOUSE, balconies: [block(1, 10)], from: 2, roller: 0x303641, wet: 1.8, heads: [{ single: 'flat', block: 'flat' }, { single: 'none', block: 'none' }], cornice: null },
   // Premark.s: one long balcony per floor, past the two middle windows. It is made of two pieces whose edges overlap.
   'way/1050646529': {
     ...HOUSE, balconies: [{ kind: 'stone-balcony/straight', first: 2, count: 2, width: 6 }],
@@ -70,15 +80,18 @@ const FRONTS: Record<string, StreetFront> = {
   // Dar Al Maaref: two curved balconies side by side, a pillar, and a straight one. Photo 03 shows only this end of the
   // first floor. The other end mirrors it, and the floors above repeat it.
   'way/1050646528': {
-    ...HOUSE, heads: [{ single: 'none', block: 'none' }], pillars: [0, 2, 6, 8], door: 0x4a3a2c,
+    ...HOUSE, heads: [{ single: 'none', block: 'none' }], pillars: [0, 2, 6, 8], proud: 0.14, door: 0x4a3a2c,
     balconies: [
       ...[0, 1, 6, 7].map((first): Balcony => ({ kind: 'stone-balcony/curved', first, count: 1, width: 1.7 })),
       ...[2, 5].map((first): Balcony => ({ kind: 'stone-balcony/straight', first, count: 1, width: 2.7 })),
     ],
   },
-  // The tower at number 43 has no shutters, balconies or cornices.
-  'way/1284300574': { ...HOUSE, heads: [{ single: 'none', block: 'none' }], cornice: null, door: 0x4b5154, cooled: 34 },
+  // The tower at number 43 has no shutters, balconies or cornices. Its ribs are in landmarks.ts.
+  'way/1284300574': { ...HOUSE, heads: [{ single: 'none', block: 'none' }], cornice: null, door: 0x4b5154, cooled: 34, proud: 0.28 },
 };
+
+/** A number for every house, so that no two share a stain. */
+export const houseNumber = (id: string) => Object.keys(FRONTS).indexOf(id);
 
 /** The street, from the corner pharmacy to the end of the Dar Al Maaref building. */
 export const STREET: [Pt, Pt] = [[-95, 144], [-34, 80]];
@@ -123,11 +136,22 @@ export type StreetWork = {
   blocks: { along: number; up: number; out: number; size: [across: number, up: number, out: number]; color?: number }[];
   /** Shade under the balconies. */
   shades: { from: number; to: number; up: number }[];
+  /** Where rain marks start, for wear.ts. */
+  windows: { along: number; up: number; wide: number }[];
+  units: { along: number; up: number }[];
+  /** Parts of the first floor behind a shop two floors tall. */
+  covered: { from: number; to: number }[];
+  tenant: { from: number; to: number; floor: number; color: number } | null;
 };
+
+const PALE = 0xa3a59c;
+/** Paint that is on its way to pale grey. */
+const faded = (color: number, much: number) =>
+  [16, 8, 0].reduce((sum, bit) => sum + (Math.round(((color >> bit) & 255) * (1 - much) + ((PALE >> bit) & 255) * much) << bit), 0);
 
 /** Everything above the shops. */
 export function dressStreet({ id, wall, facade, front, bays, floors, each, hidden, colors, place, tint }: Dress): StreetWork {
-  const work: StreetWork = { pieces: [], frames: [], blocks: [], shades: [] };
+  const work: StreetWork = { pieces: [], frames: [], blocks: [], shades: [], windows: [], units: [], covered: [], tenant: null };
   const bay = wall.length / bays;
   const { half, low, high } = windowOf(facade);
   const wide = half * 2 * bay;
@@ -138,6 +162,8 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
   // Bays count from the wall's start, and the photos from the pharmacy's end.
   const forward = wall.dir[0] * ALONG[0] + wall.dir[1] * ALONG[1] > 0;
   const balconies = front.balconies.map((b) => ({ ...b, first: forward ? b.first : bays - b.first - b.count }));
+  const tenant = front.tenant && { ...front.tenant, first: forward ? front.tenant.first : bays - front.tenant.first - front.tenant.count };
+  if (tenant) work.tenant = { from: tenant.first * bay - 0.35, to: (tenant.first + tenant.count) * bay + 0.35, floor: tenant.floor, color: tenant.wall };
   const pillars = front.pillars.map((n) => (forward ? n : bays - n));
 
   for (let floor = 1; floor < floors; floor++) {
@@ -157,6 +183,7 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
     const busy = Array.from({ length: bays }, () => false);
     for (let i = 0; i < bays; i++) {
       if (hidden(floor, i)) {
+        work.covered.push({ from: i * bay, to: (i + 1) * bay });
         busy[i] = true;
         continue;
       }
@@ -166,6 +193,7 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
       const inBlock = balconies.some((b) => i >= b.first && i < b.first + b.count);
       const onBalcony = over.some((b) => i >= b.first && i < b.first + b.count);
       busy[i] = onBalcony;
+      work.windows.push({ along: middle, up, wide });
       if (plain) continue;
       work.frames.push({ along: middle, up, wide, tall });
       const head = inBlock ? heads.block : heads.single;
@@ -177,7 +205,10 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
 
       const state = shutterAt(facade, windowState(i, floor, wall.seed));
       const other = front.shutters[Math.floor(dice / 14)];
-      const wood = tint(other ?? colors.wood, 0.88 + pick(key, 'kit-shade', 0, 4) * 0.07);
+      const theirs = tenant && floor === tenant.floor && i >= tenant.first && i < tenant.first + tenant.count ? tenant.shutter ?? null : null;
+      const fresh = tint(theirs ?? other ?? colors.wood, 0.88 + pick(key, 'kit-shade', 0, 4) * 0.07);
+      // Sun and salt turn paint pale and grey, more on worn houses.
+      const wood = theirs ? fresh : faded(fresh, (pick(key, 'faded', 0, 60) / 100) * facade.wear);
       // Open leaves would go through the ends of a balcony that is hardly wider than its window.
       const narrow = over.some((b) => i >= b.first && i < b.first + b.count && b.width < wide * 2);
       const shutters: PieceKind | null = state === 'closed' ? (dice % 10 < 7 ? 'shutters/closed' : 'shutters/folding-closed')
@@ -197,8 +228,10 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
     for (let i = 0; i < bays; i++) {
       if (busy[i] || pick(`${id}/${wall.seed}/${floor}/${i}`, 'outdoor-unit', 0, 99) >= front.cooled) continue;
       // Wide windows leave room only under them. Beside tall ones the unit hangs on the wall.
-      if (plain) add('air-conditioner/outdoor', (i + 0.5) * bay, floor * each + 0.32, 0, [1, 1, 1], AC);
-      else if (i + 1 < bays && !busy[i + 1] && !pillars.includes(i + 1)) add('air-conditioner/outdoor', (i + 1) * bay, floor * each + 1.1, 0, [1, 1, 1], AC);
+      const unit = plain ? { along: (i + 0.5) * bay, up: floor * each + 0.32 } : { along: (i + 1) * bay, up: floor * each + 1.1 };
+      if (!plain && (i + 1 >= bays || busy[i + 1] || pillars.includes(i + 1))) continue;
+      add('air-conditioner/outdoor', unit.along, unit.up, 0, [1, 1, 1], AC);
+      work.units.push(unit);
     }
   }
   for (const i of pillars) {

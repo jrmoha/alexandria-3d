@@ -3,8 +3,10 @@ import { expect, test } from 'vitest';
 import { facadesSchema } from '../../shared/facades.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { arrange } from '../arrange.ts';
+import { landmarkDetails } from '../landmarks.ts';
 import { wallsOf } from '../walls.ts';
 import { buildFront } from './front.ts';
+import { streetDirt } from './wear.ts';
 import { DOOR, type Piece, STREET, streetFront } from './street.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
@@ -44,6 +46,8 @@ const boxOf = ({ thing: { kind, at, scale }, along }: { thing: Piece; along: num
   const { min, max } = sizes.get(`${kind}/detailed`)!;
   return { name: kind, from: along - max[0]! * scale[0], to: along - min[0]! * scale[0], low: at[1] + min[1]! * scale[1], high: at[1] + max[1]! * scale[1] };
 };
+const marks = [...built.flatMap((f) => f.marks), ...streetDirt(dressed, ground.boxes, ground.pieces)];
+const cables = built.flatMap((f) => f.cables);
 /** Plain boxes on the front of a wall. Slabs along the whole house are left out by their height: nothing else is that high. */
 const plainOn = (wall: (typeof walls)[number]): Box[] => on(wall, plain, 0.6).filter(({ thing }) => Math.abs(thing.turn - wall.wall.turn) < 0.01)
   .map(({ thing: { at, size }, along }) => ({ name: `box ${size.map((v) => v.toFixed(2)).join('x')}`, from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 }));
@@ -162,5 +166,89 @@ test('pieces keep clear of each other', () => {
     const units = boxes.filter((b) => b.name.startsWith('air'));
     const others = on(wall, pieces).map(boxOf).filter((b) => !b.name.startsWith('air'));
     for (const unit of units) expect(others.filter((b) => meet(unit, b, 0.02)).map((b) => `${wall.id}: ${unit.name} and ${b.name}`)).toEqual([]);
+  }
+});
+
+test('rain marks and dirt are the same on every build, and only on this street', () => {
+  expect(build().flatMap((f) => f.marks)).toEqual(built.flatMap((f) => f.marks));
+  expect(build().flatMap((f) => f.cables)).toEqual(cables);
+  expect(marks.length).toBeGreaterThan(300);
+  expect(marks.length).toBeLessThan(1500);
+  expect(marks.filter((m) => !walls.some((w) => on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length))).toEqual([]);
+});
+
+test('no two marks on the whole street have the same pattern number', () => {
+  // The shader draws each stain from this number. What it draws can only be judged in pictures.
+  const seeds = marks.map((m) => m.seed).toSorted((a, b) => a - b);
+  expect(seeds.filter((s, i) => i && s - seeds[i - 1]! < 0.005)).toEqual([]);
+});
+
+test('every cable ends at a box, a clamp or the roof edge', () => {
+  const holders = plain.filter((b) => b.size[0] < 0.3 && b.size[1] < 0.4);
+  const held = ([x, y, z]: readonly [number, number, number]) => holders.some(({ at, size }) => Math.hypot(at[0] - x, at[2] - z) < size[2] / 2 + 0.03 && Math.abs(at[1] - y) < size[1] / 2 + 0.01);
+  for (const wall of walls) for (const cable of cables) {
+    const ends = [cable[0]!, cable.at(-1)!];
+    if (on(wall, ends.map((at) => ({ at })), 0.6).length < 2) continue;
+    expect(ends.filter((e) => !held(e) && e[1] < wall.height - 0.45).map((e) => `${wall.id} ${e.join()}`)).toEqual([]);
+  }
+});
+
+test('neighbors have different amounts of wear', () => {
+  const [[x, z], [ex, ez]] = STREET;
+  const looks = walls.map((w) => {
+    const own = on(w, marks.filter((m) => m.kind === 'run'), 0.6).map(({ thing }) => thing);
+    const [mx, mz] = [w.wall.a[0] + (w.wall.dir[0] * w.wall.length) / 2 - x, w.wall.a[1] + (w.wall.dir[1] * w.wall.length) / 2 - z];
+    return {
+      id: w.id, side: Math.sign(mx * (z - ez) + mz * (ex - x)), along: mx * (ex - x) + mz * (ez - z),
+      wet: own.reduce((sum, m) => sum + m.size[0] * m.size[1] * m.strength, 0) / (w.wall.length * w.height),
+    };
+  });
+  for (const side of [-1, 1]) {
+    const row = looks.filter((l) => l.side === side).toSorted((a, b) => a.along - b.along);
+    for (const [i, look] of row.entries()) if (i) expect(Math.abs(look.wet - row[i - 1]!.wet), `${row[i - 1]!.id} and ${look.id}`).toBeGreaterThan(0.02);
+  }
+});
+
+test('no cable hangs in front of a sign, a door or a shop window', () => {
+  expect(cables.length).toBeGreaterThan(20);
+  for (const wall of walls) {
+    const spots = cables.flatMap((c) => on(wall, c.map((at) => ({ at })), 0.6));
+    const openings: Box[] = [
+      ...on(wall, signs.filter((s) => s.kind === 'shop'), 2).map(({ thing: s, along }) => ({ name: s.id, from: along - s.maxWidth / 2, to: along + s.maxWidth / 2, low: s.at[1] - 0.39, high: s.at[1] + 0.39 })),
+      ...on(wall, ground.shops.filter((s) => Math.abs(s.turn - wall.wall.turn) < 0.01)).map(({ thing: s, along }) => ({ name: s.kind, from: along - s.size[0] / 2, to: along + s.size[0] / 2, low: s.at[1], high: s.at[1] + s.size[1] })),
+      ...on(wall, ground.pieces).map(boxOf),
+    ];
+    for (const { thing: { at }, along } of spots) {
+      expect(openings.filter((o) => along > o.from && along < o.to && at[1] > o.low && at[1] < o.high).map((o) => `${wall.id}: ${o.name}`)).toEqual([]);
+    }
+  }
+});
+
+test('no cable goes through a rib, a pillar, a ledge or a rain pipe', () => {
+  // Some houses get ribs of their own from landmarks.ts.
+  const solid = [...plain, ...dressed.flatMap((d) => landmarkDetails(d.building, d.facade).boxes)].filter((b) => !(b.size[0] < 0.3 && b.size[1] < 0.4));
+  for (const wall of walls) {
+    const near = on(wall, solid.map((b) => ({ ...b, at: [b.at[0], 1, b.at[2]] as const, up: b.at[1] })), 0.6).map(({ thing, along }) => ({ ...thing, along, out: spotOn(wall, thing.at).out }));
+    for (const cable of cables) {
+      if (!on(wall, [{ at: cable[0]! }], 0.6).length) continue;
+      const points = cable.slice(1).flatMap((b, i) => [0, 0.25, 0.5, 0.75, 1].map((t) => cable[i]!.map((v, k) => v + (b[k]! - v) * t) as [number, number, number]));
+      const hits = points.flatMap((p) => {
+        const { along, out } = spotOn(wall, p);
+        return near.filter((b) => Math.abs(along - b.along) < b.size[0] / 2 && Math.abs(p[1] - b.up) < b.size[1] / 2 && Math.abs(out - b.out) < b.size[2] / 2)
+          .map((b) => `${wall.id}: ${b.size.map((v) => v.toFixed(2)).join('x')} at ${b.along.toFixed(1)}, ${b.up.toFixed(1)}`);
+      });
+      expect([...new Set(hits)]).toEqual([]);
+    }
+  }
+});
+
+test('cables along the first floor hang above the shutters', () => {
+  const along = cables.filter((c) => Math.abs(c[0]![1] - c.at(-1)![1]) < 1);
+  expect(along.length).toBeGreaterThan(15);
+  for (const wall of walls) {
+    const leaves = on(wall, upper.filter((p) => p.kind.startsWith('shutters/'))).map(boxOf);
+    const hits = along.flatMap((c) => on(wall, c.map((at) => ({ at })), 1)).flatMap(({ thing: { at }, along: x }) =>
+      leaves.filter((l) => x > l.from && x < l.to && at[1] > l.low && at[1] < l.high).map((l) => `${wall.id} ${l.name} ${(l.high - at[1]).toFixed(2)}`));
+    expect(hits).toEqual([]);
   }
 });

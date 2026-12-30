@@ -67,9 +67,10 @@ Place the parts by rule on that street only, instanced, and the same on every bu
 Done when: the street has no two equal fronts side by side, nothing blocks doors or signs, and `npm run perf` passes.
 Result: PASS. look BLOCK then FLAG, code FLAG, map FLAG. The BLOCK (shutters through balcony ends, waves on shutters) was fixed and confirmed. The code and map findings, and the last look findings, are fixed and were not reviewed again. 184 draw calls, 6.9 million triangles, 60 fps. The download grew from 2.6 to 5.4 MB. Picture: docs/screenshots/c3-street.jpg.
 
-### C4 [todo] Wear and dirt
+### C4 [done] Wear and dirt
 Rain marks under balconies, dirt at the base, faded paint, cables. Vary them per building.
 Done when: the look reviewer names other things than "too clean" in question 7, and no stain repeats side by side.
+Result: PASS. look BLOCK, BLOCK, then FLAG. code FLAG, map FLAG. Both parts of "Done when" are met: "too clean" is no longer in the look reviewer's top three, and it found no stain that repeats side by side. The BLOCKs (cables with loose ends, a cable through the tower's ribs) were fixed and confirmed. The code and map findings are fixed and were not reviewed again. After the last look review the cables moved up about 0.3 m, because they cut into open shutters in 9 spots: measured against the real shapes, not reviewed again. Left as they are: bare plaster looks flat up close, number 47's white paint ends too softly, the tower's cable boxes are deep. 186 draw calls, 6.91 million triangles, 60 fps. Picture: docs/screenshots/c4-wear.jpg (the top row is before).
 
 ## Ideas
 
@@ -85,3 +86,6 @@ Things noticed along the way. Not approved.
 - A thin white line crosses the shop windows in photo-6, at the same height on both sides of the street.
 - On other streets, rain pipes can run in front of a shop or its sign. C3 fixed it only on Saad Zaghloul Street.
 - Load the building kit (2.8 MB) only when someone comes near Saad Zaghloul Street.
+- Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
+- Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
+- Decision 002 lists worn plaster, but not rain marks or cables on fronts. One line would complete it.

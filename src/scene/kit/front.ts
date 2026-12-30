@@ -8,6 +8,7 @@ import { type Wall, wallsOf, windowState } from '../walls.ts';
 import { balconySpans, bayCount, shutterAt, windowOf } from './layout.ts';
 import type { PartKind } from './parts.ts';
 import { dressStreet, type Piece, streetFront } from './street.ts';
+import { type Cable, type Mark, weather } from './wear.ts';
 
 export type Part = {
   kind: PartKind;
@@ -19,6 +20,8 @@ export type Part = {
 /** A patch of soft shade on a wall: dark along its top edge, clear at the bottom. */
 export type Shade = { from: Box['at']; to: Box['at']; drop: number; dark: number };
 export type Front = { boxes: Box[]; parts: Part[]; shades: Shade[] };
+/** What only the fronts with the building kit have. */
+export type StreetExtras = { pieces: Piece[]; marks: Mark[]; cables: Cable[] };
 type Building = Area['buildings'][number];
 
 const IRON = 0x2b2f2e;
@@ -41,8 +44,8 @@ const NOTHING: ReadonlySet<string> = new Set();
 export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}/${bay}`;
 
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
-export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front & { pieces: Piece[] } {
-  const front: Front & { pieces: Piece[] } = { boxes: [], parts: [], shades: [], pieces: [] };
+export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front & StreetExtras {
+  const front: Front & StreetExtras = { boxes: [], parts: [], shades: [], pieces: [], marks: [], cables: [] };
   const near = neighbors(building, others);
   for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
@@ -68,7 +71,7 @@ function extent(ring: readonly Pt[]) {
   return found;
 }
 
-function dressWall({ boxes, parts, shades, pieces }: Front & { pieces: Piece[] }, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {
+function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -102,7 +105,7 @@ function dressWall({ boxes, parts, shades, pieces }: Front & { pieces: Piece[] }
   if (facade.ground !== 'columns') {
     slab(length / 2, each + 0.02, 0.09, [length + 0.1, 0.16, 0.2], trim);
     for (let floor = 2; floor < floors; floor++) {
-      if (plain || floor % 2 === 0) slab(length / 2, floor * each, 0.03, [length, 0.1, 0.1], shade(trim, 0.97));
+      if (plain || kit || floor % 2 === 0) slab(length / 2, floor * each, 0.03, [length, 0.1, 0.1], shade(trim, 0.97));
     }
   }
   if (facade.ground === 'columns' && length > 8 && length < 24) {
@@ -134,6 +137,11 @@ function dressWall({ boxes, parts, shades, pieces }: Front & { pieces: Piece[] }
     for (const { along, up, wide, tall } of work.frames) add('frame', along, up, 0, [wide, tall, 1], trim);
     for (const { along, up, out, size, color } of work.blocks) slab(along, up, out, size, color ?? trim);
     for (const { from, to, up } of work.shades) shadow(from, to, up, 1.5, 1);
+    const { half, low, high } = windowOf(facade);
+    const worn = weather({ id: building.id, wall, wear: Math.min(1, facade.wear * kit.wet), bays, floors, each, work, place, window: [half, low, high], proud: kit.proud, pipe: typical && length > 6 });
+    marks.push(...worn.marks);
+    cables.push(...worn.cables);
+    boxes.push(...worn.boxes.map((b) => ({ ...b, turn })));
     return;
   }
 

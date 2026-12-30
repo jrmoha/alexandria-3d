@@ -161,14 +161,17 @@ The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fron
 | House | From the photos | By rule or guess |
 |---|---|---|
 | Number 47 | from the tower: one window, a balcony block, two windows, a block, two windows. Heads per floor, four shutter colors | the last four windows, which no photo shows, have no balconies. Which window has which shutters |
-| Corner pharmacy | one block on the second and third floors, triangles on the first floor | two windows in the block, not three, because the map's front is narrower. On the second floor both have a triangle, and the real one has only one, in the middle |
-| `way/1275993679` | iron balconies on two floors, seen from the side | which two floors, three windows per balcony, heads, colors, shutters and roof edge |
+| Corner pharmacy | one block on the second and third floors, triangles on the first floor, and the first floor painted lighter (07) | two windows in the block, not three, because the map's front is narrower. On the second floor both have a triangle, and the real one has only one, in the middle |
+| `way/1275993679` | iron balconies on two floors, seen from the side | which two floors, three windows per balcony, heads, colors, shutters, roof edge. That it is more worn than Premark.s is from 01, and how much is a guess |
 | Premark.s | one long stone balcony per floor in the middle, flat ledges, cornice with blocks | it passes two windows. It is made of two pieces, so it has posts in its middle |
 | Dar Al Maaref | first floor, south-west end: two curved balconies side by side, a pillar, a straight balcony | the other end mirrors this one, and the floors above repeat it |
 | Tower at number 43 | AC units | which windows have one. The map's six equal windows across the full front were there before, and don't match "Style C" |
 
 - **Balconies** sit 0.45 to 0.65 m above their floor's ledge, so their brackets end above the shop signs. The curved head is drawn a third lower than in the table, because the map has less room above the windows.
 - **Real shops** keep their fronts and signs. Only made-up closed shops and house doors come from the kit. Those shops have no sign (`shopfront/no-sign`).
+- **Wear** is in `src/scene/kit/wear.ts`: rain marks, dirt, bare plaster and cables. Where the marks are is by rule, from what the photos show in general. How many follows the house's wear in `data/facades.json`, times `wet` in `street.ts`. `way/1275993679` isn't in that file, so its wear is made up from its id. The tower has no bare plaster, and 10 shows almost none.
+- **Lighter paint:** the white first floor with dark green shutters at number 47 is from 04, and the pharmacy's is from 07. Number 47's colors are a little warmer than measured, because they turn blue in the shade. Both leave the window heads in the house's own color, and in the photos those are light too.
+- **Guesses in the wear:** the grey boxes where cables end (01 and 04 show tangles on brackets), where cables come down from the roof, and the thin ledge at every floor of Dar Al Maaref, whose upper floors are in no photo.
 - **Corrected in C3:** Premark.s had iron balconies in our notes, and the pharmacy's heads were one floor off.
 
 ## The files

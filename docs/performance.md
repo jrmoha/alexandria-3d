@@ -90,3 +90,5 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 - **Download:** the kit is 2.8 MB, and every visitor gets it, also those who never walk down this street. There is no limit for this.
 - **Detail distance:** the kit is always 3D. Up to 20 m away a piece is drawn in full, or 13 m for shutters. Beyond that it is a simple version.
 - **One draw call** for all pieces, and one for their shadows. This needs the browser extension `WEBGL_multi_draw`. Without it all pieces are one mesh, always in full: 0.4 million more triangles in `photo-4`, and no extra draw calls. That was tested by switching the extension off in Chromium, not in another browser.
+
+**After C4, wear and dirt:** 186 draw calls and 6.91 million triangles at most, 60 fps in the 5 heaviest views, 5.42 MB. The marks are one draw call and the cables another. Both are always drawn when the street is in view.

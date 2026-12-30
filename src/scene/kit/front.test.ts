@@ -15,8 +15,8 @@ const others = (id: string) => buildings.filter((o) => o.id !== id);
 const fronts = dressed.map((d) => ({ ...d, ...buildFront(d.building, d.facade, others(d.building.id)) }));
 
 test('fronts are the same every time and stay within budget', () => {
-  const { building, facade, boxes, parts, shades, pieces } = fronts[3]!;
-  expect(buildFront(building, facade, others(building.id))).toEqual({ boxes, parts, shades, pieces });
+  const { building, facade, boxes, parts, shades, pieces, marks, cables } = fronts[3]!;
+  expect(buildFront(building, facade, others(building.id))).toEqual({ boxes, parts, shades, pieces, marks, cables });
   expect(fronts.reduce((n, f) => n + f.boxes.length, 0)).toBeLessThan(75_000);
   const count = fronts.reduce((n, f) => n + f.parts.length, 0);
   expect(count).toBeGreaterThan(20_000);

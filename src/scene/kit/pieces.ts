@@ -56,7 +56,7 @@ const material = change(mirroring(grimy(surfaceOf({ vertexColors: true, roughnes
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\nvarying vec2 vSlats;')
     // Fades out before a slat is smaller than two pixels, so it can't turn into waves.
-    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + 0.4 * step(0.5, vSlats.x) * sin(vSlats.y * 6.2832) * (1.0 - smoothstep(0.2, 0.5, fwidth(vSlats.y)));')
+    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + 0.4 * step(0.5, vSlats.x) * sin(vSlats.y * 6.2832) * (1.0 - smoothstep(0.2, 0.5, fwidth(vSlats.y)));\n{\n  // Rain left dark threads and dust on everything that hangs on these walls.\n  float along = vWhere.x - vWhere.z;\n  float bent = along + 0.5 * fxNoise(vec2(along * 0.9, vWhere.y * 0.4));\n  float thread = smoothstep(0.4, 0.95, fxNoise(vec2(bent * 5.0, vWhere.y * 0.9))) * smoothstep(0.45, 0.75, fxNoise(vec2(along * 0.8, vWhere.y * 0.3 + 9.0)));\n  diffuseColor.rgb *= 1.0 - 0.3 * thread - 0.16 * fxCloud(vec2(along, vWhere.y) * 0.6);\n}')
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vGlass > 0.5) totalEmissiveRadiance += vec3(1.0, 0.55, 0.2) * uNight * 0.3;');
 });
 
