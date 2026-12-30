@@ -103,6 +103,49 @@ Changes: `talaat-noaman`, `hassan-fadaly`.
 Done when: the tests of D1 pass for both streets, the look reviewer finds no BLOCK in the two views, and `npm run perf` passes.
 Result: PASS. code FLAG, look BLOCK twice and then FLAG, map FLAG. 27 walls of 26 houses have the kit now, and 5 buildings are left out with a reason. The look reviewer's BLOCK was about glazed balconies and rain pipes. Fixing it changed the rule for all four streets: glazed and solid balconies start at their ledge again, windows inside a glazed one have no shutters, cables stop beside it, and rain pipes reach the ground where the wall is plain. So these views from before changed too: saad-west and photo-1 most, and nabi-daniel, photo-5, photo-6, saad-east, above and corniche a little. The look reviewer saw saad-west, photo-1 and nabi-daniel in their last version, and the others only in earlier ones. The map checker didn't see the fixes. A new test covers the shutters and cables. 185 draw calls, 7.45 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/d4-side-streets.jpg (before on the left).
 
+## Batch E: night pictures and older faults
+
+Approved: no
+New packages: none
+No new streets and no new map data. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 185 of 200 draw calls, 7.45 of 8 million triangles, 2.64 MB at the start. This batch may add at most 2 draw calls and 50,000 triangles in total.
+
+### E1 [todo] Night pictures of the kit streets
+Add pictures at 22:00 for `photo-6`, `saad-west`, `saad-east`, `nabi-daniel`, `talaat-noaman` and `hassan-fadaly`, and one of `corniche` at 18:00, for the stars at sunset. That makes 28 pictures instead of 21. This comes first, so that the other tasks have "before" pictures. Nothing in the scene changes.
+Changes: no view. Seven new pictures.
+Done when: `npm run shots` takes all 28 without an error, the 21 old ones are the same as before to the pixel, and the test in `views.test.ts` counts the new ones. The look reviewer has looked at the seven new ones, and what it finds is in E4 or under Ideas.
+
+### E2 [todo] Shop fronts without drawing faults
+- The thin white line across shop windows at eye height. Cause: where the line of sight is almost level, `shops/material.ts` divides by a number with the wrong sign, and gets the ceiling.
+- The comb of stripes at the foot of some shops. Cause: in `shops/plan.ts` the step and the pillars end in exactly the same plane.
+- The half-closed metal door that hangs in the middle of a shop window. Give it rails down to the ground and a dark opening under it, or close it.
+- Rain pipes in front of a shop or its sign on streets without the kit. Let them end above it, as on the kit streets.
+Changes: every view with shops, by day and at night.
+Done when: no picture shows the white line, and none of the stripes show at -16, 104 looking south. A test shows that no step and pillar share a plane, and that no rain pipe on the map crosses a shop or a sign. The look reviewer finds no BLOCK, and `npm run perf` passes.
+
+### E3 [todo] Ground and trees up close
+- Paving stretched into streaks on the sides of sidewalks and curbs. Cause: `groundMaterial.ts` draws every pattern from above, so on an upright side it has no height to go by.
+- Two crossing stripes that overlap (`east`).
+- The gap at the foot of the front palm's trunk (`photo-2`).
+Changes: `corniche`, `photo-2`, `photo-6`, `nabi-daniel`, `east`, and a little in every view with a sidewalk.
+Done when: the look reviewer sees no streaks in `corniche`, `photo-6` and `nabi-daniel`, and no gap in the trunk in `photo-2`. A test shows that no two crossing stripes on the map overlap. `npm run perf` passes.
+
+### E4 [todo] Night that looks like night
+- White walls are too bright for the dark sky. In `station-night` the wall on the left has a brightness of about 107 of 255, and the moonlit road in `talaat-noaman` about 35.
+- Stars show at 18:00 while the sky is still pink. They should come out as the sky gets dark.
+- Lit windows close by are flat, cream-colored areas. Give them some depth: darker toward the edges, with curtains in some, so that neighbors differ.
+- What the look reviewer found in E1, if it belongs to the light at night.
+Changes: every night picture, and `corniche` at 18:00. The pictures by day must stay the same.
+Done when: that wall is under 80, and the road in the dark part of `talaat-noaman` stays at 20 or more, so that no street turns black. No star shows at 18:00, and they do at 20:00. The pictures by day match the ones from E3 within 0.5% of their pixels. The look reviewer finds no BLOCK, and `npm run perf` passes.
+
+### E5 [todo] Small faults far away and high up
+- Dark dashes in the haze on the horizon (`above`). The cause isn't known yet.
+- Cable boxes that sit up to 13 cm inside a window head, on about six walls.
+- Rain marks under the wide windows of `gob/8G3F5WX2+VFP8`, spaced like a comb.
+- The station clock shows 1:00 at every hour. Let it show the time on the map's own clock.
+Changes: `above`, `station`, `station-night`, and a little in the views of the kit streets.
+Done when: a test shows that no cable box on the kit streets touches a window head, and that the clock's hands are right at 1:00, 10:00 and 22:00. The look reviewer finds no dashes in `above` and no comb of rain marks. The limits at the top of this batch hold, and `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
