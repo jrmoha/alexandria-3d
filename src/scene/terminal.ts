@@ -14,6 +14,12 @@ export const BOOKS = 'node/9407937892';
 export const FOUL = 'photo/foul-ahmed';
 
 export const ROOF = { low: 3.3, high: 3.95 } as const;
+/** How far the clock's hands are turned from twelve, clockwise in radians, at an hour from 0 to 24. */
+export function handAngles(hour: number): { hour: number; minute: number } {
+  // The same minute as on the map's own clock.
+  const minutes = Math.round(hour * 60);
+  return { hour: ((minutes % 720) / 720) * Math.PI * 2, minute: ((minutes % 60) / 60) * Math.PI * 2 };
+}
 export const TOWER = { half: 1.5, brick: 12.5 } as const;
 export const PILLAR = 0.38;
 /** The round part of the roof. */

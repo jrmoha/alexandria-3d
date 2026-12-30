@@ -11,7 +11,7 @@ const SUN = new Color('#fff1d6');
 const LOW_SUN = new Color('#ff9d57');
 /** Asphalt and paving, seen together, with a good part of it in shade. */
 const GROUND = new Color('#6f675c');
-const MOON = new Color('#9db8ff');
+const MOON = new Color('#b4c2e6');
 
 export type Sky = {
   /** From the ground toward the sun, or toward the moon at night. */
@@ -29,6 +29,8 @@ export type Sky = {
   /** Haze over the city lit from below by its own lamps, at night. */
   cityGlow: number;
   night: number;
+  /** How much of the stars shows: none at sunset, all of them once the sky is dark. */
+  stars: number;
 };
 
 /** Sunrise at 6 in the east, noon high in the south, sunset at 18 in the west. */
@@ -39,7 +41,7 @@ export function skyAt(hour: number): Sky {
   const direction = new Vector3(Math.cos(angle) * up, Math.abs(height) * 0.87, Math.abs(height) * 0.5).normalize();
   const day = smoothstep(height, 0.02, 0.35);
   const dark = 1 - smoothstep(height, -0.3, 0.02);
-  const intensity = height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.45 * smoothstep(-height, 0, 0.25);
+  const intensity = height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.07 * smoothstep(-height, 0, 0.25);
   const color = height >= 0 ? LOW_SUN.clone().lerp(SUN, smoothstep(height, 0.05, 0.5)) : MOON.clone();
   const sky = DUSK.clone().lerp(DAY, day).lerp(NIGHT, dark);
   const zenith = DUSK_TOP.clone().lerp(DAY_TOP, day).lerp(NIGHT_TOP, dark);
@@ -52,9 +54,10 @@ export function skyAt(hour: number): Sky {
     sky,
     zenith,
     ground,
-    ambient: lerp(0.95, 3, dark),
-    cityGlow: 0.17 * dark,
+    ambient: lerp(0.95, 1.5, dark),
+    cityGlow: 0.29 * dark,
     night: 1 - smoothstep(height, -0.1, 0.15),
+    stars: 1 - smoothstep(height, -0.45, -0.15),
   };
 }
 

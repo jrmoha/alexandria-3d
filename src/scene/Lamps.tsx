@@ -9,7 +9,7 @@ import { nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { lampPositions } from './lampPositions.ts';
 import { night } from './night.ts';
-import { surfaceOf } from './materials.ts';
+import { change, surfaceOf } from './materials.ts';
 
 const HEIGHT = 5;
 /** Two lanterns hang from hooks on each post, as in the photos of the square. */
@@ -30,7 +30,19 @@ const pole = mergeGeometries([
     new CylinderGeometry(0.06, 0.27, 0.2, 10).translate(s * ARM, HEIGHT + 0.2, 0),
   ]),
 ]);
-const poleMaterial = surfaceOf({ color: '#a9aeaa', roughness: 0.5, metalness: 0.3, sheen: 0.7 });
+/** The light of a lamp starts between its lanterns, so it would burn out the arms right beside it. Their shades keep it off them. */
+const poleMaterial = change(surfaceOf({ color: '#a9aeaa', roughness: 0.5, metalness: 0.3, sheen: 0.7 }), 'lamp-post', (shader) => {
+  shader.uniforms.uNight = night;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying float vUp;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vUp;\nuniform float uNight;')
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+float shaded = 1.0 - 0.96 * uNight * smoothstep(${(HEIGHT - 1.5).toFixed(1)}, ${HEIGHT.toFixed(1)}, vUp);
+reflectedLight.directDiffuse *= shaded;
+reflectedLight.directSpecular *= shaded;`);
+});
 const bulb = mergeGeometries(both((s) => [new SphereGeometry(0.17, 8, 6).translate(s * ARM, HEIGHT + 0.04, 0)]));
 const bulbMaterial = new MeshBasicMaterial();
 const pool = new CircleGeometry(7, 24).rotateX(-Math.PI / 2).translate(0, 0.2, 0);
@@ -119,7 +131,7 @@ export function Lamps({ area }: { area: Area }) {
 
   useFrame(({ camera }, delta) => {
     bulbMaterial.color.copy(OFF).lerp(ON, night.value);
-    for (const light of lights.current) if (light) light.intensity = 70 * night.value;
+    for (const light of lights.current) if (light) light.intensity = 41 * night.value;
     wait.current -= delta;
     if (wait.current > 0) return;
     wait.current = 0.25;

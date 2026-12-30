@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, Texture } from 'three';
-import { MIRROR, NOISE, SKY } from '../glsl.ts';
+import { LIT_ROOM, MIRROR, NOISE, SKY } from '../glsl.ts';
 import { roofs } from '../roofs.ts';
 import { sky } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
@@ -49,6 +49,14 @@ float clear = 0.0;
 ${NOISE}
 ${SKY}
 ${MIRROR}
+${LIT_ROOM}
+// How much of a pixel, wide across, bars cover that come every gap and start at first.
+float barsAt(float at, float first, float gap, float thick, float wide) {
+  float inside = thick * 0.5 - abs(mod(at - first, gap) - thick * 0.5);
+  float other = thick * 0.5 - abs(mod(at - first, gap) - gap - thick * 0.5);
+  float sharp = clamp(max(inside, other) / max(wide, 1.0) + 0.5, 0.0, 1.0);
+  return mix(sharp, thick / gap, smoothstep(0.35, 0.8, wide / gap));
+}
 const float ROOM = 2.6;
 vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 cell = vec2(mod(kind, ${COLUMNS}.0), floor(kind / ${COLUMNS}.0) + row);
@@ -75,8 +83,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
       // Someone is home: light behind the two casements, with the bars dark in front, as drawn in atlas.ts.
       vec2 dot2 = vec2(at.x, 1.0 - at.y) * 512.0;
       float glass = step(abs(abs(dot2.x - 256.0) - 120.0), 110.0) * step(22.0, dot2.y) * step(dot2.y, 490.0) * (1.0 - step(168.0, dot2.y) * step(dot2.y, 182.0));
-      float bars = max(step(mod(dot2.x - 14.0, 53.0), 13.0), step(mod(dot2.y - 26.0, 150.0), 15.0));
-      float seen = mix(0.55, glass * (1.0 - bars), near);
+      vec2 wide = fwidth(dot2);
+      float bars = max(barsAt(dot2.x, 14.0, 53.0, 13.0, wide.x), barsAt(dot2.y, 26.0, 150.0, 15.0, wide.y));
+      float seen = glass * (1.0 - bars) * litRoom(at, fract(seed * 7.0));
       shopLight = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.62, 0.24), fract(seed * 5.0)) * seen * (0.7 + 0.3 * at.y) * uNight * 0.42;
     }
   } else if (kind > ${SHOP_KINDS.indexOf('entry')}.0 - 0.5) {
@@ -112,6 +121,8 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     diffuseColor.rgb *= 1.0 - 0.4 * smoothstep(size.y - 0.5, size.y, vPane.y);
   } else {
     vec3 dir = normalize(vLookIn);
+    // Never exactly level or straight ahead, and always with its own sign, or the ceiling would show as a line at eye height.
+    vec2 slope = max(abs(dir.xy), 1e-4) * (step(0.0, dir.xy) * 2.0 - 1.0);
     float into = max(0.02, -dir.z);
     // One drawing covers about 2.7 m, so wide shops show it more than once.
     float times = max(1.0, floor(size.x / 2.7 + 0.5));
@@ -120,8 +131,8 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     vec2 dy = dFdy(vPane) / unit;
     // Where the line of sight meets the back wall, a side wall, the floor or the ceiling.
     float toBack = ROOM / into;
-    float toSide = ((dir.x > 0.0 ? size.x * 0.5 : -size.x * 0.5) - vPane.x) / (abs(dir.x) < 1e-4 ? 1e-4 : dir.x);
-    float toFlat = ((dir.y > 0.0 ? size.y : 0.0) - vPane.y) / (abs(dir.y) < 1e-4 ? 1e-4 : dir.y);
+    float toSide = ((slope.x > 0.0 ? size.x * 0.5 : -size.x * 0.5) - vPane.x) / slope.x;
+    float toFlat = ((slope.y > 0.0 ? size.y : 0.0) - vPane.y) / slope.y;
     float t = min(toBack, min(toSide, toFlat));
     vec3 hit = vec3(vPane, 0.0) + dir * t;
     float deep = -hit.z / ROOM;
@@ -129,12 +140,13 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     vec3 room;
     if (t == toBack) room = drawn(vec2(fract((hit.x / size.x + 0.5) * times), hit.y / size.y), kind, 0.0, dx * 1.6, dy * 1.6).rgb;
     else if (t == toSide) room = drawn(vec2(fract(deep * 0.8), hit.y / size.y), kind, 0.0, dx * 2.5, dy * 2.5).rgb * 0.62;
-    else if (dir.y > 0.0) room = mix(vec3(0.55), vec3(1.5, 1.4, 1.2), step(abs(fract(hit.x / unit.x + 0.5 * times) - 0.5) * unit.x, 0.22) * step(abs(deep - 0.5), 0.28));
+    else if (slope.y > 0.0) room = mix(vec3(0.55), vec3(1.5, 1.4, 1.2), step(abs(fract(hit.x / unit.x + 0.5 * times) - 0.5) * unit.x, 0.22) * step(abs(deep - 0.5), 0.28));
     else {
       vec2 tile = vec2(hit.x, hit.z) / 0.45;
       room = mix(vec3(0.42, 0.38, 0.32), vec3(0.30, 0.27, 0.23), mod(floor(tile.x) + floor(tile.y), 2.0) * near);
     }
     room *= mix(1.0, 0.62, deep) * (0.85 + 0.3 * seed);
+    vec3 empty = room;
     // The things right behind the glass.
     vec2 shown = vPane + dir.xy * (0.42 / into);
     float inRoom = step(abs(shown.x), size.x * 0.5) * step(0.0, shown.y) * step(shown.y, size.y);
@@ -176,13 +188,17 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     float ribs = 0.5 + 0.5 * sin(vPane.y * 62.0);
     vec3 metal = (vFront.x > 1.5 ? vec3(0.05, 0.07, 0.15) : vec3(0.30, 0.32, 0.33)) * mix(0.8, 0.58 + 0.44 * ribs, near) * (0.72 + 0.5 * fxCloud(vPane * 1.3 + seed * 40.0));
     metal *= 1.0 - 0.5 * (1.0 - smoothstep(0.06, 0.06 + px.y, abs(vPane.y - low - 0.03)));
-    solid = mix(solid * (1.0 - middle), 1.0, rolledDown);
+    // Under a half-open one you look straight into a dark shop, between the smooth rails it runs in. Nothing stands in the way.
+    float under = middle * step(0.5, low) * (1.0 - rolledDown);
+    float rails = step(0.5, vFront.x) * step(0.5, low) * (1.0 - smoothstep(0.045, 0.045 + px.x, abs(abs(vPane.x) - size.x * 0.21)));
+    solid = max(mix(solid * (1.0 - middle), 1.0, rolledDown), rails);
+    seen = mix(seen, empty * max(lit, 0.012) * mix(0.3, 0.14, uNight), under);
     shopLight = seen * (1.0 - solid);
     clear = 1.0 - solid;
     // The opening is set back, so its top and sides are in shade.
     shopLight *= 1.0 - 0.45 * smoothstep(size.y - 0.55, size.y, vPane.y);
     diffuseColor.rgb = paint * solid * groove * (0.8 + 0.3 * fxCloud(vPane * 2.0 + seed * 30.0)) * (handle > 0.5 ? 2.0 : 1.0);
-    diffuseColor.rgb = mix(diffuseColor.rgb, metal, rolledDown);
+    diffuseColor.rgb = mix(mix(diffuseColor.rgb, metal, rolledDown), vec3(0.22, 0.23, 0.24), rails);
   }
 }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughness, 0.12, clear);')

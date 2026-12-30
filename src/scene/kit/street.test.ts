@@ -331,3 +331,19 @@ test('cables along the first floor hang above the shutters', () => {
     expect(hits).toEqual([]);
   }
 });
+
+test('no cable box sits in a window head', () => {
+  const heads = upper.filter((p) => p.kind.includes('-head/'));
+  let boxes = 0;
+  for (const wall of walls) {
+    const own = [
+      ...on(wall, heads).map(boxOf),
+      // A ledge over a window is a plain slab.
+      ...on(wall, plain.filter((b) => b.size[1] === 0.15 && b.size[2] === 0.2)).map(({ thing: { at, size }, along }): Box => ({ name: 'ledge', from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 })),
+    ];
+    const cased = on(wall, plain.filter((b) => b.size[0] === 0.24 && b.size[1] === 0.34), 0.6).map(({ thing: { at, size }, along }): Box => ({ name: 'cable box', from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 }));
+    boxes += cased.length;
+    expect(cased.flatMap((b) => own.filter((h) => meet(b, h, 0)).map((h) => `${wall.id}: ${h.name}, box ${b.from.toFixed(2)} to ${b.to.toFixed(2)}, head ${h.from.toFixed(2)} to ${h.to.toFixed(2)}, up ${b.low.toFixed(2)} to ${b.high.toFixed(2)} and ${h.low.toFixed(2)} to ${h.high.toFixed(2)}`))).toEqual([]);
+  }
+  expect(boxes).toBeGreaterThan(100);
+});

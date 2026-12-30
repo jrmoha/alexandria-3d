@@ -3,7 +3,7 @@ import { NOISE } from './glsl.ts';
 import { change, surfaceOf } from './materials.ts';
 import { loaded, surface } from './surfaces.ts';
 
-/** `p` is the spot on the ground in meters, and `near` fades fine detail out with distance. */
+/** `p` is the spot on the ground in meters, or along and up on an upright side, and `near` fades fine detail out with distance. */
 const PATTERNS = {
   asphalt: /* glsl */ `
     diffuseColor.rgb *= 0.80 + 0.36 * fxCloud(p * 0.13);
@@ -88,7 +88,7 @@ export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): M
       uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore,
     });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;${pattern === 'striped' ? '\nattribute vec2 along;' : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;${pattern === 'striped' ? '\nattribute vec2 along;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
 vec4 groundSpot = vec4(position, 1.0);
 vAlong = ${pattern === 'striped' ? 'along' : 'position.xz'};
@@ -96,12 +96,18 @@ vAlong = ${pattern === 'striped' ? 'along' : 'position.xz'};
   groundSpot = instanceMatrix * groundSpot;
   vAlong *= vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz));
 #endif
-vGround = (modelMatrix * groundSpot).xz;`);
+vGround = (modelMatrix * groundSpot).xz;
+// The sides of sidewalks stand upright. Seen from above they are a line, and a pattern would turn into streaks.
+vec3 outward = vec3(0.0, 1.0, 0.0);
+#ifndef USE_INSTANCING
+  outward = normalize(mat3(modelMatrix) * normal);
+#endif
+vSide = abs(outward.y) > 0.5 ? vec3(0.0) : vec3(dot(vGround, vec2(-outward.z, outward.x)), (modelMatrix * groundSpot).y, 1.0);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nuniform float uLoaded;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;\nuniform float uLoaded;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>\n{\nvec2 p = vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,
+        `#include <color_fragment>\n{\nvec2 p = vSide.z > 0.5 ? vSide.xy : vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,
       )
       .replace(
         '#include <normal_fragment_maps>',

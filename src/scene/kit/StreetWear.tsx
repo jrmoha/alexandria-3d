@@ -64,6 +64,8 @@ float bareness(vec2 p, vec2 size, vec2 q) {
     diffuseColor.rgb *= 0.9 + 0.2 * fxCloud(q * 0.8);
   } else {
     float high = p.y / size.y;
+    // Pushed together and pulled apart along the wall, or the splashes would stand at equal distances like a comb.
+    q.x = q.x * 0.55 + 1.9 * fxNoise(vec2(q.x * 0.6, vMark.z)) + 0.7 * fxNoise(vec2(q.x * 1.7, vMark.z + 5.0));
     show = pow(1.0 - high, 1.6) * (0.55 + 0.9 * fxCloud(q * vec2(1.6, 2.6))) + 0.25 * (1.0 - high) * smoothstep(0.5, 0.8, fxNoise(q * vec2(6.0, 1.2)));
   }
   // Glass stays clear.

@@ -30,7 +30,7 @@ vWater = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
         /* glsl */ `#include <common>
 varying float vCrest;
 varying vec3 vWater;
-uniform float uTime, uSunUp;
+uniform float uTime, uSunUp, uStars;
 uniform vec3 uHorizon, uZenith, uSunColor, uSunDir;
 ${NOISE}
 float ripple(vec2 p) {
@@ -52,7 +52,8 @@ float ripple(vec2 p) {
   mirror.y = abs(mirror.y);
   float edge = 0.03 + 0.72 * pow(1.0 - max(dot(n, toEye), 0.0), 4.0);
   vec3 sky = mix(uHorizon, uZenith, pow(smoothstep(0.0, 0.75, mirror.y), 0.65));
-  outgoingLight *= 0.62 + 0.22 * vCrest + 0.12 * here;
+  // Deep water sends hardly any of the city's light back, so under a dark sky it is nearly black.
+  outgoingLight *= (0.62 + 0.22 * vCrest + 0.12 * here) * mix(1.0, 0.35, uStars);
   outgoingLight = mix(outgoingLight, sky, edge);
   float shine = max(dot(mirror, uSunDir), 0.0);
   outgoingLight += uSunColor * (pow(shine, 260.0) * 2.2 + pow(shine, 24.0) * 0.12) * uSunUp;

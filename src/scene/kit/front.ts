@@ -121,8 +121,11 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
     }
   }
 
-  // A rain pipe near one end of the wall. With the kit it ends above a shop or a door, so it doesn't cross a sign.
-  const foot = !kit || (kit.fromWall && bare.has(tallKey(building.id, seed, 0))) ? 0 : kit.fromWall && covered.has(tallKey(building.id, seed, 0)) ? 2 * each + 0.1 : each + 0.1;
+  // A rain pipe near one end of the wall. It ends above a shop or a door, so it doesn't cross a sign.
+  const corner = tallKey(building.id, seed, 0);
+  const byRule = !kit || kit.fromWall;
+  const toGround = byRule && (bare.has(corner) || (!kit && facade.ground !== 'shops'));
+  const foot = toGround ? 0 : byRule && covered.has(corner) ? 2 * each + 0.1 : each + 0.1;
   if (typical && length > 6) slab(0.3, (foot + height) / 2, 0.08, [0.11, height - foot, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
   // There it bends into the wall.
   if (foot && typical && length > 6) slab(0.3, foot + 0.05, 0.07, [0.17, 0.2, 0.17], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);

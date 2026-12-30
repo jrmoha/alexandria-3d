@@ -37,6 +37,9 @@ const PEELS = 0.4;
 const OUT = 0.012;
 const NO_WINDOW: Mark['cells'] = { from: [0, 0], size: [0, 0], window: [0, 0, 0] };
 
+/** The first cable box of a wall, between the rain pipe and the head of the first window. */
+const BESIDE_PIPE = 0.495;
+
 type Place = (along: number, up: number, out: number) => Piece['at'];
 export type Weathered = {
   id: string; wall: Wall; wear: number; bays: number; floors: number; each: number; work: StreetWork; place: Place;
@@ -146,9 +149,11 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
   /** They hang no lower than this, because open shutters reach that high. */
   const lowest = (1 + window[2]) * each + 0.08;
   const free: [from: number, to: number][] = [];
+  // The six houses described by hand have no window head this close, and keep their boxes where they were.
+  const first = endsHang ? (pipe ? 0.7 : 0.35) : pipe ? BESIDE_PIPE : 0.32;
   let start = 0;
   for (const { from, to } of [...work.covered, ...work.rooms, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {
-    if (from - start > 1.5) free.push([start || !pipe ? start + 0.35 : 0.7, from - 0.35]);
+    if (from - start > 1.5) free.push([start ? start + 0.35 : first, from - 0.35]);
     start = Math.max(start, to);
   }
   const box = (along: number) => found.boxes.push({ at: place(along, line - 0.1, (proud + 0.14) / 2), size: [0.24, 0.34, proud + 0.14], color: 0x7c7a72 });

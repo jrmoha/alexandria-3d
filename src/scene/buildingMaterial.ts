@@ -1,5 +1,5 @@
 import { MeshStandardMaterial } from 'three';
-import { MIRROR, NOISE, SKY } from './glsl.ts';
+import { LIT_ROOM, MIRROR, NOISE, SKY } from './glsl.ts';
 import { roofs } from './roofs.ts';
 import { sky } from './skyLight.ts';
 import { loaded, surface } from './surfaces.ts';
@@ -56,6 +56,7 @@ vec2 lean = vec2(0.0);
 ${NOISE}
 ${SKY}
 ${MIRROR}
+${LIT_ROOM}
 // 1 inside the box, 0 outside, with edges softened to one pixel.
 float facadeBox(vec2 p, vec2 lo, vec2 hi, vec2 px) {
   vec2 a = smoothstep(lo - px, lo + px, p) * (1.0 - smoothstep(hi - px, hi + px, p));
@@ -192,7 +193,8 @@ if (vFacade.x < 0.0) {
   float share = 0.38 * (1.0 - ground);
   float lit = step(dice, share) * (1.0 - closed) * (1.0 - bars * 0.7);
   vec3 warm = mix(vec3(1.0, 0.42, 0.10), vec3(1.0, 0.62, 0.24), fract(dice * 17.0));
-  windowLight = warm * mix(glass * lit, share * 0.7 * cover, far) * uNight * 0.42;
+  float room = uNight > 0.0 ? litRoom(clamp((cell - lo) / max(hi - lo, vec2(0.01)), 0.0, 1.0), dice2) : 0.0;
+  windowLight = warm * mix(glass * lit * room, share * 0.7 * 0.62 * cover, far) * uNight * 0.42;
 }`,
       )
       .replace(

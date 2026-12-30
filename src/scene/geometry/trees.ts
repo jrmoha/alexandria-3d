@@ -1,5 +1,6 @@
 import {
   BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, IcosahedronGeometry, Vector3,
+  CircleGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash } from '../../shared/hash.ts';
@@ -51,6 +52,8 @@ function solid(source: BufferGeometry, hex: string, kind: number): BufferGeometr
 }
 
 const TOP = 7.4;
+/** Below this height people see the pieces of a trunk from above. */
+const LIDS_TO = 1.7;
 const LEAFLETS = 9;
 
 /** One palm leaf: a bent rib with narrow leaflets on both sides. It starts up at `rise` and hangs by its own weight. */
@@ -95,12 +98,16 @@ function palm(): BufferGeometry[] {
   }
   // A trunk of short stacked pieces, each a little wider at its top, like cut leaf stems.
   const pieces = 34;
+  const thickAt = (i: number) => 0.27 - 0.1 * (i / pieces) + 0.09 * Math.max(0, 1 - i / 5);
   const trunk = Array.from({ length: pieces }, (_, i) => {
-    const thick = 0.27 - 0.1 * (i / pieces) + 0.09 * Math.max(0, 1 - i / 5);
+    const thick = thickAt(i);
     return solid(new CylinderGeometry(thick + 0.012, thick - 0.006, TOP / pieces, 9, 1, true).translate(0, ((i + 0.5) * TOP) / pieces, 0),
       i % 2 ? '#75624e' : '#806c56', PALM);
   });
-  return [...trunk, solid(new IcosahedronGeometry(0.42, 1).scale(0.9, 1.15, 0.9).translate(0, TOP - 0.15, 0), '#857047', PALM), finish(leaves, PALM)];
+  // Each piece is wider than the foot of the next one. Up to eye height you look down into that gap, so a lid closes it.
+  const lids = trunk.slice(0, Math.ceil((LIDS_TO * pieces) / TOP)).map((_, i) =>
+    solid(new CircleGeometry(thickAt(i) + 0.012, 9, -Math.PI / 2).rotateX(-Math.PI / 2).translate(0, ((i + 1) * TOP) / pieces, 0), i % 2 ? '#75624e' : '#806c56', PALM));
+  return [...trunk, ...lids, solid(new IcosahedronGeometry(0.42, 1).scale(0.9, 1.15, 0.9).translate(0, TOP - 0.15, 0), '#857047', PALM), finish(leaves, PALM)];
 }
 
 /** A broad garden tree: dark inside, with a shell of many small leaf clusters. */

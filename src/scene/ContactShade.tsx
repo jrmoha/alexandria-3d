@@ -3,27 +3,33 @@ import { BufferGeometry, Float32BufferAttribute, ShaderMaterial } from 'three';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Shade } from './kit/front.ts';
+import { HAZE } from './skyLight.ts';
 import { wallsOf } from './walls.ts';
 
 const OUT = 1.6;
+/** The haze from Lighting.tsx covers shade too. Without this it would stay black where the houses have faded. */
 const material = new ShaderMaterial({
   transparent: true,
   depthWrite: false,
   vertexShader: /* glsl */ `
     attribute float dark;
     varying float vDark;
+    varying float vAway;
     void main() {
       vDark = dark;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      vec4 seen = modelViewMatrix * vec4(position, 1.0);
+      vAway = -seen.z;
+      gl_Position = projectionMatrix * seen;
     }`,
   fragmentShader: /* glsl */ `
     varying float vDark;
-    void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, vDark * vDark * 0.3); }`,
+    varying float vAway;
+    void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, vDark * vDark * 0.3 * (1.0 - smoothstep(${HAZE.from.toFixed(1)}, ${HAZE.to.toFixed(1)}, vAway))); }`,
 });
 
 /** The same shade, a little stronger, and drawn just in front of the wall. */
 const wallMaterial = material.clone();
-wallMaterial.fragmentShader = material.fragmentShader.replace('0.3)', '0.5)');
+wallMaterial.fragmentShader = material.fragmentShader.replace('0.3 *', '0.5 *');
 wallMaterial.polygonOffset = true;
 wallMaterial.polygonOffsetFactor = -1;
 

@@ -17,6 +17,11 @@ test('night is dark and lights are on, and midnight matches 24:00', () => {
   expect(skyAt(0).direction.distanceTo(skyAt(24).direction)).toBeLessThan(1e-9);
 });
 
+test('stars wait until the sky is dark', () => {
+  for (const hour of [6, 10, 18]) expect(skyAt(hour).stars).toBe(0);
+  for (const hour of [20, 22, 4]) expect(skyAt(hour).stars).toBe(1);
+});
+
 test('the light never jumps while it is visible', () => {
   for (let h = 0; h < 24; h += 0.05) {
     const [a, b] = [skyAt(h), skyAt(h + 0.05)];

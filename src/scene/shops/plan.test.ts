@@ -4,7 +4,8 @@ import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
-import { shopSigns } from '../labels.ts';
+import { buildFront } from '../kit/front.ts';
+import { estimateWidth, shopSigns } from '../labels.ts';
 import { bayCount } from '../kit/layout.ts';
 import { wallsOf } from '../walls.ts';
 import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
@@ -15,7 +16,7 @@ const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json
 const area = areaSchema.parse(read('raml'));
 const dressed = dress(area.buildings, facadesSchema.parse(read('facades')).facades);
 const signs = shopSigns({ places: area.places, buildings: dressed.map((d) => d.building) });
-const { shops, boxes, tall, pieces } = shopfronts(dressed, signs, area.places);
+const { shops, boxes, tall, bare, pieces } = shopfronts(dressed, signs, area.places);
 const boards = signs.filter((s) => s.kind === 'shop');
 const isShop = (s: Shop) => (ROOMS as readonly string[]).includes(s.kind);
 
@@ -131,4 +132,56 @@ test('awnings hang on shops only', () => {
   const place = (kind: string) => ({ id: 'x', kind, name: 'x' });
   expect(['clothes', 'bakery'].map((k) => mayHaveAwning(place(k)))).toEqual([true, true]);
   expect(['place_of_worship', 'bank', 'hotel', 'cinema'].map((k) => mayHaveAwning(place(k)))).toEqual([false, false, false, false]);
+});
+
+/** Where something is along and out from a wall that faces `turn`. */
+const onWall = ([x, , z]: readonly [number, number, number], turn: number) => ({
+  along: x * Math.cos(turn) - z * Math.sin(turn), out: x * Math.sin(turn) + z * Math.cos(turn),
+});
+
+test('no two parts of a shop front end in the same plane, which would show as a comb of stripes', () => {
+  const near = new Map<string, typeof boxes>();
+  for (const b of boxes) {
+    const key = `${b.turn.toFixed(4)}/${Math.round(onWall(b.at, b.turn).out)}`;
+    near.set(key, [...(near.get(key) ?? []), b]);
+  }
+  const bad: string[] = [];
+  let pairs = 0;
+  const range = (middle: number, size: number) => [middle - size / 2, middle + size / 2] as const;
+  const overlap = (a: readonly [number, number], b: readonly [number, number]) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]);
+  for (const group of near.values()) {
+    const placed = group.map((b) => {
+      const { along, out } = onWall(b.at, b.turn);
+      return { b, ends: range(along, b.size[0]), up: range(b.at[1], b.size[1]), out: range(out, b.size[2]) };
+    }).toSorted((p, q) => p.ends[0] - q.ends[0]);
+    placed.forEach((p, i) => {
+      for (const q of placed.slice(i + 1)) {
+        if (q.ends[0] > p.ends[1]) break;
+        if (overlap(p.up, q.up) < 0.01 || overlap(p.out, q.out) < 0.01) continue;
+        pairs++;
+        if ([0, 1].some((k) => Math.abs(p.ends[k]! - q.ends[k]!) < 0.005)) bad.push(`${p.b.at.map((n) => n.toFixed(1)).join()} ${p.b.size.map((n) => n.toFixed(2)).join()} and ${q.b.size.map((n) => n.toFixed(2)).join()}`);
+      }
+    });
+  }
+  expect(pairs).toBeGreaterThan(1000);
+  expect(bad).toEqual([]);
+});
+
+/** A house door is narrower than its rectangle: material.ts leaves out what is beside its stone frame. */
+const drawnHalf = ({ kind, size }: Shop) => (kind === 'entry' ? Math.min(0.85, size[0] * 0.36) + 0.2 : size[0] / 2);
+
+test('no rain pipe runs in front of a shop, a door or a sign', () => {
+  const pipes = dressed.flatMap(({ building, facade }) =>
+    buildFront(building, facade, area.buildings.filter((o) => o.id !== building.id), tall, bare).boxes.filter((b) => b.size[0] === 0.11 && b.size[2] === 0.11));
+  expect(pipes.length).toBeGreaterThan(1000);
+  const things = [
+    ...shops.filter((s) => s.kind !== 'barred' && s.kind !== 'shutters').map((s) => ({ what: s.kind as string, at: s.at, turn: s.turn, half: drawnHalf(s), low: s.at[1], high: s.at[1] + s.size[1] })),
+    ...boards.map((b) => ({ what: b.name, at: b.at, turn: b.turn, half: Math.min(b.maxWidth, estimateWidth(b.name, b.size)) / 2, low: b.at[1] - b.size / 2, high: b.at[1] + b.size / 2 })),
+  ];
+  const bad = pipes.flatMap((p) => things.filter((t) => {
+    if (Math.abs(p.at[0] - t.at[0]) > 30 || Math.abs(p.at[2] - t.at[2]) > 30 || Math.abs(p.turn - t.turn) > 0.01) return false;
+    const [a, b] = [onWall(p.at, p.turn), onWall(t.at, t.turn)];
+    return Math.abs(a.out - b.out) < 0.4 && Math.abs(a.along - b.along) < t.half + 0.055 && p.at[1] - p.size[1] / 2 < t.high && p.at[1] + p.size[1] / 2 > t.low;
+  }).map((t) => `${t.what} at ${t.at.map((n) => n.toFixed(1)).join()}`));
+  expect(bad).toEqual([]);
 });

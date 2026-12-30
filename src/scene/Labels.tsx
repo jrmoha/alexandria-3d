@@ -6,7 +6,9 @@ import {
   assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, signColors, stationSign, streetLabels,
 } from './labels.ts';
 import { NameText } from './NameText.tsx';
-import { facesOf, inFront, PrintedNames, textColor } from './PrintedNames.tsx';
+import { useClock } from '../state/clock.ts';
+import { skyAt } from './sun.ts';
+import { colorAt, facesOf, inFront, PrintedNames } from './PrintedNames.tsx';
 import { surfaceOf } from './materials.ts';
 
 const signMaterial = surfaceOf({ roughness: 0.6, sheen: 0.08 });
@@ -56,6 +58,7 @@ export function Labels({ area, signs }: { area: Area; signs: Label[] }) {
 
 function LabelText({ label, onShown }: { label: Label; onShown: (id: string) => void }) {
   const { id, name, kind, at, turn, size, maxWidth } = label;
+  const dark = useClock((s) => skyAt(s.hour).night);
   return (
     <group position={at} rotation-y={turn}>
       {facesOf(label).map((face) => (
@@ -64,7 +67,7 @@ function LabelText({ label, onShown }: { label: Label; onShown: (id: string) => 
             name={name}
             fontSize={size}
             maxWidth={maxWidth}
-            color={textColor(label)}
+            color={colorAt(label, dark)}
             position={[0, -size * 0.28, inFront(label)]}
             onShown={() => onShown(id)}
           />

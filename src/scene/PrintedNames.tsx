@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { baseDirection, layoutRuns, splitRuns } from '../shared/scriptRuns.ts';
 import { type Label, signColors } from './labels.ts';
+import { night } from './night.ts';
 import { FONTS, SPACE_EM } from './NameText.tsx';
 import { ATLAS_WIDTH, BASELINE, EM, LINE, packNames, type Spot } from './signAtlas.ts';
 
@@ -55,16 +56,28 @@ async function print(names: readonly string[]): Promise<Printed> {
   return { texture, spots, widths, height };
 }
 
+/** Paint on the road has no light of its own. At night this much of its red, green and blue is left, warm like the lamps. */
+const PAINT_AT_NIGHT = [0.16, 0.13, 0.095] as const;
+/** The color of a name's sharp letters at this time of day. The printed ones get the same in their shader. */
+export function colorAt(label: Label, dark: number): string {
+  const color = new Color(textColor(label));
+  if (label.kind === 'street') color.multiply(new Color(...PAINT_AT_NIGHT).lerp(new Color(1, 1, 1), 1 - dark));
+  return `#${color.getHexString()}`;
+}
+
 function inkMaterial(texture: DataTexture) {
   const material = new MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.ink = { value: texture };
+    shader.uniforms.uNight = night;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 spot;\nvarying vec2 vInk;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvInk = spot.xy + vec2(uv.x, 1.0 - uv.y) * spot.zw;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 spot;\nvarying vec2 vInk;\nflat varying float vLies;')
+      // Only the names on roads lie flat.
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLies = step(0.9, abs(normalize(instanceMatrix[2].xyz).y));\nvInk = spot.xy + vec2(uv.x, 1.0 - uv.y) * spot.zw;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D ink;\nvarying vec2 vInk;')
-      .replace('#include <map_fragment>', 'diffuseColor.a *= texture2D(ink, vInk).r;\nif (diffuseColor.a < 0.02) discard;');
+      .replace('#include <common>', '#include <common>\nuniform sampler2D ink;\nuniform float uNight;\nvarying vec2 vInk;\nflat varying float vLies;')
+      .replace('#include <map_fragment>', 'diffuseColor.a *= texture2D(ink, vInk).r;\nif (diffuseColor.a < 0.02) discard;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), vec3(${PAINT_AT_NIGHT.join(', ')}), uNight * vLies);`);
   };
   return material;
 }
