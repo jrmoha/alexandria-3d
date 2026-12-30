@@ -1,6 +1,9 @@
 import { Color, Vector3 } from 'three';
 import { night } from './night.ts';
 
+/** Where the haze starts and where it hides everything, in meters from the camera. */
+export const HAZE = { from: 200, to: 1000 } as const;
+
 /** Sky values shared by the sky dome, the light, glass and the water. Lighting.tsx updates them when the clock changes. */
 export const skyLight = {
   uHorizon: { value: new Color() },

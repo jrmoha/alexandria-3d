@@ -6,7 +6,7 @@ import { project } from '../shared/projection.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { arrange } from './arrange.ts';
-import { BOOKS, CLOCK, HALL, PILLARS, terminalOutlines } from './terminal.ts';
+import { BOOKS, CLOCK, HALL, handAngles, PILLARS, terminalOutlines } from './terminal.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const area = areaSchema.parse(read('public/data/raml.json'));
@@ -37,4 +37,16 @@ test('the bookshop has one sign, on its own stand', () => {
   const at = area.places.find((p) => p.id === BOOKS)!.at;
   expect(Math.hypot(own[0]!.at[0] - at[0], own[0]!.at[2] - at[1])).toBeLessThan(2);
   expect(dressed.some((d) => d.building.id === HALL)).toBe(false);
+});
+
+test("the station clock's hands show the time", () => {
+  const degrees = (hour: number) => {
+    const { hour: short, minute: long } = handAngles(hour);
+    return [short, long].map((a) => Math.round((a * 180) / Math.PI));
+  };
+  expect(degrees(1)).toEqual([30, 0]);
+  expect(degrees(10)).toEqual([300, 0]);
+  expect(degrees(22)).toEqual([300, 0]);
+  expect(degrees(13.5)).toEqual([45, 180]);
+  expect(degrees(24)).toEqual([0, 0]);
 });

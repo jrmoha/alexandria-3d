@@ -148,28 +148,25 @@ Changes: every night picture, and `corniche` at 18:00. The pictures by day must 
 Done when: that wall is under 80, and the road in the dark part of `talaat-noaman` stays at 20 or more, so that no street turns black. No star shows at 18:00, and they do at 20:00. The pictures by day match the ones from E3 within 0.5% of their pixels. The look reviewer finds no BLOCK, and `npm run perf` passes.
 Result: PASS. code PASS, look BLOCK then FLAG, map not needed. The BLOCK was the station: the underside of its roof turned black, and its tower and bricks seemed to glow. Now the three lamps under the roof light it, and the metal doors below too. On average the station wall went from 107 to 78, and the dark road stayed at 20 (`talaat-noaman`) or a little above. No star shows at 18:00, some at 19:00, and all at 20:00. The day pictures differ by at most 0.1% of their pixels. Everything on the list is done, though walls far from lamps are still evenly lit from bottom to top. Also darker at night: the sea, because it stood out beside the darker city. After the last reviews only the balance of lamps and city light moved a little, and the wall's window light is skipped by day. Both limits have little room, so a later change to the night light should measure them again. 185 draw calls, 7.48 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/e4-night.jpg (before on the left).
 
-### E5 [todo] Small faults far away and high up
+### E5 [done] Small faults far away and high up
 - Dark dashes in the haze on the horizon (`above`). The cause isn't known yet.
 - Cable boxes that sit up to 13 cm inside a window head, on about six walls.
 - Rain marks under the wide windows of `gob/8G3F5WX2+VFP8`, spaced like a comb.
 - The station clock shows 1:00 at every hour. Let it show the time on the map's own clock.
 Changes: `above`, `station`, `station-night`, and a little in the views of the kit streets.
 Done when: a test shows that no cable box on the kit streets touches a window head, and that the clock's hands are right at 1:00, 10:00 and 22:00. The look reviewer finds no dashes in `above` and no comb of rain marks. The limits at the top of this batch hold, and `npm run perf` passes.
+Result: PASS. code PASS, look PASS, map not needed. The dashes were the shade under balconies and ledges: it ignored the haze, so it stayed black where the houses had faded. 20 cable boxes touched a window head, not six, and all of them moved. The dirt marks on all kit streets are spaced unevenly now, so walls look slightly different there. The test of the clock covers the angles; the drawn hands were checked in pictures at 1:00, 10:00, 15:30 and 22:00, front face only. 281 tests. 186 draw calls (one more, for the hands), 7.48 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/e5-far.jpg (before on the left).
 
 ## Ideas
 
 Things noticed along the way. Not approved.
 
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
-- On about six walls the first cable box sits up to 13 cm inside the end of a window head, about 7.6 m up.
-- Rain marks under the wide windows of `gob/8G3F5WX2+VFP8` are spaced like a comb.
 - Nabi Daniel Street has a night picture from one place only.
 - Corner houses on Saad Zaghloul Street change style at the corner: the side street keeps the older, cleaner front.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - `npm run perf` looks 3 ways at each place. The code reviewer looked 9 ways and found 187 draw calls by day and 188 at night, so about 12 are left, not 18.
-- Older faults the look reviewer saw in B1: dark dashes in the haze on the horizon (above).
-- The station clock shows 1:00 at every hour.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
 - Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.

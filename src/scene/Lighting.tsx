@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { type DirectionalLight, Object3D, Vector3 } from 'three';
 import { useClock } from '../state/clock.ts';
 import { night } from './night.ts';
-import { skyLight } from './skyLight.ts';
+import { HAZE, skyLight } from './skyLight.ts';
 import { skyMap } from './skyMap.ts';
 import { skyAt, snapToShadowPixel } from './sun.ts';
 import { blendSunShadows, FAR, FINE_LAYER, NEAR, pictureFor } from './sunShadows.ts';
@@ -64,7 +64,7 @@ export function Lighting() {
   return (
     <>
       <color attach="background" args={[sky.sky]} />
-      <fog attach="fog" args={[sky.sky, 200, 1000]} />
+      <fog attach="fog" args={[sky.sky, HAZE.from, HAZE.to]} />
       {/* The night sky alone would leave streets without lamps black. Little of it comes back up from dark roads, so walls get less. */}
       <hemisphereLight args={['#d2cfd0', '#38332e']} intensity={sky.cityGlow} />
       <primitive object={targets.far} />

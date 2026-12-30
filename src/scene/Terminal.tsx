@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry,
   PlaneGeometry, RepeatWrapping, Shape,
@@ -7,12 +7,13 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import { useClock } from '../state/clock.ts';
 import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { drawing } from './kit/parts.ts';
 import { night } from './night.ts';
 import { SIDEWALK_TOP } from './sidewalks.ts';
-import { BOOKS, CLOCK, CORE, HALL, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
+import { BOOKS, CLOCK, CORE, HALL, handAngles, PILLAR, PILLARS, ROOF, STAND, TOWER, TURN } from './terminal.ts';
 import { change, surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. See docs/decisions/004-shops-from-photos.md for the one shop name.
@@ -58,8 +59,6 @@ function tower() {
     ...Array.from({ length: 13 }, (_, i) => box(0, 5.8 + i * 0.35, half + 0.08, 0.75, 0.05, 0.05, CREAM)),
     painted(new CylinderGeometry(0.62, 0.62, 0.1, 24).rotateX(Math.PI / 2).translate(0, 11.35, half + 0.03), DARK),
     ...Array.from({ length: 12 }, (_, i) => painted(new BoxGeometry(0.04, 0.1, 0.02).translate(0, 0.43, 0).rotateZ((i * Math.PI) / 6).translate(0, 11.35, half + 0.13), DARK)),
-    painted(new BoxGeometry(0.05, 0.4, 0.02).translate(0, 0.17, 0).translate(0, 11.35, half + 0.14), DARK),
-    painted(new BoxGeometry(0.06, 0.28, 0.02).translate(0, 0.12, 0).rotateZ(-0.6).translate(0, 11.35, half + 0.14), DARK),
   ].map((s) => s.rotateY(turn)));
   const flags = [[-0.55, ['#b3202a', '#f2f0ea', '#17181a']], [0.55, ['#e3c98a', '#e3c98a', '#d9b45c']]] as const;
   const solid = [
@@ -81,6 +80,14 @@ function tower() {
     ]),
   ];
   return { walls: put(walls, CLOCK), solid: put(solid, CLOCK), glow: put(glow, CLOCK) };
+}
+
+/** The hands of both clock faces, as one shape. */
+function hands(hour: number): BufferGeometry {
+  const turned = handAngles(hour);
+  const hand = (wide: number, long: number, angle: number) =>
+    painted(new BoxGeometry(wide, long, 0.02).translate(0, long / 2 - 0.02, 0).rotateZ(-angle).translate(0, 11.35, TOWER.half + 0.14), DARK);
+  return mergeGeometries(put([0, Math.PI].flatMap((side) => [hand(0.05, 0.4, turned.minute), hand(0.06, 0.28, turned.hour)].map((s) => s.rotateY(side))), CLOCK));
 }
 
 function hall(outline: readonly Pt[]) {
@@ -152,6 +159,9 @@ export function Terminal({ area }: { area: Area }) {
       glow: mergeGeometries([...t.glow, ...h.glow]),
     };
   }, [area]);
+  const hour = useClock((state) => state.hour);
+  const clock = useMemo(() => hands(hour), [hour]);
+  useEffect(() => () => clock.dispose(), [clock]);
   useFrame(() => {
     // Floodlights shine on the tower after dark.
     brick.emissiveIntensity = night.value * 0.13;
@@ -162,6 +172,7 @@ export function Terminal({ area }: { area: Area }) {
       <mesh geometry={model.walls} material={brick} castShadow receiveShadow />
       <mesh geometry={model.solid} material={stone} castShadow receiveShadow />
       <mesh geometry={model.glow} material={lit} />
+      <mesh geometry={clock} material={stone} />
     </group>
   );
 }
