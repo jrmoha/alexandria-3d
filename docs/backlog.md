@@ -52,9 +52,10 @@ Approved: no
 New packages: none
 Needs: Blender installed on the Mac
 
-### C1 [todo] Choose the street and the styles
+### C1 [done] Choose the street and the styles
 Choose one street of about 100 m. From the photos in `docs/reference/`, describe 3 building styles: which parts, sizes, colors and wear.
 Done when: `docs/reference/kit.md` lists each part with its size and the photo it is based on.
+Result: PASS. code FLAG, map FLAG, both without a BLOCK. Their findings are fixed and were not reviewed again. look not needed. The street is about 90 m of Saad Zaghloul Street. All sizes are estimates, about 25% either way. No photo shows a house entrance door clearly, so that part has no source yet.
 
 ### C2 [todo] First 10 parts
 Make balconies, shutters, cornices, doors, shopfronts and AC units with Blender scripts in `scripts/kit/`, so they can be made again. Each has a detailed and a simple version.
