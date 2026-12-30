@@ -46,21 +46,27 @@ function stands(): Stand[] {
   return found;
 }
 
-/** Turns the camera, waits until nearby details and names have changed over, and counts one frame. */
+/** Turns the camera, waits until nearby details and names have changed over, and counts the heaviest frame. */
 const look = (page: Page, { at, yaw }: Stand): Promise<Measured> =>
   page.evaluate(async ([x, y, z, turn]) => {
     const { gl, camera } = globalThis.sceneForChecks;
     camera.position.set(x, y, z);
     camera.rotation.set(0, turn, 0, 'YXZ');
     const start = performance.now();
-    // The scene checks what is near every quarter of a second.
+    // The scene checks what is near every quarter of a second. Frames differ, because the far shadows are drawn in one
+    // of every four, so the heaviest of the last 300 ms counts.
+    const frames: { at: number; drawCalls: number; triangles: number }[] = [];
     let [calls, since] = [-1, start];
-    while (performance.now() - start < 400 || performance.now() - since < 150) {
+    while (performance.now() - start < 600 || performance.now() - since < 300) {
       await new Promise((done) => requestAnimationFrame(done));
-      if (gl.info.render.calls !== calls) [calls, since] = [gl.info.render.calls, performance.now()];
-      if (performance.now() - start > 10_000) throw new Error('The number of draw calls keeps changing');
+      const now = performance.now();
+      frames.push({ at: now, drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles });
+      while (now - frames[0]!.at > 300) frames.shift();
+      const most = Math.max(...frames.map((f) => f.drawCalls));
+      if (most !== calls) [calls, since] = [most, now];
+      if (now - start > 10_000) throw new Error('The number of draw calls keeps changing');
     }
-    return { drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles };
+    return { drawCalls: calls, triangles: Math.max(...frames.map((f) => f.triangles)) };
   }, [at[0], EYE, at[1], yaw] as const);
 
 const framesPerSecond = (page: Page): Promise<number> =>

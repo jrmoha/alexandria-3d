@@ -133,7 +133,7 @@ type Area = {
 
 - Target 60 fps at 1080p on Mostafa's machine and under 200 draw calls.
 - Per-frame values (player position, tram position, time) are changed through refs in `useFrame`. Never call React `setState` or cause a store re-render every frame.
-- One shadow-casting light. Its shadow box follows the player and snaps to whole shadow pixels to stop flicker.
+- One sun, with two shadow pictures: a sharp one close by and a softer one beyond it. A second light without brightness carries the sharp one. Both shadow boxes follow the player and snap to whole shadow pixels to stop flicker. Mostafa allowed the second one on 2026-12-30.
 - Show only the 40 nearest labels, from a reused pool.
 - Load fonts from local `.woff` files. The text library can't read `.woff2`. The Arabic file has no Latin letters, so choose the file by script and split mixed names. Missing letters otherwise trigger a download from an outside server.
 

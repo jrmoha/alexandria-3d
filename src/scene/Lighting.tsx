@@ -1,22 +1,27 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { type DirectionalLight, Object3D } from 'three';
+import { type DirectionalLight, Object3D, Vector3 } from 'three';
 import { useClock } from '../state/clock.ts';
 import { night } from './night.ts';
 import { skyLight } from './skyLight.ts';
 import { skyMap } from './skyMap.ts';
 import { skyAt, snapToShadowPixel } from './sun.ts';
+import { blendSunShadows, FAR, FINE_LAYER, NEAR, pictureFor } from './sunShadows.ts';
 
-const SHADOW_HALF = 75;
-const SHADOW_PIXELS = 2048;
+blendSunShadows();
+
 const LIGHT_DISTANCE = 200;
 
-/** Sun or moon, sky color and haze for the time on the clock. The only light that casts shadows. */
+const ahead = new Vector3();
+
+/** Sun or moon, sky color and haze for the time on the clock. Its shadows come in two pictures, see sunShadows.ts. */
 export function Lighting() {
   const hour = useClock((s) => s.hour);
   const sky = useMemo(() => skyAt(hour), [hour]);
-  const light = useRef<DirectionalLight>(null);
-  const target = useMemo(() => new Object3D(), []);
+  const sun = useRef<DirectionalLight>(null);
+  const near = useRef<DirectionalLight>(null);
+  const targets = useMemo(() => ({ far: new Object3D(), near: new Object3D() }), []);
+  const frame = useRef(0);
 
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -33,11 +38,26 @@ export function Lighting() {
     map.draw(sky.ground, sky.ambient);
   }, [sky, map]);
 
+  useLayoutEffect(() => {
+    near.current?.shadow.camera.layers.enable(FINE_LAYER);
+    for (const light of [sun.current, near.current]) {
+      if (!light) continue;
+      light.shadow.autoUpdate = false;
+      light.shadow.needsUpdate = true;
+    }
+  }, []);
+
   useFrame(({ camera }) => {
-    if (!light.current) return;
-    const center = snapToShadowPixel(camera.position, sky.direction, (SHADOW_HALF * 2) / SHADOW_PIXELS);
-    target.position.copy(center);
-    light.current.position.copy(center).addScaledVector(sky.direction, LIGHT_DISTANCE);
+    const picture = pictureFor(frame.current++);
+    const light = picture === 'far' ? sun.current : near.current;
+    if (!light) return;
+    // The near one reaches farther to the front, where you look.
+    camera.getWorldDirection(ahead).setY(0).normalize().multiplyScalar(picture === 'far' ? 0 : NEAR.ahead).add(camera.position);
+    const { half, pixels } = picture === 'far' ? FAR : NEAR;
+    const center = snapToShadowPixel(ahead, sky.direction, (half * 2) / pixels);
+    targets[picture].position.copy(center);
+    light.position.copy(center).addScaledVector(sky.direction, LIGHT_DISTANCE);
+    light.shadow.needsUpdate = true;
   });
 
   return (
@@ -46,21 +66,33 @@ export function Lighting() {
       <fog attach="fog" args={[sky.sky, 200, 1000]} />
       {/* The night sky alone would leave streets without lamps black. */}
       <hemisphereLight args={['#d2cfd0', '#857d72']} intensity={sky.cityGlow} />
-      <primitive object={target} />
+      <primitive object={targets.far} />
+      <primitive object={targets.near} />
+      {/* The shader counts on this order: first the light that shines, then the one that only carries the near shadows. */}
       <directionalLight
-        ref={light}
-        target={target}
+        ref={sun}
+        target={targets.far}
         color={sky.color}
         intensity={sky.intensity}
         castShadow
-        shadow-mapSize={[SHADOW_PIXELS, SHADOW_PIXELS]}
+        shadow-mapSize={[FAR.pixels, FAR.pixels]}
+        shadow-radius={FAR.radius}
         shadow-normalBias={0.12}
         shadow-bias={-0.0004}
       >
-        <orthographicCamera
-          attach="shadow-camera"
-          args={[-SHADOW_HALF, SHADOW_HALF, SHADOW_HALF, -SHADOW_HALF, 1, LIGHT_DISTANCE * 2]}
-        />
+        <orthographicCamera attach="shadow-camera" args={[-FAR.half, FAR.half, FAR.half, -FAR.half, 1, LIGHT_DISTANCE * 2]} />
+      </directionalLight>
+      <directionalLight
+        ref={near}
+        target={targets.near}
+        intensity={0}
+        castShadow
+        shadow-mapSize={[NEAR.pixels, NEAR.pixels]}
+        shadow-radius={NEAR.radius}
+        shadow-normalBias={0.06}
+        shadow-bias={-0.0001}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-NEAR.half, NEAR.half, NEAR.half, -NEAR.half, 1, LIGHT_DISTANCE * 2]} />
       </directionalLight>
     </>
   );

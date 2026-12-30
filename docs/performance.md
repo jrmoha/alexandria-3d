@@ -61,3 +61,19 @@ Everything you can walk up to uses `MeshStandardMaterial`, made by `surfaceOf()`
 | Printed names | Basic | Flat letters that must stay readable at any hour |
 
 The Lambert ones still take their light from the sky map, because three.js gives it to them too.
+
+## Two shadow pictures, 2026-12-30
+
+The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to the sides and 14 m behind before it fades (80 m wide, 4096 pixels, about 2 cm each) and a softer one beyond it (150 m wide, 2048 pixels, about 7 cm each). See `src/scene/sunShadows.ts`.
+
+| | One picture | Two pictures |
+|---|---|---|
+| Draw calls, at most | 182 | 183 |
+| Triangles, at most | 6.49 million | 6.83 million |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+| Graphics memory for shadows, calculated | 34 MB | 168 MB |
+
+- **Only one is drawn per frame:** the far one in one of every four frames, the near one in the others. So a moving shadow can be one frame late close by, and three frames late far away.
+- **Railings** cast a shadow in the near picture only. All the nearby ones are copied into one mesh per kind. With one per map tile, the corner at -210, 20 took 201 draw calls at 17:30. Now it takes 189.
+- **4096 pixels are needed:** with 3072 the upright bars of the railings vanish from their shadows.
+- **`npm run perf`** counts the heaviest frame of the last 0.3 seconds, because frames now differ. It still measures only at 10:00 and in 3 directions, so other hours can take a few more calls.

@@ -41,9 +41,10 @@ Change the other 38 basic materials where light matters. Keep the cheap one for 
 Done when: no view got worse, and `npm run perf` passes.
 Result: PASS. code FLAG and look FLAG, both without a BLOCK. Fixed after the reviews, and not reviewed again: manhole covers that vanished in the road, signs that shone too much, colored glass that lost its color, and one wrong sentence. Left: the blue tower looks pale from high above. map not needed. 182 draw calls, 6.49 million triangles, 60 fps. The cheap materials are listed in docs/performance.md.
 
-### B4 [todo] Sharp shadows close by
+### B4 [done] Sharp shadows close by
 Sharp shadows within about 40 m, softer ones beyond that, with no visible line between them.
 Done when: balcony railings cast readable shadows in photo-1, and `npm run perf` passes.
+Result: PASS. code PASS, look PASS, both in round 2, map not needed. Railing shadows in photo-1 are readable at 7:00 and 8:00, and only faint streaks at 10:00, when the map opens. Mostafa decided that 8:00 counts, and allowed a second shadow light. 183 draw calls, 6.83 million triangles, 60 fps. About 134 MB more graphics memory, calculated. Not tested: weaker computers, and shadows while walking or dragging the clock.
 
 ## Batch C: the building kit, on one street
 
@@ -77,3 +78,5 @@ Things noticed along the way. Not approved.
 - The station clock shows 1:00 at every hour.
 - White buildings are bright for such a dark sky at night (corniche, station), and stars show at 18:00 while the sky is still pink.
 - The new materials of cars and people were not looked at, because both are switched off.
+- Street lamp posts cast no sun shadow. It stands out more now that railings do.
+- A thin white line crosses the shop windows in photo-6, at the same height on both sides of the street.
