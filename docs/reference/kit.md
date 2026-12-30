@@ -200,4 +200,5 @@ Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones
 - **Place:** the wall is at z = 0 and the part comes toward +z. The middle is at x = 0. Zero height is the balcony's floor, the bottom of a head's brackets, and the bottom of everything else. Only the AC units' supports hang below it, by up to 0.25 m.
 - **Colors:** each version is one mesh with a color per corner. `_KIND` (`_kind` in three.js) says what it is: 0 keeps its color, 1 is multiplied by the building's paint, 2 is glass.
 - **Shop signs** are empty boxes. The map puts the name on them.
+- **Loading:** only near a street that uses the kit. Before that, `src/scene/kit/standIn.ts` draws plain boxes in the same places. A new kind needs boxes there too.
 - **Weight:** the iron balcony has about 14,000 triangles in detail and 1,300 in the simple version, so the detailed one is for close by only.

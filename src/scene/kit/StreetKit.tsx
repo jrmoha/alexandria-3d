@@ -1,8 +1,12 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BatchedMesh } from 'three';
+import { Boxes } from '../Boxes.tsx';
+import { HIGH } from '../Near.tsx';
 import { FINE_LAYER } from '../sunShadows.ts';
 import { batch, loadShapes, merged, type Shapes, type Version } from './pieces.ts';
+import { Kit } from './Kit.tsx';
+import { oldParts, standIn } from './standIn.ts';
 import type { Piece } from './street.ts';
 
 /** Closer than this a piece is drawn in full. It gets simple again a little farther away, so it doesn't flip back and forth. */
@@ -11,23 +15,44 @@ const CLOSE = 20;
 const CLOSE_SHUTTERS = 13;
 const EXTRA = 2;
 
-/** The dressed fronts of Saad Zaghloul Street: one draw call, and one for their shadows. */
+/** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. */
+export const LOAD_FROM = 70;
+
+/** The dressed fronts of Saad Zaghloul Street: one draw call, and one for their shadows. Boxes and older parts until the files are there. */
 export function StreetKit({ pieces }: { pieces: Piece[] }) {
+  const [boxes, parts] = useMemo(() => [pieces.flatMap(standIn), pieces.flatMap(oldParts)], [pieces]);
+  const [wanted, setWanted] = useState(false);
   const [shapes, setShapes] = useState<Shapes | null>(null);
+  const [ready, setReady] = useState(false);
+  const wait = useRef(0);
+  useFrame(({ camera: { position } }, delta) => {
+    wait.current -= delta;
+    if (wanted || wait.current > 0) return;
+    wait.current = 0.25;
+    // Happens once, so it isn't a state update per frame.
+    if (position.y > HIGH || pieces.some(({ at }) => Math.hypot(at[0] - position.x, at[2] - position.z) < LOAD_FROM)) setWanted(true);
+  });
   useEffect(() => {
-    let wanted = true;
+    if (!wanted) return;
+    let here = true;
     loadShapes(pieces).then((found) => {
-      if (wanted) setShapes(found);
+      if (here) setShapes(found);
     }, (error: unknown) => console.error('The building kit could not be loaded', error));
     return () => {
-      wanted = false;
+      here = false;
     };
-  }, [pieces]);
-  return shapes && <Pieces pieces={pieces} shapes={shapes} />;
+  }, [wanted, pieces]);
+  return (
+    <>
+      {!ready && <Boxes boxes={boxes} whole />}
+      {!ready && <Kit parts={parts} />}
+      {shapes && <Pieces pieces={pieces} shapes={shapes} visible={ready} onReady={setReady} />}
+    </>
+  );
 }
 
-function Pieces({ pieces, shapes }: { pieces: Piece[]; shapes: Shapes }) {
-  const gl = useThree((s) => s.gl);
+function Pieces({ pieces, shapes, visible, onReady }: { pieces: Piece[]; shapes: Shapes; visible: boolean; onReady: (ready: boolean) => void }) {
+  const { gl, camera: eye, scene } = useThree();
   const { shown, ids, shadow } = useMemo(() => {
     // Without this extension three.js would draw every piece in its own call, so then all are one mesh, always simple.
     const many = gl.extensions.has('WEBGL_multi_draw');
@@ -39,6 +64,18 @@ function Pieces({ pieces, shapes }: { pieces: Piece[]; shapes: Shapes }) {
     mesh.receiveShadow = true;
     return { shown: mesh, ids: found, shadow: caster };
   }, [gl, pieces, shapes]);
+  // The boxes stay until the graphics card is ready to draw the pieces, so that nobody sees a gap.
+  useEffect(() => {
+    let here = true;
+    const show = () => {
+      if (here) onReady(true);
+    };
+    gl.compileAsync(shown, eye, scene).then(show, show);
+    return () => {
+      here = false;
+      onReady(false);
+    };
+  }, [gl, eye, scene, shown, onReady]);
 
   const versions = useRef<Version[]>([]);
   const wait = useRef(0);
@@ -60,8 +97,8 @@ function Pieces({ pieces, shapes }: { pieces: Piece[]; shapes: Shapes }) {
   });
   return (
     <>
-      <primitive object={shown} />
-      <primitive object={shadow} />
+      <primitive object={shown} visible={visible} />
+      <primitive object={shadow} visible={visible} />
     </>
   );
 }
