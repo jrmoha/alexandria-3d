@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import type { PerspectiveCamera, WebGLRenderer } from 'three';
 import type { Pt } from '../src/shared/geometry.ts';
 import { areaSchema } from '../src/shared/schema.ts';
 import { withApp } from './browser.ts';
-import { limitsFrom, type Measured, overLimits } from './budget.ts';
+import { limitsFrom, type Measured, overLimits, START_MB } from './budget.ts';
 
 /** The method is described in docs/performance.md. */
 const PLACES = 115;
@@ -14,6 +14,9 @@ const EYE = 1.7;
 const PAGES = 3;
 const HEAVIEST = 5;
 const TIMED_MS = 2500;
+/** On Saad Zaghloul Street, where every house uses the building kit. */
+const KIT_STREET: Pt = [-50, 97];
+const KIT_FILES = readdirSync('public/kit').length;
 const TEXT = /\.(?:js|css|json|html|svg)$|\/$/;
 
 declare global {
@@ -80,6 +83,39 @@ const framesPerSecond = (page: Page): Promise<number> =>
 const limits = limitsFrom(process.argv.slice(2));
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(2)} MB`;
 
+type File = { path: string; text: boolean; size: number };
+/** Keeps a list of everything that is downloaded from now on. */
+function record(context: BrowserContext): Promise<File>[] {
+  const files: Promise<File>[] = [];
+  context.on('response', (response) => {
+    const { pathname: path, protocol } = new URL(response.url());
+    if (!protocol.startsWith('http')) return;
+    const text = TEXT.test(path);
+    files.push(response.body().then((body) => ({ path, text, size: text ? gzipSync(body).length : body.length })));
+  });
+  return files;
+}
+const isKit = ({ path }: File) => path.includes('/kit/');
+const weight = (files: readonly File[]) => files.reduce((total, f) => total + f.size, 0);
+
+/** Opens the map like a visitor, then goes to a street with the building kit. Its files may only come there. */
+async function visit(browser: Browser, url: string): Promise<{ size: number; early: number; late: number }> {
+  const context = await browser.newContext();
+  const files = record(context);
+  const page = await context.newPage();
+  await page.goto(`${url}?hour=10&still&perf`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
+  // Long enough for the scene to look around a few times.
+  await page.waitForTimeout(1500);
+  const before = await Promise.all(files);
+  await page.evaluate(([x, z]) => globalThis.sceneForChecks.camera.position.set(x, 1.7, z), KIT_STREET);
+  await page.waitForTimeout(1500);
+  await page.waitForLoadState('networkidle');
+  const after = await Promise.all(files);
+  await context.close();
+  return { size: weight(before), early: before.filter(isKit).length, late: after.filter(isKit).length };
+}
+
 /** A page of its own, ready to be moved around. */
 async function open(browser: Browser | BrowserContext, url: string): Promise<Page> {
   const page = await browser.newPage();
@@ -110,13 +146,7 @@ await withApp(async (browser, url) => {
 
   // Frame rate is timed with one page open.
   const context = await browser.newContext();
-  const files: Promise<{ text: boolean; size: number }>[] = [];
-  context.on('response', (response) => {
-    const { pathname, protocol } = new URL(response.url());
-    if (!protocol.startsWith('http')) return;
-    const text = TEXT.test(pathname);
-    files.push(response.body().then((body) => ({ text, size: text ? gzipSync(body).length : body.length })));
-  });
+  const files = record(context);
   const page = await open(context, url);
   const rates: number[] = [];
   for (const stand of heaviest.slice(0, HEAVIEST)) {
@@ -126,7 +156,9 @@ await withApp(async (browser, url) => {
 
   // Counted last, because the letters of signs only load once the first ones are near.
   const downloaded = await Promise.all(files);
-  const sum = (text: boolean) => downloaded.filter((f) => f.text === text).reduce((total, f) => total + f.size, 0);
+  const sum = (text: boolean) => weight(downloaded.filter((f) => f.text === text));
+  await context.close();
+  const opened = await visit(browser, url);
 
   const most = { drawCalls: heaviest[0]!.drawCalls, triangles: Math.max(...seen.map((s) => s.triangles)) };
   const where = ({ at }: Stand) => `at ${at.map(Math.round).join(', ')}`;
@@ -136,7 +168,11 @@ await withApp(async (browser, url) => {
   console.log(`Triangles:   ${(most.triangles / 1e6).toFixed(2)} million at most, ${where(fullest)} (limit ${limits.triangles / 1e6} million)`);
   console.log(`Download:    ${megabytes(sum(true) + sum(false))}: ${megabytes(sum(true))} of code and map data, gzipped, and ${megabytes(sum(false))} of pictures and fonts`);
   console.log(`Frame rate:  ${rates.map((r) => r.toFixed(0)).join(', ')} fps in the ${HEAVIEST} heaviest views (no limit)`);
+  console.log(`At the start: ${megabytes(opened.size)}, with ${opened.early} files of the building kit (limit ${START_MB} MB and 0 files). On its street: ${opened.late} of ${KIT_FILES}`);
   const problems = overLimits(most, limits);
+  if (opened.size > START_MB * 1e6) problems.push(`${megabytes(opened.size)} at the start, and the limit is ${START_MB} MB`);
+  if (opened.early) problems.push('the building kit is loaded where the map opens');
+  if (opened.late !== KIT_FILES) problems.push(`only ${opened.late} of ${KIT_FILES} kit files are loaded on their street`);
   for (const problem of problems) console.error(`OVER THE LIMIT: ${problem}`);
   console.log(problems.length ? 'FAIL' : 'PASS');
   if (problems.length) process.exitCode = 1;

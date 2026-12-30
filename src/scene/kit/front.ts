@@ -7,7 +7,7 @@ import type { Box } from '../details.ts';
 import { type Wall, wallsOf, windowState } from '../walls.ts';
 import { balconySpans, bayCount, shutterAt, windowOf } from './layout.ts';
 import type { PartKind } from './parts.ts';
-import { dressStreet, type Piece, streetFront } from './street.ts';
+import { type Balcony, dressStreet, type Piece, streetFront } from './street.ts';
 import { type Cable, type Mark, weather } from './wear.ts';
 
 export type Part = {
@@ -44,10 +44,10 @@ const NOTHING: ReadonlySet<string> = new Set();
 export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}/${bay}`;
 
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
-export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front & StreetExtras {
+export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING, bare: ReadonlySet<string> = NOTHING): Front & StreetExtras {
   const front: Front & StreetExtras = { boxes: [], parts: [], shades: [], pieces: [], marks: [], cables: [] };
   const near = neighbors(building, others);
-  for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered);
+  for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered, bare);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
   return { ...front, parts: front.parts.filter(({ at: [x, , z] }) => !near.some((o) => inRing([x, z], o.outer))) };
 }
@@ -71,7 +71,7 @@ function extent(ring: readonly Pt[]) {
   return found;
 }
 
-function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {
+function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -93,7 +93,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
       return !others.some((o) => inRing([x, z] as Pt, o.outer));
     }));
 
-  const kit = streetFront(building.id, wall);
+  const kit = streetFront(building.id, facade, wall);
   roofEdge();
   if (!open) return;
   const bays = bayCount(length, facade.bay);
@@ -121,33 +121,37 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
     }
   }
 
-  // A rain pipe near one end of the wall. With the kit it ends above the shops, so it doesn't cross a sign.
-  const foot = kit ? each + 0.1 : 0;
+  // A rain pipe near one end of the wall. With the kit it ends above a shop or a door, so it doesn't cross a sign.
+  const foot = !kit || (kit.fromWall && bare.has(tallKey(building.id, seed, 0))) ? 0 : kit.fromWall && covered.has(tallKey(building.id, seed, 0)) ? 2 * each + 0.1 : each + 0.1;
   if (typical && length > 6) slab(0.3, (foot + height) / 2, 0.08, [0.11, height - foot, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
+  // There it bends into the wall.
+  if (foot && typical && length > 6) slab(0.3, foot + 0.05, 0.07, [0.17, 0.2, 0.17], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
 
   // Shops two floors tall cover the first floor.
   const hidden = (floor: number, first: number, count: number) =>
     floor === 1 && Array.from({ length: count }, (_, i) => covered.has(tallKey(building.id, seed, first + i))).includes(true);
 
+  const { rail, where, from } = facade.balcony;
+  const small = where === 'every';
+  const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
+
   if (kit && bays) {
+    const front = { ...kit, balconies: kit.balconies.filter((b) => !kit.fromWall || clear((b.first + b.count / 2) * bay - b.width / 2, (b.first + b.count / 2) * bay + b.width / 2, Math.max(1, out))) };
     const work = dressStreet({
-      id: building.id, wall, facade, front: kit, bays, floors, each, place, tint: shade, colors: { trim, wood }, hidden: (floor, i) => hidden(floor, i, 1),
+      id: building.id, wall, facade, front, drawn: (...b) => (kit.fromWall ? drawn(...b) : null), bays, floors, each, place, tint: shade, colors: { trim, wood }, hidden: (floor, i) => hidden(floor, i, 1),
     });
     pieces.push(...work.pieces);
-    for (const { along, up, wide, tall } of work.frames) add('frame', along, up, 0, [wide, tall, 1], trim);
-    for (const { along, up, out, size, color } of work.blocks) slab(along, up, out, size, color ?? trim);
-    for (const { from, to, up } of work.shades) shadow(from, to, up, 1.5, 1);
+    for (const { along, up, wide, tall, round } of work.frames) add(round ? 'roundFrame' : 'frame', along, up, 0, [wide, tall, 1], trim);
+    for (const b of work.blocks) slab(b.along, b.up, b.out, b.size, b.color ?? trim);
+    for (const s of work.shades) shadow(s.from, s.to, s.up, 1.5, 1);
     const { half, low, high } = windowOf(facade);
-    const worn = weather({ id: building.id, wall, wear: Math.min(1, facade.wear * kit.wet), bays, floors, each, work, place, window: [half, low, high], proud: kit.proud, pipe: typical && length > 6 });
+    const worn = weather({ id: building.id, wall, wear: Math.min(1, facade.wear * kit.wet), bays, floors, each, work, place, window: [half, low, high], proud: kit.proud, eaves: kit.fromWall === true && !kit.cornice && facade.roof !== 'plain', endsHang: !kit.fromWall, pipe: typical && length > 6 });
     marks.push(...worn.marks);
     cables.push(...worn.cables);
     boxes.push(...worn.boxes.map((b) => ({ ...b, turn })));
     return;
   }
 
-  const { rail, where, from } = facade.balcony;
-  const small = where === 'every';
-  const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
   const spans = balconySpans(where, bays, length)
     .map(([first, count]) => {
       const middle = (first + count / 2) * bay;
@@ -188,12 +192,37 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
     }
   }
 
-  function balcony(middle: number, wide: number, y: number, lattice = false) {
+  /** What the kit can't do on the fronts it dresses: balconies with a solid rail, and ones that became a room. */
+  function drawn(kind: Balcony['kind'], middle: number, wide: number, y: number, floor: number) {
+    const ledge = floor * each;
+    if (kind === 'own') {
+      // Only the ones on brackets hang higher. The others start at the ledge, as on the map's other streets.
+      const room = isRoom(middle, ledge);
+      const up = rail === 'solid' || room ? ledge : y;
+      balcony(middle, wide, up, false, ledge);
+      return { up, room };
+    }
+    if (!isRoom(middle, ledge)) return null;
+    const key = keyOf(middle, ledge);
+    slab(middle, ledge + 0.06, out / 2, [wide, 0.14, out], trim);
+    closedIn(middle, wide, ledge, WINDOW_FRAMES[pick(key, 'frames', 0, WINDOW_FRAMES.length - 1)]!);
+    return { up: ledge, room: true };
+  }
+
+  function keyOf(middle: number, ledge: number) {
+    return `${building.id}/${seed}/${ledge.toFixed(1)}/${middle.toFixed(1)}`;
+  }
+  /** Whether someone made a room of a balcony. By the height of its floor, so that a raised one gives the same answer. */
+  function isRoom(middle: number, ledge: number) {
+    return typical && !small && pick(keyOf(middle, ledge), 'closed-in', 0, 99) < 24;
+  }
+
+  function balcony(middle: number, wide: number, y: number, lattice = false, raisedFrom?: number) {
     slab(middle, y + 0.06, out / 2, [wide, 0.14, out], trim);
-    shadow(middle - wide / 2, middle + wide / 2, y, small ? 0.7 : 1.5, 1);
+    if (raisedFrom === undefined) shadow(middle - wide / 2, middle + wide / 2, y, small ? 0.7 : 1.5, 1);
     const sides = [-1, 1] as const;
-    const key = `${building.id}/${seed}/${y.toFixed(1)}/${middle.toFixed(1)}`;
-    if (typical && !small && pick(key, 'closed-in', 0, 99) < 24) {
+    const key = keyOf(middle, raisedFrom ?? y);
+    if (isRoom(middle, raisedFrom ?? y)) {
       closedIn(middle, wide, y, WINDOW_FRAMES[pick(key, 'frames', 0, WINDOW_FRAMES.length - 1)]!);
       return;
     }

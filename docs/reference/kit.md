@@ -156,7 +156,7 @@ Roller doors are navy `#303641` (03), grey `#605d58` (05) or cream `#8c8274` (07
 
 ## On the map
 
-The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fronts use the kit.
+These six houses have an entry each in `src/scene/kit/street.ts`, made from the photos above. The rest of the street follows [one rule](#the-rest-of-the-street).
 
 | House | From the photos | By rule or guess |
 |---|---|---|
@@ -174,6 +174,27 @@ The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fron
 - **Guesses in the wear:** the grey boxes where cables end (01 and 04 show tangles on brackets), where cables come down from the roof, and the thin ledge at every floor of Dar Al Maaref, whose upper floors are in no photo.
 - **Corrected in C3:** Premark.s had iron balconies in our notes, and the pharmacy's heads were one floor off.
 
+## The rest of the street
+
+Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones are listed in `src/scene/kit/streets.ts`, and `src/scene/kit/rule.ts` makes each front from what the map already had: the photos in `data/facades.json`, or a typical front made up from the building's id. So for most of these houses the front is **made up**, as it was before D1. Only the parts are finer.
+
+| | What the rule does |
+|---|---|
+| Windows and their heads | the same as before, with the kit's heads |
+| Balconies | the same places. Iron ones get the long, short or single piece, stone ones the straight or curved one. Where a photo shows a small stone balcony at every window, the old straight ones stay: those of the Moassat Building and الاهرام aren't curved |
+| Kept from the old parts | solid balconies, small iron ones at a window, balconies made into a room, windows with a round top, and roof edges with balusters or scrolls |
+| Shutters | some tenants have another color, but not where a photo shows the house |
+| Roof edge | houses with a cornice get the plain one or the one with blocks, in turn. This is a guess, also for houses with photos. The two halves of Omar Effendi get the same one |
+| Wear | the number in `data/facades.json` where there is a photo. Elsewhere made up, so that neighbors differ |
+| Doors, roller doors, AC units, cables, and which shutters fold | made up |
+
+- **Balconies** hang about 0.6 m higher than on the map's other streets, so that their brackets end above the shop signs. Solid ones and ones that became a room have no brackets, so since D4 they start at the ledge again. Cables stop at a box on both sides of such a room. Rain pipes reach the ground where the wall below is plain, and end in an elbow above a shop or door. On corner houses the side street keeps the old height.
+- **Left out:** the Chicurel Building, which the photos show only from far away, and the shop with one floor.
+- **Nabi Daniel Street** follows the same rule since D3, on 40 walls of 37 houses. 12 of these houses have photos, and 4 of those are matched only roughly, see [buildings.md](buildings.md). The other 25 fronts are made up. Five buildings keep their old front: the Cecil Hotel, the New Capry Hotel and the Chamber of Commerce, which look different from what the kit has, a shop with one floor, and a house that stands 19 m from the middle of the street.
+- **Mohamed Talaat Noaman and Dr Hassan Fadaly streets** follow it since D4, on 12 walls of 11 houses and 15 walls of 15 houses. 7 and 3 of these have photos, some matched only roughly and `gen/way/97409640/1/r/61` only in style, see [buildings.md](buildings.md). The other 16 fronts are made up. Three shops with one floor, the Chicurel Building and a house whose front is only 2.6 m wide keep their old front.
+- **Houses on two of these streets** keep their doors, window heads, shutter colors and wear around the corner. Number 47 and Dar Al Maaref are described from photos of Saad Zaghloul Street only, so their balconies on Nabi Daniel Street follow the rule. The same goes for `way/1275993679` on Mohamed Talaat Noaman Street, where the map has balconies on three floors and the photo of its other side shows two.
+- **The single iron balcony** is 2.8 m wide with three brackets, in the pattern of part 1. Its width isn't from a photo: it fits one window of the map.
+
 ## The files
 
 `npm run kit` makes all parts again with Blender 5.3, from the scripts in `scripts/kit/`, and draws [a picture of them](../screenshots/c2-kit.jpg). The files are in `public/kit/`, one per part.
@@ -182,4 +203,5 @@ The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fron
 - **Place:** the wall is at z = 0 and the part comes toward +z. The middle is at x = 0. Zero height is the balcony's floor, the bottom of a head's brackets, and the bottom of everything else. Only the AC units' supports hang below it, by up to 0.25 m.
 - **Colors:** each version is one mesh with a color per corner. `_KIND` (`_kind` in three.js) says what it is: 0 keeps its color, 1 is multiplied by the building's paint, 2 is glass.
 - **Shop signs** are empty boxes. The map puts the name on them.
+- **Loading:** only near a street that uses the kit. Before that, `src/scene/kit/standIn.ts` draws plain boxes in the same places. A new kind needs boxes there too.
 - **Weight:** the iron balcony has about 14,000 triangles in detail and 1,300 in the simple version, so the detailed one is for close by only.

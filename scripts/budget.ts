@@ -3,6 +3,9 @@ export type Measured = { drawCalls: number; triangles: number };
 /** The most any place on the map may take. Raising one is Mostafa's decision. */
 export const LIMITS: Measured = { drawCalls: 200, triangles: 8_000_000 };
 
+/** Megabytes a visitor gets where the map opens. The building kit is only loaded near a street that uses it. */
+export const START_MB = 2.7;
+
 /** `--draw-calls 100` and `--triangles 5000000` set a stricter limit for one run. They can't loosen it. */
 export function limitsFrom(args: readonly string[]): Measured {
   const limits = { ...LIMITS };

@@ -23,7 +23,7 @@ npm run dev
 |---|---|
 | `npm test` | Runs the tests |
 | `npm run typecheck` / `npm run lint` | Checks the code |
-| `npm run shots -- <name>` | Builds the app and saves 16 pictures of it to `shots/<name>/`, always from the same places. Needs `npx playwright install chromium` once |
+| `npm run shots -- <name>` | Builds the app and saves 21 pictures of it to `shots/<name>/`, always from the same places. Needs `npx playwright install chromium` once |
 | `npm run perf` | Counts draw calls and triangles all over the map, and fails over the limits. Takes about a minute and the same browser |
 | `npm run audit` | Reports what the raw map data contains |
 | `npm run osm` | Downloads the area from OpenStreetMap again |

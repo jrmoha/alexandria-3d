@@ -68,16 +68,18 @@ test('no wall at the street has two plain bays side by side, and short walls hav
   const inBuilding = insideAny(dressed.map((d) => d.building.outer));
   const bad: string[] = [];
   let plain = 0;
+  // Doors from the building kit are openings too.
+  const openings = [...shops, ...pieces.map((p) => ({ ...p, size: [0] }))];
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops' || entrancesOf(building).length) continue;
     for (const wall of wallsOf(building, [])) {
       const bays = bayCount(wall.length, facade.bay);
       const bay = wall.length / Math.max(1, bays);
-      // Doors from the building kit are openings too.
-      const own = [...shops, ...pieces.map((p) => ({ ...p, size: [0] }))].flatMap((s) => {
+      const own = openings.flatMap((s) => {
+        if (Math.abs(s.turn - wall.turn) >= 0.01) return [];
         const [dx, dz] = [s.at[0] - wall.a[0], s.at[2] - wall.a[1]];
         const along = dx * wall.dir[0] + dz * wall.dir[1];
-        return Math.abs(dx * wall.normal[0] + dz * wall.normal[1]) < 0.1 && Math.abs(s.turn - wall.turn) < 0.01 ? [{ along, half: Math.max(bay, s.size[0]!) / 2 }] : [];
+        return Math.abs(dx * wall.normal[0] + dz * wall.normal[1]) < 0.1 ? [{ along, half: Math.max(bay, s.size[0]!) / 2 }] : [];
       });
       let before = false;
       for (let i = 0; i < bays; i++) {

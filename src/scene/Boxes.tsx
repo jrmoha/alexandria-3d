@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, BufferGeometry, Color, InstancedBufferAttribute, InstancedMesh, type Material, Object3D } from 'three';
 import type { Box } from './details.ts';
 import { grimy } from './grime.ts';
@@ -50,6 +50,8 @@ export function Boxes({ boxes, material = plain, castShadow = false, whole = fal
       return { key, mesh, x: (i + 0.5) * TILE, z: (j + 0.5) * TILE };
     });
   }, [boxes, material, castShadow, whole]);
+  // Frees the places and colors of the boxes. The box itself is shared.
+  useEffect(() => () => meshes.forEach(({ mesh }) => mesh.dispose()), [meshes]);
   const shown = useRef<(InstancedMesh | null)[]>([]);
   const wait = useRef(0);
   useFrame(({ camera: { position } }, delta) => {

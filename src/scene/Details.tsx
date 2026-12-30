@@ -79,7 +79,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
   const { parts, pieces, marks, hanging, shades, boxes, rooms, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && !BARE_ROOFS.has(b.id)));
     const around = [...area.buildings, ...area.buildings.filter((b) => b.id === GATE).map(passageBlock)];
-    const built = dressed.map((d) => buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall));
+    const built = dressed.map((d) => buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall, shopfronts.bare));
     const fronts = dressed.flatMap((d, i) => [built[i]!, landmarkDetails(d.building, d.facade)]);
     const walk = sidewalks(area);
     const stop = station(area);

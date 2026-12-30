@@ -30,7 +30,8 @@ export type Shop = {
   /** The upper half of a shop two floors tall: only a display, without a door. */
   upper: boolean;
 };
-export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string>; pieces: Piece[] };
+/** `tall` has the bays with a shop of two floors. `bare` has the first bay of walls that are plain there, so that a rain pipe can reach the ground. */
+export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string>; bare: Set<string>; pieces: Piece[] };
 
 /** Made-up shops, only where OSM knows real ones nearby. Most have their metal door down. */
 const UNNAMED: ShopKind[] = [
@@ -66,7 +67,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
   const taken = insideAny(dressed.map((d) => d.building.outer));
-  const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), pieces: [] };
+  const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), bare: new Set(), pieces: [] };
 
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops') continue;
@@ -125,6 +126,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
         units.push({ first: i, count: joins ? 2 : 1, kind, key });
         used.add(i).add(joins ? i + 1 : i);
       }
+      if (walled.has(0)) found.bare.add(tallKey(building.id, wall.seed, 0));
       for (let i = 0; i < bays; i++) {
         if (!walled.has(i) || walled.has(i - 1)) continue;
         let end = i;
@@ -166,7 +168,7 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
       return;
     }
     const size: Shop['size'] = [bay * SHOP.half * 2, high];
-    const street = streetFront(building.id, wall);
+    const street = streetFront(building.id, facade, wall);
     if ((kind === 'closed' || kind === 'entry') && street) {
       pieces.push(streetOpening(kind, street, middle, size[0], wall.turn, place));
       if (kind === 'closed') return;

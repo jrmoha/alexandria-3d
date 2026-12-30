@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import { SHOTS, viewNamed, VIEWS } from './views.ts';
 
-test('12 views give 16 pictures with different names, 4 of them at night', () => {
-  expect(Object.keys(VIEWS)).toHaveLength(12);
-  expect(new Set(SHOTS.map((s) => s.file)).size).toBe(16);
+test('17 views give 21 pictures with different names, 4 of them at night', () => {
+  expect(Object.keys(VIEWS)).toHaveLength(17);
+  expect(new Set(SHOTS.map((s) => s.file)).size).toBe(21);
   expect(SHOTS.filter((s) => s.hour === 22)).toHaveLength(4);
 });
 

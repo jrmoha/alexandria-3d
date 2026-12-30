@@ -6,7 +6,7 @@ import { type Wall, wallsOf } from '../walls.ts';
 import type { Piece, StreetWork } from './street.ts';
 import { houseNumber, streetFront } from './street.ts';
 
-/** Rain marks, dirt, missing plaster and cables on Saad Zaghloul Street, as in the photos listed in docs/reference/kit.md. */
+/** Rain marks, dirt, missing plaster and cables on the streets with the building kit, as in the photos of Saad Zaghloul Street listed in docs/reference/kit.md. */
 
 /** `run` is rain that ran down, `bare` is plaster that came off, `paint` is one tenant's own paint, `dirt` rises from below. */
 export type MarkKind = 'run' | 'bare' | 'paint' | 'dirt';
@@ -45,23 +45,28 @@ export type Weathered = {
   proud: number;
   /** Whether a rain pipe runs down near the wall's start. */
   pipe: boolean;
+  /** Whether an old cornice hangs over the top of the wall. */
+  eaves: boolean;
+  /** Whether a cable may come down at the end of a run too, close to a window. */
+  endsHang: boolean;
 };
 
-/** A number for the n-th mark of a house that no other mark on the street has. */
-const seedOf = (id: string, n: number, foot = false) => houseNumber(id) * 8.3 + n * 0.37 + (foot ? 0.185 : 0);
+/** A number for the n-th mark of a wall that no other mark on the street has. */
+const seedOf = (house: number, n: number, foot = false) => house * 8.3 + n * 0.37 + (foot ? 0.185 : 0);
 
 /** What rain, sun and time did to the wall above the shops, and the cables on it. */
-export function weather({ id, wall, wear, bays, floors, each, work, place, window, proud, pipe }: Weathered): Wear {
+export function weather({ id, wall, wear, bays, floors, each, work, place, window, proud, pipe, eaves, endsHang }: Weathered): Wear {
   const found: Wear = { marks: [], cables: [], boxes: [] };
   const bay = wall.length / bays;
   const height = floors * each;
   const house = `${id}/${wall.seed}`;
+  const number = houseNumber(id, wall);
   const chance = (key: string, salt: string) => pick(`${house}/${key}`, salt, 0, 99) / 100;
   const mark = (kind: MarkKind, from: number, to: number, low: number, high: number, strength: number, color: number) => {
     const [a, b] = [Math.max(0, from), Math.min(wall.length, to)];
     if (b - a < 0.08 || high - low < 0.08) return;
     found.marks.push({
-      kind, at: place(a, low, OUT), dir: wall.dir, size: [b - a, high - low], strength: Math.min(1, strength), seed: seedOf(id, found.marks.length), color,
+      kind, at: place(a, low, OUT), dir: wall.dir, size: [b - a, high - low], strength: Math.min(1, strength), seed: seedOf(number, found.marks.length), color,
       cells: { from: [a / bay, low / each], size: [(b - a) / bay, (high - low) / each], window },
     });
   };
@@ -133,14 +138,16 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
     mark('run', along - 0.42, along + 0.42, up - 1 - 0.8 * chance(`unit/${i}`, 'drop'), up + 0.05, 0.75, SOOT);
   }
 
-  // Cables along the first floor, just under the balconies of the second. They stop at shops two floors tall, and every
-  // run has a box at both ends. In between they are clamped to the wall every few windows.
+  // Too low for cables: they would touch the roof edge.
+  if (floors < 3) return found;
+  // Cables along the first floor, just under the balconies of the second. They stop at shops two floors tall and at
+  // balconies that became a room, and every run has a box at both ends. In between they are clamped to the wall every few windows.
   const line = 2 * each - 0.3;
   /** They hang no lower than this, because open shutters reach that high. */
   const lowest = (1 + window[2]) * each + 0.08;
   const free: [from: number, to: number][] = [];
   let start = 0;
-  for (const { from, to } of [...work.covered, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {
+  for (const { from, to } of [...work.covered, ...work.rooms, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {
     if (from - start > 1.5) free.push([start || !pipe ? start + 0.35 : 0.7, from - 0.35]);
     start = Math.max(start, to);
   }
@@ -156,12 +163,14 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
       // Some posts have a cable that comes down from the roof edge.
       const key = `down/${r}/${k}`;
       // Never two beside each other, because they would look copied.
-      const hangs: boolean = !hung && chance(key, 'hangs') < 0.15 + 0.35 * wear && !inBalcony(along) && !work.units.some((u) => Math.abs(u.along - along) < 0.6);
+      const hangs: boolean = !hung && (endsHang || !ends) && chance(key, 'hangs') < 0.15 + 0.35 * wear && !inBalcony(along) && !work.units.some((u) => Math.abs(u.along - along) < 0.6);
       hung = hangs;
       if (ends || hangs) box(along);
       else found.boxes.push({ at: place(along, line - 0.045, (proud + 0.1) / 2), size: [0.05, 0.16, proud + 0.1], color: 0x4b4a46 });
       if (hangs) {
-        const [top, low] = [height - 0.4, line];
+        const [top, low] = [height - (eaves ? 0.64 : 0.4), line];
+        // Under a deep roof edge nothing hides the end, so it gets a clamp.
+        if (eaves) found.boxes.push({ at: place(along, top, (proud + 0.16) / 2), size: [0.05, 0.1, proud + 0.16], color: 0x4b4a46 });
         const lean = (chance(key, 'lean') - 0.5) * 0.35;
         found.cables.push(Array.from({ length: 13 }, (_, i) => {
           const t = i / 12;
@@ -187,15 +196,16 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
 /** Dirt at the foot of the walls, pillars, steps and doors, and on closed roller doors. */
 export function streetDirt(dressed: readonly Dressed[], boxes: readonly Box[], pieces: readonly Piece[]): Mark[] {
   return dressed.flatMap(({ building, facade }) => wallsOf(building, []).flatMap((wall): Mark[] => {
-    const front = streetFront(building.id, wall);
+    const front = streetFront(building.id, facade, wall);
     if (!front) return [];
+    const number = houseNumber(building.id, wall);
     const wear = Math.min(1, facade.wear * front.wet);
     const spot = ([x, , z]: Piece['at']) => {
       const [dx, dz] = [x - wall.a[0], z - wall.a[1]];
       return { along: dx * wall.dir[0] + dz * wall.dir[1], out: dx * wall.normal[0] + dz * wall.normal[1] };
     };
     const dirt = (n: number, middle: number, wide: number, low: number, tall: number, out: number, strength: number): Mark => ({
-      kind: 'dirt', dir: wall.dir, size: [wide, tall], strength, seed: seedOf(building.id, n, true), color: DUST, cells: NO_WINDOW,
+      kind: 'dirt', dir: wall.dir, size: [wide, tall], strength, seed: seedOf(number, n, true), color: DUST, cells: NO_WINDOW,
       at: [wall.a[0] + wall.dir[0] * (middle - wide / 2) + wall.normal[0] * out, low, wall.a[1] + wall.dir[1] * (middle - wide / 2) + wall.normal[1] * out],
     });
     const onWall = (at: Piece['at'], turn: number) => {

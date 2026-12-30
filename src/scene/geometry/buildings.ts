@@ -58,8 +58,8 @@ export function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
     const looks = [window.half, f.windows === 'wide' ? 1 : f.stripes ? 2 : 0, closed * 16 + open, round];
     const woods = [...rgb(f.shutter), f.wear];
     const trims = [...rgb(f.trim), GROUND[f.ground]];
-    // The kit's shutters are always there, so nothing is painted behind them.
-    const bare = looks.with(2, 0);
+    // The kit's shutters are always there, so nothing is painted behind them. Wide windows get none from the kit.
+    const bare = f.windows === 'wide' ? looks : looks.with(2, 0);
     const vertex = (x: number, y: number, z: number, n: number[], c: number[], fa: number[], shape = looks) => {
       position.push(x, y, z);
       normal.push(...n);
@@ -78,7 +78,7 @@ export function tileGeometry(buildings: readonly Dressed[]): BufferGeometry {
         const bays = bayCount(length, f.bay);
         const seed = wallSeed(b.id, i) + r * 41;
         const out = [(bz - az) / length, 0, -(bx - ax) / length] as const;
-        const onStreet = streetFront(b.id, { a: [ax, az], dir: [(bx - ax) / length, (bz - az) / length], normal: [out[0], out[2]], length });
+        const onStreet = streetFront(b.id, f, { a: [ax, az], dir: [(bx - ax) / length, (bz - az) / length], normal: [out[0], out[2]], length });
         const corners: [Pt, number, number, number][] = [
           [[ax, az], 0, 0, 0], [[bx, bz], b.height, bays, floors], [[bx, bz], 0, bays, 0],
           [[ax, az], 0, 0, 0], [[ax, az], b.height, 0, floors], [[bx, bz], b.height, bays, floors],

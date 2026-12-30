@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Color, type Group, InstancedMesh, Object3D } from 'three';
 import type { Part } from './front.ts';
 import { FINE_LAYER } from '../sunShadows.ts';
@@ -81,6 +81,8 @@ export function Kit({ parts }: { parts: Part[] }) {
   }, [parts]);
 
   const shadows = useMemo(() => railShadows(tiles), [tiles]);
+  // Frees the places and colors of the parts. Their shapes are shared.
+  useEffect(() => () => [...tiles.flatMap((t) => t.meshes), ...shadows].forEach(({ mesh }) => mesh.dispose()), [tiles, shadows]);
 
   const groups = useRef<(Group | null)[]>([]);
   const small = useRef<(Group | null)[]>([]);

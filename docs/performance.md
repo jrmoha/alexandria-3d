@@ -87,8 +87,57 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 | Frame rate in the 5 heaviest views | 60 fps | 60 fps |
 | Download | 2.60 MB | 5.41 MB |
 
-- **Download:** the kit is 2.8 MB, and every visitor gets it, also those who never walk down this street. There is no limit for this.
+- **Download:** the kit is 2.8 MB, and every visitor gets it, also those who never walk down this street. There is no limit for this. D2 changed that, see below.
 - **Detail distance:** the kit is always 3D. Up to 20 m away a piece is drawn in full, or 13 m for shutters. Beyond that it is a simple version.
-- **One draw call** for all pieces, and one for their shadows. This needs the browser extension `WEBGL_multi_draw`. Without it all pieces are one mesh, always in full: 0.4 million more triangles in `photo-4`, and no extra draw calls. That was tested by switching the extension off in Chromium, not in another browser.
+- **One draw call** for all pieces, and one for their shadows. This needs the browser extension `WEBGL_multi_draw`. Without it all pieces are one mesh, always in full: 0.4 million more triangles in `photo-4`, and no extra draw calls. Since D1 that mesh is the simple version, see below. That was tested by switching the extension off in Chromium, not in another browser.
 
 **After C4, wear and dirt:** 186 draw calls and 6.91 million triangles at most, 60 fps in the 5 heaviest views, 5.42 MB. The marks are one draw call and the cables another. Both are always drawn when the street is in view.
+
+## After D1: the kit on all of Saad Zaghloul Street
+
+| | Before | After |
+|---|---|---|
+| Walls with the kit | 6 | 40 |
+| Draw calls, at most | 186 | 186 |
+| Triangles, at most | 6.91 million | 7.07 million |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+| Download | 5.42 MB | 5.61 MB |
+
+- **Shadows of the kit** are now left out piece by piece when they are out of view, like the pieces themselves. As one mesh they were always drawn in full, which took 0.3 million triangles more.
+- **Without `WEBGL_multi_draw`** all pieces are one mesh, now always the simple version. In full, the longer street would have gone over the limit. Measured with the extension switched off in Chromium: 187 draw calls and 7.48 million triangles at most, 60 fps.
+- **Download:** the new single balcony is 0.2 MB. The kit is 2.99 MB now, and its limit is 3 MB.
+
+## After D2: the kit is loaded near its street
+
+| | Before | After |
+|---|---|---|
+| Download where the map opens | 5.61 MB | 2.64 MB |
+| Download after a walk to Saad Zaghloul Street | 5.61 MB | 5.62 MB |
+| Draw calls and triangles, at most | 186 and 7.07 million | the same |
+
+- **When:** the kit is loaded within 70 m of a house that uses it, or from more than 20 m above the ground, as in the view `above`.
+- **Until then** plain boxes stand in for the pieces, in one draw call, with the map's older railings and shutters in front of them close by. They also stay if the files can't be loaded. Rain marks and cables don't need the files.
+- **The change** waits until the graphics card is ready. With the files held back until the camera stood on the street, the longest frame was 23 ms.
+- **`npm run perf`** also opens the map as a visitor does. It fails over 2.7 MB, if a kit file is loaded there, or if one is missing after going to the street.
+
+## After D3: Nabi Daniel Street
+
+| | After D2 | After D3 |
+|---|---|---|
+| Draw calls, at most | 186 | 186 |
+| Triangles, at most | 7.07 million | 7.34 million |
+| Download at the start | 2.64 MB | 2.64 MB |
+| Frame rate in the 5 heaviest views | 54 to 60 fps | 60 fps |
+
+The nearest wall with the kit is 85 m from where the map opens, so nothing of the kit is loaded there. Another run, with a busy browser page beside it, gave 50 to 60 fps.
+
+## After D4: two more side streets
+
+| | After D3 | After D4 |
+|---|---|---|
+| Draw calls, at most | 186 | 185 |
+| Triangles, at most | 7.34 million | 7.45 million |
+| Download at the start | 2.64 MB | 2.64 MB |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+
+About half a million triangles are left before the limit of 8 million, so another street needs a saving first or a look at `npm run perf` early on.
