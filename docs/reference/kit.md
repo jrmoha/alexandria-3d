@@ -120,10 +120,10 @@ The first ten are for C2. Width x height x depth, in meters.
 | 1 | Long iron balcony | A | 8.0 x 0.95 rail, slab 0.15 thick, 1.0 deep (guess) | Three rows between thin rails: circles on top, long rounded links, circles at the bottom. 8 square-ended brackets under it, about 0.6 high. The pharmacy's is about 7.5 wide, with 6 brackets | 04; pharmacy: 07 |
 | 2 | Curved stone balcony | B | 1.7 x 0.85 rail, 0.6 deep, slab 0.12 thick, brackets 0.45 high (all three guesses) | Front curves out. 12 turned balusters when whole, thick handrail, two leaf brackets | 03 |
 | 3 | Pair of slatted shutters | A, B | 1.25 x 2.2, on the first floor 1.25 x 2.5, 0.05 thick (guess). C3 fits them to the window | Two leaves, each with two fields of slats. Second kind: four narrow leaves that fold. States: closed, one side open, both open | two leaves: 04; four: 07 and the left window in 03 |
-| 4 | Curved window head | A | 2.0 x 0.8, 0.25 deep (guess) | A low arch on two scroll brackets, with a plain field under it | 04 |
+| 4 | Curved window head | A | 2.0 x 1.1, 0.25 deep (guess) | A low arch on two scroll brackets, with a plain field under it | 04 |
 | 5 | Flat window head | A | 1.8 x 0.6, 0.25 deep (guess) | Stepped ledge on two scroll brackets | 04 |
 | 6 | Triangular window head | A | 1.9 x 0.6, 0.25 deep (guess) | Low triangle with a double edge | 07 |
-| 7 | Cornice, 1 m long | A, B | 1.0 x 0.5, 0.5 deep (guess) | Three steps. With small blocks for B, about 4 per meter (guess) | 04, 07; blocks: 01 |
+| 7 | Cornice, 1 m long | A, B | 1.0 x 0.5, 0.5 deep (guess) | Three steps. With small blocks for B, about 8 per meter (guess) | 04, 07; blocks: 01 |
 | 8 | Entrance door | A, B | 1.6 x 2.8 x 0.1 (guess) | **No photo shows one clearly**, see below | none |
 | 9 | Shopfront with a roller door | all | opening 1.8 x 2.6 (height assumed), up to 3.5 wide. Sign 1.0 high above it, 0.25 deep (guess) | Slats about 0.08 high, side rails, box for the sign. States: closed, open | 1.8 wide: 03; 3.5 wide: 07; slats: 05 |
 | 10 | AC unit | all | 0.8 x 0.6 x 0.3 | Outdoor unit with a round fan, on a steel bracket or in a row on a shop roof. Second kind: a window unit, 0.65 x 0.45 x 0.5 (depth guessed) | 04, 05; window unit: 04, 10 |
@@ -160,3 +160,13 @@ Our own notes don't match the photos in two places, both in `data/facades.json` 
 
 - **Premark.s** has iron balconies there. 01 shows stone ones, and iron ones on the next building.
 - **The pharmacy's window heads** are one floor off there. 07 shows triangles on the first floor too.
+
+## The files
+
+`npm run kit` makes all parts again with Blender 5.3, from the scripts in `scripts/kit/`, and draws [a picture of them](../screenshots/c2-kit.jpg). The files are in `public/kit/`, one per part. The map doesn't use them before C3.
+
+- **Names:** `part/kind/version`, such as `shutters/half-open/detailed`. The version is `detailed` or `simple`. three.js takes the slashes out of `name`, so read `userData.name`.
+- **Place:** the wall is at z = 0 and the part comes toward +z. The middle is at x = 0. Zero height is the balcony's floor, the bottom of a head's brackets, and the bottom of everything else. Only the AC units' supports hang below it, by up to 0.25 m.
+- **Colors:** each version is one mesh with a color per corner. `_KIND` (`_kind` in three.js) says what it is: 0 keeps its color, 1 is multiplied by the building's paint, 2 is glass.
+- **Shop signs** are empty boxes. The map puts the name on them.
+- **Weight:** the iron balcony has about 12,000 triangles in detail and 1,100 in the simple version, so the detailed one is for close by only.

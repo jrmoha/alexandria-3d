@@ -57,9 +57,10 @@ Choose one street of about 100 m. From the photos in `docs/reference/`, describe
 Done when: `docs/reference/kit.md` lists each part with its size and the photo it is based on.
 Result: PASS. code FLAG, map FLAG, both without a BLOCK. Their findings are fixed and were not reviewed again. look not needed. The street is about 90 m of Saad Zaghloul Street. All sizes are estimates, about 25% either way. No photo shows a house entrance door clearly, so that part has no source yet.
 
-### C2 [todo] First 10 parts
+### C2 [done] First 10 parts
 Make balconies, shutters, cornices, doors, shopfronts and AC units with Blender scripts in `scripts/kit/`, so they can be made again. Each has a detailed and a simple version.
 Done when: one command makes all files, together under 3 MB, and a picture shows every part next to a 1.7 m figure.
+Result: PASS. code FLAG, look FLAG, both without a BLOCK. Their findings are fixed and were not reviewed again. map not needed, because the map doesn't use the parts yet. 10 parts in 20 kinds, 2.5 MB together. The entrance door is a guess, because no photo shows one clearly.
 
 ### C3 [todo] Dress the street
 Place the parts by rule on that street only, instanced, and the same on every build.
