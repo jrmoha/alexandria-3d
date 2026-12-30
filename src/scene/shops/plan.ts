@@ -13,6 +13,7 @@ import { ARCH, GATE, PASSAGE, PIER } from '../operaPlace.ts';
 import { type Wall, wallsOf } from '../walls.ts';
 import { REAL_SHOPS } from './real.ts';
 import { ROOMS, shopKind, type ShopKind } from './kinds.ts';
+import { dressWindows } from './outfits.ts';
 
 /** Where a shop has a metal door: nowhere, in the middle between two display windows, or on both sides of one. */
 export type Shutter = 'none' | 'middle' | 'sides';
@@ -27,6 +28,8 @@ export type Shop = {
   /** 0 to 1, for small differences between shops of one kind. */
   seed: number;
   shutter: Shutter;
+  /** What its figures wear, see outfits.ts. */
+  look: number;
   /** The upper half of a shop two floors tall: only a display, without a door. */
   upper: boolean;
 };
@@ -143,6 +146,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
       for (const unit of units) build(found, building, facade, wall, bay, unit);
     }
   }
+  dressWindows(found.shops);
   return found;
 }
 
@@ -154,7 +158,7 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
     wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out,
   ];
   const seed = (hash(`seed/${key}`) % 997) / 997;
-  const base = { turn: wall.turn, seed, upper: false } as const;
+  const base = { turn: wall.turn, seed, look: 0, upper: false } as const;
   const high = each * SHOP.high;
 
   if (!isRoom(kind)) {
@@ -193,11 +197,11 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   const inner = wide - PILLAR * 2;
   const two = real ? Boolean(real.tall) && floors > 2 : Boolean(sign) && count > 1 && floors > 2 && ['clothes', 'gowns', 'shoes', 'food', 'bank'].includes(kind) && pick(key, 'tall', 0, 9) < 4;
   const top = two ? each * 1.93 : each * 0.985;
-  // Pillars on both sides, a band behind the sign, and a step. Band and step end a little beside the pillars' sides, because two
-  // surfaces in the same place would show as a comb of stripes.
+  // Pillars on both sides, a band behind the sign, and a step. The band ends a little beside the pillars' sides, because two
+  // surfaces in the same place would show as a comb of stripes. The step meets the one of the next shop, up to a thin joint.
   for (const s of [-1, 1]) boxes.push({ at: place(middle + s * (wide - PILLAR) / 2, top / 2, 0.08), size: [PILLAR, top, 0.2], turn: wall.turn, color: paint });
   boxes.push({ at: place(middle, (high + each * 0.985) / 2, 0.06), size: [wide - 0.03, each * 0.985 - high, 0.14], turn: wall.turn, color: shade(paint, 0.94) });
-  boxes.push({ at: place(middle, 0.12, 0.14), size: [wide + 0.03, 0.24, 0.32], turn: wall.turn, color: 0x9a948a });
+  boxes.push({ at: place(middle, 0.12, 0.14), size: [count * bay - 0.012, 0.24, 0.32], turn: wall.turn, color: 0x9a948a });
   const shutter: Shutter = real ? (real.shutter ?? 'none') : count > 1 && ['shoes', 'clothes', 'bags', 'gowns', 'books', 'cases'].includes(kind) && pick(key, 'shutter', 0, 9) < 5 ? 'middle' : 'none';
   shops.push({ ...base, kind, at: place(middle, 0.24, 0), size: [inner, high - 0.24], color, shutter });
   if (!two) return;

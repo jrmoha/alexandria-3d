@@ -170,13 +170,14 @@ Changes: no view. One new picture, so 29.
 Done when: `npm run perf` prints the most draw calls and triangles by day and at night, with the place and the direction, and fails if either is over its limit. A test shows that it fails with a lower limit. It takes at most 3 minutes. The 28 old pictures are the same as before to the pixel. `docs/performance.md` describes the new method.
 Result: PASS. code FLAG, look PASS, map not needed. The code reviewer found that looking again at the 12 heaviest places still missed the worst view, so the command now looks 9 ways at all 115 places by day, and at the 12 heaviest at night. That is more than the task asked, and still takes 2 minutes 45. The reviewers didn't see that last version; it finds the same worst view as the code reviewer's own full count. The real maximum is 191 draw calls by day and 192 at night, both at -40, 466 looking north-east, and 7.61 million triangles. So F5 may not add any draw calls. 27 of the 28 old pictures are the same to the byte. `photo-6-night` differs by one step of brightness in 0.0012% of its pixels, and taking it six times from one build gave both versions.
 
-### F2 [todo] Railings, shop windows and manholes up close
+### F2 [done] Railings, shop windows and manholes up close
 - Thin railings break up into dots from far away (`photo-1`, `photo-3`, `talaat-noaman`, `side-street`, `east`). Cause: a pixel of the pattern is either drawn or left out, so fine bars fall between the pixels. Let bars fade instead.
 - Clothes shops beside each other show the same red dress and blue shirt. Cause: there is one drawing for all of them. Vary the colors and the order from shop to shop.
 - Manhole covers look like a puddle or a hole. Give them a rim and a pattern.
 - The loose-looking end of a step in `saad-east` (215, 688).
 Changes: every view with railings or shops, by day and at night.
 Done when: the look reviewer finds no dotted railings in the five views, no two neighboring clothes shops with the same clothes in `photo-1`, `photo-4` and `nabi-daniel`, a manhole cover that reads as one in `hassan-fadaly`, and no loose step. A test shows that neighboring clothes shops on the whole map differ. The limits of this batch hold, and `npm run perf` passes.
+Result: PASS. code BLOCK then PASS, look FLAG without a BLOCK, map not needed. The BLOCK: with `?scan=` in the address edges aren't smoothed, and every iron railing became a black panel. There the old way of drawing is back, so railings stay a bit rough with a scan. Clothes shops up to 4.5 m apart, with a house door between them, share no outfit anywhere on the map. The gap at the loose step was there between all shops that touch, and is closed everywhere. The look reviewer didn't see the last version, which changed some clothes. 285 tests. 191 draw calls by day and 192 at night, as before, 7.61 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/f2-close.jpg (before on the left).
 
 ### F3 [todo] Sunset that reaches the ground
 - The sea has no path of light under the sun. Cause: at 18:00 the sun has no strength left in `sun.ts`, although it still stands on the horizon.
@@ -215,7 +216,6 @@ Things noticed along the way. Not approved.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
 - From the look review of E1, at sunset: the sea has no path of light under the low sun, nothing on land picks up the color of the sky, and benches have no shadow or darker ground under them.
 - From the look review of E1, at night: some lit shops hardly light the sidewalk in front of them, no shop sign is lit, and the sidewalk right under a lamp is burnt out.
-- From the look review of E1, at any hour: thin railings break up into dots from far away, neighboring clothes shops show the same red dress and blue shirt, and a manhole cover in `hassan-fadaly-night` looks like a puddle.
-- A loose-looking end of a step between the green and the red shop in `saad-east` (215, 688). It was there before E2.
 - From the look review of E4, at night: undersides of ledges and balconies are nearly black, the glass over some house doors is a flat cream area, palms and grass are a strong green, and a faint patch of moonlight with a sharp edge is left on Nabi Daniel Street.
 - From the look review of F1, in `nabi-daniel-north-night`: closed shops lose almost all detail (80-620, 230-720), the side pane of a bay window is flat black (145-245, 0-108), a curb thins out and ends in the middle of the paving (995-1320, 665-900), and a dark flat patch lies in the street (735-810, 553-560).
+- From the look review of F2: the clothes racks behind the figures are the same in every shop of a kind, and manhole covers farther than about 25 m away are still dark spots.
