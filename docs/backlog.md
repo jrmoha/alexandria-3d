@@ -72,6 +72,33 @@ Rain marks under balconies, dirt at the base, faded paint, cables. Vary them per
 Done when: the look reviewer names other things than "too clean" in question 7, and no stain repeats side by side.
 Result: PASS. look BLOCK, BLOCK, then FLAG. code FLAG, map FLAG. Both parts of "Done when" are met: "too clean" is no longer in the look reviewer's top three, and it found no stain that repeats side by side. The BLOCKs (cables with loose ends, a cable through the tower's ribs) were fixed and confirmed. The code and map findings are fixed and were not reviewed again. After the last look review the cables moved up about 0.3 m, because they cut into open shutters in 9 spots: measured against the real shapes, not reviewed again. Left as they are: bare plaster looks flat up close, number 47's white paint ends too softly, the tower's cable boxes are deep. 186 draw calls, 6.91 million triangles, 60 fps. Picture: docs/screenshots/c4-wear.jpg (the top row is before).
 
+## Batch D: the building kit on more streets
+
+Approved: no
+New packages: none
+Streets: the rest of Saad Zaghloul Street, then Nabi Daniel, Mohamed Talaat Noaman and Dr Hassan Fadaly streets, which meet it or run close by. About 107 walls and 1.9 km of fronts, counting the 90 m that are done. Every other street stays as it is.
+Limits at the start: 186 of 200 draw calls, 6.91 of 8 million triangles, 5.42 MB.
+
+### D1 [todo] A rule for every house, on the rest of Saad Zaghloul Street
+Today each house with the kit is written by hand in `street.ts`. Make its front from its facade instead: windows, heads, shutters, balcony, roof and wear. What a photo in `data/facades.json` shows stays as it is. The six houses of batch C keep their own entries. Houses with solid balconies or wide windows keep those, because the kit has none, and get the AC units, wear and cables. Landmarks with their own shape are left out. Add two fixed views, `saad-west` and `saad-east`, and take the "before" pictures with them first.
+Changes: `saad-west`, `saad-east`. `photo-4`, `photo-5` and `photo-6` only where they show houses past the batch C street.
+Done when: tests show that every house on the street uses the kit or is listed with a reason, no two neighbors have equal fronts, no stain repeats, and nothing blocks a door or sign. The six houses of batch C get exactly the same pieces as before. `npm run perf` passes.
+
+### D2 [todo] Load the kit only when it is needed
+The kit files are 2.8 MB, and every visitor gets them at the start. Load them when someone comes near a street that uses them. Until then those houses show the older, simpler parts, so no front is ever bare. The map opens about 160 m from Saad Zaghloul Street but only about 80 m from Nabi Daniel Street, so the distance has to be under 80 m.
+Changes: no view. The pictures must stay the same.
+Done when: a test in the browser shows that no kit file is loaded where the map opens, and that all are after walking to Saad Zaghloul Street. The download at the start is under 2.7 MB. All pictures match the ones from D1 within 0.5% of their pixels, and `npm run perf` passes.
+
+### D3 [todo] Nabi Daniel Street
+Use the rule from D1 on this street: about 42 walls and 720 m, 14 houses with photos. It is for walking only, so people see its fronts from close by. Add one fixed view, `nabi-daniel`.
+Changes: `nabi-daniel`.
+Done when: the tests of D1 pass for this street too, the look reviewer finds no BLOCK in `nabi-daniel`, and `npm run perf` passes.
+
+### D4 [todo] Mohamed Talaat Noaman and Dr Hassan Fadaly streets
+Use the rule from D1 on both: about 27 walls and 460 m, 8 houses with photos. Add one fixed view for each, `talaat-noaman` and `hassan-fadaly`.
+Changes: `talaat-noaman`, `hassan-fadaly`.
+Done when: the tests of D1 pass for both streets, the look reviewer finds no BLOCK in the two views, and `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
@@ -85,7 +112,5 @@ Things noticed along the way. Not approved.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
 - A thin white line crosses the shop windows in photo-6, at the same height on both sides of the street.
 - On other streets, rain pipes can run in front of a shop or its sign. C3 fixed it only on Saad Zaghloul Street.
-- Load the building kit (2.8 MB) only when someone comes near Saad Zaghloul Street.
 - Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
-- Decision 002 lists worn plaster, but not rain marks or cables on fronts. One line would complete it.

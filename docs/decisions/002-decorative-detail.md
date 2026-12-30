@@ -15,6 +15,8 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2026-12-26 (M1 to M5, approved by Mostafa):** the tram station's roofs, benches, poles and wires, kiosks, ad boards without brands, and café tables and plant pots. Fountains, bins, water taps, platforms and shelters are real OSM objects. Their spots are in `station.ts` and `streetPlaces.ts`, because `raml.json` has no field for them.
 
+**Added 2026-12-30 (C4, approved by Mostafa):** rain marks, dirt and cables on building fronts.
+
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.
