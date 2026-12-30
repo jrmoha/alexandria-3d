@@ -157,6 +157,49 @@ Changes: `above`, `station`, `station-night`, and a little in the views of the k
 Done when: a test shows that no cable box on the kit streets touches a window head, and that the clock's hands are right at 1:00, 10:00 and 22:00. The look reviewer finds no dashes in `above` and no comb of rain marks. The limits at the top of this batch hold, and `npm run perf` passes.
 Result: PASS. code PASS, look PASS, map not needed. The dashes were the shade under balconies and ledges: it ignored the haze, so it stayed black where the houses had faded. 20 cable boxes touched a window head, not six, and all of them moved. The dirt marks on all kit streets are spaced unevenly now, so walls look slightly different there. The test of the clock covers the angles; the drawn hands were checked in pictures at 1:00, 10:00, 15:30 and 22:00, front face only. 281 tests. 186 draw calls (one more, for the hands), 7.48 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/e5-far.jpg (before on the left).
 
+## Batch F: light, dirt and small things up close
+
+Approved: no
+New packages: none
+No new streets, no new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 186 of 200 draw calls, 7.48 of 8 million triangles, 2.64 MB at the start. This batch may add at most 4 draw calls and 100,000 triangles in total. If F1 finds more than 190 draw calls, F5 may not add any.
+
+### F1 [todo] A speed check that finds the worst view
+`npm run perf` looks 3 ways at each place, by day only. A reviewer who looked 9 ways found 188 draw calls at night, where the command found 185. After the normal round, let it look 9 ways, by day and at night, at the 12 heaviest places. Also add a second night picture of Nabi Daniel Street, from the other end. Nothing in the scene changes. This comes first, because the other tasks need the true numbers.
+Changes: no view. One new picture, so 29.
+Done when: `npm run perf` prints the most draw calls and triangles by day and at night, with the place and the direction, and fails if either is over its limit. A test shows that it fails with a lower limit. It takes at most 3 minutes. The 28 old pictures are the same as before to the pixel. `docs/performance.md` describes the new method.
+
+### F2 [todo] Railings, shop windows and manholes up close
+- Thin railings break up into dots from far away (`photo-1`, `photo-3`, `talaat-noaman`, `side-street`, `east`). Cause: a pixel of the pattern is either drawn or left out, so fine bars fall between the pixels. Let bars fade instead.
+- Clothes shops beside each other show the same red dress and blue shirt. Cause: there is one drawing for all of them. Vary the colors and the order from shop to shop.
+- Manhole covers look like a puddle or a hole. Give them a rim and a pattern.
+- The loose-looking end of a step in `saad-east` (215, 688).
+Changes: every view with railings or shops, by day and at night.
+Done when: the look reviewer finds no dotted railings in the five views, no two neighboring clothes shops with the same clothes in `photo-1`, `photo-4` and `nabi-daniel`, a manhole cover that reads as one in `hassan-fadaly`, and no loose step. A test shows that neighboring clothes shops on the whole map differ. The limits of this batch hold, and `npm run perf` passes.
+
+### F3 [todo] Sunset that reaches the ground
+- The sea has no path of light under the sun. Cause: at 18:00 the sun has no strength left in `sun.ts`, although it still stands on the horizon.
+- Nothing on land picks up the pink and orange of the sky.
+- Benches have no shadow or darker ground under them, at any hour.
+Changes: `corniche-dusk`, and a little in views with benches.
+Done when: in `corniche-dusk` the sea under the sun, at 1080-1190, 485-525, is at least 25 brighter than the sea beside it at 1420-1530, 485-525 (148 and 151 now). The look reviewer sees warm light on the walls that face the sun and dark ground under the front bench. Pictures without a bench, at 10:00 and at 22:00, stay within 0.5% of their pixels. `npm run perf` passes.
+
+### F4 [todo] Lamps and shops that light the street
+- The sidewalk under a lamp is burnt out: 95% of the pixels at 180-400, 690-750 in `saad-east-night`.
+- Some lit shops hardly light the sidewalk in front of them.
+- No shop sign is lit. Light the signs of some of the shops that are open at night.
+- The glass over some house doors is a flat cream area. Use the same depth as in the windows of E4.
+- Undersides of ledges and balconies are nearly black, palms and grass too green, and a patch of moonlight with a sharp edge is left on Nabi Daniel Street.
+Changes: every night picture and `corniche-dusk`. The pictures by day must stay the same.
+Done when: at most 5% of that sidewalk is burnt out. The limits of E4 still hold: the wall in `station-night` under 80, and the dark road in `talaat-noaman` at 20 or more. The pictures at 10:00 match the ones from F3 within 0.5% of their pixels. The look reviewer finds no BLOCK, and `npm run perf` passes.
+
+### F5 [todo] Streets as worn as the walls
+- Shop fronts, awnings, sidewalks and lamp posts are spotless beside dirty walls. Give them dust, faded paint and stains, by rule and the same on every visit. Names on signs stay easy to read.
+- Street lamp posts cast no shadow by day. Use a simple shape for the shadow, because there are 690 of them.
+This needs a line in decision 002, which allows dirt on building fronts only so far. Approving this batch approves this line: "rain marks, dirt and wear on shop fronts, awnings, sidewalks and street lamps".
+Changes: every view of a street.
+Done when: the look reviewer sees wear on shop fronts, awnings, sidewalks and lamp posts in `saad-west`, `saad-east` and `photo-6`, reads every sign that could be read before, and sees shadows of lamp posts in `corniche` and `station`. The limits of E4 still hold at night. The limits of this batch hold, and `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
