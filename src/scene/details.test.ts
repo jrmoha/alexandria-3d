@@ -7,7 +7,7 @@ import { distToTram } from '../shared/tram.ts';
 import { awnings, roofItems, seaSteps, seaWall } from './details.ts';
 import { edgeLines } from './edgeLines.ts';
 import { shopSigns, streetLabels } from './labels.ts';
-import { createRoads, joinRoads, manholes, roadPaint } from './pavement.ts';
+import { createRoads, joinRoads, manholes, overlaps, roadPaint } from './pavement.ts';
 import { sidewalks, type Slab } from './sidewalks.ts';
 
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
@@ -86,6 +86,17 @@ test('paint lies on roads and leaves the street names free', () => {
   expect(paint.filter((p) => !onRoad(p.at, null))).toEqual([]);
   const dashes = paint.filter((p) => p.length === 2.6);
   expect(dashes.filter((p) => names.some((n) => Math.hypot(n.at[0] - p.at[0], n.at[2] - p.at[1]) < 1.4))).toEqual([]);
+});
+
+test('no two stripes of a crossing lie on each other', () => {
+  const stripes = roadPaint(area, streetLabels(area)).filter((p) => p.length === 2.8);
+  expect(stripes.length).toBeGreaterThan(300);
+  const on = stripes.flatMap((a, i) => stripes.slice(i + 1).filter((b) => overlaps(a, b)).map((b) => [a.at, b.at]));
+  expect(on).toEqual([]);
+  // Turned by 45 degrees, a corner reaches between two sides that don't touch.
+  const flat = { at: [0, 0] as Pt, dir: [1, 0] as Pt, length: 2, width: 1 };
+  expect(overlaps(flat, { ...flat, at: [0, 1.1] })).toBe(false);
+  expect(overlaps(flat, { ...flat, at: [0, 1.1], dir: [Math.SQRT1_2, Math.SQRT1_2] })).toBe(true);
 });
 
 test('white edge lines run beside a curb, on the road, and none is a stray bit', () => {

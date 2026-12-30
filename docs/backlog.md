@@ -125,12 +125,13 @@ Changes: every view with shops, by day and at night.
 Done when: no picture shows the white line, and none of the stripes show at -16, 104 looking south. A test shows that no step and pillar share a plane, and that no rain pipe on the map crosses a shop or a sign. The look reviewer finds no BLOCK, and `npm run perf` passes.
 Result: PASS. code PASS, look FLAG without a BLOCK, map not needed. All four faults are gone, and two new tests fail on the old code: one for planes that parts share, one for rain pipes over the whole map. The band behind the sign had the same fault as the step, and is fixed too. After the look review the door rails became smooth, the mannequins left the doorway, and the opening got darker at night. The look reviewer didn't see that last version. 185 draw calls, 7.45 million triangles, 60 fps, 2.64 MB at the start.
 
-### E3 [todo] Ground and trees up close
+### E3 [done] Ground and trees up close
 - Paving stretched into streaks on the sides of sidewalks and curbs. Cause: `groundMaterial.ts` draws every pattern from above, so on an upright side it has no height to go by.
 - Two crossing stripes that overlap (`east`).
 - The gap at the foot of the front palm's trunk (`photo-2`).
 Changes: `corniche`, `photo-2`, `photo-6`, `nabi-daniel`, `east`, and a little in every view with a sidewalk.
 Done when: the look reviewer sees no streaks in `corniche`, `photo-6` and `nabi-daniel`, and no gap in the trunk in `photo-2`. A test shows that no two crossing stripes on the map overlap. `npm run perf` passes.
+Result: PASS. code PASS, look FLAG without a BLOCK, map not needed. Streaks, overlap and gap are gone. The new test finds the one overlapping pair in the old code. After the code review the search for overlaps looks only at stripes close by, because it made the start 0.1 seconds slower. Small things left: the space beside the repaired stripe in `east` is a little wider than the others, and the lowest rings of the palms have a pale rim. 185 draw calls, 7.48 million triangles, 60 fps, 2.64 MB at the start.
 
 ### E4 [todo] Night that looks like night
 - White walls are too bright for the dark sky. In `station-night` the wall on the left has a brightness of about 107 of 255, and the moonlit road in `talaat-noaman` about 35.
@@ -166,7 +167,7 @@ Things noticed along the way. Not approved.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - `npm run perf` looks 3 ways at each place. The code reviewer looked 9 ways and found 187 draw calls by day and 188 at night, so about 12 are left, not 18.
-- Older faults the look reviewer saw in B1: paving stretched into streaks on curb faces (corniche, photo-6); dark dashes in the haze on the horizon (above); a gap in the trunk of the front palm in photo-2; two crossing stripes that overlap (east).
+- Older faults the look reviewer saw in B1: dark dashes in the haze on the horizon (above).
 - The station clock shows 1:00 at every hour.
 - White buildings are bright for such a dark sky at night (corniche, station), and stars show at 18:00 while the sky is still pink.
 - The new materials of cars and people were not looked at, because both are switched off.

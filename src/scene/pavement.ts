@@ -109,6 +109,15 @@ export function manholes(area: Area): Pt[] {
 /** White paint as flat rectangles: middle, direction, length along it, and width. */
 export type Paint = { at: Pt; dir: Pt; length: number; width: number };
 
+/** Whether two painted rectangles lie on each other: they don't if a line along one of their sides fits between them. */
+export function overlaps(a: Paint, b: Paint): boolean {
+  const [dx, dz] = [b.at[0] - a.at[0], b.at[1] - a.at[1]];
+  return [a.dir, [-a.dir[1], a.dir[0]] as Pt, b.dir, [-b.dir[1], b.dir[0]] as Pt].every(([x, z]) => {
+    const reach = ({ dir, length, width }: Paint) => (Math.abs(dir[0] * x + dir[1] * z) * length + Math.abs(dir[0] * z - dir[1] * x) * width) / 2;
+    return Math.abs(dx * x + dz * z) < reach(a) + reach(b);
+  });
+}
+
 const DASH = 2.6;
 const ZEBRA = 2.8;
 
@@ -146,8 +155,11 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
       const middle: Pt = [end[0] + dir[0] * back, end[1] + dir[1] * back];
       if (!clear(middle, road, 1.5) || crossed.some((c) => Math.hypot(c[0] - middle[0], c[1] - middle[1]) < 18)) continue;
       crossed.push(middle);
+      const before = paint.filter((p) => p.length === ZEBRA && Math.hypot(p.at[0] - middle[0], p.at[1] - middle[1]) < road.width / 2 + ZEBRA + 1);
       for (let across = -road.width / 2 + 0.6; across <= road.width / 2 - 0.5; across += 1) {
-        paint.push({ at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length: ZEBRA, width: 0.5 });
+        const stripe: Paint = { at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length: ZEBRA, width: 0.5 };
+        // Two roads side by side can each bring a crossing to the same spot.
+        if (!before.some((p) => overlaps(p, stripe))) paint.push(stripe);
       }
     }
   }
