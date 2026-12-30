@@ -7,6 +7,7 @@ import type { Dressed } from '../geometry/buildings.ts';
 import { ADDA, ADDA_DOORS, addaDoors } from '../eastPlace.ts';
 import { floorsOf, tallKey } from '../kit/front.ts';
 import { bayCount, SHOP } from '../kit/layout.ts';
+import { DOOR, type Piece, streetFront, streetOpening } from '../kit/street.ts';
 import { type Label, signColors } from '../labels.ts';
 import { ARCH, GATE, PASSAGE, PIER } from '../operaPlace.ts';
 import { type Wall, wallsOf } from '../walls.ts';
@@ -29,7 +30,7 @@ export type Shop = {
   /** The upper half of a shop two floors tall: only a display, without a door. */
   upper: boolean;
 };
-export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string> };
+export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string>; pieces: Piece[] };
 
 /** Made-up shops, only where OSM knows real ones nearby. Most have their metal door down. */
 const UNNAMED: ShopKind[] = [
@@ -65,7 +66,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
   const taken = insideAny(dressed.map((d) => d.building.outer));
-  const found: Shopfronts = { shops: [], boxes: [], tall: new Set() };
+  const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), pieces: [] };
 
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops') continue;
@@ -143,7 +144,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
   return found;
 }
 
-function build({ shops, boxes, tall }: Shopfronts, building: Dressed['building'], facade: Facade, wall: Wall, bay: number, unit: Unit) {
+function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['building'], facade: Facade, wall: Wall, bay: number, unit: Unit) {
   const { first, count, kind, key, sign } = unit;
   const { floors, each } = floorsOf(building, facade);
   const middle = (first + count / 2) * bay;
@@ -165,6 +166,17 @@ function build({ shops, boxes, tall }: Shopfronts, building: Dressed['building']
       return;
     }
     const size: Shop['size'] = [bay * SHOP.half * 2, high];
+    const street = streetFront(building.id, wall);
+    if ((kind === 'closed' || kind === 'entry') && street) {
+      pieces.push(streetOpening(kind, street, middle, size[0], wall.turn, place));
+      if (kind === 'closed') return;
+      // Stone around the door.
+      const stone = DOOR.stone - DOOR.half;
+      const trim = toNumber(facade.trim);
+      for (const s of [-1, 1]) boxes.push({ at: place(middle + s * (DOOR.half + stone / 2), DOOR.high / 2, 0.07), size: [stone, DOOR.high, 0.18], turn: wall.turn, color: trim });
+      boxes.push({ at: place(middle, DOOR.high + 0.13, 0.08), size: [DOOR.stone * 2 + 0.1, 0.26, 0.24], turn: wall.turn, color: trim });
+      return;
+    }
     const color = kind === 'closed' ? DOORS[pick(key, 'door', 0, DOORS.length - 1)]! : facade.trim;
     shops.push({ ...base, kind, at: place(middle, 0, 0), size, color, shutter: 'none' });
     if (kind === 'closed') lintel(boxes, place, wall.turn, middle, size[0], high, toNumber(facade.trim));

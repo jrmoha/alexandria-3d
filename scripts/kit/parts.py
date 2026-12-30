@@ -10,7 +10,7 @@ from shape import FIXED, GLASS, PAINT, Shape, circle, link
 PAINTED = (PAINT, '#ffffff')
 SHADED = (PAINT, '#9a9a9a')
 # The simple version of slats: as dark as the detailed ones look from far away.
-FLAT = (PAINT, '#f8f8f8')
+FLAT = (PAINT, '#dedede')
 GRILLE = (FIXED, '#6b6d6d')
 IRON = (FIXED, '#2b2f2e')
 UNDERSIDE = (FIXED, '#4a4642')
@@ -100,6 +100,40 @@ def front_curve(half, deep_side, deep_middle, count):
     return [(x, deep_side + (deep_middle - deep_side) * (1 - (x / half) ** 2)) for x in (-half + 2 * half * i / count for i in range(count + 1))]
 
 
+def baluster(s, x, out, fine):
+    # With 12 sides the upright edges are too flat to be beveled, which keeps the file small.
+    if fine:
+        s.turned(x, out, [(0.05, 0.09), (0.05, 0.13), (0.032, 0.16), (0.055, 0.25), (0.058, 0.32), (0.034, 0.5), (0.028, 0.58), (0.044, 0.62), (0.03, 0.65), (0.05, 0.69), (0.05, 0.73)], 12, PAINTED)
+    else:
+        s.turned(x, out, [(0.05, 0.09), (0.055, 0.3), (0.03, 0.55), (0.05, 0.73)], 5, PAINTED)
+
+
+def straight_stone_balcony(fine):
+    """3 m wide, with a square post at each corner."""
+    s = Shape(bevel=0.01 if fine else 0)
+    half, deep = 1.5, 0.85
+    s.box(-half - 0.05, half + 0.05, -0.05, 0, 0, deep + 0.05, PAINTED)
+    s.box(-half, half, -0.12, -0.05, 0, deep, SHADED)
+    edge = deep - 0.08
+    rails = ((0, 0.09, 0.07), (0.73, 0.77, 0.075), (0.77, 0.85, 0.11)) if fine else ((0, 0.09, 0.07), (0.73, 0.85, 0.1))
+    for up0, up1, thick in rails:
+        s.box(-half + 0.16, half - 0.16, up0, up1, edge - thick, edge + thick, PAINTED)
+        for side in (-1, 1):
+            middle = side * (half - 0.08)
+            s.box(middle - thick, middle + thick, up0, up1, 0, edge - 0.08, PAINTED)
+    for side in (-1, 1):
+        middle = side * (half - 0.08)
+        s.box(middle - 0.08, middle + 0.08, 0, 0.85, edge - 0.08, edge + 0.08, PAINTED)
+        s.box(middle - 0.12, middle + 0.12, 0.85, 0.91, edge - 0.12, edge + 0.12, PAINTED)
+        for out in (0.13, 0.33, 0.53):
+            baluster(s, middle, out, fine)
+    for i in range(13):
+        baluster(s, (i - 6) * 0.2, edge, fine)
+    for x in (-1.15, 0, 1.15):
+        bracket(s, x, -0.12, 0.2, 0.45, 0.6, PAINTED, fine)
+    return s
+
+
 def stone_balcony(fine):
     s = Shape(bevel=0.01 if fine else 0)
     pieces = 14 if fine else 5
@@ -121,11 +155,9 @@ def stone_balcony(fine):
     band(0, 0.14, 0, 0.09)
     for grow, width, up0, up1 in ((0, 0.15, 0.73, 0.765), (0.025, 0.2, 0.765, 0.8), (0.045, 0.24, 0.8, 0.85)) if fine else ((0.03, 0.21, 0.73, 0.85),):
         band(grow, width, up0, up1)
-    profile = [(0.05, 0.09), (0.05, 0.13), (0.032, 0.16), (0.055, 0.25), (0.058, 0.32), (0.034, 0.5), (0.028, 0.58), (0.044, 0.62), (0.03, 0.65), (0.05, 0.69), (0.05, 0.73)] \
-        if fine else [(0.05, 0.09), (0.055, 0.3), (0.03, 0.55), (0.05, 0.73)]
     spots = [(x, o - 0.075) for x, o in front_curve(0.77, 0.38, 0.6, 9)] + [(side * 0.78, 0.14) for side in (-1, 1)]
     for x, out in spots:
-        s.turned(x, out, profile, 10 if fine else 5, PAINTED)
+        baluster(s, x, out, fine)
     for x in (-0.55, 0.55):
         bracket(s, x, -0.12, 0.2, 0.45, 0.42, PAINTED, fine)
         if fine:  # a leaf on the front of the bracket
@@ -153,14 +185,18 @@ def leaf(s, hinge, out, width, angle, fine):
         for low, high in ((0, 0.12), (0.88, 0.98), (TALL - 0.09, TALL)):
             s.box(stile, width - stile, low, high, -thick, thick, PAINTED)
         for low, high in fields:
-            count = round((high - low) / 0.052)
+            count = round((high - low) / 0.075)
             pitch = (high - low) / count
             for i in range(count):
                 up = low + i * pitch
                 tilt = [(-0.017, up + pitch * 1.05), (-0.009, up + pitch * 1.18), (0.02, up + 0.012), (0.012, up)]
                 s.add([(x, u, o) for x in (stile, width - stile) for o, u in ((front * o, u) for o, u in tilt)], [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [0, 1, 2, 3], [4, 5, 6, 7]], PAINTED)
     else:
-        s.box(0, width, 0, TALL, -thick, thick, FLAT)
+        s.box(0.01, width - 0.01, 0.01, TALL - 0.01, -thick + 0.012, thick - 0.012, FLAT)
+        for a in (0, width - stile):
+            s.box(a, a + stile, 0, TALL, -thick, thick, PAINTED)
+        for low, high in ((0, 0.12), (0.88, 0.98), (TALL - 0.09, TALL)):
+            s.box(stile, width - stile, low, high, -thick, thick, PAINTED)
     s.place = lambda x, up, o: (x, up, o)
 
 
@@ -262,11 +298,8 @@ def door(fine):
         a, b = sorted((side * 0.006, side * (half - 0.09)))
         s.box(a, b, 0.02, light - 0.04, 0.02, 0.06, PAINTED)
         for low, tall in ((0.16, 0.62), (0.92, 1.1)):
-            if fine:
-                s.box(a + 0.09, b - 0.09, low, low + tall, 0.06, 0.068, SHADED)
-                s.box(a + 0.14, b - 0.14, low + 0.05, low + tall - 0.05, 0.068, 0.085, PAINTED)
-            else:
-                s.box(a + 0.12, b - 0.12, low, low + tall, 0.06, 0.085, PAINTED)
+            s.box(a + 0.09, b - 0.09, low, low + tall, 0.05, 0.068, SHADED)
+            s.box(a + 0.14, b - 0.14, low + 0.05, low + tall - 0.05, 0.05, 0.085, PAINTED)
         if fine:
             s.turned(side * 0.06, 0.1, [(0.012, 0.95), (0.018, 1.0), (0.012, 1.05), (0.018, 1.1), (0.012, 1.15)], 8, BRASS)
             s.box(side * 0.06 - 0.02, side * 0.06 + 0.02, 0.9, 1.2, 0.06, 0.07, BRASS)
@@ -276,7 +309,7 @@ def door(fine):
 
 # 9. Shopfront with a roller door
 
-def shopfront(width, is_open):
+def shopfront(width, is_open, sign=True):
     def make(fine):
         s = Shape()
         half, high = width / 2, 2.6
@@ -284,8 +317,11 @@ def shopfront(width, is_open):
             a, b = sorted((side * half, side * (half + 0.08)))
             s.box(a, b, 0, high, 0, 0.12, STEEL)
         # The sign's box. The map puts the name on it.
-        s.box(-half - 0.08, half + 0.08, high, high + 1.0, 0, 0.25, SIGN)
-        if fine:
+        if sign:
+            s.box(-half - 0.08, half + 0.08, high, high + 1.0, 0, 0.25, SIGN)
+        else:  # only the box that the door rolls into
+            s.box(-half - 0.08, half + 0.08, high, high + 0.32, 0, 0.24, STEEL)
+        if fine and sign:
             for low, top in ((high - 0.015, high + 0.05), (high + 0.95, high + 1.015)):
                 s.box(-half - 0.1, half + 0.1, low, top, 0, 0.27, STEEL)
         low = high - 0.28 if is_open else 0.05
@@ -357,8 +393,8 @@ def window_unit(fine):
 
 # File: the paint it is shown with in the picture, and its kinds.
 KIT = {
-    'iron-balcony': ('#d2cbbd', {'long': iron_balcony(8.0, LONG), 'short': iron_balcony(7.5, SHORT)}),
-    'stone-balcony': ('#b9ab90', {'curved': stone_balcony}),
+    'iron-balcony': ('#d2cbbd', {'long': iron_balcony(9.6, LONG), 'short': iron_balcony(7.5, SHORT)}),
+    'stone-balcony': ('#b9ab90', {'curved': stone_balcony, 'straight': straight_stone_balcony}),
     'shutters': ('#566b66', {
         'closed': shutters(False, False), 'half-open': shutters(True, False), 'open': shutters(True, True),
         'folding-closed': folding(False), 'folding-open': folding(True),
@@ -370,6 +406,7 @@ KIT = {
     'door': ('#6b4a33', {'plain': door}),
     'shopfront': ('#605d58', {
         'closed': shopfront(1.8, False), 'open': shopfront(1.8, True), 'wide-closed': shopfront(3.5, False), 'wide-open': shopfront(3.5, True),
+        'no-sign': shopfront(3.5, False, sign=False),
     }),
     'air-conditioner': ('#ffffff', {'outdoor': outdoor_unit, 'window': window_unit}),
 }

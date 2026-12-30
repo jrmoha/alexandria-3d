@@ -62,9 +62,10 @@ Make balconies, shutters, cornices, doors, shopfronts and AC units with Blender 
 Done when: one command makes all files, together under 3 MB, and a picture shows every part next to a 1.7 m figure.
 Result: PASS. code FLAG, look FLAG, both without a BLOCK. Their findings are fixed and were not reviewed again. map not needed, because the map doesn't use the parts yet. 10 parts in 20 kinds, 2.5 MB together. The entrance door is a guess, because no photo shows one clearly.
 
-### C3 [todo] Dress the street
+### C3 [done] Dress the street
 Place the parts by rule on that street only, instanced, and the same on every build.
 Done when: the street has no two equal fronts side by side, nothing blocks doors or signs, and `npm run perf` passes.
+Result: PASS. look BLOCK then FLAG, code FLAG, map FLAG. The BLOCK (shutters through balcony ends, waves on shutters) was fixed and confirmed. The code and map findings, and the last look findings, are fixed and were not reviewed again. 184 draw calls, 6.9 million triangles, 60 fps. The download grew from 2.6 to 5.4 MB. Picture: docs/screenshots/c3-street.jpg.
 
 ### C4 [todo] Wear and dirt
 Rain marks under balconies, dirt at the base, faded paint, cables. Vary them per building.
@@ -82,3 +83,5 @@ Things noticed along the way. Not approved.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
 - A thin white line crosses the shop windows in photo-6, at the same height on both sides of the street.
+- On other streets, rain pipes can run in front of a shop or its sign. C3 fixed it only on Saad Zaghloul Street.
+- Load the building kit (2.8 MB) only when someone comes near Saad Zaghloul Street.

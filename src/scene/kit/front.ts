@@ -7,6 +7,7 @@ import type { Box } from '../details.ts';
 import { type Wall, wallsOf, windowState } from '../walls.ts';
 import { balconySpans, bayCount, shutterAt, windowOf } from './layout.ts';
 import type { PartKind } from './parts.ts';
+import { dressStreet, type Piece, streetFront } from './street.ts';
 
 export type Part = {
   kind: PartKind;
@@ -40,8 +41,8 @@ const NOTHING: ReadonlySet<string> = new Set();
 export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}/${bay}`;
 
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
-export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front {
-  const front: Front = { boxes: [], parts: [], shades: [] };
+export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING): Front & { pieces: Piece[] } {
+  const front: Front & { pieces: Piece[] } = { boxes: [], parts: [], shades: [], pieces: [] };
   const near = neighbors(building, others);
   for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
@@ -67,7 +68,7 @@ function extent(ring: readonly Pt[]) {
   return found;
 }
 
-function dressWall({ boxes, parts, shades }: Front, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {
+function dressWall({ boxes, parts, shades, pieces }: Front & { pieces: Piece[] }, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -89,6 +90,7 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
       return !others.some((o) => inRing([x, z] as Pt, o.outer));
     }));
 
+  const kit = streetFront(building.id, wall);
   roofEdge();
   if (!open) return;
   const bays = bayCount(length, facade.bay);
@@ -116,12 +118,24 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     }
   }
 
-  // A rain pipe near one end of the wall.
-  if (typical && length > 6) slab(0.3, height / 2, 0.08, [0.11, height, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
+  // A rain pipe near one end of the wall. With the kit it ends above the shops, so it doesn't cross a sign.
+  const foot = kit ? each + 0.1 : 0;
+  if (typical && length > 6) slab(0.3, (foot + height) / 2, 0.08, [0.11, height - foot, 0.11], PIPES[pick(building.id, 'pipe', 0, PIPES.length - 1)]!);
 
   // Shops two floors tall cover the first floor.
   const hidden = (floor: number, first: number, count: number) =>
     floor === 1 && Array.from({ length: count }, (_, i) => covered.has(tallKey(building.id, seed, first + i))).includes(true);
+
+  if (kit && bays) {
+    const work = dressStreet({
+      id: building.id, wall, facade, front: kit, bays, floors, each, place, tint: shade, colors: { trim, wood }, hidden: (floor, i) => hidden(floor, i, 1),
+    });
+    pieces.push(...work.pieces);
+    for (const { along, up, wide, tall } of work.frames) add('frame', along, up, 0, [wide, tall, 1], trim);
+    for (const { along, up, out, size, color } of work.blocks) slab(along, up, out, size, color ?? trim);
+    for (const { from, to, up } of work.shades) shadow(from, to, up, 1.5, 1);
+    return;
+  }
 
   const { rail, where, from } = facade.balcony;
   const small = where === 'every';
@@ -220,6 +234,10 @@ function dressWall({ boxes, parts, shades }: Front, building: Building, facade: 
     }
     shadow(0, length, height - 0.35, 1.1, 0.9);
     // The cornice: two steps, on a row of small supports.
+    if (kit?.cornice) {
+      slab(length / 2, height + 0.4, -0.1, [length, 0.8, 0.2], top);
+      return;
+    }
     slab(length / 2, height - 0.06, 0.24, [length + 0.4, 0.2, 0.52], trim);
     slab(length / 2, height - 0.26, 0.12, [length + 0.2, 0.2, 0.28], trim);
     const supports = Math.floor(length / 0.95);

@@ -44,6 +44,9 @@ vec4 paneAt = vec4(position, 1.0);
 #ifdef USE_INSTANCING
   paneAt = instanceMatrix * paneAt;
 #endif
+#ifdef USE_BATCHING
+  paneAt = batchingMatrix * paneAt;
+#endif
 vPaneAt = (modelMatrix * paneAt).xyz;`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vPaneAt;\nflat varying float vGlass;\nvec3 tint = vec3(1.0);\n${NOISE}\n${SKY}\n${MIRROR}`)

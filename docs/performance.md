@@ -77,3 +77,16 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 - **Railings** cast a shadow in the near picture only. All the nearby ones are copied into one mesh per kind. With one per map tile, the corner at -210, 20 took 201 draw calls at 17:30. Now it takes 189.
 - **4096 pixels are needed:** with 3072 the upright bars of the railings vanish from their shadows.
 - **`npm run perf`** counts the heaviest frame of the last 0.3 seconds, because frames now differ. It still measures only at 10:00 and in 3 directions, so other hours can take a few more calls.
+
+## After C3: the building kit on Saad Zaghloul Street
+
+| | Before | After |
+|---|---|---|
+| Draw calls, at most | 183 | 184 |
+| Triangles, at most | 6.83 million | 6.90 million |
+| Frame rate in the 5 heaviest views | 60 fps | 60 fps |
+| Download | 2.60 MB | 5.41 MB |
+
+- **Download:** the kit is 2.8 MB, and every visitor gets it, also those who never walk down this street. There is no limit for this.
+- **Detail distance:** the kit is always 3D. Up to 20 m away a piece is drawn in full, or 13 m for shutters. Beyond that it is a simple version.
+- **One draw call** for all pieces, and one for their shadows. This needs the browser extension `WEBGL_multi_draw`. Without it all pieces are one mesh, always in full: 0.4 million more triangles in `photo-4`, and no extra draw calls. That was tested by switching the extension off in Chromium, not in another browser.
