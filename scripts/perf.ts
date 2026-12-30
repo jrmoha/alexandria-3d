@@ -5,14 +5,21 @@ import type { PerspectiveCamera, WebGLRenderer } from 'three';
 import type { Pt } from '../src/shared/geometry.ts';
 import { areaSchema } from '../src/shared/schema.ts';
 import { withApp } from './browser.ts';
-import { limitsFrom, type Measured, overLimits, START_MB } from './budget.ts';
+import { heaviest, limitsFrom, type Measured, overLimits, type Seen, type Stand, START_MB, worstPlaces } from './budget.ts';
 
 /** The method is described in docs/performance.md. */
 const PLACES = 115;
-const TURNS = [0, 120, 240];
+/** The heaviest view can lie between the directions of a street, so every place is seen from all sides. */
+const TURNS = Array.from({ length: 9 }, (_, i) => i * 40);
+/** Night adds the same few draw calls everywhere, so only the heaviest places are counted again then. */
+const AT_NIGHT = 12;
+/** Nearby details change over after a jump to another place, but not after a turn. */
+const WAIT_MS = { jump: 600, turn: 300 };
+const DAY = 10;
+const NIGHT = 22;
 const EYE = 1.7;
-const PAGES = 3;
-const HEAVIEST = 5;
+const PAGES = 4;
+const HEAVIEST = { day: 5, night: 3 };
 const TIMED_MS = 2500;
 /** On Saad Zaghloul Street, where every house uses the building kit. */
 const KIT_STREET: Pt = [-50, 97];
@@ -24,25 +31,26 @@ declare global {
   var sceneForChecks: { gl: WebGLRenderer; camera: PerspectiveCamera };
 }
 
-type Stand = { at: Pt; yaw: number };
-type Seen = Stand & Measured;
+/** A place, and the direction of its street. */
+type Place = { at: Pt; along: number };
 
-/** Places at equal distances along all streets joined end to end, looking three ways at each. */
-function stands(): Stand[] {
+const looking = ({ at, along }: Place): Stand[] => TURNS.map((turn) => ({ at, yaw: along + (turn * Math.PI) / 180 }));
+
+/** Places at equal distances along all streets joined end to end. */
+function places(): Place[] {
   const { streets } = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
   const pieces = streets.flatMap(({ line }) => line.slice(1).map((b, i) => {
     const a = line[i]!;
     return { a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]) };
   }));
   const step = pieces.reduce((sum, p) => sum + p.length, 0) / PLACES;
-  const found: Stand[] = [];
+  const found: Place[] = [];
   let next = step / 2;
   for (const { a, b, length } of pieces) {
     for (; next < length; next += step) {
       const k = next / length;
       const at: Pt = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-      const along = Math.atan2(a[0] - b[0], a[1] - b[1]);
-      found.push(...TURNS.map((turn) => ({ at, yaw: along + (turn * Math.PI) / 180 })));
+      found.push({ at, along: Math.atan2(a[0] - b[0], a[1] - b[1]) });
     }
     next -= length;
   }
@@ -50,8 +58,8 @@ function stands(): Stand[] {
 }
 
 /** Turns the camera, waits until nearby details and names have changed over, and counts the heaviest frame. */
-const look = (page: Page, { at, yaw }: Stand): Promise<Measured> =>
-  page.evaluate(async ([x, y, z, turn]) => {
+const look = (page: Page, { at, yaw }: Stand, wait = WAIT_MS.jump): Promise<Measured> =>
+  page.evaluate(async ([x, y, z, turn, least]) => {
     const { gl, camera } = globalThis.sceneForChecks;
     camera.position.set(x, y, z);
     camera.rotation.set(0, turn, 0, 'YXZ');
@@ -60,7 +68,7 @@ const look = (page: Page, { at, yaw }: Stand): Promise<Measured> =>
     // of every four, so the heaviest of the last 300 ms counts.
     const frames: { at: number; drawCalls: number; triangles: number }[] = [];
     let [calls, since] = [-1, start];
-    while (performance.now() - start < 600 || performance.now() - since < 300) {
+    while (performance.now() - start < least || performance.now() - since < 300) {
       await new Promise((done) => requestAnimationFrame(done));
       const now = performance.now();
       frames.push({ at: now, drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles });
@@ -70,7 +78,7 @@ const look = (page: Page, { at, yaw }: Stand): Promise<Measured> =>
       if (now - start > 10_000) throw new Error('The number of draw calls keeps changing');
     }
     return { drawCalls: calls, triangles: Math.max(...frames.map((f) => f.triangles)) };
-  }, [at[0], EYE, at[1], yaw] as const);
+  }, [at[0], EYE, at[1], yaw, wait] as const);
 
 const framesPerSecond = (page: Page): Promise<number> =>
   page.evaluate(async (ms) => {
@@ -81,6 +89,8 @@ const framesPerSecond = (page: Page): Promise<number> =>
   }, TIMED_MS);
 
 const limits = limitsFrom(process.argv.slice(2));
+/** North is where z gets smaller, and a yaw of 0 looks there. */
+const compass = (yaw: number) => ['north', 'north-west', 'west', 'south-west', 'south', 'south-east', 'east', 'north-east'][((Math.round((yaw * 4) / Math.PI) % 8) + 8) % 8]!;
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(2)} MB`;
 
 type File = { path: string; text: boolean; size: number };
@@ -103,7 +113,7 @@ async function visit(browser: Browser, url: string): Promise<{ size: number; ear
   const context = await browser.newContext();
   const files = record(context);
   const page = await context.newPage();
-  await page.goto(`${url}?hour=10&still&perf`, { waitUntil: 'networkidle' });
+  await page.goto(`${url}?hour=${DAY}&still&perf`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
   // Long enough for the scene to look around a few times.
   await page.waitForTimeout(1500);
@@ -117,11 +127,11 @@ async function visit(browser: Browser, url: string): Promise<{ size: number; ear
 }
 
 /** A page of its own, ready to be moved around. */
-async function open(browser: Browser | BrowserContext, url: string): Promise<Page> {
+async function open(browser: Browser | BrowserContext, url: string, hour = DAY): Promise<Page> {
   const page = await browser.newPage();
   await page.setViewportSize({ width: 1920, height: 1080 });
   // A fixed view, because walking would keep setting the camera. The wider lens is the one used for walking.
-  await page.goto(`${url}?view=photo-1&hour=10&still&perf`, { waitUntil: 'networkidle' });
+  await page.goto(`${url}?view=photo-1&hour=${hour}&still&perf`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
   await page.evaluate(() => {
     const { camera } = globalThis.sceneForChecks;
@@ -131,45 +141,63 @@ async function open(browser: Browser | BrowserContext, url: string): Promise<Pag
   return page;
 }
 
-await withApp(async (browser, url) => {
-  const all = stands();
-  // Counts don't depend on speed, so several pages share the work.
-  const counted = await Promise.all(Array.from({ length: PAGES }, async (_, i) => {
-    const page = await open(browser, url);
+/** Counts don't depend on speed, so several pages share the work. */
+async function count(browser: Browser, url: string, hour: number, all: readonly Place[]): Promise<Seen[]> {
+  const parts = await Promise.all(Array.from({ length: PAGES }, async (_, i) => {
+    const page = await open(browser, url, hour);
     const part: Seen[] = [];
-    for (const stand of all.filter((_stand, k) => k % PAGES === i)) part.push({ ...stand, ...(await look(page, stand)) });
+    for (const place of all.filter((_place, k) => k % PAGES === i)) {
+      for (const [k, stand] of looking(place).entries()) part.push({ ...stand, ...(await look(page, stand, k ? WAIT_MS.turn : WAIT_MS.jump)) });
+    }
     await page.close();
     return part;
   }));
-  const seen = counted.flat();
-  const heaviest = seen.toSorted((a, b) => b.drawCalls - a.drawCalls || a.at[0] - b.at[0] || a.at[1] - b.at[1]);
+  return parts.flat();
+}
 
-  // Frame rate is timed with one page open.
-  const context = await browser.newContext();
-  const files = record(context);
-  const page = await open(context, url);
+/** Frame rates in the views with the most draw calls. */
+async function rate(page: Page, seen: readonly Seen[], views: number): Promise<string> {
   const rates: number[] = [];
-  for (const stand of heaviest.slice(0, HEAVIEST)) {
+  for (const stand of seen.toSorted((a, b) => b.drawCalls - a.drawCalls || a.at[0] - b.at[0] || a.at[1] - b.at[1]).slice(0, views)) {
     await look(page, stand);
     rates.push(await framesPerSecond(page));
   }
+  return `${rates.map((r) => r.toFixed(0)).join(', ')} fps`;
+}
+
+await withApp(async (browser, url) => {
+  const all = places();
+  // What is downloaded doesn't depend on speed either.
+  const [day, opened] = await Promise.all([count(browser, url, DAY, all), visit(browser, url)]);
+  const worst = new Set(worstPlaces(day, AT_NIGHT).map((at) => at.join()));
+  const night = await count(browser, url, NIGHT, all.filter((p) => worst.has(p.at.join())));
+
+  // Frame rate is timed with one page open.
+  const dark = await open(browser, url, NIGHT);
+  const nightRate = await rate(dark, night, HEAVIEST.night);
+  await dark.close();
+  const context = await browser.newContext();
+  const files = record(context);
+  const page = await open(context, url);
+  const dayRate = await rate(page, day, HEAVIEST.day);
 
   // Counted last, because the letters of signs only load once the first ones are near.
   const downloaded = await Promise.all(files);
   const sum = (text: boolean) => weight(downloaded.filter((f) => f.text === text));
   await context.close();
-  const opened = await visit(browser, url);
 
-  const most = { drawCalls: heaviest[0]!.drawCalls, triangles: Math.max(...seen.map((s) => s.triangles)) };
-  const where = ({ at }: Stand) => `at ${at.map(Math.round).join(', ')}`;
-  const fullest = seen.find((s) => s.triangles === most.triangles)!;
-  console.log(`Views:       ${seen.length}, from ${seen.length / TURNS.length} places`);
-  console.log(`Draw calls:  ${most.drawCalls} at most, ${where(heaviest[0]!)} (limit ${limits.drawCalls})`);
-  console.log(`Triangles:   ${(most.triangles / 1e6).toFixed(2)} million at most, ${where(fullest)} (limit ${limits.triangles / 1e6} million)`);
+  const problems: string[] = [];
+  const where = ({ at, yaw }: Stand) => `at ${at.map(Math.round).join(', ')} looking ${compass(yaw)}`;
+  console.log(`Views:       ${day.length} by day and ${night.length} at night, from ${all.length} places, and the ${worst.size} heaviest of them at night`);
+  for (const [name, seen] of [['By day', day], ['At night', night]] as const) {
+    const { drawCalls, triangles } = heaviest(seen);
+    console.log(`${name}:`.padEnd(13) + `${drawCalls.drawCalls} draw calls at most, ${where(drawCalls)} (limit ${limits.drawCalls})`);
+    console.log(' '.repeat(13) + `${(triangles.triangles / 1e6).toFixed(2)} million triangles at most, ${where(triangles)} (limit ${limits.triangles / 1e6} million)`);
+    problems.push(...overLimits({ drawCalls: drawCalls.drawCalls, triangles: triangles.triangles }, limits).map((p) => `${name.toLowerCase()} ${p}`));
+  }
   console.log(`Download:    ${megabytes(sum(true) + sum(false))}: ${megabytes(sum(true))} of code and map data, gzipped, and ${megabytes(sum(false))} of pictures and fonts`);
-  console.log(`Frame rate:  ${rates.map((r) => r.toFixed(0)).join(', ')} fps in the ${HEAVIEST} heaviest views (no limit)`);
+  console.log(`Frame rate:  ${dayRate} in the ${HEAVIEST.day} heaviest views by day, ${nightRate} in the ${HEAVIEST.night} heaviest at night (no limit)`);
   console.log(`At the start: ${megabytes(opened.size)}, with ${opened.early} files of the building kit (limit ${START_MB} MB and 0 files). On its street: ${opened.late} of ${KIT_FILES}`);
-  const problems = overLimits(most, limits);
   if (opened.size > START_MB * 1e6) problems.push(`${megabytes(opened.size)} at the start, and the limit is ${START_MB} MB`);
   if (opened.early) problems.push('the building kit is loaded where the map opens');
   if (opened.late !== KIT_FILES) problems.push(`only ${opened.late} of ${KIT_FILES} kit files are loaded on their street`);

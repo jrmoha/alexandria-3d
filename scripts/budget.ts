@@ -19,6 +19,26 @@ export function limitsFrom(args: readonly string[]): Measured {
   return limits;
 }
 
+/** Where something was counted, and which way the camera looked. */
+export type Stand = { at: readonly [x: number, z: number]; yaw: number };
+export type Seen = Stand & Measured;
+
+/** The heaviest view of a list, once by draw calls and once by triangles. */
+export const heaviest = (seen: readonly Seen[]): Record<keyof Measured, Seen> => {
+  const by = (key: keyof Measured) => seen.reduce((most, s) => (s[key] > most[key] ? s : most));
+  return { drawCalls: by('drawCalls'), triangles: by('triangles') };
+};
+
+/** The places to look at again at night: in turns the next one with the most draw calls and the next with the most triangles. */
+export function worstPlaces(seen: readonly Seen[], count: number): Seen['at'][] {
+  const ranked = (['drawCalls', 'triangles'] as const).map((key) => seen.toSorted((a, b) => b[key] - a[key] || a.at[0] - b.at[0] || a.at[1] - b.at[1]));
+  const found = new Map<string, Seen['at']>();
+  for (let i = 0; i < seen.length; i++) {
+    for (const list of ranked) if (found.size < count) found.set(list[i]!.at.join(), list[i]!.at);
+  }
+  return [...found.values()];
+}
+
 /** What is over the limit, in words. Empty when all is well. */
 export function overLimits(most: Measured, limits: Measured): string[] {
   const over = (name: string, value: number, limit: number) =>
