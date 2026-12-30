@@ -88,9 +88,9 @@ export function merged(pieces: readonly Piece[], shapes: Shapes, version: Versio
   return new Mesh(all, material);
 }
 
-/** All pieces in one draw call, each in one of two versions. `ids` are the numbers of the shapes inside it. */
-export function batch(pieces: readonly Piece[], shapes: Shapes) {
-  const names = [...new Set(pieces.map((p) => p.kind))].flatMap((kind) => (['detailed', 'simple'] as const).map((v) => `${kind}/${v}` as const));
+/** All pieces in one draw call, each in one of these versions, simple at first. Only the ones in view are drawn. `ids` are the numbers of the shapes inside it. */
+export function batch(pieces: readonly Piece[], shapes: Shapes, versions: readonly Version[]) {
+  const names = [...new Set(pieces.map((p) => p.kind))].flatMap((kind) => versions.map((v) => `${kind}/${v}` as const));
   const used = names.map((name) => shapeOf(shapes, name));
   const total = (count: (g: BufferGeometry) => number) => used.reduce((sum, g) => sum + count(g), 0);
   const mesh = new BatchedMesh(pieces.length, total((g) => g.getAttribute('position').count), total((g) => g.index!.count), material);

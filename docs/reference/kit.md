@@ -156,7 +156,7 @@ Roller doors are navy `#303641` (03), grey `#605d58` (05) or cream `#8c8274` (07
 
 ## On the map
 
-The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fronts use the kit.
+These six houses have an entry each in `src/scene/kit/street.ts`, made from the photos above. The rest of the street follows [one rule](#the-rest-of-the-street).
 
 | House | From the photos | By rule or guess |
 |---|---|---|
@@ -173,6 +173,24 @@ The rules are in `src/scene/kit/street.ts`, one entry per house. Only these fron
 - **Lighter paint:** the white first floor with dark green shutters at number 47 is from 04, and the pharmacy's is from 07. Number 47's colors are a little warmer than measured, because they turn blue in the shade. Both leave the window heads in the house's own color, and in the photos those are light too.
 - **Guesses in the wear:** the grey boxes where cables end (01 and 04 show tangles on brackets), where cables come down from the roof, and the thin ledge at every floor of Dar Al Maaref, whose upper floors are in no photo.
 - **Corrected in C3:** Premark.s had iron balconies in our notes, and the pharmacy's heads were one floor off.
+
+## The rest of the street
+
+Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones are listed in `src/scene/kit/streets.ts`, and `src/scene/kit/rule.ts` makes each front from what the map already had: the photos in `data/facades.json`, or a typical front made up from the building's id. So for most of these houses the front is **made up**, as it was before D1. Only the parts are finer.
+
+| | What the rule does |
+|---|---|
+| Windows and their heads | the same as before, with the kit's heads |
+| Balconies | the same places. Iron ones get the long, short or single piece, stone ones the straight or curved one |
+| Kept from the old parts | solid balconies, small iron ones at a window, balconies made into a room, windows with a round top, and roof edges with balusters or scrolls |
+| Shutters | some tenants have another color, but not where a photo shows the house |
+| Roof edge | houses with a cornice get the plain one or the one with blocks, in turn. This is a guess, also for houses with photos. The two halves of Omar Effendi get the same one |
+| Wear | the number in `data/facades.json` where there is a photo. Elsewhere made up, so that neighbors differ |
+| Doors, roller doors, AC units, cables, and which shutters fold | made up |
+
+- **Balconies** hang about 0.6 m higher than on the map's other streets, so that their brackets end above the shop signs. On corner houses the side street keeps the old height.
+- **Left out:** the Chicurel Building, which the photos show only from far away, and the shop with one floor.
+- **The single iron balcony** is 2.8 m wide with three brackets, in the pattern of part 1. Its width isn't from a photo: it fits one window of the map.
 
 ## The files
 

@@ -72,11 +72,12 @@ def railing(s, length, fine):
 # Where the brackets are, from one end (0) to the other (1).
 LONG = (0.024, 0.1, 0.25, 0.41, 0.59, 0.75, 0.9, 0.976)
 SHORT = (0.027, 0.216, 0.405, 0.595, 0.784, 0.973)
+SINGLE = (0.07, 0.5, 0.93)
 
 
-def iron_balcony(width, brackets):
+def iron_balcony(width, brackets, edges=0.012):
     def make(fine):
-        s = Shape(bevel=0.012 if fine else 0)
+        s = Shape(bevel=edges if fine else 0)
         deep, half = 1.0, width / 2
         s.box(-half, half, -0.1, 0, 0, deep, PAINTED)
         s.box(-half + 0.05, half - 0.05, -0.15, -0.1, 0, deep - 0.05, UNDERSIDE)
@@ -393,7 +394,11 @@ def window_unit(fine):
 
 # File: the paint it is shown with in the picture, and its kinds.
 KIT = {
-    'iron-balcony': ('#d2cbbd', {'long': iron_balcony(9.6, LONG), 'short': iron_balcony(7.5, SHORT)}),
+    'iron-balcony': ('#d2cbbd', {
+        'long': iron_balcony(9.6, LONG), 'short': iron_balcony(7.5, SHORT),
+        # Fits one window of the map. Sharp edges keep the file small.
+        'single': iron_balcony(2.8, SINGLE, 0),
+    }),
     'stone-balcony': ('#b9ab90', {'curved': stone_balcony, 'straight': straight_stone_balcony}),
     'shutters': ('#566b66', {
         'closed': shutters(False, False), 'half-open': shutters(True, False), 'open': shutters(True, True),

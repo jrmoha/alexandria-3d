@@ -3,10 +3,12 @@ import type { Pt } from '../../shared/geometry.ts';
 import { pick } from '../../shared/hash.ts';
 import { type Wall, windowState } from '../walls.ts';
 import { shutterAt, windowOf } from './layout.ts';
+import { frontByRule } from './rule.ts';
+import { firstNumber, wallNumber } from './streets.ts';
 
 /**
- * The fronts on Saad Zaghloul Street that use the building kit from public/kit. What each one has comes from the
- * photos listed in docs/reference/kit.md, and small differences between windows are by rule.
+ * The fronts on Saad Zaghloul Street that use the building kit from public/kit. Six are described here, from the photos
+ * listed in docs/reference/kit.md. The others follow the rule in rule.ts. Small differences between windows are by rule too.
  */
 
 /** A piece of the kit. `kind` is part/kind, as in the files. */
@@ -19,15 +21,16 @@ export type Piece = {
   color: number;
 };
 export type PieceKind =
-  | 'iron-balcony/long' | 'iron-balcony/short' | 'stone-balcony/curved' | 'stone-balcony/straight'
+  | 'iron-balcony/long' | 'iron-balcony/short' | 'iron-balcony/single' | 'stone-balcony/curved' | 'stone-balcony/straight'
   | 'shutters/closed' | 'shutters/half-open' | 'shutters/open' | 'shutters/folding-closed' | 'shutters/folding-open'
   | 'arch-head/plain' | 'flat-head/plain' | 'triangle-head/plain' | 'cornice/plain' | 'cornice/blocks'
   | 'door/plain' | 'shopfront/no-sign' | 'air-conditioner/outdoor' | 'air-conditioner/window';
 
-type Head = 'arch' | 'flat' | 'triangle' | 'ledge' | 'none';
-type Balcony = { kind: Extract<PieceKind, `${string}-balcony/${string}`>; first: number; count: number; width: number };
+export type Head = 'arch' | 'flat' | 'triangle' | 'ledge' | 'none';
+/** `own` is a balcony that the kit doesn't have, made of the old small parts. */
+export type Balcony = { kind: Extract<PieceKind, `${string}-balcony/${string}`> | 'own'; first: number; count: number; width: number };
 export type StreetFront = {
-  /** Balconies in the order of the street, from the pharmacy's end. */
+  /** Balconies in the order of the street, from the pharmacy's end, or from the wall's start. */
   balconies: Balcony[];
   /** The lowest floor with balconies. */
   from: number;
@@ -39,7 +42,7 @@ export type StreetFront = {
   shutters: number[];
   /** Flat pillars, as the number of windows before each one. */
   pillars: number[];
-  /** The paint of the house door and of closed shops. Roller doors have colors from the photos. No photo shows a house door clearly. */
+  /** The paint of the house door and of closed shops. On the six houses, roller doors have colors from the photos. No photo shows a house door clearly. */
   door: number;
   roller: number;
   /** How worn the wall is, compared to the wear of its facade. That one is in data/facades.json, or made up from the building's id. */
@@ -50,6 +53,8 @@ export type StreetFront = {
   tenant?: { first: number; count: number; floor: number; wall: number; shutter?: number };
   /** Of 100 places for an AC unit, how many have one. */
   cooled: number;
+  /** Whether windows count from the wall's start, and not along the street. */
+  fromWall?: boolean;
 };
 
 const HOUSE: StreetFront = { balconies: [], from: 1, heads: [{ single: 'flat', block: 'flat' }], cornice: 'plain', shutters: [], pillars: [], door: 0x5d4030, roller: 0x605d58, cooled: 18, wet: 1, proud: 0 };
@@ -90,20 +95,25 @@ const FRONTS: Record<string, StreetFront> = {
   'way/1284300574': { ...HOUSE, heads: [{ single: 'none', block: 'none' }], cornice: null, door: 0x4b5154, cooled: 34, proud: 0.28 },
 };
 
-/** A number for every house, so that no two share a stain. */
-export const houseNumber = (id: string) => Object.keys(FRONTS).indexOf(id);
+const SIX = Object.keys(FRONTS);
+/** A number for every wall, so that no two share a stain. */
+export const houseNumber = (id: string, wall: Pick<Wall, 'a' | 'dir' | 'normal' | 'length'>) => (FRONTS[id] ? SIX.indexOf(id) : SIX.length + wallNumber(id, wall));
 
-/** The street, from the corner pharmacy to the end of the Dar Al Maaref building. */
-export const STREET: [Pt, Pt] = [[-95, 144], [-34, 80]];
+/** The part with the six houses, from the corner pharmacy to the end of the Dar Al Maaref building. */
+const STREET: [Pt, Pt] = [[-95, 144], [-34, 80]];
 const LENGTH = Math.hypot(STREET[1][0] - STREET[0][0], STREET[1][1] - STREET[0][1]);
 const ALONG: Pt = [(STREET[1][0] - STREET[0][0]) / LENGTH, (STREET[1][1] - STREET[0][1]) / LENGTH];
 /** Walls farther from the middle of the street look at another one. */
 const HALF_STREET = 12;
 
 /** What a wall gets from the kit, or nothing if it isn't on the street. */
-export function streetFront(id: string, wall: Pick<Wall, 'a' | 'dir' | 'normal' | 'length'>): StreetFront | null {
+export function streetFront(id: string, facade: Facade, wall: Pick<Wall, 'a' | 'dir' | 'normal' | 'length'>): StreetFront | null {
+  if (wall.length < 3) return null;
   const front = FRONTS[id];
-  if (!front || wall.length < 3) return null;
+  if (!front) {
+    const n = wallNumber(id, wall);
+    return n < 0 ? null : frontByRule(id, facade, wall.length, firstNumber(id));
+  }
   const { a, dir, normal, length } = wall;
   const [x, z] = [a[0] + (dir[0] * length) / 2 - STREET[0][0], a[1] + (dir[1] * length) / 2 - STREET[0][1]];
   const off = x * -ALONG[1] + z * ALONG[0];
@@ -114,7 +124,7 @@ export function streetFront(id: string, wall: Pick<Wall, 'a' | 'dir' | 'normal' 
 /** Balconies stand this far above the ledge of their floor, so the brackets end above the shop signs. */
 const LIFT = { iron: 0.63, stone: 0.46 };
 const OPENING = { wide: 1.25, high: 2.2 };
-const WIDE = { long: 9.6, short: 7.5, curved: 1.7, straight: 3 };
+const WIDE = { long: 9.6, short: 7.5, curved: 1.7, straight: 3, single: 2.8 };
 const AC = 0xffffff;
 /** How dark it is between the slats of a closed leaf, compared to its paint. Darker makes thin gaps flicker. */
 const GAPS = 0.6;
@@ -124,6 +134,8 @@ export type Dress = {
   id: string; wall: Wall; facade: Facade; front: StreetFront; bays: number; floors: number; each: number;
   /** Whether a shop of two floors covers this bay of the first floor. */
   hidden: (floor: number, bay: number) => boolean;
+  /** Draws a balcony from the old small parts, if the kit has none for it or someone made a room of it. */
+  drawn: (kind: Balcony['kind'], middle: number, width: number, up: number, floor: number) => boolean;
   colors: { trim: number; wood: number };
   place: Place;
   tint: (color: number, by: number) => number;
@@ -131,7 +143,7 @@ export type Dress = {
 export type StreetWork = {
   pieces: Piece[];
   /** Plain window frames, from the old small parts. */
-  frames: { along: number; up: number; wide: number; tall: number }[];
+  frames: { along: number; up: number; wide: number; tall: number; round: boolean }[];
   /** Plain boxes in the trim color or their own: ledges over windows, flat pillars, and the shade behind closed shutters. */
   blocks: { along: number; up: number; out: number; size: [across: number, up: number, out: number]; color?: number }[];
   /** Shade under the balconies. */
@@ -150,7 +162,7 @@ const faded = (color: number, much: number) =>
   [16, 8, 0].reduce((sum, bit) => sum + (Math.round(((color >> bit) & 255) * (1 - much) + ((PALE >> bit) & 255) * much) << bit), 0);
 
 /** Everything above the shops. */
-export function dressStreet({ id, wall, facade, front, bays, floors, each, hidden, colors, place, tint }: Dress): StreetWork {
+export function dressStreet({ id, wall, facade, front, bays, floors, each, hidden, drawn, colors, place, tint }: Dress): StreetWork {
   const work: StreetWork = { pieces: [], frames: [], blocks: [], shades: [], windows: [], units: [], covered: [], tenant: null };
   const bay = wall.length / bays;
   const { half, low, high } = windowOf(facade);
@@ -160,7 +172,7 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
   const add = (kind: PieceKind, along: number, up: number, out: number, scale: Piece['scale'], color: number) =>
     work.pieces.push({ kind, at: place(along, up, out), scale, turn: wall.turn, color });
   // Bays count from the wall's start, and the photos from the pharmacy's end.
-  const forward = wall.dir[0] * ALONG[0] + wall.dir[1] * ALONG[1] > 0;
+  const forward = front.fromWall || wall.dir[0] * ALONG[0] + wall.dir[1] * ALONG[1] > 0;
   const balconies = front.balconies.map((b) => ({ ...b, first: forward ? b.first : bays - b.first - b.count }));
   const tenant = front.tenant && { ...front.tenant, first: forward ? front.tenant.first : bays - front.tenant.first - front.tenant.count };
   if (tenant) work.tenant = { from: tenant.first * bay - 0.35, to: (tenant.first + tenant.count) * bay + 0.35, floor: tenant.floor, color: tenant.wall };
@@ -172,7 +184,12 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
     const over = balconies.filter((b) => floor >= front.from && !Array.from({ length: b.count }, (_, i) => hidden(floor, b.first + i)).includes(true));
     for (const { kind, first, count, width } of over) {
       const middle = (first + count / 2) * bay;
-      const y = floor * each + (kind.startsWith('iron') ? LIFT.iron : LIFT.stone);
+      const y = floor * each + (kind.startsWith('stone') ? LIFT.stone : LIFT.iron);
+      if (drawn(kind, middle, width, y, floor)) {
+        work.shades.push({ from: middle - width / 2, to: middle + width / 2, up: y - 0.02 });
+        continue;
+      }
+      if (kind === 'own') continue;
       const own = WIDE[kind.slice(kind.indexOf('/') + 1) as keyof typeof WIDE];
       // Longer ones are made of pieces side by side, so that nothing is stretched.
       const parts = Math.max(1, Math.round(width / own));
@@ -195,7 +212,10 @@ export function dressStreet({ id, wall, facade, front, bays, floors, each, hidde
       busy[i] = onBalcony;
       work.windows.push({ along: middle, up, wide });
       if (plain) continue;
-      work.frames.push({ along: middle, up, wide, tall });
+      const round = facade.round.includes(floor);
+      work.frames.push({ along: middle, up, wide, tall, round });
+      // The kit has nothing for windows with a round top.
+      if (round) continue;
       const head = inBlock ? heads.block : heads.single;
       const top = up + tall + 0.04;
       if (head === 'arch') add('arch-head/plain', middle, top, 0, [0.85, 0.66, 1], colors.trim);

@@ -29,12 +29,13 @@ export function StreetKit({ pieces }: { pieces: Piece[] }) {
 function Pieces({ pieces, shapes }: { pieces: Piece[]; shapes: Shapes }) {
   const gl = useThree((s) => s.gl);
   const { shown, ids, shadow } = useMemo(() => {
-    const caster = merged(pieces, shapes, 'simple');
+    // Without this extension three.js would draw every piece in its own call, so then all are one mesh, always simple.
+    const many = gl.extensions.has('WEBGL_multi_draw');
+    const caster = many ? batch(pieces, shapes, ['simple']).mesh : merged(pieces, shapes, 'simple');
     caster.castShadow = true;
     // Only the near shadow picture sees this layer.
     caster.layers.set(FINE_LAYER);
-    // Without this extension three.js would draw every piece in its own call, so then all are one mesh, always in full.
-    const { mesh, ids: found } = gl.extensions.has('WEBGL_multi_draw') ? batch(pieces, shapes) : { mesh: merged(pieces, shapes, 'detailed'), ids: null };
+    const { mesh, ids: found } = many ? batch(pieces, shapes, ['detailed', 'simple']) : { mesh: merged(pieces, shapes, 'simple'), ids: null };
     mesh.receiveShadow = true;
     return { shown: mesh, ids: found, shadow: caster };
   }, [gl, pieces, shapes]);

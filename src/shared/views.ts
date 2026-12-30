@@ -21,6 +21,9 @@ export const VIEWS = {
   corniche: { from: [-30, -160], to: [-130, 6, -108], fov: 70 },
   station: { from: [96, -111], to: [130, 3.5, -139], fov: 70 },
   shopping: { from: [88, -46], to: [126, 5, -5], fov: 70 },
+  // Saad Zaghloul Street on both sides of the part that got the building kit first.
+  'saad-west': { from: [-196, 231], to: [-128, 9, 184], fov: 70 },
+  'saad-east': { from: [-14, 55], to: [36, 8, 8], fov: 70 },
   'side-street': { from: [44, 387.3], to: [14, 5, 377], fov: 70 },
   east: { from: [576, 12], to: [658, 6, -37], fov: 70 },
   above: { from: [-140, -240], up: 90, to: [90, 0, 40], fov: 60 },

@@ -166,7 +166,7 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
       return;
     }
     const size: Shop['size'] = [bay * SHOP.half * 2, high];
-    const street = streetFront(building.id, wall);
+    const street = streetFront(building.id, facade, wall);
     if ((kind === 'closed' || kind === 'entry') && street) {
       pieces.push(streetOpening(kind, street, middle, size[0], wall.turn, place));
       if (kind === 'closed') return;
