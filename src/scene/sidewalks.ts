@@ -16,6 +16,9 @@ const SIDEWALK = 1.7;
 /** A sidewalk narrower than this is left out. */
 const NARROW = 0.35;
 export const SIDEWALK_TOP = 0.16;
+/** On a walking street it is as low as this, just above the road, and it goes down to there over a few meters. */
+const FLUSH = 0.09;
+const RAMP = 2.4;
 const STEP = 1.5;
 /** Around a bend there is a point at least every 12 degrees. */
 const BEND = Math.PI / 15;
@@ -38,10 +41,10 @@ const LINE = -0.35;
 const CURVE = -1;
 const AWAY = -2;
 
-/** A point on the edge of a road: the way out from the road, meters from the start, and how far the paving goes. */
-type Edge = { p: Pt; n: Pt; s: number; part: number; wide: number; fill: number };
-/** Raised paving with four corners: two along the road, then the two behind them. `s` is meters along the road at each end. */
-export type Slab = { near: [Pt, Pt]; far: [Pt, Pt]; s: [number, number]; top: number; ends: [boolean, boolean] };
+/** A point on the edge of a road: the way out from the road, meters from the start, how far the paving goes, and how far it has come down to a walking street, from 0 to 1. */
+type Edge = { p: Pt; n: Pt; s: number; part: number; wide: number; fill: number; low: number };
+/** Raised paving with four corners: two along the road, then the two behind them. `s` is meters along the road at each end, and `tops` how high it is there. */
+export type Slab = { near: [Pt, Pt]; far: [Pt, Pt]; s: [number, number]; tops: [number, number]; ends: [boolean, boolean] };
 
 /** The bit of road in front of a round corner. */
 export type Corner = { kind: 'major' | 'minor'; ring: Pt[] };
@@ -55,7 +58,7 @@ const between = (a: Edge, b: Edge, t: number): Edge => {
   const length = Math.hypot(...n) || 1;
   return {
     p: [mix(a.p[0], b.p[0], t), mix(a.p[1], b.p[1], t)], n: [n[0] / length, n[1] / length],
-    s: mix(a.s, b.s, t), part: a.part, wide: mix(a.wide, b.wide, t), fill: mix(a.fill, b.fill, t),
+    s: mix(a.s, b.s, t), part: a.part, wide: mix(a.wide, b.wide, t), fill: mix(a.fill, b.fill, t), low: mix(a.low, b.low, t),
   };
 };
 
@@ -77,7 +80,7 @@ function edgeOf(road: Street, side: 1 | -1, round: readonly [boolean, boolean]):
   const add = (middle: Pt, n: Pt, part: number) => {
     const p: Pt = [middle[0] + n[0] * r, middle[1] + n[1] * r];
     const last = edge.at(-1);
-    edge.push({ p, n, part, s: last ? last.s + Math.hypot(p[0] - last.p[0], p[1] - last.p[1]) : 0, wide: 0, fill: 0 });
+    edge.push({ p, n, part, s: last ? last.s + Math.hypot(p[0] - last.p[0], p[1] - last.p[1]) : 0, wide: 0, fill: 0, low: 0 });
   };
   const arc = (middle: Pt, from: number, turn: number, part: number) => {
     const steps = Math.ceil(Math.abs(turn) / BEND);
@@ -103,13 +106,14 @@ function edgeOf(road: Street, side: 1 | -1, round: readonly [boolean, boolean]):
 
 /** Streets for walking are at least this wide. Narrower footpaths run through gardens and alleys. */
 const WALKING = 4;
+const isWalking = ({ kind, width }: Street) => kind === 'foot' && width >= WALKING;
 /** The paving of a walking street goes on to a wall up to this far beside it, as far as paving behind a sidewalk. */
 const BESIDE_PATH = SIDEWALK + FILL;
 /** It also runs on past a gap between houses, up to this far from the last one. */
 const OPENING = 10;
 
-/** The paving of walking streets between the path that OSM has and the walls on both sides, as four corners each. */
-function besidePaths(area: Area, near: ReturnType<typeof createRoads>['near'], byTram: (p: Pt, within: number) => boolean): Pt[][] {
+/** What paving beside a walking street meets: walls, and ground that belongs to something else. */
+function around(area: Area, near: ReturnType<typeof createRoads>['near'], byTram: (p: Pt, within: number) => boolean) {
   const walled = insideAny(area.buildings.map((b) => b.outer));
   const other = insideAny([...[...area.greens, ...area.squares].map((g) => g.outer), ...area.sea, ...[...GROUNDS.values()].map((g) => g.outer)]);
   // A road that ends on the path ends flat, so the ground beyond its end is free.
@@ -119,6 +123,12 @@ function besidePaths(area: Area, near: ReturnType<typeof createRoads>['near'], b
     return t >= 0 && t <= dx * dx + dz * dz && distToSegment(p, a, b) < of.width / 2;
   });
   const blocked = (p: Pt) => other(p) || onRoad(p) || byTram(p, 1.4);
+  return { walled, blocked };
+}
+
+/** The paving of walking streets between the path that OSM has and the walls on both sides, as four corners each. */
+function besidePaths(area: Area, near: ReturnType<typeof createRoads>['near'], byTram: (p: Pt, within: number) => boolean): Pt[][] {
+  const { walled, blocked } = around(area, near, byTram);
   /** Meters to the wall, or how much is free when there is none. */
   const look = (e: Edge): { wall: boolean; free: number } => {
     let free = 0;
@@ -141,7 +151,7 @@ function besidePaths(area: Area, near: ReturnType<typeof createRoads>['near'], b
       return { ...e, fill: Math.min(free, Math.max(seen[from]?.free ?? 0, seen[to]?.free ?? 0)) };
     });
   };
-  return area.streets.filter((s) => s.kind === 'foot' && s.width >= WALKING).flatMap((path) => ([1, -1] as const).flatMap((side) => {
+  return area.streets.filter(isWalking).flatMap((path) => ([1, -1] as const).flatMap((side) => {
     const edge = edgeOf(path, side, [false, false]);
     if (!edge.length) return [];
     const fine = edge.flatMap((e, i) => (i ? [0.2, 0.4, 0.6, 0.8, 1].map((t) => between(edge[i - 1]!, e, t)) : [e]));
@@ -154,10 +164,82 @@ function besidePaths(area: Area, near: ReturnType<typeof createRoads>['near'], b
   }));
 }
 
+/** Small squares for spots that walls leave bare: `CRUMB` meters wide, in areas up to `HOLE` square meters. */
+const CRUMB = 0.25;
+const HOLE = 15;
+
+/** Bare ground that is left between the paving of walking streets and the walls, where a wall jumps back or a street ends. */
+function leftovers(area: Area, paths: readonly Pt[][], slabs: readonly Slab[], { walled, blocked }: ReturnType<typeof around>): Pt[][] {
+  const paved = insideAny([...paths, ...slabs.map(({ near: [a, b], far: [d, c] }) => [a, b, c, d])]);
+  const walking = linesNear(area.streets.filter((s) => s.kind === 'foot'), (s) => s.width / 2);
+  const covered = (p: Pt) => paved(p) || walking(p).some(({ of, a, b }) => distToSegment(p, a, b) < of.width / 2);
+  type Spot = 'bare' | 'wall' | 'paved' | 'other';
+  const seen = new Map<number, Spot>();
+  const middle = (i: number, j: number): Pt => [(i + 0.5) * CRUMB, (j + 0.5) * CRUMB];
+  const look = (i: number, j: number): Spot => {
+    const known = seen.get(cellKey(i, j));
+    if (known) return known;
+    const p = middle(i, j);
+    const spot = walled(p) ? 'wall' : covered(p) ? 'paved' : blocked(p) ? 'other' : 'bare';
+    seen.set(cellKey(i, j), spot);
+    return spot;
+  };
+  const done = new Set<number>();
+  const found: Pt[][] = [];
+  const cell = (n: number) => Math.floor(n / CRUMB);
+  // From the far edges and ends of the paving into the bare ground, as far as it goes on.
+  const starts = paths.flatMap(([a, b, c, d]) => [[d!, c!], [a!, d!], [b!, c!]].flatMap(([from, to]) => {
+    const steps = Math.ceil(Math.hypot(to![0] - from![0], to![1] - from![1]) / CRUMB);
+    return Array.from({ length: steps + 1 }, (_, k): Pt => [mix(from![0], to![0], k / (steps || 1)), mix(from![1], to![1], k / (steps || 1))]);
+  }));
+  for (const p of starts) for (const [x, z] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
+    const first: [number, number] = [cell(p[0]) + x, cell(p[1]) + z];
+    if (done.has(cellKey(...first)) || look(...first) !== 'bare') continue;
+    const [hole, touches] = [[first], new Set<Spot>()];
+    done.add(cellKey(...first));
+    for (let k = 0; k < hole.length && hole.length * CRUMB ** 2 <= HOLE; k++) for (const [dx, dz] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
+      const next: [number, number] = [hole[k]![0] + dx, hole[k]![1] + dz];
+      const spot = look(...next);
+      touches.add(spot);
+      if (spot !== 'bare' || done.has(cellKey(...next))) continue;
+      done.add(cellKey(...next));
+      hole.push(next);
+    }
+    // Larger ones are open ground. Without a wall it is the edge of something else, unless it is tiny.
+    if (hole.length * CRUMB ** 2 > (touches.has('wall') ? HOLE : 1)) continue;
+    const rows = new Map<number, number[]>();
+    for (const [i, j] of hole) rows.set(j, [...(rows.get(j) ?? []), i]);
+    for (const [j, row] of rows) {
+      const line = row.toSorted((m, n) => m - n);
+      for (let k = 0, from = 0; k < line.length; k++) {
+        if (line[k + 1] === line[k]! + 1) continue;
+        // A little wider, so that it reaches under the wall and leaves no gap.
+        const [x0, x1, z0, z1] = [(line[from]! - 0.6) * CRUMB, (line[k]! + 1.6) * CRUMB, (j - 0.6) * CRUMB, (j + 1.6) * CRUMB];
+        found.push([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+        from = k + 1;
+      }
+    }
+  }
+  return found;
+}
+
+/** Says how far each point of a sidewalk has come down, so it doesn't stand on a walking street like a step. */
+function lowering(area: Area, paths: readonly Pt[][]) {
+  const beside = insideAny(paths);
+  const walking = linesNear(area.streets.filter(isWalking), (s) => s.width / 2);
+  const onWalk = (p: Pt) => beside(p) || walking(p).some(({ of, a, b }) => distToSegment(p, a, b) < of.width / 2);
+  return (points: readonly Edge[]): readonly Edge[] => {
+    const flush = points.filter((e) => onWalk(out(e, e.wide / 2)) || (e.fill === 0 && onWalk(out(e, e.wide + 0.1))));
+    if (!flush.length) return points;
+    return points.map((e) => ({ ...e, low: Math.max(0, 1 - Math.min(...flush.map((f) => Math.abs(f.s - e.s))) / RAMP) }));
+  };
+}
+
 /** Says how far paving can go before it meets something. It ends just inside walls, so no gap shows. */
 function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) => boolean, byTram: (p: Pt, within: number) => boolean, paths: readonly Pt[][]) {
   const walled = insideAny(area.buildings.map((b) => b.outer));
-  const footpaths = linesNear(area.streets.filter((s) => s.kind === 'foot'), (s) => s.width / 2);
+  // A narrow footpath ends at the paving. It would cut a ditch through it.
+  const footpaths = linesNear(area.streets.filter(isWalking), (s) => s.width / 2);
   // The Corniche has its own paving.
   const walk = promenade(area);
   const open = insideAny([
@@ -198,7 +280,7 @@ function simpler(run: readonly Edge[], depth: 'wide' | 'fill'): Edge[] {
   for (let from = 0, i = 1; i < run.length; i++) {
     const [a, b] = [run[from]!, run[i + 1]];
     const straight = b && b.part === a.part && a.part >= 0 && run.slice(from + 1, i + 1).every((e) =>
-      Math.abs(mix(a[depth], b[depth], (e.s - a.s) / (b.s - a.s || 1)) - e[depth]) < 0.03);
+      Math.abs(mix(a[depth], b[depth], (e.s - a.s) / (b.s - a.s || 1)) - e[depth]) < 0.03 && Math.abs(mix(a.low, b.low, (e.s - a.s) / (b.s - a.s || 1)) - e.low) < 0.03);
     if (straight) continue;
     kept.push(run[i]!);
     from = i;
@@ -206,8 +288,11 @@ function simpler(run: readonly Edge[], depth: 'wide' | 'fill'): Edge[] {
   return kept;
 }
 
+/** How high paving is that lies `top` high away from walking streets. */
+const heightOf = (top: number, low: number) => mix(top, FLUSH, low);
+
 /** Curb stones along a run, each a straight piece between two spots on the edge. */
-function stones(run: readonly Edge[], road: Street, high: number): Box[] {
+function stones(run: readonly Edge[], road: Street, top: number): Box[] {
   const line = run.map((e) => out(e, CURB));
   const along = [0];
   for (let i = 1; i < line.length; i++) along.push(along[i - 1]! + Math.hypot(line[i]![0] - line[i - 1]![0], line[i]![1] - line[i - 1]![1]));
@@ -221,14 +306,15 @@ function stones(run: readonly Edge[], road: Street, high: number): Box[] {
     for (let n = 1; n <= count; n++) cuts.push(mix(from, along[i]!, n / count));
   }
   let k = 1;
-  const spot = (s: number): Pt => {
+  const spot = (s: number): [x: number, z: number, low: number] => {
     while (k < line.length - 1 && along[k]! < s) k++;
     const t = Math.min(1, (s - along[k - 1]!) / (along[k]! - along[k - 1]! || 1));
-    return [mix(line[k - 1]![0], line[k]![0], t), mix(line[k - 1]![1], line[k]![1], t)];
+    return [mix(line[k - 1]![0], line[k]![0], t), mix(line[k - 1]![1], line[k]![1], t), mix(run[k - 1]!.low, run[k]!.low, t)];
   };
   const found: Box[] = [];
   for (let i = 1, a = spot(0); i < cuts.length; i++) {
     const b = spot(cuts[i]!);
+    const high = heightOf(top, (a[2] + b[2]) / 2) + 0.015;
     found.push({
       at: [(a[0] + b[0]) / 2, high / 2, (a[1] + b[1]) / 2],
       size: [Math.hypot(b[0] - a[0], b[1] - a[1]) + (i === cuts.length - 1 || cuts[i]! - cuts[i - 1]! < STONE / 2 ? 0.05 : -0.015), high, 0.2],
@@ -320,7 +406,7 @@ function roundCorners(runs: readonly Run[], blocked: (p: Pt) => boolean, things:
           return { ...full, part: into, wide, fill: Math.min(full.fill, r - wide) };
         };
         const joined = mine.map((e, j): Edge => {
-          const spot = { ...e, s: s + sign * step * j, part: j === 0 ? start.part : into, wide: 0, fill: 0 };
+          const spot = { ...e, s: s + sign * step * j, part: j === 0 ? start.part : into, wide: 0, fill: 0, low: 0 };
           return j === 0 ? measured(spot) : capped(spot);
         }).flatMap((e, j, line) => (j ? [...jumps(line[j - 1]!, e, capped), e] : [e]));
         const line = [...joined.toReversed(), ...list.slice(at)];
@@ -436,12 +522,14 @@ function buildSidewalks(area: Area): Sidewalks {
   const stranded = (points: readonly Edge[]) => points.at(-1)!.s - points[0]!.s < 4 && corners.some(({ ring }) =>
     Math.hypot(ring[0]![0] - points[0]!.p[0], ring[0]![1] - points[0]!.p[1]) < CELL &&
     points.every((e) => inRing(out(e, CURB), ring) || distToLine(out(e, CURB), [...ring, ring[0]!]) < 0.05));
-  for (const { points, road, top } of all) {
-    if (stranded(points)) continue;
+  const lower = lowering(area, paths);
+  for (const { points: flat, road, top } of all) {
+    if (stranded(flat)) continue;
+    const points = lower(flat);
     const wide = simpler(points, 'wide');
     for (let i = 1; i < wide.length; i++) {
       const [a, b] = [wide[i - 1]!, wide[i]!];
-      slabs.push({ near: [out(a, 0.15), out(b, 0.15)], far: [out(a, a.wide), out(b, b.wide)], s: [a.s, b.s], top, ends: [i === 1, i === wide.length - 1] });
+      slabs.push({ near: [out(a, 0.15), out(b, 0.15)], far: [out(a, a.wide), out(b, b.wide)], s: [a.s, b.s], tops: [heightOf(top, a.low), heightOf(top, b.low)], ends: [i === 1, i === wide.length - 1] });
     }
     const deep = simpler(points, 'fill');
     for (let i = 1; i < deep.length; i++) {
@@ -450,11 +538,11 @@ function buildSidewalks(area: Area): Sidewalks {
       const [from, to] = [a, b].map((e) => e.wide) as [number, number];
       fills.push({
         near: [out(a, from), out(b, to)], far: [out(a, from + a.fill), out(b, to + b.fill)],
-        s: [a.s, b.s], top: SIDEWALK_TOP - 0.008, ends: [i === 1, i === deep.length - 1],
+        s: [a.s, b.s], tops: [heightOf(SIDEWALK_TOP - 0.008, a.low), heightOf(SIDEWALK_TOP - 0.008, b.low)], ends: [i === 1, i === deep.length - 1],
       });
     }
     if (road.kind === 'major') edges.push(simpler(points.filter((e) => e.part !== AWAY), 'wide').map((e) => out(e, LINE)));
-    curbs.push(...stones(points, road, top + 0.015));
+    curbs.push(...stones(points, road, top));
     for (let i = 0, from = 0; i < points.length; i++) {
       const next = points[i + 1];
       const fits = (e: Edge | undefined) => e && e.part === points[from]!.part && e.part >= 0 && e.wide === SIDEWALK;
@@ -463,5 +551,5 @@ function buildSidewalks(area: Area): Sidewalks {
       from = i + 1;
     }
   }
-  return { slabs, fills, curbs, lanes, corners, edges, paths };
+  return { slabs, fills, curbs, lanes, corners, edges, paths: [...paths, ...leftovers(area, paths, [...slabs, ...fills], around(area, near, byTram))] };
 }

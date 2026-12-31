@@ -115,6 +115,20 @@ test('white edge lines run beside a curb, on the road, and none is a stray bit',
   expect(alone).toEqual([]);
 });
 
+test('sidewalks come down to walking streets, and stay up elsewhere', () => {
+  const { slabs, fills, curbs } = sidewalks(area);
+  const walking = area.streets.filter((s) => s.kind === 'foot' && s.width >= 4);
+  const steps = slabs.flatMap(({ near, far, tops }) => tops.map((top, i) => ({ top, at: [(near[i]![0] + far[i]![0]) / 2, (near[i]![1] + far[i]![1]) / 2] as Pt })));
+  const low = steps.filter(({ at }) => walking.some((s) => distToLine(at, s.line) < s.width / 2 - 0.05));
+  expect(low.length).toBeGreaterThan(20);
+  // No higher than a step of 6 cm above the paving, which lies at 0.04.
+  expect(Math.max(...low.map((s) => s.top))).toBeLessThan(0.1);
+  expect(steps.filter((s) => s.top > 0.15).length / steps.length).toBeGreaterThan(0.9);
+  // Even the lowest stay above the small roads, at 0.08, and curbs above the large ones, at 0.1.
+  expect(Math.min(...[...slabs, ...fills].flatMap((s) => s.tops))).toBeGreaterThan(0.08);
+  expect(Math.min(...curbs.map((c) => c.at[1] + c.size[1] / 2))).toBeGreaterThan(0.1);
+});
+
 test('joining road pieces keeps every meter of road', () => {
   const meters = (streets: { line: Pt[] }[]) => streets.reduce((sum, { line }) =>
     sum + line.slice(1).reduce((s, b, i) => s + Math.hypot(b[0] - line[i]![0], b[1] - line[i]![1]), 0), 0);
@@ -144,7 +158,7 @@ test('the paving of walking streets goes on to the walls, and stays off roads, g
   const other = insideAny(others);
   const feet = area.streets.filter((s) => s.kind === 'foot');
   // From the edge of every walking street up to the first wall, as far as paving goes behind a sidewalk.
-  let [checked, total] = [0, 0];
+  let checked = 0;
   const bare: Pt[] = [];
   for (const street of feet.filter((s) => s.width >= 4)) for (const [i, b] of street.line.slice(1).entries()) {
     const a = street.line[i]!;
@@ -157,13 +171,12 @@ test('the paving of walking streets goes on to the walls, and stays off roads, g
       const free = steps.slice(0, Math.max(0, wall)).map(at);
       if (!free.length || free.some((p) => other(p) || onRoad(p, null) || distToTram(p, area) < 2)) continue;
       checked++;
-      total += free.length;
       bare.push(...free.filter((p) => !covered(p) && !feet.some((f) => distToLine(p, f.line) < f.width / 2)));
     }
   }
   expect(checked).toBeGreaterThan(500);
-  // Slivers where the wall jumps back between two houses may stay bare.
-  expect(bare.length / total).toBeLessThan(0.01);
+  // Each spot stands for 1 m along the street and 0.1 m across it.
+  expect(bare.length * 0.1).toBeLessThan(2);
   // Roads end flat, so the ground past their end is free.
   const onFlat = ([x, z]: Pt) => roads.some(({ line, width }) => line.slice(1).some((b, i) => {
     const a = line[i]!;
