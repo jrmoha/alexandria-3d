@@ -1,4 +1,5 @@
-import { nearestOnSegment, type Pt } from '../shared/geometry.ts';
+import { distToLine, nearestOnSegment, type Pt } from '../shared/geometry.ts';
+import type { Strip } from './geometry/flat.ts';
 
 const CRUISE = 7;
 const ACCEL = 0.9;
@@ -83,4 +84,22 @@ export function offsetLine(line: readonly Pt[], by: number): Pt[] {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [p[0] - ((b[1] - a[1]) / length) * by, p[1] + ((b[0] - a[0]) / length) * by];
   });
+}
+
+/** The bed of a track. Where the other track runs so close that both beds would overlap, it ends in the middle between them. `from` is where counting along it starts. */
+export function bedOf(line: readonly Pt[], other: readonly Pt[] | undefined, half: number, from = 0): Strip {
+  const fine = line.flatMap((b, i): Pt[] => {
+    const a = line[i - 1];
+    if (!a) return [b];
+    const pieces = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
+    return Array.from({ length: pieces }, (_, k) => [a[0] + ((b[0] - a[0]) * (k + 1)) / pieces, a[1] + ((b[1] - a[1]) * (k + 1)) / pieces]);
+  });
+  const [toLeft, toRight] = [offsetLine(fine, 1), offsetLine(fine, -1)];
+  const reach = fine.map((p, i): [number, number] => {
+    const gap = other ? distToLine(p, other) : Infinity;
+    if (gap >= half * 2) return [half, half];
+    return distToLine(toLeft[i]!, other!) < distToLine(toRight[i]!, other!) ? [gap / 2, half] : [half, gap / 2];
+  });
+  const edge = (side: readonly Pt[], k: 0 | 1) => fine.map((p, i): Pt => [p[0] + (side[i]![0] - p[0]) * reach[i]![k], p[1] + (side[i]![1] - p[1]) * reach[i]![k]]);
+  return { left: edge(toLeft, 0), right: edge(toRight, 1), at: createTrack(fine).at.map((d) => d + from), reach };
 }

@@ -24,6 +24,31 @@ const PATTERNS = {
     groundRelief = (texture2D(uSurfaceRelief, p * 0.29).xy * 2.0 - 1.0) * near * uLoaded;
     float repair = smoothstep(0.70, 0.72, fxNoise(p * 0.11 + 31.0));
     diffuseColor.rgb *= 1.0 - 0.16 * repair;`,
+  // Asphalt around tram rails 0.72 m from the middle: mended in pieces, with a groove for the wheels, rust, and oil from the cars.
+  track: /* glsl */ `
+    float side = abs(vAlong.y);
+    // Strips along the rails are narrower than a pixel far away. There their average takes over.
+    float strips = 1.0 - smoothstep(0.06, 0.4, max(w.x, w.y));
+    float grit = dot(texture2D(uSurface, p * 0.29).rgb, vec3(0.333)) / 0.106;
+    diffuseColor.rgb *= 0.78 + 0.4 * fxCloud(p * 0.4);
+    diffuseColor.rgb *= mix(1.0, clamp(grit, 0.3, 1.7), uLoaded * 0.75);
+    groundRelief = (texture2D(uSurfaceRelief, p * 0.29).xy * 2.0 - 1.0) * near * uLoaded;
+    // Every few meters another piece was opened and closed again, on one side of a rail or between both.
+    float zone = side < 0.72 ? 0.0 : sign(vAlong.y);
+    float piece = vAlong.x / 4.3 + fxHash(vec2(zone, 4.0));
+    float mended = fxHash(vec2(floor(piece), zone + 9.0));
+    diffuseColor.rgb *= mix(1.0, 0.78 + 0.4 * mended, near);
+    float seam = min(fract(piece), 1.0 - fract(piece)) * 4.3;
+    diffuseColor.rgb *= 1.0 - 0.45 * near * (1.0 - smoothstep(0.012, 0.03 + w.x, seam + 0.02 * fxNoise(p * 6.0)));
+    float oil = (1.0 - smoothstep(0.1, 0.62, side)) * (0.35 + 0.65 * smoothstep(0.35, 0.65, fxCloud(vec2(vAlong.x * 0.35, vAlong.y * 1.6))));
+    diffuseColor.rgb *= 1.0 - 0.5 * mix(0.2, oil, strips);
+    diffuseColor.rgb *= 1.0 - 0.4 * near * smoothstep(0.62, 0.86, fxCloud(vAlong * vec2(1.3, 2.6) + 20.0)) * (1.0 - smoothstep(0.4, 0.66, side));
+    // Brake dust turns to rust beside the rails.
+    float beside = abs(side - 0.72);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.095, 0.055), 0.6 * mix(0.15, 1.0 - smoothstep(0.04, 0.2, beside + 0.08 * fxNoise(p * 5.0)), strips));
+    diffuseColor.rgb *= 1.0 - 0.75 * near * step(side, 0.72) * (1.0 - smoothstep(0.085, 0.1 + max(w.x, w.y), beside));
+    // Sand gathers along the outer edge.
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.24, 0.2), 0.5 * mix(0.2, smoothstep(1.02, 1.36, side + 0.35 * (fxNoise(p * 1.3 + 7.0) - 0.5)), strips));`,
   paving: /* glsl */ `
     vec2 tile = p / 0.6;
     vec2 edge = abs(fract(tile) - 0.5);
@@ -83,11 +108,11 @@ const PATTERNS = {
     ${PALE_AT_NIGHT}`,
 };
 
-const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', promenade: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
+const SURFACE = { asphalt: 'asphalt', track: 'asphalt', paving: 'plaster', striped: 'plaster', promenade: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
 
 /** How rough each one is, and how much of its shine is left. Worn stone in the square is the smoothest. */
 const FINISH: Record<keyof typeof PATTERNS, { roughness: number; sheen: number }> = {
-  asphalt: { roughness: 0.9, sheen: 0.2 }, paving: { roughness: 0.85, sheen: 0.4 }, striped: { roughness: 0.8, sheen: 0.4 },
+  asphalt: { roughness: 0.9, sheen: 0.2 }, track: { roughness: 0.85, sheen: 0.3 }, paving: { roughness: 0.85, sheen: 0.4 }, striped: { roughness: 0.8, sheen: 0.4 },
   promenade: { roughness: 0.75, sheen: 0.5 }, square: { roughness: 0.75, sheen: 0.35 }, dust: { roughness: 0.95, sheen: 0.3 }, grass: { roughness: 1, sheen: 0.1 },
 };
 
@@ -98,15 +123,17 @@ export const shore = { value: new Vector2(1, 0) };
 
 /** A plain color with a pattern drawn from the position on the map. */
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshStandardMaterial {
+  // These follow a line, so their geometry says how far along it each corner is.
+  const measured = pattern === 'striped' || pattern === 'track';
   return change(surfaceOf({ color, ...FINISH[pattern] }), `ground-${pattern}`, (shader) => {
     Object.assign(shader.uniforms, {
       uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore, uNight: night,
     });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;${pattern === 'striped' ? '\nattribute vec2 along;' : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;${measured ? '\nattribute vec2 along;' : ''}`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
 vec4 groundSpot = vec4(position, 1.0);
-vAlong = ${pattern === 'striped' ? 'along' : 'position.xz'};
+vAlong = ${measured ? 'along' : 'position.xz'};
 #ifdef USE_INSTANCING
   groundSpot = instanceMatrix * groundSpot;
   vAlong *= vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[2].xyz));

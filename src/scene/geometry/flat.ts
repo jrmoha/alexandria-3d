@@ -49,6 +49,28 @@ export function disc([x, z]: Pt, r: number, sides = JOINT_SIDES): Pt[] {
   return Array.from({ length: sides }, (_, k) => faceUp([x, z], at(k), at(k + 1))).flat();
 }
 
+/** The edges of a band: how far to the left and right of its middle line each one lies, and meters along it, at every point. */
+export type Strip = { left: readonly Pt[]; right: readonly Pt[]; at: readonly number[]; reach: readonly (readonly [number, number])[] };
+
+/** Bands between two edges. `along` holds meters along the band, and meters from its middle. */
+export function stripGeometry(strips: readonly Strip[]): BufferGeometry {
+  const [triangles, along]: [Pt[], number[]] = [[], []];
+  for (const { left, right, at, reach } of strips) for (let i = 1; i < at.length; i++) {
+    const l = (k: number) => [left[k]!, at[k]!, reach[k]![0]] as const;
+    const r = (k: number) => [right[k]!, at[k]!, -reach[k]![1]] as const;
+    const corners = [l(i - 1), l(i), r(i), r(i - 1)] as const;
+    for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]] as const) {
+      const up = faceUp(corners[a][0], corners[b][0], corners[c][0])[1] === corners[b][0];
+      for (const k of up ? [a, b, c] : [a, c, b]) {
+        const [p, s, across] = corners[k]!;
+        triangles.push(p);
+        along.push(s, across);
+      }
+    }
+  }
+  return flatGeometry(triangles).setAttribute('along', new Float32BufferAttribute(along, 2));
+}
+
 export function flatGeometry(triangles: readonly Pt[]): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(triangles.flatMap(([x, z]) => [x, 0, z]), 3));

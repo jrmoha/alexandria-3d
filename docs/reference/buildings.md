@@ -308,7 +308,7 @@ The hall and its clock tower (`way/614224641`, `src/scene/terminal.ts`):
 
 The roof's outline is from OSM, and the tower stands on OSM's clock (`node/9388509252`). The tower's height, 12.5 m of brick and about 14 m with the crown, is an estimate from the photo's perspective. The number of pillars and shops is a guess. One shop name under the roof comes from the photos, see [decision 004](../decisions/004-shops-from-photos.md).
 
-The two platforms and two shelters are where OSM has them (`src/scene/station.ts`). The poles and the wire are placed by rule. Both tracks are from OSM. The tram runs on the first one only: at one spot by the square OSM draws the two 1.7 m apart, too close for two trams to pass.
+The two platforms and two shelters are where OSM has them (`src/scene/station.ts`). The poles and the wire are placed by rule. Both tracks are from OSM. The tram runs on the first one only: at one spot by the square OSM draws the two 1.7 m apart, too close for two trams to pass. In the same three photos the rails lie in dark, mended asphalt with bright tops. The size of the pieces, the oil and the rust are made by rule.
 
 ## Known differences
 
