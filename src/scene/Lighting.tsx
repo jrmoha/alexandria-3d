@@ -36,6 +36,8 @@ export function Lighting() {
     skyLight.uSunDir.value.copy(sky.direction);
     skyLight.uSunUp.value = Math.min(1, Math.max(0, sky.direction.y + 0.05) * 8);
     skyLight.uStars.value = sky.stars;
+    skyLight.uGlow.value = sky.glow;
+    skyLight.uPath.value.copy(sky.path);
     map.draw(sky.ground, sky.ambient);
   }, [sky, map]);
 

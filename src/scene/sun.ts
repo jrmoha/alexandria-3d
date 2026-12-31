@@ -31,6 +31,10 @@ export type Sky = {
   night: number;
   /** How much of the stars shows: none at sunset, all of them once the sky is dark. */
   stars: number;
+  /** Light of the low sun that still comes over the horizon: up to 1 at sunrise in the east, down to -1 at sunset in the west. */
+  glow: number;
+  /** The path of light on the sea: which way it runs on the map, and how strong it is. It goes out as the sun sinks into the sea. */
+  path: Vector3;
 };
 
 /** Sunrise at 6 in the east, noon high in the south, sunset at 18 in the west. */
@@ -39,6 +43,9 @@ export function skyAt(hour: number): Sky {
   const height = Math.sin(angle);
   const up = height >= 0 ? 1 : -1;
   const direction = new Vector3(Math.cos(angle) * up, Math.abs(height) * 0.87, Math.abs(height) * 0.5).normalize();
+  const glow = (hour > 12 ? -1 : 1) * smoothstep(height, -0.3, 0) * (1 - smoothstep(height, 0.02, 0.35));
+  // Below the horizon the light is the moon's, on the other side of the sky.
+  const path = new Vector3(direction.x * up, direction.z * up, 0).normalize().setZ(Math.abs(glow) * smoothstep(height, -0.06, 0));
   const day = smoothstep(height, 0.02, 0.35);
   const dark = 1 - smoothstep(height, -0.3, 0.02);
   const intensity = height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.07 * smoothstep(-height, 0, 0.25);
@@ -58,6 +65,8 @@ export function skyAt(hour: number): Sky {
     cityGlow: 0.29 * dark,
     night: 1 - smoothstep(height, -0.1, 0.15),
     stars: 1 - smoothstep(height, -0.45, -0.15),
+    glow,
+    path,
   };
 }
 

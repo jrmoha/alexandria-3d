@@ -179,12 +179,13 @@ Changes: every view with railings or shops, by day and at night.
 Done when: the look reviewer finds no dotted railings in the five views, no two neighboring clothes shops with the same clothes in `photo-1`, `photo-4` and `nabi-daniel`, a manhole cover that reads as one in `hassan-fadaly`, and no loose step. A test shows that neighboring clothes shops on the whole map differ. The limits of this batch hold, and `npm run perf` passes.
 Result: PASS. code BLOCK then PASS, look FLAG without a BLOCK, map not needed. The BLOCK: with `?scan=` in the address edges aren't smoothed, and every iron railing became a black panel. There the old way of drawing is back, so railings stay a bit rough with a scan. Clothes shops up to 4.5 m apart, with a house door between them, share no outfit anywhere on the map. The gap at the loose step was there between all shops that touch, and is closed everywhere. The look reviewer didn't see the last version, which changed some clothes. 285 tests. 191 draw calls by day and 192 at night, as before, 7.61 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/f2-close.jpg (before on the left).
 
-### F3 [todo] Sunset that reaches the ground
+### F3 [done] Sunset that reaches the ground
 - The sea has no path of light under the sun. Cause: at 18:00 the sun has no strength left in `sun.ts`, although it still stands on the horizon.
 - Nothing on land picks up the pink and orange of the sky.
 - Benches have no shadow or darker ground under them, at any hour.
 Changes: `corniche-dusk`, and a little in views with benches.
 Done when: in `corniche-dusk` the sea under the sun, at 1080-1190, 485-525, is at least 25 brighter than the sea beside it at 1420-1530, 485-525 (148 and 151 now). The look reviewer sees warm light on the walls that face the sun and dark ground under the front bench. Pictures without a bench, at 10:00 and at 22:00, stay within 0.5% of their pixels. `npm run perf` passes.
+Result: PASS. code FLAG then PASS, look BLOCK then FLAG without a BLOCK, map not needed. The BLOCK: at 18:30 a path of light lay on the sea although the sun was gone. The path now lies under the sun and goes out as it sinks. The sea under the sun is 186 and beside it 153, so 33 brighter. The strength of the sun's glint was never the cause, the waves scattered it, so the path is drawn on its own. Walls that face the low sun get warm light from the sky, because the sun's own light has to be 0 at 18:00, where it changes sides with the moon. 23 of the 29 pictures are the same to the byte. 287 tests. 191 draw calls by day and 192 at night, as before, 7.62 million triangles, 60 fps, 2.64 MB at the start. Picture: docs/screenshots/f3-sunset.jpg (before and after).
 
 ### F4 [todo] Lamps and shops that light the street
 - The sidewalk under a lamp is burnt out: 95% of the pixels at 180-400, 690-750 in `saad-east-night`.
@@ -214,8 +215,8 @@ Things noticed along the way. Not approved.
 - Street lamp posts cast no sun shadow. It stands out more now that railings do.
 - Shopfronts, awnings, sidewalks and lamps on Saad Zaghloul Street are still spotless next to the dirty walls.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
-- From the look review of E1, at sunset: the sea has no path of light under the low sun, nothing on land picks up the color of the sky, and benches have no shadow or darker ground under them.
 - From the look review of E1, at night: some lit shops hardly light the sidewalk in front of them, no shop sign is lit, and the sidewalk right under a lamp is burnt out.
 - From the look review of E4, at night: undersides of ledges and balconies are nearly black, the glass over some house doors is a flat cream area, palms and grass are a strong green, and a faint patch of moonlight with a sharp edge is left on Nabi Daniel Street.
 - From the look review of F1, in `nabi-daniel-north-night`: closed shops lose almost all detail (80-620, 230-720), the side pane of a bay window is flat black (145-245, 0-108), a curb thins out and ends in the middle of the paving (995-1320, 665-900), and a dark flat patch lies in the street (735-810, 553-560).
 - From the look review of F2: the clothes racks behind the figures are the same in every shop of a kind, and manhole covers farther than about 25 m away are still dark spots.
+- From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before. Also at 17:30, a patch of orange light with a sharp edge lies beside the front bench in `corniche` (1010-1290, 590-700), as it did before F3. Two benches on raised paving (515.9, -80.0 and 469.4, -158.8) and the ones on the tram platforms have little or no dark ground under them.
