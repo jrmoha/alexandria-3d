@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
-import { AdditiveBlending, InstancedMesh, Object3D, PlaneGeometry, ShaderMaterial } from 'three';
+import { InstancedMesh, Object3D, PlaneGeometry, ShaderMaterial } from 'three';
 import { night } from '../night.ts';
+import { SOFT_LIGHT } from '../softLight.ts';
 import type { Pool } from './lit.ts';
 
 const material = new ShaderMaterial({
@@ -18,9 +19,9 @@ const material = new ShaderMaterial({
     void main() {
       float side = 1.0 - smoothstep(0.45, 1.0, abs(vAt.x));
       float away = 1.0 - smoothstep(0.0, 1.0, vAt.y);
-      gl_FragColor = vec4(vec3(1.0, 0.80, 0.54) * side * away * uNight * 0.55, 1.0);
+      gl_FragColor = vec4(vec3(1.0, 0.80, 0.54) * side * away * uNight * 0.7, 1.0);
     }`,
-  blending: AdditiveBlending,
+  ...SOFT_LIGHT,
   transparent: true,
   depthWrite: false,
 });

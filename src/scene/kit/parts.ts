@@ -1,6 +1,6 @@
 import {
-  BoxGeometry, type BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry,
-  type Material, PlaneGeometry, RepeatWrapping, Shape, SRGBColorSpace, Vector2,
+  BoxGeometry, type BufferGeometry, CanvasTexture, Color, CustomBlending, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry,
+  type Material, OneFactor, PlaneGeometry, RepeatWrapping, Shape, SRGBColorSpace, Vector2, ZeroFactor,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { grimy } from '../grime.ts';
@@ -193,7 +193,23 @@ const stone = grimy(surfaceOf());
 const wood = surfaceOf({ map: slats, roughness: 0.75, sheen: 0.1 });
 const coolerMaterial = surfaceOf({ map: fan, roughness: 0.55 });
 const cloth = surfaceOf({ vertexColors: true, side: DoubleSide, roughness: 1, sheen: 0 });
-const metal = surfaceOf({ roughness: 0.55, map: wrought, alphaMap: wrought, alphaTest: 0.35, side: DoubleSide });
+/**
+ * A pixel is covered as far as the bars in it reach. Drawn or left out as a whole, thin bars would break up into dots far away.
+ * The blending keeps the picture itself opaque there, or the page behind it would shine through.
+ */
+const metal = surfaceOf({
+  roughness: 0.55, alphaMap: wrought, alphaToCoverage: true, side: DoubleSide,
+  blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
+});
+/** Without smoothed edges, as with ?scan= or on some devices, no pixel can be half covered, and the railings would be solid panels. */
+metal.onBeforeRender = (renderer) => {
+  if (!renderer.getContext().getContextAttributes()?.antialias) {
+    metal.alphaToCoverage = false;
+    metal.alphaTest = 0.35;
+    metal.needsUpdate = true;
+  }
+  metal.onBeforeRender = () => {};
+};
 
 export const PARTS: Record<PartKind, { geometry: BufferGeometry; material: Material }> = {
   frame: { geometry: frame, material: stone },

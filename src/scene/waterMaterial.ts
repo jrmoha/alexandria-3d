@@ -31,7 +31,7 @@ vWater = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
 varying float vCrest;
 varying vec3 vWater;
 uniform float uTime, uSunUp, uStars;
-uniform vec3 uHorizon, uZenith, uSunColor, uSunDir;
+uniform vec3 uHorizon, uZenith, uSunColor, uSunDir, uPath;
 ${NOISE}
 float ripple(vec2 p) {
   return fxNoise(p * 0.55 + uTime * vec2(0.35, 0.2)) + 0.5 * fxNoise(p * 1.7 - uTime * vec2(0.5, -0.4)) + 0.2 * fxNoise(p * 4.3 + uTime * 0.9);
@@ -56,6 +56,10 @@ float ripple(vec2 p) {
   outgoingLight *= (0.62 + 0.22 * vCrest + 0.12 * here) * mix(1.0, 0.35, uStars);
   outgoingLight = mix(outgoingLight, sky, edge);
   float shine = max(dot(mirror, uSunDir), 0.0);
+  // The low sun lays a path of glitter on the water, from the horizon to your feet. It widens where waves close by are steeper.
+  float under = max(dot(-toEye.xz, uPath.xy), 0.0) / max(length(toEye.xz), 0.001);
+  float glitter = smoothstep(0.55, 1.15, ripple(vWater.xz * vec2(0.6, 1.5) + 7.0));
+  outgoingLight += vec3(1.0, 0.42, 0.12) * uPath.z * pow(under, mix(60.0, 260.0, smoothstep(0.0, 160.0, far))) * (0.25 + 1.5 * glitter);
   outgoingLight += uSunColor * (pow(shine, 260.0) * 2.2 + pow(shine, 24.0) * 0.12) * uSunUp;
 }
 #include <opaque_fragment>`,

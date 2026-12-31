@@ -16,11 +16,12 @@ import { Lighting } from './Lighting.tsx';
 import { showRoofs } from './roofs.ts';
 import { Scan } from './Scan.tsx';
 import { Sea } from './Sea.tsx';
-import { lightPools } from './shops/lit.ts';
+import { lightPools, litSigns } from './shops/lit.ts';
 import { ShopGlow } from './shops/ShopGlow.tsx';
 import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
 import { Skyline } from './Skyline.tsx';
+import { lampPosts } from './lampPosts.ts';
 import { StreetObjects } from './StreetObjects.tsx';
 import { Streets } from './Streets.tsx';
 import { Tram } from './Tram.tsx';
@@ -46,6 +47,7 @@ import { ringCentroid } from '../shared/geometry.ts';
 export function Scene({ area, facades, scan }: { area: Area; facades: Facades; scan: ScanData | null }) {
   const { dressed, signs, fronts, objects } = useMemo(() => arrange(area, facades), [area, facades]);
   const pools = useMemo(() => lightPools(fronts.shops, objects.kiosks), [fronts, objects]);
+  const lit = useMemo(() => litSigns(signs, fronts.shops), [signs, fronts]);
   const where = useMemo(() => {
     const middle = (id: string) => area.buildings.filter((b) => b.id === id).map((b) => ringCentroid(b.outer));
     const statue = darwishAt(area);
@@ -73,13 +75,13 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
       <Near at={where.rio}><Rio area={area} /></Near>
       <Near at={where.east}><East area={area} /></Near>
       <Fort />
-      <StreetObjects places={objects} />
+      <StreetObjects places={objects} lamps={lampPosts(area)} />
       <ContactShade area={area} />
       <Trees area={area} />
       <Lamps area={area} />
       <Life area={area} />
       {FEATURES.sound && <Sound area={area} />}
-      <Labels area={area} signs={signs} />
+      <Labels area={area} signs={signs} lit={lit} />
       {area.tram && <Tram area={area} tram={area.tram} />}
       {scan && <Scan scan={scan} />}
     </>

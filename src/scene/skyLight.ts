@@ -14,6 +14,10 @@ export const skyLight = {
   uSunUp: { value: 1 },
   /** 0 while the sky is bright, 1 when all stars show. */
   uStars: { value: 0 },
+  /** The low sun's light over the horizon, see `glow` in sun.ts. */
+  uGlow: { value: 0 },
+  /** See `path` in sun.ts. */
+  uPath: { value: new Vector3() },
 };
 /** Seconds since the start, for clouds and waves. */
 export const seconds = { value: 0 };

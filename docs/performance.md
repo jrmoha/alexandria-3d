@@ -141,3 +141,20 @@ The nearest wall with the kit is 85 m from where the map opens, so nothing of th
 | Frame rate in the 5 heaviest views | 60 fps | 60 fps |
 
 About half a million triangles are left before the limit of 8 million, so another street needs a saving first or a look at `npm run perf` early on.
+
+## Every place from all sides, 2026-12-31
+
+`npm run perf` used to look 3 ways at each place, at 10:00 only, and missed the worst view. Now it looks 9 ways, every 40 degrees, at all 115 places by day. The 12 heaviest places are counted again at 22:00, when light from shops is drawn too. It prints the most draw calls and triangles by day and at night, each with the place and the direction, and fails if any of them is over the limit. It takes just under 3 minutes on battery power.
+
+The same scene, measured both ways:
+
+| | 3 directions, by day | 9 directions, by day | 9 directions, at night |
+|---|---|---|---|
+| Draw calls, at most | 186 | 191 | 192 |
+| Triangles, at most | 7.48 million | 7.60 million | 7.61 million |
+
+- **The worst view for draw calls** is at -40, 466 looking north-east. In the old 3 directions that place showed at most 157, so counting only the heaviest places again would have missed it too.
+- **The numbers in the tables above** come from 3 directions, so the true ones were a few draw calls higher.
+- **Speed:** a page waits 0.6 seconds after a jump to another place, and at least 0.3 seconds after a turn. In 189 views, waiting 0.9 seconds after a turn gave exactly the same counts.
+- **Not covered:** places between the 115, and hours other than 10:00 and 22:00.
+- **Frame rate** depends on what else the computer does: one run on battery power gave 34 to 46 fps, and the next one 60 fps in the same views.

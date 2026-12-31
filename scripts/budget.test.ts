@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { LIMITS, limitsFrom, overLimits } from './budget.ts';
+import { heaviest, LIMITS, limitsFrom, overLimits, type Seen, worstPlaces } from './budget.ts';
 
 test('the limits are 200 draw calls and 8 million triangles', () => {
   expect(limitsFrom([])).toEqual({ drawCalls: 200, triangles: 8_000_000 });
@@ -16,4 +16,22 @@ test('a lower limit fails what passes today, and no option loosens a limit', () 
   for (const args of [['--draw-calls', '300'], ['--draw-calls'], ['--draw-calls', 'x'], ['--fps', '30']]) {
     expect(() => limitsFrom(args)).toThrow(/can only be lower|Unknown option/);
   }
+});
+
+const view = (x: number, yaw: number, drawCalls: number, triangles: number): Seen => ({ at: [x, 0], yaw, drawCalls, triangles });
+
+test('draw calls and triangles each have their own heaviest view, and a lower limit fails there', () => {
+  const night = [view(1, 0, 150, 9), view(2, 0, 188, 5), view(2, 1, 160, 7)];
+  const most = heaviest(night);
+  expect(most.drawCalls).toEqual(night[1]);
+  expect(most.triangles).toEqual(night[0]);
+  const counted = { drawCalls: most.drawCalls.drawCalls, triangles: most.triangles.triangles };
+  expect(overLimits(counted, LIMITS)).toEqual([]);
+  expect(overLimits(counted, limitsFrom(['--draw-calls', '187']))).toEqual(['188 draw calls, and the limit is 187']);
+});
+
+test('the places for another look at night are the worst by draw calls and by triangles, each only once', () => {
+  const seen = [view(1, 0, 180, 1), view(1, 1, 179, 9), view(2, 0, 170, 2), view(3, 0, 100, 8), view(4, 0, 90, 3)];
+  expect(worstPlaces(seen, 3)).toEqual([[1, 0], [3, 0], [2, 0]]);
+  expect(worstPlaces(seen, 12)).toHaveLength(4);
 });

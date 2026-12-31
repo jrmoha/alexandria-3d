@@ -28,7 +28,7 @@ import { Statue } from './Statue.tsx';
 import { manholes, roadPaint } from './pavement.ts';
 import { edgeLines } from './edgeLines.ts';
 import { sidewalks } from './sidewalks.ts';
-import { surfaceOf } from './materials.ts';
+import { change, surfaceOf } from './materials.ts';
 import { slabGeometry } from './geometry/slabs.ts';
 import type { Pt } from '../shared/geometry.ts';
 
@@ -47,7 +47,36 @@ const dishMaterial = new MeshLambertMaterial({ side: DoubleSide });
 const paving = groundMaterial('#d2c8b4', 'striped');
 const wireMaterial = new LineBasicMaterial({ color: '#2a2a2a', transparent: true, opacity: 0.75 });
 const fillMaterial = groundMaterial('#c4b8a0', 'paving');
-const ironMaterial = surfaceOf({ color: '#34363a', roughness: 0.5, metalness: 0.4, sheen: 0.08 });
+const LID = { r: 0.36, frame: 0.44 } as const;
+/** Round iron covers with a rim, raised studs and two holes to lift them by, in a frame of concrete. */
+const lidMaterial = change(surfaceOf({ color: '#55585c', roughness: 0.6, metalness: 0.2, sheen: 0.15 }), 'lid', (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute vec2 inLid;\nvarying vec2 vLid;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLid = inLid;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vLid;')
+    .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+{
+  float r = length(vLid);
+  float px = fwidth(r);
+  float frame = smoothstep(${LID.r} - px, ${LID.r} + px, r);
+  // The gap around the lid, and the groove inside its rim.
+  float gap = 1.0 - smoothstep(0.008, 0.008 + px, abs(r - ${LID.r}));
+  float groove = 1.0 - smoothstep(0.006, 0.006 + px, abs(r - ${(LID.r - 0.055).toFixed(3)}));
+  // Studs every 6 cm, turned a little so that they don't line up with the street. They fade out where they get smaller than a pixel.
+  vec2 at = mat2(0.94, 0.34, -0.34, 0.94) * vLid / 0.06;
+  float stud = smoothstep(0.36, 0.26, max(abs(fract(at.x) - 0.5), abs(fract(at.y) - 0.5))) * step(r, ${(LID.r - 0.07).toFixed(3)});
+  float seen = 1.0 - smoothstep(0.25, 0.6, max(fwidth(at.x), fwidth(at.y)));
+  float holes = 1.0 - smoothstep(0.022, 0.022 + px, length(vec2(abs(vLid.x) - 0.2, vLid.y)));
+  diffuseColor.rgb *= mix(0.85, 0.6 + 0.65 * stud, seen);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.23, 0.21), frame);
+  diffuseColor.rgb *= 1.0 - 0.75 * max(max(gap, holes), groove * 0.6);
+}`);
+});
+function lids(at: readonly Pt[]) {
+  const corners = at.map((p) => disc(p, LID.frame, 24));
+  return flatGeometry(corners.flat()).setAttribute('inLid', new Float32BufferAttribute(corners.flatMap((c, i) => c.flatMap(([x, z]) => [x - at[i]![0], z - at[i]![1]])), 2));
+}
 const paintMaterial = surfaceOf({ color: '#d8d5c8', roughness: 0.7 });
 
 const wireGeometry = (points: [number, number, number][]) =>
@@ -102,7 +131,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       dishes: roof.dishes,
       slabs: slabGeometry(walk.slabs),
       fills: slabGeometry(walk.fills),
-      iron: flatGeometry(manholes(area).flatMap((p) => disc(p, 0.36))),
+      iron: lids(manholes(area)),
       paint: flatGeometry(flat),
       wires: wireGeometry([...cables(area), ...stop.wires]),
     };
@@ -117,7 +146,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       <Boxes boxes={rooms} castShadow whole />
       <mesh geometry={slabs} material={paving} receiveShadow />
       <mesh geometry={fills} material={fillMaterial} receiveShadow />
-      <mesh geometry={iron} position-y={0.112} material={ironMaterial} receiveShadow />
+      <mesh geometry={iron} position-y={0.112} material={lidMaterial} receiveShadow />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />
       <RoofItems items={dishes} geometry={dish} material={dishMaterial} />
       <lineSegments geometry={wires} material={wireMaterial} />

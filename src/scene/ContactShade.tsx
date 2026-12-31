@@ -1,12 +1,18 @@
 import { useMemo } from 'react';
 import { BufferGeometry, Float32BufferAttribute, ShaderMaterial } from 'three';
+import { benches } from '../life/people.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Shade } from './kit/front.ts';
+import { lampPosts } from './lampPosts.ts';
 import { HAZE } from './skyLight.ts';
 import { wallsOf } from './walls.ts';
 
 const OUT = 1.6;
+/** Half of the shade's length and depth under a bench. It lies on lawns and squares, which are lower than sidewalks. */
+const BENCH = { inner: [0.8, 0.26], outer: [1.3, 0.8], up: 0.075, dark: 1.5 } as const;
+/** Lamps stand on the sidewalk. */
+const LAMP = { out: 0.75, up: 0.19, dark: 1.9, sides: 8 } as const;
 /** The haze from Lighting.tsx covers shade too. Without this it would stay black where the houses have faded. */
 const material = new ShaderMaterial({
   transparent: true,
@@ -33,7 +39,7 @@ wallMaterial.fragmentShader = material.fragmentShader.replace('0.3 *', '0.5 *');
 wallMaterial.polygonOffset = true;
 wallMaterial.polygonOffsetFactor = -1;
 
-/** Soft shade on the ground where it meets a wall. Baked once, so it costs one draw call. */
+/** Soft shade on the ground where it meets a wall, under benches and around street lamps. Baked once, so it costs one draw call. */
 export function ContactShade({ area }: { area: Area }) {
   const geometry = useMemo(() => {
     const position: number[] = [];
@@ -50,6 +56,29 @@ export function ContactShade({ area }: { area: Area }) {
           position.push(x, 0.19, z);
           dark.push(shade);
         }
+      }
+    }
+    // Under a bench it is darkest in the middle, and fades out just past its edges.
+    for (const { at: [x, z], turn } of benches(area)) {
+      const corner = ([along, out]: readonly [number, number]): Pt => [x + Math.cos(turn) * along + Math.sin(turn) * out, z - Math.sin(turn) * along + Math.cos(turn) * out];
+      const ring = (wide: number, deep: number) => ([[-wide, -deep], [-wide, deep], [wide, deep], [wide, -deep]] as const).map(corner);
+      const [inner, outer] = [ring(BENCH.inner[0], BENCH.inner[1]), ring(BENCH.outer[0], BENCH.outer[1])];
+      const put = (p: Pt, shade: number) => {
+        position.push(p[0], BENCH.up, p[1]);
+        dark.push(shade);
+      };
+      for (const i of [0, 1, 2, 0, 2, 3]) put(inner[i]!, BENCH.dark);
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        for (const [p, shade] of [[inner[i]!, BENCH.dark], [outer[i]!, 0], [outer[j]!, 0], [inner[i]!, BENCH.dark], [outer[j]!, 0], [inner[j]!, BENCH.dark]] as const) put(p, shade);
+      }
+    }
+    // The same around the foot of every street lamp.
+    for (const { at: [x, z] } of lampPosts(area)) {
+      const rim = Array.from({ length: LAMP.sides + 1 }, (_, i): Pt => [x + Math.sin((i / LAMP.sides) * Math.PI * 2) * LAMP.out, z + Math.cos((i / LAMP.sides) * Math.PI * 2) * LAMP.out]);
+      for (let i = 0; i < LAMP.sides; i++) {
+        position.push(x, LAMP.up, z, rim[i]![0], LAMP.up, rim[i]![1], rim[i + 1]![0], LAMP.up, rim[i + 1]![1]);
+        dark.push(LAMP.dark, 0, 0);
       }
     }
     return new BufferGeometry()

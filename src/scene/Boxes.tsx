@@ -4,11 +4,29 @@ import { BoxGeometry, BufferGeometry, Color, InstancedBufferAttribute, Instanced
 import type { Box } from './details.ts';
 import { grimy } from './grime.ts';
 import { HIGH } from './Near.tsx';
-import { mirroring, surfaceOf } from './materials.ts';
+import { NOISE, WORN_PAINT } from './glsl.ts';
+import { change, mirroring, surfaceOf } from './materials.ts';
 
 const TILE = 250;
 const shape = new BoxGeometry();
-const plain = mirroring(grimy(surfaceOf()), 'attribute');
+const WORN = { none: 0, paint: 1, cloth: 2 } as const;
+const plain = change(mirroring(grimy(surfaceOf()), 'attribute'), 'worn', (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float worn;\nflat varying float vWorn;\nvarying float vOut;\nvarying float vAlong;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorn = worn;\nvOut = position.z + 0.5;\n// Along the box and around its corners, so nothing gets stretched on a narrow side.\nvAlong = position.x * length(instanceMatrix[0].xyz) + position.z * length(instanceMatrix[2].xyz) + instanceMatrix[3].x - instanceMatrix[3].z;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\nflat varying float vWorn;\nvarying float vOut;\nvarying float vAlong;\n${NOISE}\n${WORN_PAINT}`)
+    .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+if (vWorn > 1.5) {
+  // Bleached by the sun, with rings where water stood and dirt that ran down to the front edge.
+  float grey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(grey), 0.35) * 1.1 + 0.025, 0.4 + 0.5 * fxCloud(vWhere.xz * 1.3));
+  diffuseColor.rgb *= 1.0 - 0.42 * smoothstep(0.48, 0.76, fxCloud(vWhere.xz * 2.4 + 11.0));
+  diffuseColor.rgb *= 1.0 - 0.4 * smoothstep(0.45, 1.05, vOut + 0.35 * fxNoise(vec2(vAlong * 7.0, 3.0)));
+} else if (vWorn > 0.5) {
+  diffuseColor.rgb = wornPaint(diffuseColor.rgb, vec2(vAlong, vWhere.y), vWhere.y);
+}`);
+});
 
 /**
  * Many colored boxes in a few draw calls: one per map tile, so tiles out of view are skipped.
@@ -34,6 +52,7 @@ export function Boxes({ boxes, material = plain, castShadow = false, whole = fal
       const geometry = new BufferGeometry().setIndex(shape.index);
       for (const [name, attribute] of Object.entries(shape.attributes)) geometry.setAttribute(name, attribute);
       geometry.setAttribute('glass', new InstancedBufferAttribute(new Float32Array(list.map((box) => (box.glass ? 1 : 0))), 1));
+      geometry.setAttribute('worn', new InstancedBufferAttribute(new Float32Array(list.map((box) => WORN[box.worn ?? 'none'])), 1));
       const mesh = new InstancedMesh(geometry, material, list.length);
       list.forEach((box, i) => {
         place.position.set(...box.at);

@@ -25,6 +25,8 @@ export const VIEWS = {
   'saad-west': { from: [-196, 231], to: [-128, 9, 184], fov: 70 },
   'saad-east': { from: [-14, 55], to: [36, 8, 8], fov: 70 },
   'nabi-daniel': { from: [8, 166], to: [-14, 8, 112], fov: 70 },
+  // The same street from its other end. Only taken at night.
+  'nabi-daniel-north': { from: [-26, 83], to: [-6, 8, 131], fov: 70 },
   'talaat-noaman': { from: [-160, 39], to: [-180, 9, -16], fov: 70 },
   'hassan-fadaly': { from: [96, 55], to: [140, 8, 29], fov: 70 },
   'side-street': { from: [44, 387.3], to: [14, 5, 377], fov: 70 },
@@ -43,12 +45,13 @@ const NIGHT = 22;
 const DUSK = 18;
 const AT_NIGHT: readonly ViewName[] = [
   'corniche', 'station', 'shopping', 'side-street',
-  'photo-6', 'saad-west', 'saad-east', 'nabi-daniel', 'talaat-noaman', 'hassan-fadaly',
+  'photo-6', 'saad-west', 'saad-east', 'nabi-daniel', 'nabi-daniel-north', 'talaat-noaman', 'hassan-fadaly',
 ];
+const ONLY_AT_NIGHT: readonly ViewName[] = ['nabi-daniel-north'];
 
 /** The pictures `npm run shots` takes. */
 export const SHOTS: readonly { file: string; view: ViewName; hour: number }[] = [
-  ...(Object.keys(VIEWS) as ViewName[]).map((view) => ({ file: view, view, hour: DAY })),
+  ...(Object.keys(VIEWS) as ViewName[]).filter((view) => !ONLY_AT_NIGHT.includes(view)).map((view) => ({ file: view, view, hour: DAY })),
   ...AT_NIGHT.map((view) => ({ file: `${view}-night`, view, hour: NIGHT })),
   { file: 'corniche-dusk', view: 'corniche', hour: DUSK },
 ];

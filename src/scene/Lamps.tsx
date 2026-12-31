@@ -5,15 +5,14 @@ import {
   Float32BufferAttribute, MeshBasicMaterial, Object3D, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import { NOISE } from './glsl.ts';
+import { ARM, LAMP_HEIGHT as HEIGHT, lampPosts, type Post } from './lampPosts.ts';
 import { lampPositions } from './lampPositions.ts';
 import { night } from './night.ts';
+import { SOFT_LIGHT } from './softLight.ts';
 import { change, surfaceOf } from './materials.ts';
 
-const HEIGHT = 5;
-/** Two lanterns hang from hooks on each post, as in the photos of the square. */
-const ARM = 0.72;
 const REAL_LIGHTS = 4;
 const OFF = new Color('#cfd2cf');
 const ON = new Color('#ffe2ae');
@@ -34,10 +33,19 @@ const pole = mergeGeometries([
 const poleMaterial = change(surfaceOf({ color: '#a9aeaa', roughness: 0.5, metalness: 0.3, sheen: 0.7 }), 'lamp-post', (shader) => {
   shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying float vUp;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;');
+    .replace('#include <common>', '#include <common>\nvarying float vUp;\nvarying vec2 vRust;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;\nvRust = vec2(position.x + 0.7 * position.z, position.y) + fract(instanceMatrix[3].xz * 0.137) * 40.0;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying float vUp;\nuniform float uNight;')
+    .replace('#include <common>', `#include <common>\nvarying float vUp;\nvarying vec2 vRust;\nuniform float uNight;\n${NOISE}`)
+    .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+{
+  // Rust comes through the paint, most of it low down, where the street splashes up.
+  float low = 1.0 - smoothstep(0.4, 3.2, vUp);
+  float rust = smoothstep(0.5, 0.64, fxNoise(vRust * vec2(13.0, 2.6))) * (0.3 + 0.7 * low);
+  diffuseColor.rgb *= 0.78 + 0.32 * fxCloud(vRust * vec2(5.0, 1.1));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.08, 0.04), 0.82 * rust);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.25, 0.215, 0.165), 0.7 * (1.0 - smoothstep(0.05, 1.2, vUp + 0.5 * fxNoise(vRust * 6.0))));
+}`)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 float shaded = 1.0 - 0.96 * uNight * smoothstep(${(HEIGHT - 1.5).toFixed(1)}, ${HEIGHT.toFixed(1)}, vUp);
 reflectedLight.directDiffuse *= shaded;
@@ -62,7 +70,7 @@ const poolMaterial = new ShaderMaterial({
       float fade = 1.0 - smoothstep(0.0, 1.0, length(vUv));
       gl_FragColor = vec4(vec3(1.0, 0.72, 0.38) * fade * fade * uNight * 0.32, 1.0);
     }`,
-  blending: AdditiveBlending,
+  ...SOFT_LIGHT,
   transparent: true,
   depthWrite: false,
 });
@@ -92,16 +100,6 @@ const glowMaterial = new ShaderMaterial({
   depthWrite: false,
 });
 
-type Post = { at: Pt; turn: number };
-/** Turns the arms across the nearest street. */
-function post(at: Pt, streets: Area['streets']): Post {
-  const near = streets.filter((s) => s.kind !== 'foot').flatMap((s) => s.line.slice(1).map((b, i) => {
-    const q = nearestOnSegment(at, s.line[i]!, b);
-    return { q, gap: Math.hypot(q[0] - at[0], q[1] - at[1]) };
-  })).toSorted((m, n) => m.gap - n.gap)[0];
-  return { at, turn: near ? Math.atan2(at[1] - near.q[1], near.q[0] - at[0]) : 0 };
-}
-
 function Instances({ at, geometry, material }: { at: Post[]; geometry: BufferGeometry; material: Material }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -120,7 +118,7 @@ function Instances({ at, geometry, material }: { at: Post[]; geometry: BufferGeo
 
 export function Lamps({ area }: { area: Area }) {
   const lamps = useMemo(() => lampPositions(area), [area]);
-  const posts = useMemo(() => lamps.map((at) => post(at, area.streets)), [lamps, area]);
+  const posts = useMemo(() => lampPosts(area), [area]);
   const glow = useMemo(() => {
     const points = new BufferGeometry();
     return points.setAttribute('position', new Float32BufferAttribute(posts.flatMap(({ at: [x, z], turn }) =>
@@ -131,7 +129,7 @@ export function Lamps({ area }: { area: Area }) {
 
   useFrame(({ camera }, delta) => {
     bulbMaterial.color.copy(OFF).lerp(ON, night.value);
-    for (const light of lights.current) if (light) light.intensity = 41 * night.value;
+    for (const light of lights.current) if (light) light.intensity = 24 * night.value;
     wait.current -= delta;
     if (wait.current > 0) return;
     wait.current = 0.25;

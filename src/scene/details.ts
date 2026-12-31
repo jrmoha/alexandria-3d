@@ -16,6 +16,8 @@ export type Box = {
   color: number;
   /** Glass mirrors the sky and the buildings around it. */
   glass?: boolean;
+  /** Old paint on a shop front, or cloth that has hung in the sun and the rain. */
+  worn?: 'paint' | 'cloth';
 };
 export type RoofItem = { at: [number, number, number]; turn: number; scale: number; color: number };
 
@@ -116,7 +118,7 @@ export function awnings(signs: readonly Label[]): Box[] {
           s.at[0] + Math.cos(s.turn) * along + Math.sin(s.turn) * 0.5, s.at[1] + up,
           s.at[2] - Math.sin(s.turn) * along + Math.cos(s.turn) * 0.5,
         ],
-        size: [width / stripes, 0.04, 1.15], turn: s.turn, tilt: 0.4, color: i % 2 ? other : color,
+        size: [width / stripes, 0.04, 1.15], turn: s.turn, tilt: 0.4, color: i % 2 ? other : color, worn: real?.tiles ? 'paint' : 'cloth',
       };
     });
   });

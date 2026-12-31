@@ -60,21 +60,24 @@ function shoe(c: Pen, color: string, x: number, y: number, w: number) {
   shape(c, color, [[x, y], [x, y - w * 0.42], [x + w * 0.35, y - w * 0.4], [x + w * 0.62, y - w * 0.18], [x + w, y - w * 0.1], [x + w, y]]);
   rect(c, '#e8e0cf', x, y - 2, w, 3);
 }
-function mannequin(c: Pen, x: number, top: string, bottom: string, dress: boolean) {
-  const skin = '#d9cdbb';
-  round(c, skin, x, 150, 17, 23);
-  rect(c, skin, x - 7, 168, 14, 22);
-  shape(c, skin, [[x - 50, 200], [x - 38, 200], [x - 42, 318], [x - 54, 318]]);
-  shape(c, skin, [[x + 50, 200], [x + 38, 200], [x + 42, 318], [x + 54, 318]]);
-  shape(c, top, [[x - 48, 196], [x - 16, 184], [x + 16, 184], [x + 48, 196], [x + 44, 246], [x + 32, 240], [x + 34, 312], [x - 34, 312], [x - 32, 240], [x - 44, 246]]);
-  if (dress) shape(c, top, [[x - 34, 296], [x + 34, 296], [x + 58, 430], [x - 58, 430]]);
-  else {
-    shape(c, bottom, [[x - 34, 308], [x + 34, 308], [x + 34, 478], [x + 8, 478], [x, 345], [x - 8, 478], [x - 34, 478]]);
-  }
-  rect(c, 'rgba(0,0,0,0.16)', x + 12, 192, 20, dress ? 230 : 280);
-  rect(c, skin, x - 26, 478, 18, 12);
-  rect(c, skin, x + 8, 478, 18, 12);
-  round(c, '#6e6a63', x, 494, 48, 8);
+/** The parts of a figure that material.ts paints, see there. */
+const [TOP, BELOW, FIGURE, STAND] = ['#ff0000', '#00ff00', '#0000ff', '#000088'];
+function mannequin(c: Pen, x: number, wears: 'trousers' | 'dress' | 'skirt') {
+  round(c, FIGURE, x, 150, 17, 23);
+  rect(c, FIGURE, x - 7, 168, 14, 22);
+  shape(c, FIGURE, [[x - 50, 200], [x - 38, 200], [x - 42, 318], [x - 54, 318]]);
+  shape(c, FIGURE, [[x + 50, 200], [x + 38, 200], [x + 42, 318], [x + 54, 318]]);
+  if (wears !== 'trousers') for (const by of [-26, 8]) rect(c, FIGURE, x + by, 400, 18, 80);
+  // Long sleeves with the skirt.
+  if (wears === 'skirt') for (const s of [-1, 1]) shape(c, TOP, [[x + s * 50, 198], [x + s * 36, 198], [x + s * 40, 296], [x + s * 55, 296]]);
+  shape(c, TOP, [[x - 48, 196], [x - 16, 184], [x + 16, 184], [x + 48, 196], [x + 44, 246], [x + 32, 240], [x + 34, 312], [x - 34, 312], [x - 32, 240], [x - 44, 246]]);
+  if (wears === 'dress') shape(c, TOP, [[x - 34, 296], [x + 34, 296], [x + 58, 430], [x - 58, 430]]);
+  else if (wears === 'skirt') shape(c, BELOW, [[x - 34, 306], [x + 34, 306], [x + 42, 412], [x - 42, 412]]);
+  else shape(c, BELOW, [[x - 34, 308], [x + 34, 308], [x + 34, 478], [x + 8, 478], [x, 345], [x - 8, 478], [x - 34, 478]]);
+  rect(c, 'rgba(0,0,0,0.16)', x + 12, 192, 20, wears === 'dress' ? 230 : wears === 'skirt' ? 218 : 280);
+  rect(c, FIGURE, x - 26, 478, 18, 12);
+  rect(c, FIGURE, x + 8, 478, 18, 12);
+  round(c, STAND, x, 494, 48, 8);
 }
 function wheel(c: Pen, x: number, y: number, r: number) {
   c.strokeStyle = 'rgba(200,205,208,0.75)';
@@ -364,10 +367,11 @@ const FRONT: Record<Room, (c: Pen, roll: Dice) => void> = {
       }
     }
   },
-  clothes(c, roll) {
-    mannequin(c, 90, one(CLOTH, roll), '#2b3547', false);
-    mannequin(c, 256, '#8d2733', '#8d2733', true);
-    mannequin(c, 420, '#d9d3c5', '#3b342c', false);
+  // Each figure in its own third, because material.ts puts them in another order in every shop.
+  clothes(c) {
+    mannequin(c, 85, 'trousers');
+    mannequin(c, 256, 'dress');
+    mannequin(c, 427, 'skirt');
   },
   shoes(c, roll) {
     for (const [i, y] of [350, 410, 470].entries()) {
@@ -458,14 +462,21 @@ const FRONT: Record<Room, (c: Pen, roll: Dice) => void> = {
     }
   },
   gowns(c) {
-    const forms: [number, string][] = [[90, '#7fa3a8'], [256, '#b23a48'], [422, '#d9c39a']];
-    for (const [x, color] of forms) {
-      round(c, '#d9cdbb', x, 118, 15, 21);
-      rect(c, '#d9cdbb', x - 6, 134, 12, 26);
-      shape(c, '#d9cdbb', [[x - 38, 176], [x - 14, 158], [x + 14, 158], [x + 38, 176], [x + 28, 196], [x - 28, 196]]);
-      shape(c, color, [[x - 28, 186], [x - 10, 196], [x + 10, 196], [x + 28, 186], [x + 20, 262], [x + 34, 330], [x + 72, 496], [x - 72, 496], [x - 34, 330], [x - 20, 262]]);
-      for (const by of [-30, -8, 16, 38]) shape(c, 'rgba(0,0,0,0.13)', [[x + by * 0.4, 280], [x + by + 8, 496], [x + by, 496]]);
-      shape(c, 'rgba(255,255,255,0.22)', [[x - 14, 200], [x - 4, 200], [x - 22, 496], [x - 44, 496]]);
+    // A wide skirt, a narrow one with long sleeves, and one that ends at the knee.
+    const cuts: [x: number, waist: number, hem: number, wide: number][] = [[85, 34, 496, 72], [256, 27, 496, 34], [427, 32, 404, 56]];
+    for (const [x, waist, hem, wide] of cuts) {
+      round(c, FIGURE, x, 118, 15, 21);
+      rect(c, FIGURE, x - 6, 134, 12, 26);
+      shape(c, FIGURE, [[x - 38, 176], [x - 14, 158], [x + 14, 158], [x + 38, 176], [x + 28, 196], [x - 28, 196]]);
+      if (hem < 450) {
+        for (const by of [-20, 8]) rect(c, FIGURE, x + by, hem - 4, 12, 92);
+        round(c, STAND, x, 498, 40, 7);
+      }
+      if (wide < 40) for (const s of [-1, 1]) shape(c, TOP, [[x + s * 36, 176], [x + s * 24, 184], [x + s * 32, 300], [x + s * 42, 298]]);
+      shape(c, TOP, [[x - 28, 186], [x - 10, 196], [x + 10, 196], [x + 28, 186], [x + 20, 262], [x + waist, 330], [x + wide, hem], [x - wide, hem], [x - waist, 330], [x - 20, 262]]);
+      const fold = wide / 72;
+      for (const by of [-30, -8, 16, 38]) shape(c, 'rgba(0,0,0,0.13)', [[x + by * 0.4 * fold, 280], [x + (by + 8) * fold, hem], [x + by * fold, hem]]);
+      shape(c, 'rgba(255,255,255,0.22)', [[x - 14, 200], [x - 4, 200], [x - 22 * fold, hem], [x - 44 * fold, hem]]);
     }
   },
   food(c, roll) {

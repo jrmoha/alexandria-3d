@@ -4,6 +4,7 @@ import {
   RGBADepthPacking,
 } from 'three';
 import type { Area } from '../shared/schema.ts';
+import { night, PALE_AT_NIGHT } from './night.ts';
 import { seconds } from './skyLight.ts';
 import { treeGeometry, treeKind } from './geometry/trees.ts';
 
@@ -11,6 +12,7 @@ import { treeGeometry, treeKind } from './geometry/trees.ts';
 function keepOwnKind<T extends Material>(material: T): T {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = seconds;
+    shader.uniforms.uNight = night;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float kind;\nattribute float treeKind;\nuniform float uTime;')
       .replace(
@@ -26,7 +28,7 @@ transformed.y += 0.05 * smoothstep(0.5, 2.5, length(transformed.xz)) * sin(uTime
 if (abs(kind - treeKind) > 0.5) transformed = vec3(0.0);`,
       );
     // Leaves are lit the same from both sides.
-    shader.fragmentShader = shader.fragmentShader.replace(
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <color_fragment>', `#include <color_fragment>\n${PALE_AT_NIGHT}`).replace(
       '#include <normal_fragment_begin>',
       'float faceDirection = 1.0;\nvec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;',
     );

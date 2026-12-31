@@ -4,6 +4,7 @@ import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
+import { outfits, wears } from './outfits.ts';
 import { buildFront } from '../kit/front.ts';
 import { estimateWidth, shopSigns } from '../labels.ts';
 import { bayCount } from '../kit/layout.ts';
@@ -184,4 +185,36 @@ test('no rain pipe runs in front of a shop, a door or a sign', () => {
     return Math.abs(a.out - b.out) < 0.4 && Math.abs(a.along - b.along) < t.half + 0.055 && p.at[1] - p.size[1] / 2 < t.high && p.at[1] + p.size[1] / 2 > t.low;
   }).map((t) => `${t.what} at ${t.at.map((n) => n.toFixed(1)).join()}`));
   expect(bad).toEqual([]);
+});
+
+test('windows with clothes beside each other show nothing twice', () => {
+  const windows = shops.filter(wears);
+  /** Between their sides. Four meters is a shop, a house door and a shop. */
+  const gapOf = (a: Shop, b: Shop) => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) - (a.size[0] + b.size[0]) / 2;
+  expect(windows.length).toBeGreaterThan(50);
+  let pairs = 0;
+  for (const [i, a] of windows.entries()) {
+    const shown = outfits(a);
+    for (const b of windows.slice(i + 1).filter((other) => gapOf(a, other) < 4 && Math.abs(a.at[1] - other.at[1]) < 6)) {
+      pairs++;
+      expect(outfits(b).filter((o) => shown.includes(o)), `${a.kind} at ${a.at.map(Math.round).join()} and ${b.at.map(Math.round).join()}`).toEqual([]);
+    }
+  }
+  expect(pairs).toBeGreaterThan(100);
+});
+
+test('steps of shops beside each other leave no gap that shows the wall', () => {
+  // Steps are the only boxes this high and this deep.
+  const steps = boxes.filter((b) => b.size[1] === 0.24 && b.size[2] === 0.32);
+  expect(steps.length).toBeGreaterThan(100);
+  const gaps = steps.flatMap((a, i) => steps.slice(i + 1).filter((b) => Math.abs(a.turn - b.turn) < 0.001).flatMap((b) => {
+    const [dx, dz] = [b.at[0] - a.at[0], b.at[2] - a.at[2]];
+    const along = Math.abs(dx * Math.cos(a.turn) - dz * Math.sin(a.turn));
+    const out = Math.abs(dx * Math.sin(a.turn) + dz * Math.cos(a.turn));
+    const gap = along - (a.size[0] + b.size[0]) / 2;
+    // Farther apart they belong to different houses.
+    return out < 0.01 && gap > -1 && gap < 0.15 ? [gap] : [];
+  }));
+  expect(gaps.length).toBeGreaterThan(20);
+  expect(gaps.filter((g) => g < 0 || g > 0.04)).toEqual([]);
 });

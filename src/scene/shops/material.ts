@@ -1,28 +1,32 @@
-import { MeshStandardMaterial, Texture } from 'three';
-import { LIT_ROOM, MIRROR, NOISE, SKY } from '../glsl.ts';
+import { Color, MeshStandardMaterial, Texture } from 'three';
+import { HALLWAY, LIT_ROOM, MIRROR, NOISE, SKY, WORN_PAINT } from '../glsl.ts';
 import { roofs } from '../roofs.ts';
 import { sky } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
 import { FLAT, SHOP_KINDS } from './kinds.ts';
 import { DARK } from './lit.ts';
+import { BOTTOMS, CLOTHS, DRAWN, FIGURES, GOWNS } from './outfits.ts';
 
 /**
  * A shop window on a flat rectangle. The room behind the glass is worked out for every pixel from the
  * direction you look in, so it has depth without any extra shapes.
  * `shop` holds the kind, the seed, and the size in meters. `front` is 1 with a metal door between two
- * display windows or 2 with one on each side, and then 1 on the upper floor of a tall shop.
+ * display windows or 2 with one on each side, and then 1 on the upper floor of a tall shop, and
+ * the look of its clothes.
  */
 export function createShopMaterial(): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ roughness: 0.65, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const atlas = { value: shopAtlas() ?? new Texture() };
+  const paints = (list: readonly string[]) => ({ value: list.map((hex) => new Color(hex)) });
+  const clothes = { uCloths: paints(CLOTHS), uGowns: paints(GOWNS), uBottoms: paints(BOTTOMS), uSkin: { value: new Color('#d9cdbb') } };
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { ...sky, ...roofs, uAtlas: atlas });
+    Object.assign(shader.uniforms, { ...sky, ...roofs, uAtlas: atlas, ...clothes });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 shop;
-attribute vec2 front;
+attribute vec3 front;
 flat varying vec4 vShop;
-flat varying vec2 vFront;
+flat varying vec3 vFront;
 varying vec2 vPane;
 varying vec3 vLookIn;
 flat varying vec3 vAcross;
@@ -38,15 +42,18 @@ vLookIn = vec3(dot(spot, normalize(instanceMatrix[0].xyz)), spot.y, dot(spot, no
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `#include <common>
 flat varying vec4 vShop;
-flat varying vec2 vFront;
+flat varying vec3 vFront;
 varying vec2 vPane;
 varying vec3 vLookIn;
 flat varying vec3 vAcross;
 flat varying vec3 vOutward;
 uniform sampler2D uAtlas;
+uniform vec3 uCloths[${CLOTHS.length}], uGowns[${GOWNS.length}], uBottoms[${BOTTOMS.length}], uSkin;
 vec3 shopLight = vec3(0.0);
 float clear = 0.0;
 ${NOISE}
+${WORN_PAINT}
+${HALLWAY}
 ${SKY}
 ${MIRROR}
 ${LIT_ROOM}
@@ -72,7 +79,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 size = vShop.zw;
   vec2 px = fwidth(vPane);
   float near = 1.0 - smoothstep(0.02, 0.08, max(px.x, px.y));
-  vec3 paint = diffuseColor.rgb;
+  vec3 paint = wornPaint(diffuseColor.rgb, vPane + vec2(seed * 40.0, 0.0), vPane.y + vFront.y * 9.0);
+  // Shutters and barred windows are as clean as the ones upstairs.
+  if (kind > ${SHOP_KINDS.indexOf(FLAT[0])}.0 - 0.5) paint = mix(diffuseColor.rgb, paint, 0.3);
   if (kind > ${SHOP_KINDS.indexOf(FLAT[0])}.0 - 0.5) {
     vec2 at = vPane / size + vec2(0.5, 0.0);
     vec4 door = drawn(at, kind - ${SHOP_KINDS.indexOf(FLAT[0])}.0, ${ROOM_ROWS * 2}.0, dFdx(at), dFdy(at));
@@ -110,7 +119,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     diffuseColor.rgb = paint * (0.86 + 0.26 * fxCloud(vPane * 0.8 + seed * 20.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, doors, inDoor);
     diffuseColor.rgb *= 1.0 - 0.45 * inDoor * smoothstep(half2 - 0.14, half2, abs(vPane.x));
-    shopLight = vec3(1.0, 0.7, 0.36) * inDoor * fanLight * (1.0 - spokes) * uNight * 0.4;
+    shopLight = vec3(1.0, 0.55, 0.2) * inDoor * fanLight * (1.0 - spokes) * hallway(vec2(0.5 + 0.5 * vPane.x / half2, clamp((vPane.y - 2.2) / 0.9, 0.0, 1.0)), fract(seed * 17.0)) * uNight * 0.45;
   } else if (kind > ${SHOP_KINDS.indexOf('closed')}.0 - 0.5) {
     // A metal door, rolled down: ribs, dirt near the street, and a rail at the bottom.
     float rib = 0.5 + 0.5 * sin(vPane.y * 62.0);
@@ -124,8 +133,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     // Never exactly level or straight ahead, and always with its own sign, or the ceiling would show as a line at eye height.
     vec2 slope = max(abs(dir.xy), 1e-4) * (step(0.0, dir.xy) * 2.0 - 1.0);
     float into = max(0.02, -dir.z);
-    // One drawing covers about 2.7 m, so wide shops show it more than once.
-    float times = max(1.0, floor(size.x / 2.7 + 0.5));
+    float times = max(1.0, floor(size.x / ${DRAWN} + 0.5));
     vec2 unit = vec2(size.x / times, size.y);
     vec2 dx = dFdx(vPane) / unit;
     vec2 dy = dFdy(vPane) / unit;
@@ -153,7 +161,20 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     float across = (shown.x / size.x + 0.5) * times;
     float flip = fract(seed * 5.0 + floor(across) * 0.5) > 0.5 ? -1.0 : 1.0;
     vec4 goods = drawn(vec2(flip * (fract(across) - 0.5) + 0.5, shown.y / size.y), kind, ${ROOM_ROWS}.0, dx * 1.1, dy * 1.1);
-    room = mix(room, goods.rgb / max(goods.a, 0.01) * 0.92, goods.a * inRoom);
+    vec3 ware = goods.rgb / max(goods.a, 0.01);
+    float gowns = 1.0 - step(0.5, abs(kind - ${SHOP_KINDS.indexOf('gowns')}.0));
+    if (gowns > 0.5 || abs(kind - ${SHOP_KINDS.indexOf('clothes')}.0) < 0.5) {
+      // Every figure is picked on its own, and dressed as in outfits.ts. The drawing says which part it is: red is the top or the dress,
+      // green what is worn below, and blue the figure itself.
+      float place = clamp(floor(across * ${FIGURES}.0), 0.0, times * ${FIGURES}.0 - 1.0);
+      float shape = mod(place + vFront.z, ${FIGURES}.0);
+      goods = drawn(vec2((shape + clamp(across * ${FIGURES}.0 - place, 0.0, 1.0)) / ${FIGURES}.0, shown.y / size.y), kind, ${ROOM_ROWS}.0, dx * 1.1, dy * 1.1);
+      vec3 part = goods.rgb / max(goods.a, 0.01);
+      int top = int(mod(vFront.z + place * 5.0, ${CLOTHS.length}.0) + 0.5);
+      int bottom = int(mod(place + vFront.z, ${BOTTOMS.length}.0) + 0.5);
+      ware = (gowns > 0.5 ? uGowns[top] : uCloths[top]) * part.r + (gowns > 0.5 ? vec3(0.8) : uBottoms[bottom]) * part.g + uSkin * part.b;
+    }
+    room = mix(room, ware * 0.92, goods.a * inRoom);
 
     // Panels of about a meter: windows on a painted base, and one door.
     float panels = max(2.0, floor(size.x / 1.05 + 0.5));
@@ -195,6 +216,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     seen = mix(seen, empty * max(lit, 0.012) * mix(0.3, 0.14, uNight), under);
     shopLight = seen * (1.0 - solid);
     clear = 1.0 - solid;
+    // Dust on the glass, most of it low down. An open doorway has no glass.
+    float film = clear * (1.0 - under) * (0.04 + 0.2 * (1.0 - smoothstep(0.4, 1.4, vPane.y + vFront.y * 9.0))) * smoothstep(0.25, 0.75, fxCloud(vPane * 1.7 + seed * 50.0));
+    shopLight = mix(shopLight, vec3(0.34, 0.31, 0.26) * mix(0.55, 0.05, uNight), film);
     // The opening is set back, so its top and sides are in shade.
     shopLight *= 1.0 - 0.45 * smoothstep(size.y - 0.55, size.y, vPane.y);
     diffuseColor.rgb = paint * solid * groove * (0.8 + 0.3 * fxCloud(vPane * 2.0 + seed * 30.0)) * (handle > 0.5 ? 2.0 : 1.0);
