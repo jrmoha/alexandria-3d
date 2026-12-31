@@ -3,6 +3,8 @@ import { BufferGeometry, Color, Float32BufferAttribute, Mesh, Vector3 } from 'th
 import { NOISE } from '../glsl.ts';
 import { change, surfaceOf } from '../materials.ts';
 import { night } from '../night.ts';
+import { roofed, SHELTER } from './roofed.ts';
+import type { Shade } from './front.ts';
 import type { Cable, Mark, MarkKind } from './wear.ts';
 
 const KINDS: readonly MarkKind[] = ['run', 'bare', 'paint', 'dirt'];
@@ -17,15 +19,18 @@ attribute vec4 mark;
 attribute vec4 spot;
 attribute vec2 cell;
 attribute vec3 opening;
+attribute vec3 roof;
 flat varying vec3 vMark;
 flat varying vec3 vOpening;
+flat varying vec3 vRoof;
 varying vec4 vSpot;
 varying vec2 vCell;`)
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark = mark.xyz;\nvSpot = spot;\nvCell = cell;\nvOpening = opening;');
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMark = mark.xyz;\nvSpot = spot;\nvCell = cell;\nvOpening = opening;\nvRoof = roof;');
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>
 flat varying vec3 vMark;
 flat varying vec3 vOpening;
+flat varying vec3 vRoof;
 varying vec4 vSpot;
 varying vec2 vCell;
 uniform float uNight;
@@ -74,20 +79,22 @@ float bareness(vec2 p, vec2 size, vec2 q) {
   // Glass stays clear.
   vec2 inCell = fract(vCell);
   float glass = step(abs(inCell.x - 0.5), vOpening.x) * step(vOpening.y, inCell.y) * step(inCell.y, vOpening.z);
-  // At night all rain marks and dirt show less, or a dirty wall in the shade of a balcony would look like a black hole.
+  // Rain hardly reaches the wall under a balcony, and full marks in its shade would look like a black hole.
   float soot = step(vMark.x, 0.5) + step(2.5, vMark.x);
-  diffuseColor.a = clamp(show, 0.0, 1.0) * vMark.y * (1.0 - glass) * (1.0 - 0.65 * soot * uNight);
+  float under = smoothstep(${(-SHELTER.side).toFixed(2)}, ${SHELTER.side.toFixed(2)}, min(p.x - vRoof.x, vRoof.y - p.x)) * smoothstep(vRoof.z - ${SHELTER.drop.toFixed(2)}, vRoof.z - ${(SHELTER.drop * 0.4).toFixed(2)}, p.y) * step(p.y, vRoof.z);
+  diffuseColor.a = clamp(show, 0.0, 1.0) * vMark.y * (1.0 - glass) * (1.0 - 0.85 * soot * under);
 }`);
 });
 /** How much of the wall a full mark hides. */
 const COVER: Record<MarkKind, number> = { run: 0.72, bare: 0.8, paint: 0.92, dirt: 0.75 };
 
-function wearMesh(marks: readonly Mark[]): Mesh {
-  const lists = { position: [] as number[], normal: [] as number[], color: [] as number[], mark: [] as number[], spot: [] as number[], cell: [] as number[], opening: [] as number[] };
+function wearMesh(marks: readonly Mark[], shades: readonly Shade[]): Mesh {
+  const lists = { position: [] as number[], normal: [] as number[], color: [] as number[], mark: [] as number[], spot: [] as number[], cell: [] as number[], opening: [] as number[], roof: [] as number[] };
   const paint = new Color();
-  for (const { kind, at, dir, size, strength, seed, color, cells } of marks) {
+  for (const { mark: { kind, at, dir, size, strength, seed, color, cells }, from, to, roof } of roofed(marks, shades)) {
     paint.setHex(color);
-    for (const [u, v] of [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]] as const) {
+    for (const [side, v] of [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]] as const) {
+      const u = side ? to : from;
       lists.position.push(at[0] + dir[0] * size[0] * u, at[1] + size[1] * v, at[2] + dir[1] * size[0] * u);
       lists.normal.push(dir[1], 0, -dir[0]);
       lists.color.push(paint.r, paint.g, paint.b);
@@ -95,6 +102,7 @@ function wearMesh(marks: readonly Mark[]): Mesh {
       lists.spot.push(size[0] * u, size[1] * v, ...size);
       lists.cell.push(cells.from[0] + cells.size[0] * u, cells.from[1] + cells.size[1] * v);
       lists.opening.push(...cells.window);
+      lists.roof.push(...roof);
     }
   }
   const geometry = new BufferGeometry();
@@ -141,7 +149,7 @@ function cableMesh(cables: readonly Cable[]): Mesh {
 }
 
 /** Rain marks, dirt and bare plaster in one draw call, and the cables in another. */
-export function StreetWear({ marks, cables }: { marks: Mark[]; cables: Cable[] }) {
-  const meshes = useMemo(() => [wearMesh(marks), cableMesh(cables)], [marks, cables]);
+export function StreetWear({ marks, cables, shades }: { marks: Mark[]; cables: Cable[]; shades: Shade[] }) {
+  const meshes = useMemo(() => [wearMesh(marks, shades), cableMesh(cables)], [marks, cables, shades]);
   return meshes.map((mesh) => <primitive key={mesh.uuid} object={mesh} />);
 }

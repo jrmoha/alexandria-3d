@@ -140,7 +140,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
     <>
       <Kit parts={parts} />
       <StreetKit pieces={pieces} />
-      <StreetWear marks={marks} cables={hanging} />
+      <StreetWear marks={marks} cables={hanging} shades={shades} />
       <WallShade shades={shades} />
       <Boxes boxes={boxes} castShadow reach={260} />
       <Boxes boxes={rooms} castShadow whole />
