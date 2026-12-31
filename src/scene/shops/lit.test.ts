@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { isLit, kioskLight, lightPools } from './lit.ts';
+import type { Label } from '../labels.ts';
+import { isLit, kioskLight, lightPools, litSigns } from './lit.ts';
+import type { Shop } from './plan.ts';
 
 test('only open shops at the street light the ground, and some stay dark', () => {
   const seeds = Array.from({ length: 997 }, (_, i) => i / 997);
@@ -17,4 +19,16 @@ test('a kiosk is lit inside only, and lights the ground in front of its counter'
   const [pool] = lightPools([], [{ at: [10, 20], turn: Math.PI / 2, key: 'k' }]);
   expect(pool?.at[0]).toBeCloseTo(11);
   expect(pool?.at[1]).toBeCloseTo(20);
+});
+
+test('some signs shine at night, and only those over a shop with its lights on', () => {
+  const shops = Array.from({ length: 500 }, (_, i): Shop => ({
+    kind: 'clothes', at: [i * 10, 0, 0], size: [4, 3], turn: 0, color: '#fff', seed: i / 500, shutter: 'none', look: 0, upper: false,
+  }));
+  const signs = shops.map(({ at }, i): Label => ({ id: `s${i}`, name: 'A', kind: 'shop', at: [at[0] + 0.5, 3, 0.2], turn: 0, size: 0.5, maxWidth: 3 }));
+  const lit = litSigns([...signs, { ...signs[0]!, id: 'far', at: [-50, 3, 0] }, ...signs.map((s) => ({ ...s, id: `blade/${s.id}`, kind: 'blade' as const }))], shops);
+  expect([...lit].every((id) => isLit(shops[Number(id.slice(1))]!))).toBe(true);
+  const open = shops.filter(isLit).length;
+  expect(lit.size / open).toBeGreaterThan(0.4);
+  expect(lit.size / open).toBeLessThan(0.8);
 });

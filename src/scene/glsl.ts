@@ -50,6 +50,16 @@ vec3 skyToward(vec3 dir, vec3 behind) {
  * How bright a lit room looks through its window, at `at` from its lower left corner (0, 0) to its upper right one (1, 1).
  * Some have drawn curtains, some have them pushed aside, and some have none, with a lamp somewhere behind the glass.
  */
+/** The hallway behind the glass over a house door: a lamp under the ceiling, and the stairs going up. `at` runs from 0 to 1. */
+export const HALLWAY = /* glsl */ `
+float hallway(vec2 at, float dice) {
+  vec2 away = (at - vec2(0.3 + 0.4 * dice, 0.82)) * vec2(1.6, 0.9);
+  float hall = 0.2 + 1.1 * exp(-dot(away, away) * 9.0);
+  float along = dice < 0.5 ? at.x : 1.0 - at.x;
+  float steps = 0.1 + 0.55 * floor(along * 7.0) / 7.0;
+  return hall * (1.0 - 0.5 * (1.0 - smoothstep(steps - 0.02, steps + 0.02, at.y)));
+}`;
+
 export const LIT_ROOM = /* glsl */ `
 float litRoom(vec2 at, float dice) {
   float kind = fract(dice * 53.0);

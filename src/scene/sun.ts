@@ -48,7 +48,7 @@ export function skyAt(hour: number): Sky {
   const path = new Vector3(direction.x * up, direction.z * up, 0).normalize().setZ(Math.abs(glow) * smoothstep(height, -0.06, 0));
   const day = smoothstep(height, 0.02, 0.35);
   const dark = 1 - smoothstep(height, -0.3, 0.02);
-  const intensity = height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.07 * smoothstep(-height, 0, 0.25);
+  const intensity = height >= 0 ? 2.6 * smoothstep(height, 0, 0.25) : 0.03 * smoothstep(-height, 0, 0.25);
   const color = height >= 0 ? LOW_SUN.clone().lerp(SUN, smoothstep(height, 0.05, 0.5)) : MOON.clone();
   const sky = DUSK.clone().lerp(DAY, day).lerp(NIGHT, dark);
   const zenith = DUSK_TOP.clone().lerp(DAY_TOP, day).lerp(NIGHT_TOP, dark);
@@ -62,7 +62,7 @@ export function skyAt(hour: number): Sky {
     zenith,
     ground,
     ambient: lerp(0.95, 1.5, dark),
-    cityGlow: 0.29 * dark,
+    cityGlow: 0.32 * dark,
     night: 1 - smoothstep(height, -0.1, 0.15),
     stars: 1 - smoothstep(height, -0.45, -0.15),
     glow,

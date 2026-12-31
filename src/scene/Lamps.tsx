@@ -9,6 +9,7 @@ import { nearestOnSegment, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { lampPositions } from './lampPositions.ts';
 import { night } from './night.ts';
+import { SOFT_LIGHT } from './softLight.ts';
 import { change, surfaceOf } from './materials.ts';
 
 const HEIGHT = 5;
@@ -62,7 +63,7 @@ const poolMaterial = new ShaderMaterial({
       float fade = 1.0 - smoothstep(0.0, 1.0, length(vUv));
       gl_FragColor = vec4(vec3(1.0, 0.72, 0.38) * fade * fade * uNight * 0.32, 1.0);
     }`,
-  blending: AdditiveBlending,
+  ...SOFT_LIGHT,
   transparent: true,
   depthWrite: false,
 });
@@ -131,7 +132,7 @@ export function Lamps({ area }: { area: Area }) {
 
   useFrame(({ camera }, delta) => {
     bulbMaterial.color.copy(OFF).lerp(ON, night.value);
-    for (const light of lights.current) if (light) light.intensity = 41 * night.value;
+    for (const light of lights.current) if (light) light.intensity = 24 * night.value;
     wait.current -= delta;
     if (wait.current > 0) return;
     wait.current = 0.25;

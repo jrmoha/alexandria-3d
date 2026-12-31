@@ -1,6 +1,7 @@
 import { type MeshStandardMaterial, Vector2, Vector4 } from 'three';
 import { NOISE } from './glsl.ts';
 import { change, surfaceOf } from './materials.ts';
+import { night, PALE_AT_NIGHT } from './night.ts';
 import { loaded, surface } from './surfaces.ts';
 
 /** `p` is the spot on the ground in meters, or along and up on an upright side, and `near` fades fine detail out with distance. */
@@ -65,7 +66,8 @@ const PATTERNS = {
     diffuseColor.rgb *= 0.66 + 0.58 * fxCloud(p * 0.4);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.1, 0.7), smoothstep(0.55, 0.8, fxNoise(p * 0.2)) * 0.5);
     vec3 blades = texture2D(uSurface, p * 0.43).rgb / vec3(0.32, 0.235, 0.106);
-    diffuseColor.rgb *= mix(vec3(1.0), clamp(blades, 0.35, 1.8), uLoaded * 0.8);`,
+    diffuseColor.rgb *= mix(vec3(1.0), clamp(blades, 0.35, 1.8), uLoaded * 0.8);
+    ${PALE_AT_NIGHT}`,
 };
 
 const SURFACE = { asphalt: 'asphalt', paving: 'plaster', striped: 'plaster', promenade: 'plaster', square: 'plaster', dust: 'plaster', grass: 'grass' } as const;
@@ -85,7 +87,7 @@ export const shore = { value: new Vector2(1, 0) };
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshStandardMaterial {
   return change(surfaceOf({ color, ...FINISH[pattern] }), `ground-${pattern}`, (shader) => {
     Object.assign(shader.uniforms, {
-      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore,
+      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore, uNight: night,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;${pattern === 'striped' ? '\nattribute vec2 along;' : ''}`)
@@ -104,7 +106,7 @@ vec3 outward = vec3(0.0, 1.0, 0.0);
 #endif
 vSide = abs(outward.y) > 0.5 ? vec3(0.0) : vec3(dot(vGround, vec2(-outward.z, outward.x)), (modelMatrix * groundSpot).y, 1.0);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;\nuniform float uLoaded;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;\nuniform float uLoaded;\nuniform float uNight;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>\n{\nvec2 p = vSide.z > 0.5 ? vSide.xy : vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,

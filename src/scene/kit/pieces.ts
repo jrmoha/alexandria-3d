@@ -1,6 +1,7 @@
-import { BatchedMesh, BufferAttribute, type BufferGeometry, Color, Mesh, Object3D, ShaderChunk } from 'three';
+import { BatchedMesh, Box2, BufferAttribute, type BufferGeometry, Color, Mesh, Object3D, ShaderChunk, Vector2 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { HALLWAY } from '../glsl.ts';
 import { grimy } from '../grime.ts';
 import { change, mirroring, surfaceOf } from '../materials.ts';
 import type { Piece, PieceKind } from './street.ts';
@@ -37,6 +38,7 @@ async function readShapes(files: string[]): Promise<Shapes> {
       // The simple shutters have flat fields, a little darker than their frame. The shader draws slats on those.
       const color = geometry.getAttribute('color');
       const drawn = name.startsWith('shutters') && name.endsWith('simple');
+      geometry.setAttribute('pane', acrossGlass(geometry));
       geometry.setAttribute('slats', new BufferAttribute(Float32Array.from({ length: color.count }, (_, i) => (drawn && color.getX(i) < 0.95 ? 1 : 0)), 1));
       shapes.set(name, geometry);
     });
@@ -44,20 +46,38 @@ async function readShapes(files: string[]): Promise<Shapes> {
   return shapes;
 }
 
+/** Picks one of 8 hallways from where a door stands. Its number is kept in `pane`, as twice that many whole steps across. */
+const HALL_PICK = [0.37, 0.61] as const;
+const hallOf = ([x, , z]: Piece['at']) => {
+  const spot = x * HALL_PICK[0] + z * HALL_PICK[1];
+  return Math.floor(8 * (spot - Math.floor(spot)));
+};
+
+/** Where each corner lies on the shape's glass, from 0 to 1 across and up. */
+function acrossGlass(geometry: BufferGeometry): BufferAttribute {
+  const [position, glass] = [geometry.getAttribute('position'), geometry.getAttribute('glass')];
+  const box = new Box2();
+  const corner = new Vector2();
+  for (let i = 0; i < position.count; i++) if (glass.getX(i) > 0.5) box.expandByPoint(corner.set(position.getX(i), position.getY(i)));
+  const size = box.getSize(new Vector2()).max(new Vector2(0.01, 0.01));
+  return new BufferAttribute(Float32Array.from({ length: position.count * 2 }, (_, i) => (
+    glass.getX(i >> 1) < 0.5 ? 0 : i % 2 ? (position.getY(i >> 1) - box.min.y) / size.y : (position.getX(i >> 1) - box.min.x) / size.x)), 2);
+}
+
 const TINT = 'vColor *= getBatchingColor( getIndirectIndex( gl_DrawID ) );';
 /** Paints only the surfaces that take the building's paint. */
 const material = change(mirroring(grimy(surfaceOf({ vertexColors: true, roughness: 0.75, sheen: 0.2 })), 'attribute'), 'kit', (shader) => {
   if (!ShaderChunk.color_vertex.includes(TINT)) throw new Error('three.js colors batches in another way now. See src/scene/kit/pieces.ts');
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float painted;\nattribute float slats;\nvarying vec2 vSlats;')
-    .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSlats = vec2(slats, position.y / ${SLAT});`)
+    .replace('#include <common>', '#include <common>\nattribute float painted;\nattribute float slats;\nattribute vec2 pane;\nvarying vec2 vSlats;\nvarying vec2 vPane;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>\nvPane = pane;\n#ifdef USE_BATCHING\nvPane.x += 2.0 * floor(8.0 * fract(dot(batchingMatrix[3].xz, vec2(${HALL_PICK.join(', ')}))));\n#endif\nvSlats = vec2(slats, position.y / ${SLAT});`)
     .replace('#include <color_vertex>', ShaderChunk.color_vertex.replace(TINT, `if (painted > 0.5) ${TINT}`));
   // The window over a house door is lit at night.
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec2 vSlats;')
+    .replace('#include <common>', `#include <common>\nvarying vec2 vSlats;\nvarying vec2 vPane;\n${HALLWAY}`)
     // Fades out before a slat is smaller than two pixels, so it can't turn into waves.
     .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + 0.4 * step(0.5, vSlats.x) * sin(vSlats.y * 6.2832) * (1.0 - smoothstep(0.2, 0.5, fwidth(vSlats.y)));\n{\n  // Rain left dark threads and dust on everything that hangs on these walls.\n  float along = vWhere.x - vWhere.z;\n  float bent = along + 0.5 * fxNoise(vec2(along * 0.9, vWhere.y * 0.4));\n  float thread = smoothstep(0.4, 0.95, fxNoise(vec2(bent * 5.0, vWhere.y * 0.9))) * smoothstep(0.45, 0.75, fxNoise(vec2(along * 0.8, vWhere.y * 0.3 + 9.0)));\n  diffuseColor.rgb *= 1.0 - 0.3 * thread - 0.16 * fxCloud(vec2(along, vWhere.y) * 0.6);\n}')
-    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vGlass > 0.5) totalEmissiveRadiance += vec3(1.0, 0.55, 0.2) * uNight * 0.3;');
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vGlass > 0.5) totalEmissiveRadiance += vec3(1.0, 0.55, 0.2) * hallway(vec2(mod(vPane.x, 2.0), vPane.y), fract(floor(vPane.x / 2.0) * 0.375 + 0.1)) * uNight * 0.4;');
 });
 
 const place = new Object3D();
@@ -81,6 +101,8 @@ export function merged(pieces: readonly Piece[], shapes: Shapes, version: Versio
   const all = mergeGeometries(pieces.map((piece) => {
     const shape = shapeOf(shapes, `${piece.kind}/${version}`).clone().applyMatrix4(matrixOf(piece));
     const [color, painted] = [shape.getAttribute('color'), shape.getAttribute('painted')];
+    const [pane, glass] = [shape.getAttribute('pane'), shape.getAttribute('glass')];
+    for (let i = 0; i < pane.count; i++) if (glass.getX(i) > 0.5) pane.setX(i, pane.getX(i) + 2 * hallOf(piece.at));
     paint.setHex(piece.color);
     for (let i = 0; i < color.count; i++) if (painted.getX(i)) color.setXYZ(i, color.getX(i) * paint.r, color.getY(i) * paint.g, color.getZ(i) * paint.b);
     return shape;

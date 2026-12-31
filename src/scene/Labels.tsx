@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Color, type InstancedMesh, Object3D } from 'three';
+import { BoxGeometry, Color, InstancedBufferAttribute, type InstancedMesh, Object3D } from 'three';
 import type { Area } from '../shared/schema.ts';
 import {
   assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, signColors, stationSign, streetLabels,
@@ -9,16 +9,37 @@ import { NameText } from './NameText.tsx';
 import { useClock } from '../state/clock.ts';
 import { skyAt } from './sun.ts';
 import { colorAt, facesOf, inFront, PrintedNames } from './PrintedNames.tsx';
-import { surfaceOf } from './materials.ts';
+import { change, surfaceOf } from './materials.ts';
+import { night } from './night.ts';
 
-const signMaterial = surfaceOf({ roughness: 0.6, sheen: 0.08 });
+/** Pale boards that are lit shine evenly, like a box with tubes inside. Dark ones get light from small lamps along their top. */
+const signMaterial = change(surfaceOf({ roughness: 0.6, sheen: 0.08 }), 'sign', (shader) => {
+  shader.uniforms.uNight = night;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float lit;\nvarying float vLit;\nvarying float vHalf;\nvarying vec2 vBoard;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHalf = 0.5 * length(instanceMatrix[0].xyz);\nvLit = lit;\nvBoard = vec2(position.x * length(instanceMatrix[0].xyz), position.y + 0.5);');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying float vLit;\nvarying float vHalf;\nvarying vec2 vBoard;')
+    .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
+if (vLit > 0.5) {
+  float pale = smoothstep(0.25, 0.5, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+  vec2 lamp = vec2(fract(vBoard.x / 0.9) - 0.5, 1.0 - vBoard.y) * vec2(1.6, 0.9);
+  float beam = 0.1 + 0.5 * exp(-dot(lamp, lamp) * 3.5);
+  // The tubes end before the edges do.
+  vec2 tube = vec2(max(0.0, abs(vBoard.x) - vHalf + 0.5) * 1.6, (vBoard.y - 0.5) * 1.5);
+  vec3 shine = mix((diffuseColor.rgb + 0.01) * vec3(1.0, 0.86, 0.66) * beam, diffuseColor.rgb * vec3(1.0, 0.88, 0.68) * (0.3 + 0.45 * exp(-dot(tube, tube) * 2.2)), pale) * uNight;
+  // Pale letters need a board that stays darker than they are.
+  float glare = dot(shine, vec3(0.2126, 0.7152, 0.0722));
+  totalEmissiveRadiance += shine * (vLit < 0.75 ? min(1.0, 0.07 / max(glare, 0.001)) : 1.0);
+}`);
+});
 const postMaterial = surfaceOf({ color: '#3a3d40', roughness: 0.5 });
 const boardMaterial = surfaceOf({ color: '#1d4f91', roughness: 0.5 });
 
 const CHECK_EVERY_S = 0.25;
 const EMPTY: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
 
-export function Labels({ area, signs }: { area: Area; signs: Label[] }) {
+export function Labels({ area, signs, lit }: { area: Area; signs: Label[]; lit: ReadonlySet<string> }) {
   const { byId, all } = useMemo(() => {
     const labels = [...signs, ...streetLabels(area)];
     return { all: labels, byId: new Map(labels.map((l) => [l.id, l])) };
@@ -42,7 +63,7 @@ export function Labels({ area, signs }: { area: Area; signs: Label[] }) {
 
   return (
     <>
-      <Boards signs={signs} />
+      <Boards signs={signs} lit={lit} />
       <PrintedNames labels={all} sharp={shown} />
       <Suspense fallback={null}>
         <StationBoard area={area} />
@@ -77,8 +98,11 @@ function LabelText({ label, onShown }: { label: Label; onShown: (id: string) => 
   );
 }
 
+const isPale = (hex: string) => new Color(hex).getHSL({ h: 0, s: 0, l: 0 }).l > 0.5;
+
 /** The boards behind all shop signs, in one draw call. */
-function Boards({ signs }: { signs: Label[] }) {
+function Boards({ signs, lit }: { signs: Label[]; lit: ReadonlySet<string> }) {
+  const box = useMemo(() => new BoxGeometry().setAttribute('lit', new InstancedBufferAttribute(Float32Array.from(signs, (s) => (lit.has(s.id) ? (isPale(signColors(s.id)[1]) ? 0.6 : 1) : 0)), 1)), [signs, lit]);
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     if (!mesh.current) return;
@@ -97,9 +121,7 @@ function Boards({ signs }: { signs: Label[] }) {
     mesh.current.computeBoundingSphere();
   }, [signs]);
   return (
-    <instancedMesh ref={mesh} args={[undefined, signMaterial, signs.length]}>
-      <boxGeometry />
-    </instancedMesh>
+    <instancedMesh ref={mesh} args={[box, signMaterial, signs.length]} />
   );
 }
 

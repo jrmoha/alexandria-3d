@@ -1,5 +1,5 @@
 import { Color, MeshStandardMaterial, Texture } from 'three';
-import { LIT_ROOM, MIRROR, NOISE, SKY } from '../glsl.ts';
+import { HALLWAY, LIT_ROOM, MIRROR, NOISE, SKY } from '../glsl.ts';
 import { roofs } from '../roofs.ts';
 import { sky } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
@@ -52,6 +52,7 @@ uniform vec3 uCloths[${CLOTHS.length}], uGowns[${GOWNS.length}], uBottoms[${BOTT
 vec3 shopLight = vec3(0.0);
 float clear = 0.0;
 ${NOISE}
+${HALLWAY}
 ${SKY}
 ${MIRROR}
 ${LIT_ROOM}
@@ -115,7 +116,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     diffuseColor.rgb = paint * (0.86 + 0.26 * fxCloud(vPane * 0.8 + seed * 20.0));
     diffuseColor.rgb = mix(diffuseColor.rgb, doors, inDoor);
     diffuseColor.rgb *= 1.0 - 0.45 * inDoor * smoothstep(half2 - 0.14, half2, abs(vPane.x));
-    shopLight = vec3(1.0, 0.7, 0.36) * inDoor * fanLight * (1.0 - spokes) * uNight * 0.4;
+    shopLight = vec3(1.0, 0.55, 0.2) * inDoor * fanLight * (1.0 - spokes) * hallway(vec2(0.5 + 0.5 * vPane.x / half2, clamp((vPane.y - 2.2) / 0.9, 0.0, 1.0)), fract(seed * 17.0)) * uNight * 0.45;
   } else if (kind > ${SHOP_KINDS.indexOf('closed')}.0 - 0.5) {
     // A metal door, rolled down: ribs, dirt near the street, and a rail at the bottom.
     float rib = 0.5 + 0.5 * sin(vPane.y * 62.0);
