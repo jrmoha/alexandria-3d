@@ -27,7 +27,7 @@ export const KIOSK_FRONT = 1;
 
 /** The ground in front of every lit shop and every kiosk. */
 export const lightPools = (shops: readonly Shop[], kiosks: readonly Placed[]): Pool[] => [
-  ...shops.filter(isLit).map(({ at, size, turn }): Pool => ({ at: [at[0], at[2]], turn, wide: size[0] + 1.8, far: 4.4 })),
+  ...shops.filter(isLit).map(({ at, size, turn }): Pool => ({ at: [at[0], at[2]], turn, wide: size[0] + 2.4, far: 6.4 })),
   ...kiosks.map(({ at, turn }): Pool => ({
     at: [at[0] + Math.sin(turn) * KIOSK_FRONT, at[1] + Math.cos(turn) * KIOSK_FRONT], turn, wide: 3.4, far: 3,
   })),

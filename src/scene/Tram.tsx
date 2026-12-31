@@ -8,18 +8,20 @@ import { tramNow } from '../life/shared.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { address } from '../state/address.ts';
-import { flatGeometry, ribbon } from './geometry/flat.ts';
+import { flatGeometry, ribbon, stripGeometry } from './geometry/flat.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
+import { groundMaterial } from './groundMaterial.ts';
 import { night } from './night.ts';
 import { WIRE } from './station.ts';
-import { createTimetable, createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
-import { mirroring, surfaceOf } from './materials.ts';
+import { bedOf, createTimetable, createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
+import { change, mirroring, surfaceOf } from './materials.ts';
 
 const CAR = 13;
 const CAR_GAP = 0.7;
 const CARS = [-1, 1].map((side) => (side * (CAR + CAR_GAP)) / 2);
 const BOGIE = CAR * 0.32;
 const RAIL = 0.72;
+const BED = 2.6;
 
 const BLUE = '#17439c';
 const CREAM = '#eadfb9';
@@ -82,8 +84,21 @@ const glass = mergeGeometries([
   ]),
 ]);
 const bodyMaterial = surfaceOf({ vertexColors: true, roughness: 0.5, sheen: 0.3 });
-const bedMaterial = surfaceOf({ color: '#a39a88' });
-const railMaterial = surfaceOf({ color: '#6b665e', roughness: 0.4, metalness: 0.7, sheen: 0.8 });
+// The rails lie in dark asphalt, and wheels keep their tops bright, as in the photos listed in docs/reference/buildings.md.
+const bedMaterial = groundMaterial('#64666a', 'track');
+/** From far away a rail is thinner than a pixel. There it takes the look of the bed, so it doesn't break into dashes that flicker. */
+const railMaterial = change(surfaceOf({ color: '#a5a29b', roughness: 0.28, metalness: 0.85, sheen: 1 }), 'rail', (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vRail;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRail = position.xz;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vRail;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+float railFar = smoothstep(0.06, 0.4, min(length(dFdx(vRail)), length(dFdy(vRail))));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.105, 0.108), railFar);`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, railFar);')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - railFar;');
+});
 const glassMaterial = mirroring(surfaceOf({ color: '#22343d', emissive: '#ffdca0' }), 'everywhere');
 
 function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
@@ -103,8 +118,9 @@ function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
       track,
       station,
       timetable: createTimetable(half, station, track.length - half),
-      bed: flatGeometry(tracks.flatMap((t) => ribbon(t, 2.6))),
-      rails: flatGeometry(tracks.flatMap((t) => [RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(t, by), 0.12)))),
+      // Counted from another number on each track, so they don't share their stains.
+      bed: stripGeometry(tracks.map((t, i) => bedOf(t, tracks[1 - i], BED / 2, i * 517.3))),
+      rails: flatGeometry(tracks.flatMap((t) => [RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(t, by), 0.08)))),
     };
   }, [area, line, second]);
 }

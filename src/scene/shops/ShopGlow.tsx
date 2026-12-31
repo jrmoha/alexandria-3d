@@ -18,8 +18,9 @@ const material = new ShaderMaterial({
     uniform float uNight;
     void main() {
       float side = 1.0 - smoothstep(0.45, 1.0, abs(vAt.x));
-      float away = 1.0 - smoothstep(0.0, 1.0, vAt.y);
-      gl_FragColor = vec4(vec3(1.0, 0.80, 0.54) * side * away * uNight * 0.7, 1.0);
+      // Bright at the door, then a long faint rest.
+      float away = 0.35 * exp(-5.0 * vAt.y) * (1.0 - vAt.y) + 0.8 * (1.0 - smoothstep(0.1, 1.0, vAt.y));
+      gl_FragColor = vec4(vec3(1.0, 0.80, 0.54) * side * min(away, 1.0) * uNight * 0.85, 1.0);
     }`,
   ...SOFT_LIGHT,
   transparent: true,

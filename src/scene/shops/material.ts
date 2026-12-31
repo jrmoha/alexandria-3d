@@ -200,7 +200,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     float open = step(0.72, fract(seed * 7.0));
     float lit = mix(step(${DARK}, fract(seed * 13.0)) * 0.62, 0.36, 1.0 - uNight);
     room *= mix(vec3(1.0), vec3(1.15, 0.92, 0.66), uNight);
-    vec3 seen = mix(room * max(lit, 0.012), sky * 0.55, (mirror + streak * 0.05) * (1.0 - 0.7 * uNight));
+    // Light from the street reaches into a closed shop: the things in the window get most of it, the back wall little.
+    float fromStreet = 0.055 * (1.0 - 0.6 * mix(deep, 0.1, goods.a * inRoom));
+    vec3 seen = mix(room * max(lit, fromStreet), sky * 0.55, (mirror + streak * 0.05) * (1.0 - 0.7 * uNight));
     // A metal door between the display windows, rolled down all the way or half way.
     float inner = 1.0 - smoothstep(size.x * 0.21, size.x * 0.21 + px.x, abs(vPane.x));
     float middle = vFront.x > 1.5 ? 1.0 - inner : vFront.x * inner;

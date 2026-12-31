@@ -19,6 +19,8 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2026-12-31 (F5, approved by Mostafa with batch F):** rain marks, dirt and wear on shop fronts, awnings, sidewalks and street lamps.
 
+**Added 2026-12-31 (G2, approved by Mostafa with batch G):** dirt and wear on the tram track, kiosks, ad boards and bins.
+
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.

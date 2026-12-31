@@ -135,6 +135,47 @@ test('paving behind the sidewalk stays off the tram, gardens and sea', () => {
   expect(fills.map(middle).filter((p) => distToTram(p, area) < 1.5)).toEqual([]);
 });
 
+test('the paving of walking streets goes on to the walls, and stays off roads, gardens, yards and the tram', () => {
+  const { paths, fills, slabs } = sidewalks(area);
+  const { roads, onRoad } = createRoads(area);
+  const covered = insideAny([...paths, ...[...fills, ...slabs].map(({ near: [a, b], far: [d, c] }) => [a, b, c, d])]);
+  const walled = insideAny(area.buildings.map((b) => b.outer));
+  const others = [...[...area.greens, ...area.squares, ...GROUNDS.values()].map((g) => g.outer), ...area.sea];
+  const other = insideAny(others);
+  const feet = area.streets.filter((s) => s.kind === 'foot');
+  // From the edge of every walking street up to the first wall, as far as paving goes behind a sidewalk.
+  let [checked, total] = [0, 0];
+  const bare: Pt[] = [];
+  for (const street of feet.filter((s) => s.width >= 4)) for (const [i, b] of street.line.slice(1).entries()) {
+    const a = street.line[i]!;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [x, z] = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    for (let along = 1; along < length - 1; along += 1) for (const side of [1, -1]) {
+      const at = (d: number): Pt => [a[0] + x * along - z * side * (street.width / 2 + d), a[1] + z * along + x * side * (street.width / 2 + d)];
+      const steps = Array.from({ length: 100 }, (_, k) => 0.1 + k * 0.1);
+      const wall = steps.findIndex((d) => walled(at(d)));
+      const free = steps.slice(0, Math.max(0, wall)).map(at);
+      if (!free.length || free.some((p) => other(p) || onRoad(p, null) || distToTram(p, area) < 2)) continue;
+      checked++;
+      total += free.length;
+      bare.push(...free.filter((p) => !covered(p) && !feet.some((f) => distToLine(p, f.line) < f.width / 2)));
+    }
+  }
+  expect(checked).toBeGreaterThan(500);
+  // Slivers where the wall jumps back between two houses may stay bare.
+  expect(bare.length / total).toBeLessThan(0.01);
+  // Roads end flat, so the ground past their end is free.
+  const onFlat = ([x, z]: Pt) => roads.some(({ line, width }) => line.slice(1).some((b, i) => {
+    const a = line[i]!;
+    const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+    const length = Math.hypot(dx, dz);
+    const along = ((x - a[0]) * dx + (z - a[1]) * dz) / length;
+    return along > 0 && along < length && Math.abs((x - a[0]) * dz - (z - a[1]) * dx) / length < width / 2 - 0.15;
+  }));
+  const middles = paths.map((ring): Pt => [ring.reduce((t, p) => t + p[0], 0) / 4, ring.reduce((t, p) => t + p[1], 0) / 4]);
+  expect(middles.filter((p) => onFlat(p) || distToTram(p, area) < 1.3 || others.some((r) => inRing(p, r) && distToLine(p, [...r, r[0]!]) > 0.1))).toEqual([]);
+});
+
 test('the stone blocks lie in the water, not on the walkway', () => {
   const blocks = seaSteps(area);
   expect(blocks.length).toBeGreaterThan(200);

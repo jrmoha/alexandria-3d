@@ -6,16 +6,18 @@ import { grimy } from './grime.ts';
 import { HIGH } from './Near.tsx';
 import { NOISE, WORN_PAINT } from './glsl.ts';
 import { change, mirroring, surfaceOf } from './materials.ts';
+import { night } from './night.ts';
 
 const TILE = 250;
 const shape = new BoxGeometry();
-const WORN = { none: 0, paint: 1, cloth: 2 } as const;
+const WORN = { none: 0, paint: 1, cloth: 2, curtains: -1 } as const;
 const plain = change(mirroring(grimy(surfaceOf()), 'attribute'), 'worn', (shader) => {
+  shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float worn;\nflat varying float vWorn;\nvarying float vOut;\nvarying float vAlong;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorn = worn;\nvOut = position.z + 0.5;\n// Along the box and around its corners, so nothing gets stretched on a narrow side.\nvAlong = position.x * length(instanceMatrix[0].xyz) + position.z * length(instanceMatrix[2].xyz) + instanceMatrix[3].x - instanceMatrix[3].z;');
+    .replace('#include <common>', '#include <common>\nattribute float worn;\nflat varying float vWorn;\nflat varying float vHeight;\nvarying float vOut;\nvarying float vAlong;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorn = worn;\nvHeight = instanceMatrix[3].y;\nvOut = position.z + 0.5;\n// Along the box and around its corners, so nothing gets stretched on a narrow side.\nvAlong = position.x * length(instanceMatrix[0].xyz) + position.z * length(instanceMatrix[2].xyz) + instanceMatrix[3].x - instanceMatrix[3].z;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nflat varying float vWorn;\nvarying float vOut;\nvarying float vAlong;\n${NOISE}\n${WORN_PAINT}`)
+    .replace('#include <common>', `#include <common>\nflat varying float vWorn;\nflat varying float vHeight;\nvarying float vOut;\nvarying float vAlong;\n${NOISE}\n${WORN_PAINT}`)
     .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
 if (vWorn > 1.5) {
   // Bleached by the sun, with rings where water stood and dirt that ran down to the front edge.
@@ -25,6 +27,13 @@ if (vWorn > 1.5) {
   diffuseColor.rgb *= 1.0 - 0.4 * smoothstep(0.45, 1.05, vOut + 0.35 * fxNoise(vec2(vAlong * 7.0, 3.0)));
 } else if (vWorn > 0.5) {
   diffuseColor.rgb = wornPaint(diffuseColor.rgb, vec2(vAlong, vWhere.y), vWhere.y);
+}`)
+    .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
+if (vWorn < -0.5) {
+  // Curtains behind the glass of a closed-in balcony catch a little light from the street.
+  float folds = 0.7 + 0.3 * sin(vAlong * 21.0 + 2.0 * sin(vAlong * 5.0)) * (1.0 - smoothstep(0.06, 0.15, fwidth(vAlong)));
+  float drawn = smoothstep(0.26, 0.31, fxNoise(vec2(vAlong * 0.9, vHeight * 7.0)));
+  totalEmissiveRadiance += vec3(1.0, 0.8, 0.56) * mix(0.004, 0.017 * folds, drawn) * uNight;
 }`);
 });
 
