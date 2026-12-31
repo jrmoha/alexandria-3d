@@ -244,6 +244,27 @@ Changes: every night picture. The pictures by day must stay the same.
 Done when: the look reviewer can tell what is in the closed shops in `nabi-daniel-north-night`, reads the yellow sign in `photo-6-night`, and sees light in front of the open shops in `station-night`. Closed shops stay clearly darker than open ones. The pictures at 10:00 match the ones from G3 within 0.5% of their pixels. `npm run perf` passes.
 Result: PASS. code FLAG, look FLAG, map not needed. Light from the street falls into closed shops, so their goods can be told apart. Closed-in balconies have curtains at night. Boards without a light catch some from the street, and nearly black letters stay dark. Light from open shops reaches 6.4 m instead of 4.4. At the station the lit strip is only a few pixels high; it went from a brightness of 87 to 113. After the reviews, curtains no longer stop halfway up the glass or land on Alexa Tower, and colored letters keep their color. The reviewers didn't see these last changes. Day pictures: at most 0.0002% of the pixels changed. The night limits hold. 192 draw calls, 7.70 million triangles, 2.65 MB at the start, 51 to 60 fps. `npm run perf` failed twice on a busy computer before it passed: once no kit files had loaded in time (before the last changes), once the page took over 30 seconds. Timed on their own, G3 and G4 load the kit files equally fast.
 
+## Batch H: checks that don't fail by chance
+
+Approved: no
+New packages: none
+Nothing on the map changes. No test checks less, and no limit for draw calls, triangles or download size changes. Each task removes the ideas it settles from the list below.
+
+### H1 [done] Tests with enough time on a busy computer
+- On 2026-12-31 "people never walk through a building, into the sea or through a parked car" took 5.17 seconds on GitHub and failed, because vitest stops a test after 5. The same code passed on the second run. That test and "building twice gives the same result, whatever the input order" also ran out of time once on Mostafa's computer.
+- The tests themselves aren't the main cause. The work of the first one takes about 1 second alone and 3.8 in a full run, because all test files share the processor. "The bookshop has one sign" (4.1) and "lamps, ad boards and kiosks keep clear of shop names" (3.5) are as close to the limit.
+- Raise the time limit to 20 seconds for all tests, in `vite.config.ts`. It only stops tests that hang; no test measures speed with it.
+Changes: no views.
+Done when: all tests pass 3 times in a row while a second full test run goes on beside them, and no test takes more than 10 seconds there. The number of tests and what they check stay the same. A test that never ends still fails.
+Result: PASS. code PASS, look not needed (nothing visible changed), map not needed. All 291 tests passed in 6 full runs, 2 at a time. The slowest took 7.0 to 7.7 seconds, so the old limit would have failed all 6 runs. A test with a promise that never ends fails after 20 seconds. No limit can stop an endless loop inside a test, and the old one couldn't either.
+
+### H2 [done] A speed check that waits for its files
+- `npm run perf` moves to the kit street and gives the kit files a fixed 1.5 seconds (`visit` in `scripts/perf.ts`). In G4 it failed that way with 0 of 10 files. In the next run the page took over 30 seconds to open, and the check stopped.
+- Wait until all kit files have arrived, for at most 20 seconds, and give the page 60 seconds to open. The pause before that stays, because it proves that no kit file loads where the map opens.
+Changes: no views.
+Done when: `npm run perf` passes with the same draw calls, triangles and size at the start as in G4. It also passes when the kit files are held back by 5 seconds, and still fails when one of them never arrives or loads where the map opens.
+Result: PASS. code FLAG, look not needed (nothing visible changed), map not needed. The full check passes with the numbers of G4: 191 and 192 draw calls, 7.69 and 7.70 million triangles, 2.65 MB at the start. Four tests at 4 of the 115 places: with kit files 5 seconds late it passes, with one that never arrives it fails (9 of 10), and with files that load where the map opens it fails, also when those are 5 seconds late. The review found that last case, and that a late file could stop the check while the page closes. Both are fixed, and the reviewer didn't see the fixes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
@@ -260,4 +281,4 @@ Things noticed along the way. Not approved.
 - From the reviews of G3: the wall between the brackets of a balcony is nearly black at night (`nabi-daniel-night`, 270-325, 215-260). The front corner of a kiosk's awning stands up in front of the roof and looks loose.
 - From the reviews of G2: the paving strip between the two tram tracks is pale and clean, and in the photos it is the same dark asphalt as the track (`station`, 0-330, 555-605). The tracks turn in corners, as the points in OSM do, and not in curves. Raised curb strips beside the track start and stop abruptly (at 45, -86 looking west).
 - From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp, and all shops light the ground in the same warm tone. The strip of light at the station is only a few pixels high from that view.
-- `npm run perf` waits a fixed 1.5 seconds for the kit files, so it can fail on a busy computer (`visit` in `scripts/perf.ts`). Waiting until they arrive, with an upper limit, would be steadier.
+- From the review of H1: a test with an endless loop would keep the run on GitHub going until GitHub stops it. A `timeout-minutes` in `.github/workflows/pages.yml` would end it sooner.

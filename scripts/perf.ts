@@ -21,6 +21,8 @@ const EYE = 1.7;
 const PAGES = 4;
 const HEAVIEST = { day: 5, night: 3 };
 const TIMED_MS = 2500;
+/** The longest waits on a busy computer: for the page to open, and for the kit files on their street. */
+const PATIENCE_MS = { open: 60_000, kit: 20_000 };
 /** On Saad Zaghloul Street, where every house uses the building kit. */
 const KIT_STREET: Pt = [-50, 97];
 const KIT_FILES = readdirSync('public/kit').length;
@@ -101,34 +103,47 @@ function record(context: BrowserContext): Promise<File>[] {
     const { pathname: path, protocol } = new URL(response.url());
     if (!protocol.startsWith('http')) return;
     const text = TEXT.test(path);
-    files.push(response.body().then((body) => ({ path, text, size: text ? gzipSync(body).length : body.length })));
+    const file = response.body().then((body) => ({ path, text, size: text ? gzipSync(body).length : body.length }));
+    // A file that is cut off when the page closes is no error. One that somebody waits for still is.
+    file.catch(() => {});
+    files.push(file);
   });
   return files;
 }
-const isKit = ({ path }: File) => path.includes('/kit/');
+const isKit = (address: string) => address.includes('/kit/');
 const weight = (files: readonly File[]) => files.reduce((total, f) => total + f.size, 0);
 
 /** Opens the map like a visitor, then goes to a street with the building kit. Its files may only come there. */
 async function visit(browser: Browser, url: string): Promise<{ size: number; early: number; late: number }> {
   const context = await browser.newContext();
   const files = record(context);
+  // Asked for and arrived are counted apart, so a slow file that loads too early is noticed as well.
+  const kit = { asked: new Set<string>(), arrived: new Set<string>() };
+  context.on('request', (request) => {
+    if (isKit(request.url())) kit.asked.add(request.url());
+  });
+  context.on('requestfinished', (request) => {
+    if (isKit(request.url())) kit.arrived.add(request.url());
+  });
   const page = await context.newPage();
+  page.setDefaultTimeout(PATIENCE_MS.open);
   await page.goto(`${url}?hour=${DAY}&still&perf`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
   // Long enough for the scene to look around a few times.
   await page.waitForTimeout(1500);
   const before = await Promise.all(files);
+  const early = kit.asked.size;
   await page.evaluate(([x, z]) => globalThis.sceneForChecks.camera.position.set(x, 1.7, z), KIT_STREET);
-  await page.waitForTimeout(1500);
-  await page.waitForLoadState('networkidle');
-  const after = await Promise.all(files);
+  const giveUp = Date.now() + PATIENCE_MS.kit;
+  while (kit.arrived.size < KIT_FILES && Date.now() < giveUp) await page.waitForTimeout(100);
   await context.close();
-  return { size: weight(before), early: before.filter(isKit).length, late: after.filter(isKit).length };
+  return { size: weight(before), early, late: kit.arrived.size };
 }
 
 /** A page of its own, ready to be moved around. */
 async function open(browser: Browser | BrowserContext, url: string, hour = DAY): Promise<Page> {
   const page = await browser.newPage();
+  page.setDefaultTimeout(PATIENCE_MS.open);
   await page.setViewportSize({ width: 1920, height: 1080 });
   // A fixed view, because walking would keep setting the camera. The wider lens is the one used for walking.
   await page.goto(`${url}?view=photo-1&hour=${hour}&still&perf`, { waitUntil: 'networkidle' });
