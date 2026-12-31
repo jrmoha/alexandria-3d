@@ -1,15 +1,21 @@
 import { useLayoutEffect, useMemo } from 'react';
 import type { Area } from '../shared/schema.ts';
 import { COLORS } from './colors.ts';
-import { city, groundMaterial, shore } from './groundMaterial.ts';
+import { city, groundMaterial, openSquare, shore, walks } from './groundMaterial.ts';
 import { groundsGeometry } from './grounds.ts';
 import { promenade, shoreEdges } from './shore.ts';
 import { flatGeometry, triangulate } from './geometry/flat.ts';
+import { HALL } from './terminal.ts';
 
 export const REACH = 2000;
 
 /** The city goes on past the map this far, until the haze hides it. */
 const AROUND = 700;
+
+/** The middle of the open square in front of the station, and how far it reaches: not past the roads around it. */
+const SQUARE = [103, -103, 27] as const;
+/** Made up, like the wear on the houses: the short ways between the crossing by the tram, the south end of the square and the two sides of the station. */
+const WALKS: readonly [number, number, number, number][] = [[82, -121, 129, -102], [101, -78, 103, -124], [82, -121, 103, -80]];
 
 const land = groundMaterial(COLORS.land, 'dust');
 const square = groundMaterial(COLORS.square, 'square');
@@ -23,6 +29,10 @@ export function Ground({ area }: { area: Area }) {
   useLayoutEffect(() => {
     const { minX, maxX, minZ, maxZ } = area.bounds;
     city.value.set(minX - AROUND, maxX + AROUND, minZ - AROUND, maxZ + AROUND);
+    if (area.buildings.some((b) => b.id === HALL)) {
+      openSquare.value.set(...SQUARE);
+      WALKS.forEach((way, i) => walks.value[i]!.set(...way));
+    }
     const longest = shoreEdges(area).toSorted((a, b) => b.length - a.length)[0];
     if (longest) shore.value.set((longest.b[0] - longest.a[0]) / longest.length, (longest.b[1] - longest.a[1]) / longest.length);
   }, [area]);

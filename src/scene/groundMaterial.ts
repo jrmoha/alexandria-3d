@@ -1,4 +1,4 @@
-import { type MeshStandardMaterial, Vector2, Vector4 } from 'three';
+import { type MeshStandardMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { NOISE } from './glsl.ts';
 import { change, surfaceOf } from './materials.ts';
 import { night, PALE_AT_NIGHT } from './night.ts';
@@ -14,6 +14,44 @@ const TRODDEN = /* glsl */ `
     float gum = 0.008 + 0.036 * pow(fxHash(patchOf + 5.0), 2.5);
     float waited = smoothstep(0.42, 0.68, fxNoise(p * 0.23 + 90.0));
     diffuseColor.rgb *= 1.0 - (0.2 + 0.3 * fxHash(patchOf + 17.0)) * near * step(0.92 - 0.55 * waited, fxHash(patchOf + 11.0)) * (1.0 - smoothstep(gum - 0.005, gum + 0.005 + w.y, length(fromGum)));`;
+
+/**
+ * The square at the station lies on two layers, the city's own paving and the filling behind its sidewalks. Both draw the same worn paths and mended
+ * parts from the position on the map, so that none is cut off where the layers meet. Needs `p`, `w`, `near` and `slab`, the position in slabs of 0.6 m.
+ */
+const CROSSED = /* glsl */ `
+    // The square at the station: paths that feet have worn, and places where slabs were taken out and put back.
+    float open = 1.0 - smoothstep(uSquare.z * 0.8, uSquare.z, distance(p, uSquare.xy));
+    // Nobody walks in a straight line, and not all in the same place.
+    float ragged = 0.0;
+    vec2 stray = p;
+    if (open > 0.0) {
+      ragged = 0.5 * (fxCloud(p * 1.3 + 14.0) - 0.4);
+      stray += 3.2 * (vec2(fxNoise(p * 0.13 + 5.0), fxNoise(p * 0.12 + 25.0)) - 0.5);
+    }
+    float path = 0.0;
+    for (int i = 0; i < 3; i++) {
+      vec2 way = uWalks[i].zw - uWalks[i].xy;
+      float off = distance(stray, uWalks[i].xy + way * clamp(dot(stray - uWalks[i].xy, way) / max(dot(way, way), 0.001), 0.0, 1.0));
+      path = max(path, 1.0 - smoothstep(0.3, 0.95, off + ragged));
+    }
+    path *= open;
+    // Every 9 by 9 slabs may have one mended part, with a size and a place of its own.
+    vec2 block = floor(slab / 9.0);
+    vec2 start = floor(vec2(fxHash(block + 2.0), fxHash(block + 6.0)) * 5.0);
+    vec2 size = 2.0 + floor(vec2(fxHash(block + 11.0), fxHash(block + 15.0)) * 3.99);
+    vec2 inside = slab - block * 9.0 - start;
+    float deep = min(min(inside.x, inside.y), min(size.x - inside.x, size.y - inside.y));
+    float mended = open * step(0.0, deep) * step(fxHash(block + 21.0), 0.42);
+    float poured = mended * step(0.45, fxHash(block + 27.0));`;
+const MENDED = (paint: string) => /* glsl */ `
+    if (open > 0.0) {
+      // Either cement without joints, or newer slabs that are paler than the rest.
+      ${paint} = mix(${paint}, vec3(0.335, 0.325, 0.30) * (0.82 + 0.36 * fxCloud(p * 1.1 + 9.0)), 0.8 * poured);
+      ${paint} *= 1.0 + 0.16 * (mended - poured);
+      ${paint} *= 1.0 - 0.35 * near * mended * (1.0 - smoothstep(0.02, 0.06 + max(w.x, w.y), deep));
+      ${paint} *= 1.0 - 0.36 * path * (0.7 + 0.5 * fxCloud(p * 0.9 + 33.0));
+    }`;
 
 /** `p` is the spot on the ground in meters, or along and up on an upright side, and `near` fades fine detail out with distance. */
 const PATTERNS = {
@@ -48,17 +86,20 @@ const PATTERNS = {
     // Brake dust turns to rust beside the rails.
     float beside = abs(side - 0.72);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.095, 0.055), 0.6 * mix(0.15, 1.0 - smoothstep(0.04, 0.2, beside + 0.08 * fxNoise(p * 5.0)), strips));
-    diffuseColor.rgb *= 1.0 - 0.75 * near * step(side, 0.72) * (1.0 - smoothstep(0.085, 0.1 + max(w.x, w.y), beside));
+    // The groove takes the share of the pixel that it fills. With hard edges it would break into dots beside the low rail.
+    float px = max(fwidth(vAlong.y), 0.004);
+    float groove = clamp((min(0.72 - side + px * 0.5, 0.092) - max(0.72 - side - px * 0.5, 0.0)) / px, 0.0, 1.0);
+    diffuseColor.rgb *= 1.0 - 0.75 * near * groove;
     // Sand gathers along the outer edge. The other side lies in the middle between two tracks.
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.24, 0.2), 0.5 * mix(0.2, smoothstep(1.02, 1.36, -vAlong.y + 0.35 * (fxNoise(p * 1.3 + 7.0) - 0.5)), strips));`,
   paving: /* glsl */ `
-    vec2 tile = p / 0.6;
-    vec2 edge = abs(fract(tile) - 0.5);
-    float joint = smoothstep(0.455, 0.49, max(edge.x, edge.y));
+    vec2 slab = p / 0.6;
+    vec2 edge = abs(fract(slab) - 0.5);
+    float joint = smoothstep(0.455, 0.49, max(edge.x, edge.y));${CROSSED}
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
-    diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(tile))) * (1.0 - 0.32 * joint), near);
+    diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * joint * (1.0 - 0.3 * path) * (1.0 - poured)), near);${MENDED('diffuseColor.rgb')}
     diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);
-    diffuseColor.rgb *= 1.0 - 0.2 * near * step(0.955, fxHash(floor(tile) + 5.0));${TRODDEN}`,
+    diffuseColor.rgb *= 1.0 - 0.2 * near * (1.0 - poured) * step(0.955, fxHash(floor(slab) + 5.0));${TRODDEN}`,
   // Pink and cream bands across the sidewalk, as on Saad Zaghloul Street.
   striped: /* glsl */ `
     vec2 tile = vec2(vAlong.x / 0.3, vAlong.y / 0.3);
@@ -98,8 +139,8 @@ const PATTERNS = {
     vec2 slab = p / 0.6;
     vec2 rim = abs(fract(slab) - 0.5);
     float gap = smoothstep(0.455, 0.49, max(rim.x, rim.y));
-    vec3 worn = vec3(0.50, 0.455, 0.375) * (0.80 + 0.34 * fxCloud(p * 0.3));
-    worn *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * gap), near);
+    vec3 worn = vec3(0.50, 0.455, 0.375) * (0.80 + 0.34 * fxCloud(p * 0.3));${CROSSED}
+    worn *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * gap * (1.0 - 0.3 * path) * (1.0 - poured)), near);${MENDED('worn')}
     worn *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);
     diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.9 + 0.2 * fxNoise(p * 9.0), near), worn, city);`,
   grass: /* glsl */ `
@@ -122,6 +163,10 @@ const FINISH: Record<keyof typeof PATTERNS, { roughness: number; sheen: number }
 export const city = { value: new Vector4() };
 /** The direction of the shore, for paving that follows it. */
 export const shore = { value: new Vector2(1, 0) };
+/** The open square at the station: its middle and how far it reaches. Without a station there is none. */
+export const openSquare = { value: new Vector3(0, 0, 0.001) };
+/** Where people cross that square, each from x, z to x, z. */
+export const walks = { value: [new Vector4(), new Vector4(), new Vector4()] };
 
 /** A plain color with a pattern drawn from the position on the map. */
 export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): MeshStandardMaterial {
@@ -129,7 +174,7 @@ export function groundMaterial(color: string, pattern: keyof typeof PATTERNS): M
   const measured = pattern === 'striped' || pattern === 'track';
   return change(surfaceOf({ color, ...FINISH[pattern] }), `ground-${pattern}`, (shader) => {
     Object.assign(shader.uniforms, {
-      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore, uNight: night,
+      uLoaded: loaded, uSurface: surface(SURFACE[pattern]), uSurfaceRelief: surface('asphalt-relief'), uCity: city, uShore: shore, uSquare: openSquare, uWalks: walks, uNight: night,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;${measured ? '\nattribute vec2 along;' : ''}`)
@@ -148,7 +193,7 @@ vec3 outward = vec3(0.0, 1.0, 0.0);
 #endif
 vSide = abs(outward.y) > 0.5 ? vec3(0.0) : vec3(dot(vGround, vec2(-outward.z, outward.x)), (modelMatrix * groundSpot).y, 1.0);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;\nuniform float uLoaded;\nuniform float uNight;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vGround;\nvarying vec2 vAlong;\nvarying vec3 vSide;\nuniform float uLoaded;\nuniform float uNight;\nuniform vec4 uCity;\nuniform vec2 uShore;\nuniform vec3 uSquare;\nuniform vec4 uWalks[3];\nuniform sampler2D uSurface;\nuniform sampler2D uSurfaceRelief;\nvec2 groundRelief = vec2(0.0);\n${NOISE}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>\n{\nvec2 p = vSide.z > 0.5 ? vSide.xy : vGround;\nvec2 w = fwidth(p);\nfloat near = 1.0 - smoothstep(0.03, 0.2, max(w.x, w.y));\n${PATTERNS[pattern]}\n}`,

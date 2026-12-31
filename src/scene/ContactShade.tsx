@@ -39,10 +39,10 @@ const material = new ShaderMaterial({
 
 /** The same shade, a little stronger, and drawn just in front of the wall. */
 const wallMaterial = material.clone();
-wallMaterial.fragmentShader = material.fragmentShader.replace('0.3 *', '0.5 *');
+wallMaterial.fragmentShader = material.fragmentShader.replace('0.3 *', '0.4 *');
 // By day a balcony keeps the light of the sky off the wall. At night that light is weak, and the lamps shine from below.
 wallMaterial.uniforms = { uNight: night };
-wallMaterial.fragmentShader = wallMaterial.fragmentShader.replace('varying float vDark;', 'uniform float uNight;\n    varying float vDark;').replace('0.5 *', '0.5 * mix(1.0, 0.25, uNight) *');
+wallMaterial.fragmentShader = wallMaterial.fragmentShader.replace('varying float vDark;', 'uniform float uNight;\n    varying float vDark;').replace('0.4 *', '0.4 * mix(1.0, 0.3, uNight) *');
 wallMaterial.polygonOffset = true;
 wallMaterial.polygonOffsetFactor = -1;
 

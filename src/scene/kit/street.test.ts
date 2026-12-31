@@ -7,7 +7,8 @@ import { areaSchema } from '../../shared/schema.ts';
 import { arrange } from '../arrange.ts';
 import { landmarkDetails } from '../landmarks.ts';
 import { wallsOf } from '../walls.ts';
-import { buildFront } from './front.ts';
+import { buildFront, floorsOf } from './front.ts';
+import { bayCount, windowOf } from './layout.ts';
 import { streetDirt } from './wear.ts';
 import { DOOR, houseNumber, type Piece, streetFront } from './street.ts';
 import { HASSAN_FADALY, LEFT_OUT, NABI_DANIEL, placeOn, SAAD, STREETS, TALAAT_NOAMAN } from './streets.ts';
@@ -319,6 +320,49 @@ test('no shutter goes through a balcony that became a room, and no cable goes th
     }
   }
   expect(rooms).toBeGreaterThan(20);
+});
+
+test('signs of doctors hang on Saad Zaghloul Street, and cover no window, balcony, shop sign or cable', () => {
+  const boards = built.flatMap((f) => f.plates).filter((b) => b.size[1] > 0.6 && b.size[2] === 0.05 && b.size[0] > 1.2);
+  const street = walls.filter((w) => w.street.line === SAAD);
+  expect(boards.length).toBeGreaterThan(40);
+  // Both kinds: flat on the wall, and sticking out.
+  const flat = boards.filter((b) => walls.some((w) => Math.abs(b.turn - w.wall.turn) < 0.01 && on(w, [b]).length));
+  expect(flat.length).toBeGreaterThan(boards.length / 5);
+  expect(flat.length).toBeLessThan((boards.length * 4) / 5);
+  // No more than the photos show.
+  const most = { 'gen/way/29230136/9/r/4': 1, 'way/1050646529': 1, 'way/1275993677': 2, 'way/1287095285': 1, 'way/559460421': 0, 'way/263558577': 0 };
+  for (const [id, count] of Object.entries(most)) expect(boards.filter((b) => street.some((w) => w.id === id && on(w, [b], 1.3).length)).length, id).toBeLessThanOrEqual(count);
+  expect(boards.filter((b) => !street.some((w) => on(w, [b], 1.3).length))).toEqual([]);
+  // Many heights, and not only the ones between the floors.
+  expect(new Set(boards.map((b) => b.at[1].toFixed(1))).size).toBeGreaterThan(boards.length / 3);
+  const ribs = dressed.filter((d) => street.some((w) => w.id === d.building.id)).flatMap((d) => landmarkDetails(d.building, d.facade).boxes);
+  for (const wall of street) {
+    // Some houses have two parts, with one id and other heights.
+    const { facade, building } = dressed.find((d) => d.building.id === wall.id && d.building.height === wall.height)!;
+    const { floors, each } = floorsOf(building, facade);
+    const bays = bayCount(wall.wall.length, facade.bay);
+    const bay = wall.wall.length / bays;
+    const { half, low, high } = windowOf(facade);
+    const windows = Array.from({ length: floors * bays }, (_, i): Box => {
+      const [middle, floor] = [((i % bays) + 0.5) * bay, Math.floor(i / bays)];
+      return { name: 'window', from: middle - half * bay, to: middle + half * bay, low: (floor + low) * each, high: (floor + high) * each };
+    });
+    const turned = (turn: number) => Math.abs(Math.sin(turn - wall.wall.turn)) > 0.5;
+    const mine = on(wall, boards, 1.3).map((b) => ({ ...b, half: turned(b.thing.turn) ? 0.05 : b.thing.size[0] / 2 }));
+    const others = [
+      ...windows, ...on(wall, pieces).map(boxOf),
+      // Slabs and solid rails of old balconies, rooms, pillars, pipes and cable boxes. The ledges between the floors run behind the signs.
+      ...on(wall, [...plain, ...ribs].filter((b) => !(b.size[1] <= 0.16 && b.size[0] > wall.wall.length - 0.2)), 1.2).filter(({ thing }) => Math.abs(thing.turn - wall.wall.turn) < 0.01)
+        .map(({ thing: { at, size }, along }): Box => ({ name: `box ${size.map((v) => v.toFixed(2)).join('x')}`, from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 })),
+      ...on(wall, signs, 2).map(({ thing: s, along }): Box => ({ name: s.name, from: along - s.maxWidth / 2, to: along + s.maxWidth / 2, low: s.at[1] - 0.39, high: s.at[1] + 0.39 })),
+      ...cables.flatMap((c) => on(wall, c.map((at) => ({ at })), 0.6)).map(({ thing: { at }, along }): Box => ({ name: 'cable', from: along - 0.02, to: along + 0.02, low: at[1] - 0.02, high: at[1] + 0.02 })),
+    ];
+    for (const { thing: { at, size }, along, half: side } of mine) {
+      const board: Box = { name: 'doctor', from: along - side, to: along + side, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 };
+      expect(others.filter((o) => meet(o, board)).map((o) => `${wall.id}: ${o.name} at ${along.toFixed(1)}, ${at[1].toFixed(1)}`)).toEqual([]);
+    }
+  }
 });
 
 test('cables along the first floor hang above the shutters', () => {

@@ -309,6 +309,45 @@ Changes: `photo-5`, `nabi-daniel-night`, `corniche-dusk`, and views with benches
 Done when: the look reviewer sees none of the first four faults at these spots, or the result says why one stays. The tests on GitHub still pass after the merge. `npm run perf` passes.
 Result: PASS. code FLAG, then PASS in round 2; look BLOCK, then FLAG in round 2; map not needed (the data is the same). The kiosk's awning sits under the roof edge. The wall between the brackets is lighter at night (34, was 21); for that, rain marks and dirt show less at night on all walls, and by day nothing changed. Benches on raised paving and on the platforms have dark ground under them. **The orange strip at 17:30 stays, because it is right:** it is the glare of the low sun on the paving, and the shadow of the sea wall cuts it off. The code reviewer calculated that shadow separately: in 9 of 10 rows its edge lies 10 to 20 pixels from the one in the picture. The look reviewer blocked on two older faults in the extra pictures, both fixed: the yellow platform edge shared a plane with the side, which is now yellow all over, and one made-up bench stood half on the road and is left out. The jobs on GitHub stop after 15 minutes; when it publishes is the same. Whether the tests on GitHub pass shows only after the merge. 299 tests. `npm run perf`: PASS, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
 
+## Batch J: walls, signs and shops up close
+
+Approved: no
+New packages: none
+No new streets, no new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.70 and 7.71 of 8 million triangles, 2.65 of 2.7 MB at the start. This batch may add no draw calls, at most 50,000 triangles and 0.02 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Approving this batch also adds one line to decision 002: hanging signs of doctors and lawyers without names or readable text, and repairs and worn paths on squares.
+
+### J1 [done] Shops and kiosks that don't repeat
+- The two shoe shops side by side in `photo-4` (605-1000, 600-700) show the same shelves with the same shoes. I3 made only the racks behind figures differ. Let neighbors of every other kind differ too, without a bigger picture file.
+- By day the half-open door in `nabi-daniel` (1262-1350, 475-510) is hard to tell from the lit shelves behind it. The door and the opening under it should be easy to tell apart. At night the opening stays lit, as I3 made it.
+- The rust marks at the foot of a kiosk stand in even rows. Spread them unevenly.
+Changes: views with shops by day and at night, and `photo-5`.
+Done when: the look reviewer sees different shelves in the two shoe shops of `photo-4`, a door that stands out from the shop behind it in `nabi-daniel`, and no rows of marks on a kiosk seen from 5 m. A test finds no two neighboring shops of one kind with the same shelves. `npm run perf` passes.
+Result: PASS. code FLAG, FLAG in round 2; look PASS, FLAG in round 2; map not needed. Every shop has a look of its own: its shelves are in another order and moved along, and walls and leather have other colors. All of that is worked out while drawing, so the picture file is the same. A test counts only differences you can see, and finds no two neighbors of one kind with the same wall, or with the same shoes or bags in the window. By day the opening under a half-open door is darker than the windows; at night it is lit as before. The chips in the paint of kiosks, shop fronts and signs no longer stand in rows. After round 2, cups and pastries in repainted cafés got their own color back (both reviewers' finding); the reviewers didn't see that, and I checked it in one café by day and at night. 300 tests. `npm run perf`: PASS before that last change of color, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
+
+### J2 [done] Walls in shade, by day and at night
+- By day the wall between the brackets in `nabi-daniel` (275-325, 215-260) is still very dark: 57 before I4, beside brackets at 129.
+- I4 made rain marks and dirt weaker at night on every wall, so some look cleaner than by day (`saad-west-night`, 0-580, 200-640). Bring them back where no balcony shades the wall.
+- The marks on the six houses of batch C stay where they are, because a test protects them. The change belongs in the shade and in how marks are drawn.
+Changes: most views of streets, by day and at night.
+Done when: the wall between the brackets measures at least 75 by day in `nabi-daniel` and at least 30 at night (34 now). The look reviewer sees the same marks by day and at night in `saad-west`, and no black hole under a balcony. The night limits hold. `npm run perf` passes.
+Result: PASS. code PASS, look PASS, map not needed. Rain marks and dirt are weaker only under balconies, the same by day and at night; every other wall has its full marks back at night. The marks didn't move: each is cut, while drawing, where a balcony starts and ends. The shade under balconies and cornices is also a little weaker by day. In `nabi-daniel` the box named in this task measures 83 by day (61 before, measured the same way) and 39 at night (36 before). The code reviewer outlined the bare wall alone, without the edges of the brackets: 74.7 by day, right at the limit, and 35 at night. The night limits hold: 74, 21 and 0%. 302 tests. `npm run perf`: PASS, 191/192 draw calls, 7.71 million triangles, 2.65 MB at the start.
+
+### J3 [done] Signs of doctors and lawyers
+Photos 01, 09 and 10 of Saad Zaghloul Street show signs of doctors and lawyers at many heights on the fronts, and the map has none. Hang some there by rule, about 1.5 x 0.8 m, as `docs/reference/kit.md` describes them. They carry plain bars where the text would be: no names, no readable words. Closed-in balconies, windows and shop signs stay free. They use shapes that are already drawn, so they add no draw call.
+Changes: `saad-west`, `saad-east`, `photo-6` and other views of Saad Zaghloul Street.
+Done when: the look reviewer sees signs at different heights in `saad-west` and `saad-east` that hang on the wall and cover no window. The map checker finds no name or readable text on them. A test shows that no sign covers a window, a balcony or a shop sign. `npm run perf` passes.
+Result: PASS. code PASS; look FLAG, FLAG in round 2; map FLAG, FLAG in round 2. 72 signs hang on Saad Zaghloul Street, 4 to 21 m up. Some are flat on the wall, most stick out on two irons and face along the street, as photos 01, 09 and 10 show both. They carry bars, no text. Where they hang is by rule. A test compares every board with the real sizes of windows, shutters, balconies, shop signs and cables, and none is covered. No house has more signs than its photos show, where photos show it: Le Metropole and Omar Effendi have none on this street, the corner pharmacy and Premark.s one each. After round 2 the map checker's last findings were fixed: fewer signs (113 before), no red boards, and one for the pharmacy, which photo 07 shows. The reviewers didn't see that version; I compared it with the pictures and the tests. 303 tests. `npm run perf`: PASS with the 113 signs, 191/192 draw calls, 7.71 million triangles, 2.66 MB at the start.
+
+### J4 [done] The ground at the station
+- The tram rails are pale and stand up from the asphalt. Real ones lie nearly level with it.
+- The square at the station has no repairs and no worn paths. Litter stays out.
+- Manhole covers farther than about 25 m away are dark spots.
+Changes: `station` by day and at night, and views with manhole covers.
+Done when: the rails stand at most 2 cm above the asphalt, don't flicker or break into dashes, and look like worn steel in `station`. The look reviewer sees repairs and worn paths on the square that don't repeat, and no dark spots where the far manhole covers are. `npm run perf` passes.
+Result: PASS. code BLOCK, FLAG in round 2; look BLOCK, FLAG in round 2; map not needed. The rails stand 1.5 cm above the asphalt (3 cm before), with a worn top and rust at the edges, and the tram stands on them. The square has mended parts and three worn paths, by rule and only on the square. Covers fade into the road where they get too small to see their lines. Round 1 found the nearest rail broken into dots and a mended part cut off where two layers meet; both are fixed and confirmed. Fixed after round 2, not seen by the reviewers: covers are drawn before the light of the lamps, so they don't darken from some sides, and patches no longer show on sidewalks around the square. I checked both in new pictures. No one watched the rails while walking: that they don't flicker is judged from still pictures 15 cm apart. 303 tests. `npm run perf` on the final version: PASS, 191/192 draw calls, 7.71 million triangles, 2.66 MB at the start, 60 fps.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
@@ -318,12 +357,9 @@ Things noticed along the way. Not approved.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - The new materials of cars and people were not looked at, because both are switched off.
-- Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
-- From the look review of F2: manhole covers farther than about 25 m away are still dark spots.
 - From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before.
 - From I2: the bright line along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612) is still there, because it is sunlight. At 10:00 the sun passes the roofs across the street and reaches the first 0.7 to 1.2 m in front of the shops. Calculated from the outlines, heights and cornices alone, the edge of the light falls within 6 pixels of the one in the picture, at 14 spots. Removing it would make the light wrong. A striped sidewalk that ends in a walking street still has an edge of about 5 cm.
 - From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
-- From the look review of I4: rain marks and dirt now show less at night, so some walls look cleaner than by day (`saad-west-night`, 0-580, 200-640). By day the wall between the brackets in `nabi-daniel` (275-325, 215-260) is still very dark. The rust marks at the foot of a kiosk stand in even rows.
-- From the look review of I3: the two shoe shops side by side in `photo-4` (605-1000, 600-700) show the same shelves with the same shoes. By day the half-open door in `nabi-daniel` (1262-1350, 475-510) is hard to tell from the lit shelves behind it.
-- From the reviews of I1: the rails are pale and stand up from the asphalt, and real ones lie nearly level with it. The square at the station has no repairs, worn paths or litter.
+- From the look review of J1: the two floors of the shop "Pause" have back walls of another color, so it can look like two shops.
+- From the look review of J4: from eye level the worn paths on the square look more like patches of dirt than like paths, and up close the tops of the rails have no shine. Litter on the square stays out.

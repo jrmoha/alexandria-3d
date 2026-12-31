@@ -7,7 +7,9 @@ import type { Box } from '../details.ts';
 import { type Wall, wallsOf, windowState } from '../walls.ts';
 import { balconySpans, bayCount, shutterAt, windowOf } from './layout.ts';
 import type { PartKind } from './parts.ts';
+import { doctorSigns } from './plates.ts';
 import { type Balcony, dressStreet, type Piece, streetFront } from './street.ts';
+import { placeOn, SAAD } from './streets.ts';
 import { type Cable, type Mark, weather } from './wear.ts';
 
 export type Part = {
@@ -21,7 +23,7 @@ export type Part = {
 export type Shade = { from: Box['at']; to: Box['at']; drop: number; dark: number };
 export type Front = { boxes: Box[]; parts: Part[]; shades: Shade[] };
 /** What only the fronts with the building kit have. */
-export type StreetExtras = { pieces: Piece[]; marks: Mark[]; cables: Cable[] };
+export type StreetExtras = { pieces: Piece[]; marks: Mark[]; cables: Cable[]; plates: Box[] };
 type Building = Area['buildings'][number];
 
 const IRON = 0x2b2f2e;
@@ -45,7 +47,7 @@ export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}
 
 /** Everything that stands out from a building's walls, in big boxes (always drawn) and small parts (drawn nearby). */
 export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING, bare: ReadonlySet<string> = NOTHING): Front & StreetExtras {
-  const front: Front & StreetExtras = { boxes: [], parts: [], shades: [], pieces: [], marks: [], cables: [] };
+  const front: Front & StreetExtras = { boxes: [], parts: [], shades: [], pieces: [], marks: [], cables: [], plates: [] };
   const near = neighbors(building, others);
   for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered, bare);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
@@ -71,7 +73,7 @@ function extent(ring: readonly Pt[]) {
   return found;
 }
 
-function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
+function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -152,6 +154,9 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
     marks.push(...worn.marks);
     cables.push(...worn.cables);
     boxes.push(...worn.boxes.map((b) => ({ ...b, turn })));
+    if (placeOn(SAAD, wall)) {
+      plates.push(...doctorSigns({ id: building.id, wall, bays, floors, each, work, worn, place, proud: kit.proud, window: { wide: half * 2 * bay, tall: (high - low) * each }, clear }));
+    }
     return;
   }
 

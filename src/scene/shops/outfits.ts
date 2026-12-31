@@ -1,3 +1,5 @@
+import { SHELVES } from './atlas.ts';
+import { ROOMS } from './kinds.ts';
 import type { Shop } from './plan.ts';
 
 /** Colors of the clothes in shop windows. A shop starts somewhere in this list, given by its `look`. */
@@ -33,8 +35,29 @@ const DOOR_BETWEEN = 4.5;
 export const besides = (a: Shop, b: Shop): boolean =>
   Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) < (a.size[0] + b.size[0]) / 2 + DOOR_BETWEEN && Math.abs(a.at[1] - b.at[1]) < 6;
 
-/** Gives every shop with clothes a look of its own, so that windows beside each other share as little as possible. */
+const LOOKS = CLOTHS.length;
+/** Walls without shelves that look different the other way around. The rest are the same on both sides. */
+const SIDED: readonly string[] = ['cafe', 'food', 'office'];
+/**
+ * What you can tell apart on the back wall of a shop without figures, in words. The shader in material.ts uses the same rule: shelves have an
+ * order of their own in every look, and other walls one of four paints. The cinema's red curtain is always the same.
+ */
+export const stock = ({ kind, look }: Pick<Shop, 'kind' | 'look'>): string =>
+  kind in SHELVES ? `${kind} ${look}` : kind === 'cinema' ? kind : `${kind} ${Math.floor(look / 2) % 4} ${SIDED.includes(kind) ? look % 2 : ''}`;
+/** The shoes or bags on the stands behind the glass: which way around, and how dark their leather is. */
+export const onStands = ({ kind, look }: Pick<Shop, 'kind' | 'look'>): string | null => (kind === 'shoes' || kind === 'bags' ? `${kind} ${look % 2} ${look % 3}` : null);
+
+/** Gives every shop a look of its own, so that windows beside each other share as little as possible. */
 export function dressWindows(shops: Shop[]): void {
+  const inside = shops.filter((s) => (ROOMS as readonly string[]).includes(s.kind) && !wears(s));
+  for (const [i, shop] of inside.entries()) {
+    const near = inside.slice(0, i).filter((d) => d.kind === shop.kind && besides(d, shop));
+    const first = Math.floor(shop.seed * LOOKS);
+    const looks = CLOTHS.map((_, k) => (first + k) % LOOKS);
+    const same = (look: number) => near.reduce((sum, d) => sum
+      + (stock(d) === stock({ ...shop, look }) ? 10 : 0) + (onStands(d) && onStands(d) === onStands({ ...shop, look }) ? 1 : 0), 0);
+    shop.look = looks.reduce((best, look) => (same(look) < same(best) ? look : best));
+  }
   const done: Shop[] = [];
   for (const shop of shops.filter(wears)) {
     const seen = new Set(done.filter((d) => besides(d, shop)).flatMap(outfits));
