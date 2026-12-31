@@ -86,20 +86,35 @@ export function offsetLine(line: readonly Pt[], by: number): Pt[] {
   });
 }
 
-/** The bed of a track. Where the other track runs so close that both beds would overlap, it ends in the middle between them. `from` is where counting along it starts. */
-export function bedOf(line: readonly Pt[], other: readonly Pt[] | undefined, half: number, from = 0): Strip {
-  const fine = line.flatMap((b, i): Pt[] => {
-    const a = line[i - 1];
+/**
+ * The bed of a track, `half` meters to each side. Where the other track is closer than `joined`, it goes on to the middle between
+ * them, so both share one bed. The left side is the one toward the other track. `from` is where counting along it starts.
+ */
+export function bedOf(line: readonly Pt[], other: readonly Pt[] | undefined, half: number, joined = 0, from = 0): Strip {
+  const middle = createTrack([...line]);
+  const spot = pointAt(middle, middle.length / 2);
+  const ahead = pointAt(middle, middle.length / 2 + 0.5);
+  const [toLeft, toRight] = [1, -1].map((by) => offsetLine([spot, ahead], by)[0]!) as [Pt, Pt];
+  const faces = other && distToLine(toLeft, other) > distToLine(toRight, other) ? line.toReversed() : line;
+  const fine = faces.flatMap((b, i): Pt[] => {
+    const a = faces[i - 1];
     if (!a) return [b];
-    const pieces = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
+    const pieces = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
     return Array.from({ length: pieces }, (_, k) => [a[0] + ((b[0] - a[0]) * (k + 1)) / pieces, a[1] + ((b[1] - a[1]) * (k + 1)) / pieces]);
   });
-  const [toLeft, toRight] = [offsetLine(fine, 1), offsetLine(fine, -1)];
+  const sides = [offsetLine(fine, 1), offsetLine(fine, -1)] as const;
+  const away = (i: number, k: 0 | 1, d: number): Pt => {
+    const [p, side] = [fine[i]!, sides[k][i]!];
+    return [p[0] + (side[0] - p[0]) * d, p[1] + (side[1] - p[1]) * d];
+  };
   const reach = fine.map((p, i): [number, number] => {
     const gap = other ? distToLine(p, other) : Infinity;
-    if (gap >= half * 2) return [half, half];
-    return distToLine(toLeft[i]!, other!) < distToLine(toRight[i]!, other!) ? [gap / 2, half] : [half, gap / 2];
+    if (gap >= Math.max(joined, half * 2)) return [half, half];
+    // Step by step to the spot that is as far from the other track as from this one.
+    let to = gap / 2;
+    for (let step = 0; step < 6; step++) to = (to + distToLine(away(i, 0, to), other!)) / 2;
+    return [to, half];
   });
-  const edge = (side: readonly Pt[], k: 0 | 1) => fine.map((p, i): Pt => [p[0] + (side[i]![0] - p[0]) * reach[i]![k], p[1] + (side[i]![1] - p[1]) * reach[i]![k]]);
-  return { left: edge(toLeft, 0), right: edge(toRight, 1), at: createTrack(fine).at.map((d) => d + from), reach };
+  const edge = (k: 0 | 1) => fine.map((_, i) => away(i, k, reach[i]![k]));
+  return { left: edge(0), right: edge(1), at: createTrack(fine).at.map((d) => d + from), reach };
 }

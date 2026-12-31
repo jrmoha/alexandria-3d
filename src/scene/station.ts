@@ -1,6 +1,6 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
-import { distToTram, tramTracks } from '../shared/tram.ts';
+import { curved, distToTram, tramTracks } from '../shared/tram.ts';
 import type { Box } from './details.ts';
 import { createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
 
@@ -112,6 +112,7 @@ function shelter(at: Pt, turn: number): Box[] {
 export function wirePoles(area: Area): { at: Pt; over: Pt }[] {
   if (!area.tram) return [];
   const track = createTrack(area.tram.line);
+  const wire = createTrack(curved(area.tram.line));
   const sides = POLE_OUT.flatMap((out) => [out, -out]).map((by) => createTrack(offsetLine(area.tram!.line, by)));
   const { minX, maxX, minZ, maxZ } = area.bounds;
   const platforms = [...PLATFORMS.values()];
@@ -125,7 +126,7 @@ export function wirePoles(area: Area): { at: Pt; over: Pt }[] {
   for (let d = POLE_EVERY / 2; d < track.length; d += POLE_EVERY) {
     const found = sides.flatMap((side) => [0, 4, -4, 8, -8].map((shift) => {
       const t = (d + shift) / track.length;
-      return { at: pointAt(side, t * side.length), over: pointAt(track, d + shift) };
+      return { at: pointAt(side, t * side.length), over: pointAt(wire, t * wire.length) };
     })).find((p) => free(p.at));
     if (found) poles.push(found);
   }
@@ -148,7 +149,8 @@ export function station(area: Area): { boxes: Box[]; wires: Spot[] } {
   if (!area.tram) return { boxes: [], wires: [] };
   const poles = wirePoles(area);
   // The second track's wires hang from cables between the two, level with the poles.
-  const beside = area.tram.second && createTrack(area.tram.second);
+  const tracks = tramTracks(area).map(curved);
+  const beside = tracks[1] && createTrack(tracks[1]);
   const across = beside ? poles.map((p): [Pt, Pt] => [p.over, pointAt(beside, distanceAlong(beside, p.over))]) : [];
   const hung = [[area.tram.line[0]!, ...poles.map((p) => p.over), area.tram.line.at(-1)!]];
   if (beside) hung.push([beside.line[0]!, ...across.map(([, b]) => b).toSorted((a, b) => distanceAlong(beside, a) - distanceAlong(beside, b)), beside.line.at(-1)!]);
@@ -167,7 +169,7 @@ export function station(area: Area): { boxes: Box[]; wires: Spot[] } {
       ...[...SHELTERS.values()].flatMap((at) => shelter(at, shelterTurn(at, area))),
       ...poles.flatMap(pole),
     ],
-    wires: [...tramTracks(area).flatMap((line) => line.slice(1).flatMap((b, i): Spot[] => [[line[i]![0], WIRE, line[i]![1]], [b[0], WIRE, b[1]]])), ...carrier, ...spans],
+    wires: [...tracks.flatMap((line) => line.slice(1).flatMap((b, i): Spot[] => [[line[i]![0], WIRE, line[i]![1]], [b[0], WIRE, b[1]]])), ...carrier, ...spans],
   };
 }
 

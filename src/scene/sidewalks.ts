@@ -1,7 +1,7 @@
 import { cellKey, distToLine, distToSegment, inRing, insideAny, type Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
-import { tramTracks } from '../shared/tram.ts';
+import { betweenTracks, ONE_BED, tramTracks } from '../shared/tram.ts';
 import type { Box } from './details.ts';
 import { GROUNDS } from './groundsPlace.ts';
 import { lampPositions } from './lampPositions.ts';
@@ -356,7 +356,7 @@ export function sidewalks(area: Area): Sidewalks {
 function buildSidewalks(area: Area): Sidewalks {
   const all: Run[] = [];
   const { roads, onRoad, near } = createRoads(area);
-  const tracks = linesNear(tramTracks(area).map((line) => ({ line })), () => 2);
+  const tracks = linesNear(tramTracks(area).map((line) => ({ line })), () => ONE_BED);
   const byTram = (p: Pt, within: number) => tracks(p).some(({ a, b }) => distToSegment(p, a, b) < within);
   const paths = besidePaths(area, near, byTram);
   const reach = createReach(area, onRoad, byTram, paths);
@@ -374,7 +374,7 @@ function buildSidewalks(area: Area): Sidewalks {
       return here.length > 1 && !here.some((o, i) => o.width === road.width && i < here.indexOf(road) && [o.line[0]!, o.line.at(-1)!].some((q) => key(q) === key(p)));
     };
     const closed = key(first) === key(last);
-    const taken = (q: Pt) => near(q).some(({ of, a, b }) => distToSegment(q, a, b) < of.width / 2 - (of === road ? 0.05 : 0)) || wet(q) || byTram(q, 1.6);
+    const taken = (q: Pt) => near(q).some(({ of, a, b }) => distToSegment(q, a, b) < of.width / 2 - (of === road ? 0.05 : 0)) || wet(q) || byTram(q, 1.6) || betweenTracks(q, tracks(q));
     // On the inside of a bend, the curb stops where the next stretch of the same road begins.
     const inBend = (q: Pt) => near(q).some(({ of, a, b }) => of === road && distToSegment(q, a, b) < road.width / 2 + CURB - 0.005);
     const width = (e: Edge): number => {
