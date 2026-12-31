@@ -10,6 +10,12 @@ export const DARK = 0.25;
 export const isLit = ({ kind, seed, upper }: Pick<Shop, 'kind' | 'seed' | 'upper'>) =>
   !upper && (ROOMS as readonly string[]).includes(kind) && (seed * 13) % 1 >= DARK;
 
+type Light = readonly [red: number, green: number, blue: number];
+/** The light of shops at night, from the warmest to the coolest white. */
+export const TONES: readonly [warm: Light, cool: Light] = [[1.15, 0.92, 0.66], [0.94, 1, 1.1]];
+/** Where the light of a shop lies between the two. The shop material uses the same rule, so window and ground match. */
+export const toneOf = ({ seed }: Pick<Shop, 'seed'>): number => (seed * 23) % 1;
+
 /** Of the shops with their lights on, this share also lights its sign. */
 const SIGNS_LIT = 0.6;
 
@@ -20,16 +26,16 @@ export function litSigns(signs: readonly Label[], shops: readonly Shop[]): Set<s
     Math.hypot(at[0] - sign.at[0], at[2] - sign.at[2]) < size[0] / 2)).map((sign) => sign.id));
 }
 
-/** Light on the ground: it starts at `at`, `wide` meters across, and runs `far` meters the way it faces. */
-export type Pool = { at: [x: number, z: number]; turn: number; wide: number; far: number };
+/** Light on the ground: it starts at `at`, `wide` meters across, and runs `far` meters the way it faces. `tone` goes from 0 for warm to 1 for cool. */
+export type Pool = { at: [x: number, z: number]; turn: number; wide: number; far: number; tone: number };
 /** From the middle of a kiosk to its front. */
 export const KIOSK_FRONT = 1;
 
 /** The ground in front of every lit shop and every kiosk. */
 export const lightPools = (shops: readonly Shop[], kiosks: readonly Placed[]): Pool[] => [
-  ...shops.filter(isLit).map(({ at, size, turn }): Pool => ({ at: [at[0], at[2]], turn, wide: size[0] + 2.4, far: 6.4 })),
+  ...shops.filter(isLit).map(({ at, size, turn, seed }): Pool => ({ at: [at[0], at[2]], turn, wide: size[0] + 2.4, far: 6.4, tone: toneOf({ seed }) })),
   ...kiosks.map(({ at, turn }): Pool => ({
-    at: [at[0] + Math.sin(turn) * KIOSK_FRONT, at[1] + Math.cos(turn) * KIOSK_FRONT], turn, wide: 3.4, far: 3,
+    at: [at[0] + Math.sin(turn) * KIOSK_FRONT, at[1] + Math.cos(turn) * KIOSK_FRONT], turn, wide: 3.4, far: 3, tone: 0,
   })),
 ];
 

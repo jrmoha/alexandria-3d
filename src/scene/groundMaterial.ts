@@ -37,9 +37,11 @@ const PATTERNS = {
     float zone = side < 0.72 ? 0.0 : sign(vAlong.y);
     float piece = vAlong.x / 4.3 + fxHash(vec2(zone, 4.0));
     float mended = fxHash(vec2(floor(piece), zone + 9.0));
-    diffuseColor.rgb *= mix(1.0, 0.78 + 0.4 * mended, near);
+    // Pieces fade out toward the middle between two tracks, where the other bed has its own.
+    float patched = near * (1.0 - smoothstep(0.95, 1.45, vAlong.y));
+    diffuseColor.rgb *= mix(0.98, 0.78 + 0.4 * mended, patched);
     float seam = min(fract(piece), 1.0 - fract(piece)) * 4.3;
-    diffuseColor.rgb *= 1.0 - 0.45 * near * (1.0 - smoothstep(0.012, 0.03 + w.x, seam + 0.02 * fxNoise(p * 6.0)));
+    diffuseColor.rgb *= 1.0 - 0.45 * patched * (1.0 - smoothstep(0.012, 0.03 + w.x, seam + 0.02 * fxNoise(p * 6.0)));
     float oil = (1.0 - smoothstep(0.1, 0.62, side)) * (0.35 + 0.65 * smoothstep(0.35, 0.65, fxCloud(vec2(vAlong.x * 0.35, vAlong.y * 1.6))));
     diffuseColor.rgb *= 1.0 - 0.5 * mix(0.2, oil, strips);
     diffuseColor.rgb *= 1.0 - 0.4 * near * smoothstep(0.62, 0.86, fxCloud(vAlong * vec2(1.3, 2.6) + 20.0)) * (1.0 - smoothstep(0.4, 0.66, side));
@@ -47,8 +49,8 @@ const PATTERNS = {
     float beside = abs(side - 0.72);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.095, 0.055), 0.6 * mix(0.15, 1.0 - smoothstep(0.04, 0.2, beside + 0.08 * fxNoise(p * 5.0)), strips));
     diffuseColor.rgb *= 1.0 - 0.75 * near * step(side, 0.72) * (1.0 - smoothstep(0.085, 0.1 + max(w.x, w.y), beside));
-    // Sand gathers along the outer edge.
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.24, 0.2), 0.5 * mix(0.2, smoothstep(1.02, 1.36, side + 0.35 * (fxNoise(p * 1.3 + 7.0) - 0.5)), strips));`,
+    // Sand gathers along the outer edge. The other side lies in the middle between two tracks.
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.24, 0.2), 0.5 * mix(0.2, smoothstep(1.02, 1.36, -vAlong.y + 0.35 * (fxNoise(p * 1.3 + 7.0) - 0.5)), strips));`,
   paving: /* glsl */ `
     vec2 tile = p / 0.6;
     vec2 edge = abs(fract(tile) - 0.5);

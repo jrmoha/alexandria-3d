@@ -5,7 +5,7 @@ import { areaSchema } from '../shared/schema.ts';
 import { createCollider } from '../player/collision.ts';
 import { lampPositions } from '../scene/lampPositions.ts';
 import { GROUNDS } from '../scene/groundsPlace.ts';
-import { benches, walkerAt, walkers } from './people.ts';
+import { benches, benchFloor, walkerAt, walkers } from './people.ts';
 import { carOutline, createTraffic, parkedCars } from './traffic.ts';
 
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
@@ -69,4 +69,13 @@ test('benches stand clear of roads and paths', () => {
   expect(list.filter(({ at }) => yards.some((y) => inRing(at, y))).length).toBeGreaterThan(8);
   for (const { at } of list) expect(area.buildings.some((b) => inRing(at, b.outer))).toBe(false);
   for (const { at } of list) expect(area.streets.every((s) => distToLine(at, s.line) > s.width / 2)).toBe(true);
+  const roads = area.streets.filter((s) => s.kind !== 'foot');
+  for (const { at: [x, z], turn } of list) for (const u of [-0.9, 0.9]) {
+    expect(roads.every((s) => distToLine([x + Math.cos(turn) * u, z - Math.sin(turn) * u], s.line) > s.width / 2)).toBe(true);
+  }
+});
+
+test('a bench on raised paving stands on it, and not in it', () => {
+  const floors = benches(area).map(({ at }) => benchFloor(area, at));
+  expect(new Set(floors.map((y) => y.toFixed(2)))).toEqual(new Set(['0.05', '0.16']));
 });

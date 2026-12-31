@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Label } from '../labels.ts';
-import { isLit, kioskLight, lightPools, litSigns } from './lit.ts';
+import { isLit, kioskLight, lightPools, litSigns, toneOf, TONES } from './lit.ts';
 import type { Shop } from './plan.ts';
 
 test('only open shops at the street light the ground, and some stay dark', () => {
@@ -19,6 +19,20 @@ test('a kiosk is lit inside only, and lights the ground in front of its counter'
   const [pool] = lightPools([], [{ at: [10, 20], turn: Math.PI / 2, key: 'k' }]);
   expect(pool?.at[0]).toBeCloseTo(11);
   expect(pool?.at[1]).toBeCloseTo(20);
+});
+
+test('every shop has its own light, from warm to cool, and the ground gets the light of the window', () => {
+  const shops = Array.from({ length: 997 }, (_, i): Shop => ({
+    kind: 'clothes', at: [i * 10, 0, 0], size: [4, 3], turn: 0, color: '#fff', seed: i / 997, shutter: 'none', look: 0, upper: false,
+  })).filter(isLit);
+  expect(lightPools(shops, []).map((p) => p.tone)).toEqual(shops.map(toneOf));
+  for (const from of [0, 0.25, 0.5, 0.75]) {
+    const share = shops.filter((s) => toneOf(s) >= from && toneOf(s) < from + 0.25).length / shops.length;
+    expect(share).toBeGreaterThan(0.15);
+  }
+  const [warm, cool] = TONES;
+  expect(warm[0]).toBeGreaterThan(warm[2]);
+  expect(cool[2]).toBeGreaterThan(cool[0]);
 });
 
 test('some signs shine at night, and only those over a shop with its lights on', () => {

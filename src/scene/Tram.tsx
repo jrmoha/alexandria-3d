@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tramNow } from '../life/shared.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
+import { curved, ONE_BED } from '../shared/tram.ts';
 import { address } from '../state/address.ts';
 import { flatGeometry, ribbon, stripGeometry } from './geometry/flat.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
@@ -103,8 +104,8 @@ const glassMaterial = mirroring(surfaceOf({ color: '#22343d', emissive: '#ffdca0
 
 function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
   return useMemo(() => {
-    const track = createTrack(line);
-    const tracks = second ? [line, second] : [line];
+    const tracks = (second ? [line, second] : [line]).map(curved);
+    const track = createTrack(tracks[0]!);
     const half = CAR + CAR_GAP;
     const gap = (p: Pt) => {
       const q = pointAt(track, distanceAlong(track, p));
@@ -119,7 +120,7 @@ function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
       station,
       timetable: createTimetable(half, station, track.length - half),
       // Counted from another number on each track, so they don't share their stains.
-      bed: stripGeometry(tracks.map((t, i) => bedOf(t, tracks[1 - i], BED / 2, i * 517.3))),
+      bed: stripGeometry(tracks.map((t, i) => bedOf(t, tracks[1 - i], BED / 2, ONE_BED, i * 517.3))),
       rails: flatGeometry(tracks.flatMap((t) => [RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(t, by), 0.08)))),
     };
   }, [area, line, second]);

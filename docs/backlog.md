@@ -265,6 +265,50 @@ Changes: no views.
 Done when: `npm run perf` passes with the same draw calls, triangles and size at the start as in G4. It also passes when the kit files are held back by 5 seconds, and still fails when one of them never arrives or loads where the map opens.
 Result: PASS. code FLAG, look not needed (nothing visible changed), map not needed. The full check passes with the numbers of G4: 191 and 192 draw calls, 7.69 and 7.70 million triangles, 2.65 MB at the start. Four tests at 4 of the 115 places: with kit files 5 seconds late it passes, with one that never arrives it fails (9 of 10), and with files that load where the map opens it fails, also when those are 5 seconds late. The review found that last case, and that a late file could stop the check while the page closes. Both are fixed, and the reviewer didn't see the fixes.
 
+## Batch I: ground and shops, the last visible faults
+
+Approved: no
+New packages: none
+No new streets, no new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.69 and 7.70 of 8 million triangles, 2.65 of 2.7 MB at the start. This batch may add no draw calls, at most 50,000 triangles and 0.02 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+
+### I1 [done] The ground around the tram
+- The strip between the two tracks is pale, clean paving (`station`, 0-330, 555-605). In the photos it is the same dark asphalt as the track. Pave it like the track where the tracks run side by side. Platforms and squares keep their paving.
+- The rails turn in sharp corners at the points of OSM. Draw them as curves that stay within 0.3 m of the OSM line. The data doesn't change, and the tram follows the same curve.
+- Raised curb strips beside the track start and stop abruptly (at 45, -86 looking west). Find the cause first. If OSM has a road edge there, the strip stays and gets a proper end.
+Changes: views of the tram, mainly `station` by day and at night.
+Done when: the look reviewer sees one dark bed under both tracks in `station`, no corner in the rails and no curb that ends in the open, there and from 45, -86. A test shows that the curve stays within 0.3 m of the OSM line. `npm run perf` passes.
+Result: PASS. code FLAG, look FLAG, map not needed (the data is the same). Both tracks lie in one bed of dark asphalt. The rails, the wires and the tram follow curves that stay within 0.3 m of the OSM line, and a test checks that. The curb strip was the sidewalk of the road beside the tram, squeezed in between the tracks. OSM has only the middle line of that road and no width, so the edge there came from our default width. It is gone, and a test keeps it away. About 8 stripes of crossings between the tracks are now under the bed. After the reviews, a faint seam in the middle of the bed was removed; the reviewers didn't see that. 293 tests at the time of the reviews, 294 now. 192 draw calls, 7.71 million triangles, 2.65 MB at the start. `npm run perf` failed twice first, because Playwright waited for a worker script that was already done. The speed check and the pictures now wait only for downloads, with a firm time limit. That fix has its own commit and was reviewed (FLAG: it could wait forever on a frozen page; fixed).
+
+### I2 [done] Where sidewalks meet
+- The striped sidewalk of a side road ends in a walking street as a square block (`nabi-daniel`, 762, 680-742).
+- Two curb edges cut across a paved corner (`photo-3`, 165-260, 715-775 and 385, 710-755).
+- A thin bright line runs along the foot of the shaded shops (`nabi-daniel`, 0, 830 to 540, 612).
+- 9.7 m² of slivers beside walking streets have no paving, the largest 5.8 m² at 587, 164.
+Changes: `nabi-daniel`, `nabi-daniel-north`, `photo-3`, and corners like these elsewhere.
+Done when: the look reviewer sees no block, no curb across the paving and no bright line at these spots. A test finds less than 2 m² without paving beside walking streets. Sidewalks still never cover a road. `npm run perf` passes.
+Result: FLAG. **"No bright line" is not met as written. Mostafa accepted the line as sunlight on 2026-12-31.** code BLOCK, then FLAG in round 2; look FLAG; map not needed (the data is the same). Sidewalks and curbs now come down to walking streets, so the square block is nearly flush, with an edge of about 5 cm left, and both curb edges in `photo-3` are gone. The bright line at the foot of the shops is sunlight and stays: calculated from outlines, heights and cornices alone, its edge falls within 6 pixels of the picture at 14 spots. The code reviewer calculated it separately with the same result. Small pieces of paving fill the bare spots: 0.4 m² left by the test's count (limit 2 m²) and 1.2 m² by a finer one, 6.6 m² before. Sidewalks still never cover a road. 295 tests. `npm run perf`: PASS, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
+
+### I3 [done] Shops that differ, by day and at night
+- Behind a half-open metal door a shop is always dark, even with its lights on (`shopping-night`, the shop at 87.7, -28.5). The doorway gets the same light as the windows beside it. Closed shops stay dark.
+- That shop is called "Al Seglaby for modern weapons" and shows clothes, because OSM has it as `sports`. Give it glass cases, without weapons in them. Check the other `sports` place too.
+- All shops light the ground in one warm tone. Give each shop its own, between warm and cool white, and let the windows and the ground of one shop match.
+- The racks behind the figures are the same in every shop of a kind (`nabi-daniel-night`, 0-80 beside 165-400). Let neighbors differ, without a bigger picture file.
+Changes: most views with shops, by day and at night.
+Done when: the look reviewer sees light behind the half-open door in `shopping-night`, at least two tones of shop light in it, and different racks in the neighboring clothes shops of `nabi-daniel-night`. Closed shops stay clearly darker than open ones. `npm run perf` passes.
+Result: PASS. code FLAG, look FLAG, map PASS. A half-open door shows the shop in the light of its windows; closed shops stay nearly black in there. Each shop has its own light between warm and cool white, the same in the window and on the ground. The racks behind figures differ by shop: moved along, dyed, or one of the two swapped for folded clothes. All of that is worked out while drawing, so the picture file is the same. The weapons shop has glass cases without weapons; the other `sports` place is an Adidas outlet and keeps its clothes. After the reviews, the doorway also got the shop's own tone (the code reviewer's finding); the reviewers didn't see that, and I checked it in one warm shop. 297 tests. `npm run perf`: PASS before that last change of color, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
+
+### I4 [done] Small things up close
+- The front corner of a kiosk's awning stands up in front of the roof and looks loose (`photo-5`, 690-735, 720-740).
+- The wall between the brackets of a balcony is nearly black at night (`nabi-daniel-night`, 270-325, 215-260).
+- Benches on raised paving (515.9, -80.0 and 469.4, -158.8) and on the tram platforms have little or no dark ground under them.
+- At 17:30 a patch of orange light with a sharp edge lies beside the front bench (`corniche`, 1010-1290, 590-700). Find the cause first.
+- A test with an endless loop would keep the run on GitHub going for hours. Set `timeout-minutes` in `.github/workflows/pages.yml`. When it publishes doesn't change.
+Changes: `photo-5`, `nabi-daniel-night`, `corniche-dusk`, and views with benches.
+Done when: the look reviewer sees none of the first four faults at these spots, or the result says why one stays. The tests on GitHub still pass after the merge. `npm run perf` passes.
+Result: PASS. code FLAG, then PASS in round 2; look BLOCK, then FLAG in round 2; map not needed (the data is the same). The kiosk's awning sits under the roof edge. The wall between the brackets is lighter at night (34, was 21); for that, rain marks and dirt show less at night on all walls, and by day nothing changed. Benches on raised paving and on the platforms have dark ground under them. **The orange strip at 17:30 stays, because it is right:** it is the glare of the low sun on the paving, and the shadow of the sea wall cuts it off. The code reviewer calculated that shadow separately: in 9 of 10 rows its edge lies 10 to 20 pixels from the one in the picture. The look reviewer blocked on two older faults in the extra pictures, both fixed: the yellow platform edge shared a plane with the side, which is now yellow all over, and one made-up bench stood half on the road and is left out. The jobs on GitHub stop after 15 minutes; when it publishes is the same. Whether the tests on GitHub pass shows only after the merge. 299 tests. `npm run perf`: PASS, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
@@ -275,10 +319,11 @@ Things noticed along the way. Not approved.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
-- From the look review of F2: the clothes racks behind the figures are the same in every shop of a kind, and manhole covers farther than about 25 m away are still dark spots.
-- From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before. Also at 17:30, a patch of orange light with a sharp edge lies beside the front bench in `corniche` (1010-1290, 590-700), as it did before F3. Two benches on raised paving (515.9, -80.0 and 469.4, -158.8) and the ones on the tram platforms have little or no dark ground under them.
-- From the reviews of G1: where a side road's striped sidewalk ends in a walking street, its end stands there as a square block (`nabi-daniel`, 762, 680-742). Two curb edges cut across the paved corner in `photo-3` (165-260, 715-775 and 385, 710-755). A thin bright line runs along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612). Slivers without paving stay where the wall jumps back between two houses, 9.7 m² on the whole map, the largest 5.8 m² by the roundabout at 587, 164.
-- From the reviews of G3: the wall between the brackets of a balcony is nearly black at night (`nabi-daniel-night`, 270-325, 215-260). The front corner of a kiosk's awning stands up in front of the roof and looks loose.
-- From the reviews of G2: the paving strip between the two tram tracks is pale and clean, and in the photos it is the same dark asphalt as the track (`station`, 0-330, 555-605). The tracks turn in corners, as the points in OSM do, and not in curves. Raised curb strips beside the track start and stop abruptly (at 45, -86 looking west).
-- From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp, and all shops light the ground in the same warm tone. The strip of light at the station is only a few pixels high from that view.
-- From the review of H1: a test with an endless loop would keep the run on GitHub going until GitHub stops it. A `timeout-minutes` in `.github/workflows/pages.yml` would end it sooner.
+- From the look review of F2: manhole covers farther than about 25 m away are still dark spots.
+- From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before.
+- From I2: the bright line along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612) is still there, because it is sunlight. At 10:00 the sun passes the roofs across the street and reaches the first 0.7 to 1.2 m in front of the shops. Calculated from the outlines, heights and cornices alone, the edge of the light falls within 6 pixels of the one in the picture, at 14 spots. Removing it would make the light wrong. A striped sidewalk that ends in a walking street still has an edge of about 5 cm.
+- From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
+- From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
+- From the look review of I4: rain marks and dirt now show less at night, so some walls look cleaner than by day (`saad-west-night`, 0-580, 200-640). By day the wall between the brackets in `nabi-daniel` (275-325, 215-260) is still very dark. The rust marks at the foot of a kiosk stand in even rows.
+- From the look review of I3: the two shoe shops side by side in `photo-4` (605-1000, 600-700) show the same shelves with the same shoes. By day the half-open door in `nabi-daniel` (1262-1350, 475-510) is hard to tell from the lit shelves behind it.
+- From the reviews of I1: the rails are pale and stand up from the asphalt, and real ones lie nearly level with it. The square at the station has no repairs, worn paths or litter.

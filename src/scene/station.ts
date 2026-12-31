@@ -1,6 +1,6 @@
 import { distToLine, inRing, type Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
-import { distToTram, tramTracks } from '../shared/tram.ts';
+import { curved, distToTram, tramTracks } from '../shared/tram.ts';
 import type { Box } from './details.ts';
 import { createTrack, distanceAlong, offsetLine, pointAt } from './tramPath.ts';
 
@@ -25,7 +25,7 @@ const PILLAR = 0x6b4a38;
 const POLE = 0x5b6468;
 const STEEL = 0x8d979b;
 /** Low enough to walk onto like a sidewalk. */
-const PLATFORM_TOP = 0.24;
+export const PLATFORM_TOP = 0.24;
 const ROOF = 3.7;
 export const WIRE = 5.55;
 const POLE_EVERY = 28;
@@ -58,12 +58,24 @@ const pillarsAlong = (length: number) => {
   return Array.from({ length: count }, (_, i) => ((i + 0.5) / count - 0.5) * length);
 };
 
+/** Where benches stand on a platform: halfway between two pillars. */
+const benchesAlong = (length: number) => {
+  const pillars = pillarsAlong(length);
+  return pillars.slice(1).map((along) => along - length / pillars.length / 2);
+};
+
+/** The middle and the turn of every bench on the platforms. */
+export const platformBenches = (): { at: Pt; turn: number }[] => [...PLATFORMS.values()].flatMap((corners) => {
+  const { at: [x, z], length, turn } = platformFrame(corners);
+  return benchesAlong(length).map((along) => ({ at: [x + Math.cos(turn) * along, z - Math.sin(turn) * along], turn }));
+});
+
 function platform(corners: [Pt, Pt, Pt, Pt]): Box[] {
   const { at, length, width, turn } = platformFrame(corners);
   const { put } = local(at, turn);
   return [
     put(0, PLATFORM_TOP / 2, 0, [length, PLATFORM_TOP, width], 0xb9ae99),
-    ...[-1, 1].map((s) => put(0, PLATFORM_TOP / 2 + 0.01, s * (width / 2 - 0.08), [length, PLATFORM_TOP, 0.16], 0xe0b93a)),
+    ...[-1, 1].map((s) => put(0, PLATFORM_TOP / 2 + 0.01, s * (width / 2 - 0.07), [length + 0.02, PLATFORM_TOP, 0.16], 0xe0b93a)),
     // A flat concrete roof with a thicker edge, on one row of brown pillars.
     put(0, ROOF, 0, [length + 1, 0.16, width + 0.9], CONCRETE),
     ...[-1, 1].map((s) => put(0, ROOF + 0.06, s * (width / 2 + 0.45), [length + 1.1, 0.34, 0.12], 0xe4d9c1)),
@@ -73,13 +85,10 @@ function platform(corners: [Pt, Pt, Pt, Pt]): Box[] {
       put(along, ROOF - 0.2, 0, [0.8, 0.24, width + 0.3], CONCRETE),
     ]),
     // Benches between the pillars.
-    ...pillarsAlong(length).slice(1).flatMap((along) => {
-      const half = length / pillarsAlong(length).length / 2;
-      return [
-        put(along - half, 0.68, 0, [2.2, 0.08, 0.46], 0x7a5436),
-        ...[-0.9, 0.9].map((k) => put(along - half + k, 0.45, 0, [0.08, 0.42, 0.4], 0x3c4042)),
-      ];
-    }),
+    ...benchesAlong(length).flatMap((along) => [
+      put(along, 0.68, 0, [2.2, 0.08, 0.46], 0x7a5436),
+      ...[-0.9, 0.9].map((k) => put(along + k, 0.45, 0, [0.08, 0.42, 0.4], 0x3c4042)),
+    ]),
   ];
 }
 
@@ -112,6 +121,7 @@ function shelter(at: Pt, turn: number): Box[] {
 export function wirePoles(area: Area): { at: Pt; over: Pt }[] {
   if (!area.tram) return [];
   const track = createTrack(area.tram.line);
+  const wire = createTrack(curved(area.tram.line));
   const sides = POLE_OUT.flatMap((out) => [out, -out]).map((by) => createTrack(offsetLine(area.tram!.line, by)));
   const { minX, maxX, minZ, maxZ } = area.bounds;
   const platforms = [...PLATFORMS.values()];
@@ -125,7 +135,7 @@ export function wirePoles(area: Area): { at: Pt; over: Pt }[] {
   for (let d = POLE_EVERY / 2; d < track.length; d += POLE_EVERY) {
     const found = sides.flatMap((side) => [0, 4, -4, 8, -8].map((shift) => {
       const t = (d + shift) / track.length;
-      return { at: pointAt(side, t * side.length), over: pointAt(track, d + shift) };
+      return { at: pointAt(side, t * side.length), over: pointAt(wire, t * wire.length) };
     })).find((p) => free(p.at));
     if (found) poles.push(found);
   }
@@ -148,7 +158,8 @@ export function station(area: Area): { boxes: Box[]; wires: Spot[] } {
   if (!area.tram) return { boxes: [], wires: [] };
   const poles = wirePoles(area);
   // The second track's wires hang from cables between the two, level with the poles.
-  const beside = area.tram.second && createTrack(area.tram.second);
+  const tracks = tramTracks(area).map(curved);
+  const beside = tracks[1] && createTrack(tracks[1]);
   const across = beside ? poles.map((p): [Pt, Pt] => [p.over, pointAt(beside, distanceAlong(beside, p.over))]) : [];
   const hung = [[area.tram.line[0]!, ...poles.map((p) => p.over), area.tram.line.at(-1)!]];
   if (beside) hung.push([beside.line[0]!, ...across.map(([, b]) => b).toSorted((a, b) => distanceAlong(beside, a) - distanceAlong(beside, b)), beside.line.at(-1)!]);
@@ -167,7 +178,7 @@ export function station(area: Area): { boxes: Box[]; wires: Spot[] } {
       ...[...SHELTERS.values()].flatMap((at) => shelter(at, shelterTurn(at, area))),
       ...poles.flatMap(pole),
     ],
-    wires: [...tramTracks(area).flatMap((line) => line.slice(1).flatMap((b, i): Spot[] => [[line[i]![0], WIRE, line[i]![1]], [b[0], WIRE, b[1]]])), ...carrier, ...spans],
+    wires: [...tracks.flatMap((line) => line.slice(1).flatMap((b, i): Spot[] => [[line[i]![0], WIRE, line[i]![1]], [b[0], WIRE, b[1]]])), ...carrier, ...spans],
   };
 }
 

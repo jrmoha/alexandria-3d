@@ -41,9 +41,13 @@ const hasCover = (id: string) => Boolean(REAL_SHOPS.get(id)?.awning ?? REAL_SHOP
 /** Names that say a clothes shop sells dresses. */
 const DRESSES = /فستان|فساتين|عروس|ازياء|أزياء|ليدي|سيدات|حريمي|bride|dress|lady|sara|rose|afrodit|princess|femin|chica|woman|women/i;
 
+/** OSM has a weapons shop as `sports`. It gets glass cases, and nothing in them says what it sells. */
+const WEAPONS = /[اأ]سلح/;
+
 export function shopKind({ kind, name }: { kind: string; name: string }): ShopKind {
   // The cathedral and the synagogue have their own shapes, see worshipPlace.ts.
   if (kind === 'place_of_worship') return 'mosque';
   if (kind === 'clothes' && DRESSES.test(name)) return 'gowns';
+  if (kind === 'sports' && WEAPONS.test(name)) return 'cases';
   return KIND_OF.get(kind) ?? 'office';
 }

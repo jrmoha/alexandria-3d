@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, Vector3 } from 'three';
 import { NOISE } from '../glsl.ts';
 import { change, surfaceOf } from '../materials.ts';
+import { night } from '../night.ts';
 import type { Cable, Mark, MarkKind } from './wear.ts';
 
 const KINDS: readonly MarkKind[] = ['run', 'bare', 'paint', 'dirt'];
@@ -9,6 +10,7 @@ const KINDS: readonly MarkKind[] = ['run', 'bare', 'paint', 'dirt'];
 const wearMaterial = change(surfaceOf({
   vertexColors: true, transparent: true, depthWrite: false, roughness: 0.95, sheen: 0.1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
 }), 'wear', (shader) => {
+  shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>
 attribute vec4 mark;
@@ -26,6 +28,7 @@ flat varying vec3 vMark;
 flat varying vec3 vOpening;
 varying vec4 vSpot;
 varying vec2 vCell;
+uniform float uNight;
 ${NOISE}
 float bareness(vec2 p, vec2 size, vec2 q) {
   vec2 edge = min(p, size - p) / min(size.x, size.y);
@@ -71,7 +74,9 @@ float bareness(vec2 p, vec2 size, vec2 q) {
   // Glass stays clear.
   vec2 inCell = fract(vCell);
   float glass = step(abs(inCell.x - 0.5), vOpening.x) * step(vOpening.y, inCell.y) * step(inCell.y, vOpening.z);
-  diffuseColor.a = clamp(show, 0.0, 1.0) * vMark.y * (1.0 - glass);
+  // At night all rain marks and dirt show less, or a dirty wall in the shade of a balcony would look like a black hole.
+  float soot = step(vMark.x, 0.5) + step(2.5, vMark.x);
+  diffuseColor.a = clamp(show, 0.0, 1.0) * vMark.y * (1.0 - glass) * (1.0 - 0.65 * soot * uNight);
 }`);
 });
 /** How much of the wall a full mark hides. */
