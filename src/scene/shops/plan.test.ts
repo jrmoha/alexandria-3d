@@ -104,6 +104,12 @@ test('places are not mistaken for shops', () => {
   expect(shopKind({ kind: 'travel_agency', name: 'x' })).toBe('office');
 });
 
+test('a weapons shop has glass cases, and other sports shops have clothes', () => {
+  const sports = area.places.filter((p) => p.kind === 'sports');
+  expect(sports.map((p) => [p.id, shopKind(p)])).toEqual(expect.arrayContaining([['node/4513408793', 'cases']]));
+  expect(shopKind({ kind: 'sports', name: 'Adidas Outlet' })).toBe('clothes');
+});
+
 test('made-up shops stay near real ones', () => {
   const far = shops.filter((s) => isShop(s) && !boards.some((b) => Math.hypot(b.at[0] - s.at[0], b.at[2] - s.at[2]) < 32));
   expect(far).toEqual([]);

@@ -290,15 +290,16 @@ Changes: `nabi-daniel`, `nabi-daniel-north`, `photo-3`, and corners like these e
 Done when: the look reviewer sees no block, no curb across the paving and no bright line at these spots. A test finds less than 2 m² without paving beside walking streets. Sidewalks still never cover a road. `npm run perf` passes.
 Result: FLAG. **"No bright line" is not met as written; Mostafa decides.** code BLOCK, then FLAG in round 2; look FLAG; map not needed (the data is the same). Sidewalks and curbs now come down to walking streets, so the square block is nearly flush, with an edge of about 5 cm left, and both curb edges in `photo-3` are gone. The bright line at the foot of the shops is sunlight and stays: calculated from outlines, heights and cornices alone, its edge falls within 6 pixels of the picture at 14 spots. The code reviewer calculated it separately with the same result. Small pieces of paving fill the bare spots: 0.4 m² left by the test's count (limit 2 m²) and 1.2 m² by a finer one, 6.6 m² before. Sidewalks still never cover a road. 295 tests. `npm run perf`: PASS, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
 
-### I3 [todo] Shops that differ, by day and at night
+### I3 [done] Shops that differ, by day and at night
 - Behind a half-open metal door a shop is always dark, even with its lights on (`shopping-night`, the shop at 87.7, -28.5). The doorway gets the same light as the windows beside it. Closed shops stay dark.
 - That shop is called "Al Seglaby for modern weapons" and shows clothes, because OSM has it as `sports`. Give it glass cases, without weapons in them. Check the other `sports` place too.
 - All shops light the ground in one warm tone. Give each shop its own, between warm and cool white, and let the windows and the ground of one shop match.
 - The racks behind the figures are the same in every shop of a kind (`nabi-daniel-night`, 0-80 beside 165-400). Let neighbors differ, without a bigger picture file.
 Changes: most views with shops, by day and at night.
 Done when: the look reviewer sees light behind the half-open door in `shopping-night`, at least two tones of shop light in it, and different racks in the neighboring clothes shops of `nabi-daniel-night`. Closed shops stay clearly darker than open ones. `npm run perf` passes.
+Result: PASS. code FLAG, look FLAG, map PASS. A half-open door shows the shop in the light of its windows; closed shops stay nearly black in there. Each shop has its own light between warm and cool white, the same in the window and on the ground. The racks behind figures differ by shop: moved along, dyed, or one of the two swapped for folded clothes. All of that is worked out while drawing, so the picture file is the same. The weapons shop has glass cases without weapons; the other `sports` place is an Adidas outlet and keeps its clothes. After the reviews, the doorway also got the shop's own tone (the code reviewer's finding); the reviewers didn't see that, and I checked it in one warm shop. 297 tests. `npm run perf`: PASS before that last change of color, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
 
-### I4 [todo] Small things up close
+### I4 [doing] Small things up close
 - The front corner of a kiosk's awning stands up in front of the roof and looks loose (`photo-5`, 690-735, 720-740).
 - The wall between the brackets of a balcony is nearly black at night (`nabi-daniel-night`, 270-325, 215-260).
 - Benches on raised paving (515.9, -80.0 and 469.4, -158.8) and on the tram platforms have little or no dark ground under them.
@@ -317,10 +318,11 @@ Things noticed along the way. Not approved.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - The new materials of cars and people were not looked at, because both are switched off.
 - Doctors' and lawyers' signs hang on the fronts of Saad Zaghloul Street in photos 01, 09 and 10, and the map has none.
-- From the look review of F2: the clothes racks behind the figures are the same in every shop of a kind, and manhole covers farther than about 25 m away are still dark spots.
+- From the look review of F2: manhole covers farther than about 25 m away are still dark spots.
 - From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before. Also at 17:30, a patch of orange light with a sharp edge lies beside the front bench in `corniche` (1010-1290, 590-700), as it did before F3. Two benches on raised paving (515.9, -80.0 and 469.4, -158.8) and the ones on the tram platforms have little or no dark ground under them.
 - From I2: the bright line along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612) is still there, because it is sunlight. At 10:00 the sun passes the roofs across the street and reaches the first 0.7 to 1.2 m in front of the shops. Calculated from the outlines, heights and cornices alone, the edge of the light falls within 6 pixels of the one in the picture, at 14 spots. Removing it would make the light wrong. A striped sidewalk that ends in a walking street still has an edge of about 5 cm.
 - From the reviews of G3: the wall between the brackets of a balcony is nearly black at night (`nabi-daniel-night`, 270-325, 215-260). The front corner of a kiosk's awning stands up in front of the roof and looks loose.
-- From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp, and all shops light the ground in the same warm tone. The strip of light at the station is only a few pixels high from that view.
+- From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
+- From the look review of I3: the two shoe shops side by side in `photo-4` (605-1000, 600-700) show the same shelves with the same shoes. By day the half-open door in `nabi-daniel` (1262-1350, 475-510) is hard to tell from the lit shelves behind it.
 - From the review of H1: a test with an endless loop would keep the run on GitHub going until GitHub stops it. A `timeout-minutes` in `.github/workflows/pages.yml` would end it sooner.
 - From the reviews of I1: the rails are pale and stand up from the asphalt, and real ones lie nearly level with it. The square at the station has no repairs, worn paths or litter.
