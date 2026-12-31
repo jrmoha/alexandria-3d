@@ -8,5 +8,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    // Only stops tests that hang. All test files share the processor, so on a busy computer a good test can take over 5 seconds.
+    testTimeout: 20_000,
   },
 });
