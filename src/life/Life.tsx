@@ -13,7 +13,7 @@ import { FEATURES } from '../shared/features.ts';
 import type { Area } from '../shared/schema.ts';
 import { address } from '../state/address.ts';
 import { pose } from '../state/pose.ts';
-import { benches, type Walker, walkerAt, walkers } from './people.ts';
+import { benches, benchFloor, type Walker, walkerAt, walkers } from './people.ts';
 import { benchGeometry, carGeometry, carLights, gullGeometry, personGeometry } from './shapes.ts';
 import { parkedIn, tramNow } from './shared.ts';
 import { carOutline, createTraffic } from './traffic.ts';
@@ -159,10 +159,10 @@ function Benches({ area }: { area: Area }) {
   const mesh = useRef<InstancedMesh>(null);
   const { list, shape } = useMemo(() => ({ list: benches(area), shape: benchGeometry() }), [area]);
   useLayoutEffect(() => {
-    list.forEach(({ at, turn }, i) => put(mesh.current, i, at, 0.05, turn));
+    list.forEach(({ at, turn }, i) => put(mesh.current, i, at, benchFloor(area, at), turn));
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current?.computeBoundingSphere();
-  }, [list]);
+  }, [area, list]);
   return <instancedMesh ref={mesh} args={[shape, wood, list.length]} castShadow receiveShadow />;
 }
 

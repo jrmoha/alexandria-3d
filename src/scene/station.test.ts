@@ -4,7 +4,7 @@ import { distToLine, inRing } from '../shared/geometry.ts';
 import { project } from '../shared/projection.ts';
 import { areaSchema } from '../shared/schema.ts';
 import { curved, distToTram, tramTracks } from '../shared/tram.ts';
-import { PLATFORMS, SHELTERS, station, stationOutlines, WIRE, wirePoles } from './station.ts';
+import { PLATFORM_TOP, platformBenches, PLATFORMS, SHELTERS, station, stationOutlines, WIRE, wirePoles } from './station.ts';
 
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
 type Feature = { id?: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } };
@@ -20,6 +20,15 @@ test('platforms and shelters are where OSM has them', () => {
     const p = project(find(id).geometry.coordinates as [number, number]);
     expect(Math.hypot(p[0] - at[0], p[1] - at[1])).toBeLessThan(0.02);
   }
+});
+
+test('the shade under platform benches lies under the seats, on a platform', () => {
+  const benches = platformBenches();
+  const seats = station(area).boxes.filter(({ size }) => size[0] === 2.2 && size[2] === 0.46);
+  expect(benches.length).toBeGreaterThan(3);
+  expect(benches.map((b) => b.at)).toEqual(seats.map(({ at }) => [at[0], at[2]]));
+  for (const { at } of benches) expect([...PLATFORMS.values()].some((ring) => inRing(at, ring))).toBe(true);
+  for (const { at } of seats) expect(at[1]).toBeGreaterThan(PLATFORM_TOP + 0.3);
 });
 
 test('nothing at the station stands in the way of the tram', () => {

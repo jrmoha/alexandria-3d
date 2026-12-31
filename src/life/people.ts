@@ -104,5 +104,15 @@ export function benches(area: Area): Placed[] {
       }
     }
   }
-  return found;
+  // The spot is clear of roads, but at a sharp corner a foot could still stand on one.
+  const roads = area.streets.filter((s) => s.kind !== 'foot');
+  const feet = ({ at: [x, z], turn }: Placed) => [-0.9, 0.9].flatMap((u) => [-0.3, 0.3].map((o): Pt => [x + Math.cos(turn) * u + Math.sin(turn) * o, z - Math.sin(turn) * u + Math.cos(turn) * o]));
+  return found.filter((bench) => feet(bench).every((p) => roads.every((s) => distToLine(p, s.line) > s.width / 2)));
+}
+
+/** How high a bench stands: on the raised paving under its middle, or on lawns and squares. */
+export function benchFloor(area: Area, at: Pt): number {
+  const { slabs, fills } = sidewalks(area);
+  const under = [...slabs, ...fills].filter(({ near: [a, b], far: [d, c] }) => inRing(at, [a, b, c, d]));
+  return Math.max(0.05, ...under.map((s) => Math.max(...s.tops)));
 }
