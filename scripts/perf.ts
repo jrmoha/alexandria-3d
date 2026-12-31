@@ -4,7 +4,7 @@ import type { Browser, BrowserContext, Page } from 'playwright';
 import type { PerspectiveCamera, WebGLRenderer } from 'three';
 import type { Pt } from '../src/shared/geometry.ts';
 import { areaSchema } from '../src/shared/schema.ts';
-import { withApp } from './browser.ts';
+import { openQuietly, withApp } from './browser.ts';
 import { heaviest, limitsFrom, type Measured, overLimits, type Seen, type Stand, START_MB, worstPlaces } from './budget.ts';
 
 /** The method is described in docs/performance.md. */
@@ -127,7 +127,7 @@ async function visit(browser: Browser, url: string): Promise<{ size: number; ear
   });
   const page = await context.newPage();
   page.setDefaultTimeout(PATIENCE_MS.open);
-  await page.goto(`${url}?hour=${DAY}&still&perf`, { waitUntil: 'networkidle' });
+  await openQuietly(page, `${url}?hour=${DAY}&still&perf`, PATIENCE_MS.open);
   await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
   // Long enough for the scene to look around a few times.
   await page.waitForTimeout(1500);
@@ -146,7 +146,7 @@ async function open(browser: Browser | BrowserContext, url: string, hour = DAY):
   page.setDefaultTimeout(PATIENCE_MS.open);
   await page.setViewportSize({ width: 1920, height: 1080 });
   // A fixed view, because walking would keep setting the camera. The wider lens is the one used for walking.
-  await page.goto(`${url}?view=photo-1&hour=${hour}&still&perf`, { waitUntil: 'networkidle' });
+  await openQuietly(page, `${url}?view=photo-1&hour=${hour}&still&perf`, PATIENCE_MS.open);
   await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
   await page.evaluate(() => {
     const { camera } = globalThis.sceneForChecks;

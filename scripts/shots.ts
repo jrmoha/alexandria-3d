@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import type { Page } from 'playwright';
 import { SHOTS } from '../src/shared/views.ts';
-import { withApp } from './browser.ts';
+import { openQuietly, withApp } from './browser.ts';
 
 /** Nearby details and sharp letters come in a moment after the map, so a picture counts once this many in a row are equal. */
 const EQUAL = 4;
@@ -44,7 +44,7 @@ await withApp(async (browser, url) => {
       page.on('console', (m) => {
         if (m.type() === 'error') errors.push(m.text());
       });
-      await page.goto(`${url}?view=${view}&hour=${hour}&still`, { waitUntil: 'networkidle' });
+      await openQuietly(page, `${url}?view=${view}&hour=${hour}&still`);
       await page.locator('canvas').waitFor();
       // Only the scene, without the clock and the maps.
       await page.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; }' });

@@ -1,4 +1,4 @@
-import { type Browser, chromium } from 'playwright';
+import { type Browser, chromium, type Page, type Request } from 'playwright';
 import { preview } from 'vite';
 
 /** Serves the built app and opens a browser that draws with the graphics card. Both close when `work` ends. */
@@ -20,4 +20,43 @@ export async function withApp(work: (browser: Browser, url: string) => Promise<v
   } finally {
     await server.close();
   }
+}
+
+/** Moments of 50 ms without a download, one after the other, until a page counts as loaded. */
+const QUIET = 10;
+/**
+ * Opens an address and waits until nothing has been downloading for half a second. Playwright's own `networkidle` also waits for
+ * scripts that the page makes in memory for its workers, and it sometimes never hears that they are done.
+ */
+export async function openQuietly(page: Page, address: string, timeout = 30_000): Promise<void> {
+  const busy = new Set<Request>();
+  let quiet = 0;
+  const starts = (request: Request) => {
+    if (!request.url().startsWith('http')) return;
+    busy.add(request);
+    quiet = 0;
+  };
+  const ends = (request: Request) => {
+    if (busy.delete(request)) quiet = 0;
+  };
+  page.on('request', starts).on('requestfinished', ends).on('requestfailed', ends);
+  // A timer of our own, because a page that is stuck never answers.
+  let timer: NodeJS.Timeout | undefined;
+  const tooLong = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => fail(new Error(`${address} isn't ready after ${timeout / 1000} seconds. Still downloading: ${[...busy].map((r) => r.url()).join(', ') || 'nothing'}`)), timeout);
+  });
+  const ready = async () => {
+    await page.goto(address, { waitUntil: 'load', timeout });
+    while (quiet < QUIET) {
+      // Counted by the page, because one that is busy building the scene hasn't asked for everything yet.
+      await page.evaluate(() => new Promise((done) => setTimeout(done, 50)));
+      quiet = busy.size ? 0 : quiet + 1;
+    }
+  };
+  try {
+    await Promise.race([ready(), tooLong]);
+  } finally {
+    clearTimeout(timer);
+  }
+  page.off('request', starts).off('requestfinished', ends).off('requestfailed', ends);
 }
