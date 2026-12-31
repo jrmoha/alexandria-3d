@@ -49,7 +49,7 @@ const wireMaterial = new LineBasicMaterial({ color: '#2a2a2a', transparent: true
 const fillMaterial = groundMaterial('#c4b8a0', 'paving');
 const LID = { r: 0.36, frame: 0.44 } as const;
 /** Round iron covers with a rim, raised studs and two holes to lift them by, in a frame of concrete. */
-const lidMaterial = change(surfaceOf({ color: '#55585c', roughness: 0.6, metalness: 0.2, sheen: 0.15 }), 'lid', (shader) => {
+const lidMaterial = change(surfaceOf({ color: '#55585c', roughness: 0.6, metalness: 0.2, sheen: 0.15, transparent: true, depthWrite: false }), 'lid', (shader) => {
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute vec2 inLid;\nvarying vec2 vLid;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLid = inLid;');
@@ -60,18 +60,20 @@ const lidMaterial = change(surfaceOf({ color: '#55585c', roughness: 0.6, metalne
   float r = length(vLid);
   float px = fwidth(r);
   float frame = smoothstep(${LID.r} - px, ${LID.r} + px, r);
-  // The gap around the lid, and the groove inside its rim.
-  float gap = 1.0 - smoothstep(0.008, 0.008 + px, abs(r - ${LID.r}));
-  float groove = 1.0 - smoothstep(0.006, 0.006 + px, abs(r - ${(LID.r - 0.055).toFixed(3)}));
+  // The gap around the lid, and the groove inside its rim. Where a pixel is wider than a line, the line only darkens it by its own share.
+  float gap = (1.0 - smoothstep(0.008, 0.008 + px, abs(r - ${LID.r}))) * min(1.0, 0.016 / px);
+  float groove = (1.0 - smoothstep(0.006, 0.006 + px, abs(r - ${(LID.r - 0.055).toFixed(3)}))) * min(1.0, 0.012 / px);
   // Studs every 6 cm, turned a little so that they don't line up with the street. They fade out where they get smaller than a pixel.
   vec2 at = mat2(0.94, 0.34, -0.34, 0.94) * vLid / 0.06;
   float stud = smoothstep(0.36, 0.26, max(abs(fract(at.x) - 0.5), abs(fract(at.y) - 0.5))) * step(r, ${(LID.r - 0.07).toFixed(3)});
   float seen = 1.0 - smoothstep(0.25, 0.6, max(fwidth(at.x), fwidth(at.y)));
-  float holes = 1.0 - smoothstep(0.022, 0.022 + px, length(vec2(abs(vLid.x) - 0.2, vLid.y)));
+  float holes = (1.0 - smoothstep(0.022, 0.022 + px, length(vec2(abs(vLid.x) - 0.2, vLid.y)))) * min(1.0, 0.0019 / (px * px));
   diffuseColor.rgb *= mix(0.85, 0.6 + 0.65 * stud, seen);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.23, 0.21), frame);
   diffuseColor.rgb *= 1.0 - 0.75 * max(max(gap, holes), groove * 0.6);
-}`);
+  // Too far to see the lid's own lines it would be a dark spot, so it fades into the road, whatever color that has.
+  diffuseColor.a *= 1.0 - smoothstep(0.024, 0.038, min(length(dFdx(vLid)), length(dFdy(vLid))));
+}`)
 });
 function lids(at: readonly Pt[]) {
   const corners = at.map((p) => disc(p, LID.frame, 24));
@@ -146,7 +148,8 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       <Boxes boxes={rooms} castShadow whole />
       <mesh geometry={slabs} material={paving} receiveShadow />
       <mesh geometry={fills} material={fillMaterial} receiveShadow />
-      <mesh geometry={iron} position-y={0.112} material={lidMaterial} receiveShadow />
+      {/* Before the light of lamps and shops, which is see-through as well. Otherwise a cover would hide that light from some sides. */}
+      <mesh geometry={iron} position-y={0.112} material={lidMaterial} renderOrder={-1} receiveShadow />
       <RoofItems items={tanks} geometry={tank} material={tankMaterial} />
       <RoofItems items={dishes} geometry={dish} material={dishMaterial} />
       <lineSegments geometry={wires} material={wireMaterial} />

@@ -9,8 +9,9 @@ import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { curved, ONE_BED } from '../shared/tram.ts';
 import { address } from '../state/address.ts';
-import { flatGeometry, ribbon, stripGeometry } from './geometry/flat.ts';
+import { stripGeometry } from './geometry/flat.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
+import { NOISE } from './glsl.ts';
 import { groundMaterial } from './groundMaterial.ts';
 import { night } from './night.ts';
 import { WIRE } from './station.ts';
@@ -23,6 +24,11 @@ const CARS = [-1, 1].map((side) => (side * (CAR + CAR_GAP)) / 2);
 const BOGIE = CAR * 0.32;
 const RAIL = 0.72;
 const BED = 2.6;
+const BED_TOP = 0.12;
+/** Rails in a street lie nearly level with it, so that cars can cross them. */
+const RAIL_TOP = 0.015;
+/** The wheels reach 3 cm above the car's own zero. */
+const CAR_AT = BED_TOP + RAIL_TOP - 0.03;
 
 const BLUE = '#17439c';
 const CREAM = '#eadfb9';
@@ -43,7 +49,7 @@ function layer(low: number, high: number, hex: string, inset = 0): BufferGeometr
 const DOOR_AT = [-4.9, 0, 4.9];
 const WINDOW_AT = [-3.75, -2.65, -1.55, 1.55, 2.65, 3.75];
 const ENDS = [-1, 1];
-const REACH = WIRE - 0.12;
+const REACH = WIRE - CAR_AT;
 
 // The blue and cream cars of the Raml line, from the photos listed in docs/reference/buildings.md.
 const body = mergeGeometries([
@@ -88,17 +94,20 @@ const bodyMaterial = surfaceOf({ vertexColors: true, roughness: 0.5, sheen: 0.3 
 // The rails lie in dark asphalt, and wheels keep their tops bright, as in the photos listed in docs/reference/buildings.md.
 const bedMaterial = groundMaterial('#64666a', 'track');
 /** From far away a rail is thinner than a pixel. There it takes the look of the bed, so it doesn't break into dashes that flicker. */
-const railMaterial = change(surfaceOf({ color: '#a5a29b', roughness: 0.28, metalness: 0.85, sheen: 1 }), 'rail', (shader) => {
+const railMaterial = change(surfaceOf({ color: '#a39f97', roughness: 0.4, metalness: 0.55, sheen: 0.7 }), 'rail', (shader) => {
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec2 vRail;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRail = position.xz;');
+    .replace('#include <common>', '#include <common>\nattribute vec2 along;\nvarying vec2 vRail;\nvarying vec2 vAcross;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRail = position.xz;\nvAcross = along;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec2 vRail;')
+    .replace('#include <common>', `#include <common>\nvarying vec2 vRail;\nvarying vec2 vAcross;\n${NOISE}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
+// Wheels polish the middle of the top. Its edges stay dark with rust, and so do short stretches where sand and oil lie.
+float dull = clamp(smoothstep(0.024, 0.024 + max(0.01, fwidth(vAcross.y)), abs(vAcross.y)) + 0.35 * smoothstep(0.45, 0.75, fxCloud(vec2(vAcross.x * 0.7, vAcross.y * 9.0))), 0.0, 1.0);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.06, 0.045), 0.85 * dull);
 float railFar = smoothstep(0.06, 0.4, min(length(dFdx(vRail)), length(dFdy(vRail))));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.105, 0.108), railFar);`)
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, railFar);')
-    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - railFar;');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, max(railFar, dull));')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - max(railFar, dull);');
 });
 const glassMaterial = mirroring(surfaceOf({ color: '#22343d', emissive: '#ffdca0' }), 'everywhere');
 
@@ -121,7 +130,7 @@ function useTram(area: Area, { line, second }: NonNullable<Area['tram']>) {
       timetable: createTimetable(half, station, track.length - half),
       // Counted from another number on each track, so they don't share their stains.
       bed: stripGeometry(tracks.map((t, i) => bedOf(t, tracks[1 - i], BED / 2, ONE_BED, i * 517.3))),
-      rails: flatGeometry(tracks.flatMap((t) => [RAIL, -RAIL].flatMap((by) => ribbon(offsetLine(t, by), 0.08)))),
+      rails: stripGeometry(tracks.flatMap((t, i) => [RAIL, -RAIL].map((by) => bedOf(offsetLine(t, by), undefined, 0.04, 0, i * 517.3 + by * 90)))),
     };
   }, [area, line, second]);
 }
@@ -143,15 +152,15 @@ export function Tram({ area, tram }: { area: Area; tram: NonNullable<Area['tram'
       const back = pointAt(track, center - BOGIE);
       const front = pointAt(track, center + BOGIE);
       tramNow.cars[i] = pointAt(track, center);
-      car.position.set((back[0] + front[0]) / 2, 0.12, (back[1] + front[1]) / 2);
+      car.position.set((back[0] + front[0]) / 2, CAR_AT, (back[1] + front[1]) / 2);
       car.rotation.y = Math.atan2(front[0] - back[0], front[1] - back[1]);
     });
   });
 
   return (
     <>
-      <mesh geometry={bed} position-y={0.12} material={bedMaterial} receiveShadow />
-      <mesh geometry={rails} position-y={0.15} material={railMaterial} receiveShadow />
+      <mesh geometry={bed} position-y={BED_TOP} material={bedMaterial} receiveShadow />
+      <mesh geometry={rails} position-y={BED_TOP + RAIL_TOP} material={railMaterial} receiveShadow />
       <group ref={cars}>
         {CARS.map((offset) => (
           <group key={offset}>

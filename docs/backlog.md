@@ -340,12 +340,13 @@ Changes: `saad-west`, `saad-east`, `photo-6` and other views of Saad Zaghloul St
 Done when: the look reviewer sees signs at different heights in `saad-west` and `saad-east` that hang on the wall and cover no window. The map checker finds no name or readable text on them. A test shows that no sign covers a window, a balcony or a shop sign. `npm run perf` passes.
 Result: PASS. code PASS; look FLAG, FLAG in round 2; map FLAG, FLAG in round 2. 72 signs hang on Saad Zaghloul Street, 4 to 21 m up. Some are flat on the wall, most stick out on two irons and face along the street, as photos 01, 09 and 10 show both. They carry bars, no text. Where they hang is by rule. A test compares every board with the real sizes of windows, shutters, balconies, shop signs and cables, and none is covered. No house has more signs than its photos show, where photos show it: Le Metropole and Omar Effendi have none on this street, the corner pharmacy and Premark.s one each. After round 2 the map checker's last findings were fixed: fewer signs (113 before), no red boards, and one for the pharmacy, which photo 07 shows. The reviewers didn't see that version; I compared it with the pictures and the tests. 303 tests. `npm run perf`: PASS with the 113 signs, 191/192 draw calls, 7.71 million triangles, 2.66 MB at the start.
 
-### J4 [todo] The ground at the station
+### J4 [done] The ground at the station
 - The tram rails are pale and stand up from the asphalt. Real ones lie nearly level with it.
 - The square at the station has no repairs and no worn paths. Litter stays out.
 - Manhole covers farther than about 25 m away are dark spots.
 Changes: `station` by day and at night, and views with manhole covers.
 Done when: the rails stand at most 2 cm above the asphalt, don't flicker or break into dashes, and look like worn steel in `station`. The look reviewer sees repairs and worn paths on the square that don't repeat, and no dark spots where the far manhole covers are. `npm run perf` passes.
+Result: PASS. code BLOCK, FLAG in round 2; look BLOCK, FLAG in round 2; map not needed. The rails stand 1.5 cm above the asphalt (3 cm before), with a worn top and rust at the edges, and the tram stands on them. The square has mended parts and three worn paths, by rule and only on the square. Covers fade into the road where they get too small to see their lines. Round 1 found the nearest rail broken into dots and a mended part cut off where two layers meet; both are fixed and confirmed. Fixed after round 2, not seen by the reviewers: covers are drawn before the light of the lamps, so they don't darken from some sides, and patches no longer show on sidewalks around the square. I checked both in new pictures. No one watched the rails while walking: that they don't flicker is judged from still pictures 15 cm apart. 303 tests. `npm run perf` on the final version: PASS, 191/192 draw calls, 7.71 million triangles, 2.66 MB at the start, 60 fps.
 
 ## Ideas
 
@@ -356,10 +357,9 @@ Things noticed along the way. Not approved.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - The new materials of cars and people were not looked at, because both are switched off.
-- From the look review of F2: manhole covers farther than about 25 m away are still dark spots.
 - From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before.
 - From I2: the bright line along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612) is still there, because it is sunlight. At 10:00 the sun passes the roofs across the street and reaches the first 0.7 to 1.2 m in front of the shops. Calculated from the outlines, heights and cornices alone, the edge of the light falls within 6 pixels of the one in the picture, at 14 spots. Removing it would make the light wrong. A striped sidewalk that ends in a walking street still has an edge of about 5 cm.
 - From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
 - From the look review of J1: the two floors of the shop "Pause" have back walls of another color, so it can look like two shops.
-- From the reviews of I1: the rails are pale and stand up from the asphalt, and real ones lie nearly level with it. The square at the station has no repairs, worn paths or litter.
+- From the look review of J4: from eye level the worn paths on the square look more like patches of dirt than like paths, and up close the tops of the rails have no shine. Litter on the square stays out.
