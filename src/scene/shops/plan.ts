@@ -147,7 +147,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
     }
   }
   dressWindows(found.shops);
-  return found;
+  return { ...found, boxes: found.boxes.map((box) => ({ ...box, worn: 'paint' })) };
 }
 
 function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['building'], facade: Facade, wall: Wall, bay: number, unit: Unit) {

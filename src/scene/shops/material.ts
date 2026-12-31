@@ -1,5 +1,5 @@
 import { Color, MeshStandardMaterial, Texture } from 'three';
-import { HALLWAY, LIT_ROOM, MIRROR, NOISE, SKY } from '../glsl.ts';
+import { HALLWAY, LIT_ROOM, MIRROR, NOISE, SKY, WORN_PAINT } from '../glsl.ts';
 import { roofs } from '../roofs.ts';
 import { sky } from '../skyLight.ts';
 import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
@@ -52,6 +52,7 @@ uniform vec3 uCloths[${CLOTHS.length}], uGowns[${GOWNS.length}], uBottoms[${BOTT
 vec3 shopLight = vec3(0.0);
 float clear = 0.0;
 ${NOISE}
+${WORN_PAINT}
 ${HALLWAY}
 ${SKY}
 ${MIRROR}
@@ -78,7 +79,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 size = vShop.zw;
   vec2 px = fwidth(vPane);
   float near = 1.0 - smoothstep(0.02, 0.08, max(px.x, px.y));
-  vec3 paint = diffuseColor.rgb;
+  vec3 paint = wornPaint(diffuseColor.rgb, vPane + vec2(seed * 40.0, 0.0), vPane.y + vFront.y * 9.0);
+  // Shutters and barred windows are as clean as the ones upstairs.
+  if (kind > ${SHOP_KINDS.indexOf(FLAT[0])}.0 - 0.5) paint = mix(diffuseColor.rgb, paint, 0.3);
   if (kind > ${SHOP_KINDS.indexOf(FLAT[0])}.0 - 0.5) {
     vec2 at = vPane / size + vec2(0.5, 0.0);
     vec4 door = drawn(at, kind - ${SHOP_KINDS.indexOf(FLAT[0])}.0, ${ROOM_ROWS * 2}.0, dFdx(at), dFdy(at));
@@ -213,6 +216,9 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
     seen = mix(seen, empty * max(lit, 0.012) * mix(0.3, 0.14, uNight), under);
     shopLight = seen * (1.0 - solid);
     clear = 1.0 - solid;
+    // Dust on the glass, most of it low down. An open doorway has no glass.
+    float film = clear * (1.0 - under) * (0.04 + 0.2 * (1.0 - smoothstep(0.4, 1.4, vPane.y + vFront.y * 9.0))) * smoothstep(0.25, 0.75, fxCloud(vPane * 1.7 + seed * 50.0));
+    shopLight = mix(shopLight, vec3(0.34, 0.31, 0.26) * mix(0.55, 0.05, uNight), film);
     // The opening is set back, so its top and sides are in shade.
     shopLight *= 1.0 - 0.45 * smoothstep(size.y - 0.55, size.y, vPane.y);
     diffuseColor.rgb = paint * solid * groove * (0.8 + 0.3 * fxCloud(vPane * 2.0 + seed * 30.0)) * (handle > 0.5 ? 2.0 : 1.0);

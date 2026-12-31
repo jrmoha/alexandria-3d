@@ -4,6 +4,17 @@ import { change, surfaceOf } from './materials.ts';
 import { night, PALE_AT_NIGHT } from './night.ts';
 import { loaded, surface } from './surfaces.ts';
 
+/** Years of feet, spilled tea and chewing gum. Needs `p` and `near`. */
+const TRODDEN = /* glsl */ `
+    diffuseColor.rgb *= 1.0 - 0.26 * smoothstep(0.54, 0.74, fxCloud(p * 0.6 + 41.0));
+    diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.7, 0.76, fxNoise(p * 1.1 + 70.0));
+    vec2 patchOf = floor(p / 0.55);
+    vec2 fromGum = (fract(p / 0.55) - 0.2 - 0.6 * vec2(fxHash(patchOf + 3.0), fxHash(patchOf + 8.0))) * 0.55;
+    // More of it where people stand and wait, and of every size.
+    float gum = 0.008 + 0.036 * pow(fxHash(patchOf + 5.0), 2.5);
+    float waited = smoothstep(0.42, 0.68, fxNoise(p * 0.23 + 90.0));
+    diffuseColor.rgb *= 1.0 - (0.2 + 0.3 * fxHash(patchOf + 17.0)) * near * step(0.92 - 0.55 * waited, fxHash(patchOf + 11.0)) * (1.0 - smoothstep(gum - 0.005, gum + 0.005 + w.y, length(fromGum)));`;
+
 /** `p` is the spot on the ground in meters, or along and up on an upright side, and `near` fades fine detail out with distance. */
 const PATTERNS = {
   asphalt: /* glsl */ `
@@ -19,7 +30,8 @@ const PATTERNS = {
     float joint = smoothstep(0.455, 0.49, max(edge.x, edge.y));
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
     diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(tile))) * (1.0 - 0.32 * joint), near);
-    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);`,
+    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);
+    diffuseColor.rgb *= 1.0 - 0.2 * near * step(0.955, fxHash(floor(tile) + 5.0));${TRODDEN}`,
   // Pink and cream bands across the sidewalk, as on Saad Zaghloul Street.
   striped: /* glsl */ `
     vec2 tile = vec2(vAlong.x / 0.3, vAlong.y / 0.3);
@@ -30,7 +42,8 @@ const PATTERNS = {
     diffuseColor.rgb *= mix(vec3(0.86, 0.75, 0.66), bands, 1.0 - smoothstep(0.3, 0.9, max(w.x, w.y)));
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
     diffuseColor.rgb *= mix(1.0, (0.92 + 0.14 * fxHash(floor(tile))) * (1.0 - 0.3 * joint), near);
-    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.6);`,
+    diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.6);
+    diffuseColor.rgb *= 1.0 - 0.2 * near * step(0.955, fxHash(floor(tile) + 5.0));${TRODDEN}`,
   // The Corniche: big red squares of pressed concrete between grey bands, along the shore.
   promenade: /* glsl */ `
     vec2 q = vec2(dot(p, uShore), dot(p, vec2(-uShore.y, uShore.x)));

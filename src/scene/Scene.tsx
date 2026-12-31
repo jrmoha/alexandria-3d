@@ -21,6 +21,7 @@ import { ShopGlow } from './shops/ShopGlow.tsx';
 import { Shops } from './shops/Shops.tsx';
 import { SkyDome } from './SkyDome.tsx';
 import { Skyline } from './Skyline.tsx';
+import { lampPosts } from './lampPosts.ts';
 import { StreetObjects } from './StreetObjects.tsx';
 import { Streets } from './Streets.tsx';
 import { Tram } from './Tram.tsx';
@@ -74,7 +75,7 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
       <Near at={where.rio}><Rio area={area} /></Near>
       <Near at={where.east}><East area={area} /></Near>
       <Fort />
-      <StreetObjects places={objects} />
+      <StreetObjects places={objects} lamps={lampPosts(area)} />
       <ContactShade area={area} />
       <Trees area={area} />
       <Lamps area={area} />

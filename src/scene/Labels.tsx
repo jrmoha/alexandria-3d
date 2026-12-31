@@ -5,6 +5,7 @@ import type { Area } from '../shared/schema.ts';
 import {
   assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, signColors, stationSign, streetLabels,
 } from './labels.ts';
+import { NOISE, WORN_PAINT } from './glsl.ts';
 import { NameText } from './NameText.tsx';
 import { useClock } from '../state/clock.ts';
 import { skyAt } from './sun.ts';
@@ -16,10 +17,12 @@ import { night } from './night.ts';
 const signMaterial = change(surfaceOf({ roughness: 0.6, sheen: 0.08 }), 'sign', (shader) => {
   shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float lit;\nvarying float vLit;\nvarying float vHalf;\nvarying vec2 vBoard;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHalf = 0.5 * length(instanceMatrix[0].xyz);\nvLit = lit;\nvBoard = vec2(position.x * length(instanceMatrix[0].xyz), position.y + 0.5);');
+    .replace('#include <common>', '#include <common>\nattribute float lit;\nvarying float vLit;\nvarying float vHalf;\nvarying vec2 vBoard;\nvarying vec2 vAcross;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAcross = vec2(position.x * length(instanceMatrix[0].xyz) + instanceMatrix[3].x - instanceMatrix[3].z, position.y * length(instanceMatrix[1].xyz) + instanceMatrix[3].y);\nvHalf = 0.5 * length(instanceMatrix[0].xyz);\nvLit = lit;\nvBoard = vec2(position.x * length(instanceMatrix[0].xyz), position.y + 0.5);');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float uNight;\nvarying float vLit;\nvarying float vHalf;\nvarying vec2 vBoard;')
+    .replace('#include <common>', `#include <common>\nuniform float uNight;\nvarying float vLit;\nvarying float vHalf;\nvarying vec2 vBoard;\nvarying vec2 vAcross;\n${NOISE}\n${WORN_PAINT}`)
+    // Less than on the front around it, so the name stays easy to read.
+    .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, wornPaint(diffuseColor.rgb, vAcross, 9.0), 0.55);')
     .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
 if (vLit > 0.5) {
   float pale = smoothstep(0.25, 0.5, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));

@@ -50,6 +50,25 @@ vec3 skyToward(vec3 dir, vec3 behind) {
  * How bright a lit room looks through its window, at `at` from its lower left corner (0, 0) to its upper right one (1, 1).
  * Some have drawn curtains, some have them pushed aside, and some have none, with a lamp somewhere behind the glass.
  */
+/**
+ * Old paint on a shop front: pale where the sun gets at it, threads of dirt under everything that drips, dust near the
+ * street and small chips. `at` is meters along and up the front, `up` meters above the street. Needs NOISE.
+ */
+export const WORN_PAINT = /* glsl */ `
+vec3 wornPaint(vec3 paint, vec2 at, float up) {
+  float fine = 1.0 - smoothstep(0.02, 0.09, max(fwidth(at.x), fwidth(at.y)));
+  float grey = dot(paint, vec3(0.2126, 0.7152, 0.0722));
+  float faded = smoothstep(0.38, 0.72, fxCloud(at * vec2(0.8, 0.6) + 3.0));
+  paint = mix(paint, mix(paint, vec3(grey), 0.4) * 1.2 + 0.018, 0.6 * faded);
+  float thread = smoothstep(0.42, 0.95, fxNoise(vec2(at.x * 9.0, at.y * 0.7))) * smoothstep(0.35, 0.7, fxNoise(vec2(at.x * 1.3, at.y * 0.3 + 9.0)));
+  paint *= 1.0 - 0.42 * thread;
+  float splash = 1.0 - smoothstep(0.0, 0.95, up - 0.15 + 0.5 * fxNoise(vec2(at.x * 3.0, 2.0)));
+  paint = mix(paint, vec3(0.27, 0.235, 0.18), 0.34 * splash);
+  // Bags, feet and doors knock the paint off, so there is little of it higher up.
+  float chip = smoothstep(0.78, 0.84, fxNoise(at * vec2(27.0, 19.0))) * smoothstep(0.52, 0.7, fxCloud(at * 1.1 + 20.0)) * (1.0 - smoothstep(0.7, 1.7, up));
+  return mix(paint, paint * 0.5 + vec3(0.12, 0.11, 0.095), 0.75 * chip * fine);
+}`;
+
 /** The hallway behind the glass over a house door: a lamp under the ceiling, and the stairs going up. `at` runs from 0 to 1. */
 export const HALLWAY = /* glsl */ `
 float hallway(vec2 at, float dice) {
