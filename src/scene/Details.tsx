@@ -122,7 +122,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       hanging: built.flatMap((f) => f.cables),
       shades: fronts.flatMap((f) => f.shades),
       boxes: [
-        ...fronts.flatMap((f) => f.boxes),
+        ...fronts.flatMap((f) => f.boxes), ...built.flatMap((f) => f.plates),
         ...shopfronts.boxes, ...awnings(signs.filter((s) => shaded.has(s.id))),
         ...seaWall(area), ...seaSteps(area), ...walk.curbs, ...stop.boxes,
       ],

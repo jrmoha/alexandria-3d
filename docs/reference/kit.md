@@ -142,7 +142,6 @@ Not made yet:
 | Ionic column, one floor high | A | 0.5 x 3.5 | 07 |
 | Panel with three knobs | A | 1.4 x 0.45 | 04 |
 | Two-floor glass shopfront in a red frame | all | 5 x 7 | 07 |
-| Hanging doctor's sign | all | 1.5 x 0.8, without real names | 09, 10 |
 
 Roller doors are navy `#303641` (03), grey `#605d58` (05) or cream `#8c8274` (07).
 
@@ -203,5 +202,6 @@ Since D1 the kit is on all of Saad Zaghloul Street, on 40 walls. The 34 new ones
 - **Place:** the wall is at z = 0 and the part comes toward +z. The middle is at x = 0. Zero height is the balcony's floor, the bottom of a head's brackets, and the bottom of everything else. Only the AC units' supports hang below it, by up to 0.25 m.
 - **Colors:** each version is one mesh with a color per corner. `_KIND` (`_kind` in three.js) says what it is: 0 keeps its color, 1 is multiplied by the building's paint, 2 is glass.
 - **Shop signs** are empty boxes. The map puts the name on them.
+- **Doctors' signs** (J3) are plain boxes from `src/scene/kit/plates.ts`, not a piece of the kit. In 01, 09 and 10 some stick out on irons and face along the street, and others hang flat; 09 and 10 show more flat ones. The map has them on Saad Zaghloul Street only, up to the fifth floor above the shops, with bars where the text would be. Where each one hangs, and how many are flat, is by rule and not from the photos: between the map's windows there is little room for flat ones. Houses that photos show have no more than the photos do: the corner pharmacy (07) and Premark.s (01) one, number 47 two (04, 09), Le Metropole none. The real tower has about twelve (09), and the map has room for fewer. The photos of Omar Effendi show a clinic's signs on the tram side only, so it has none on this street.
 - **Loading:** only near a street that uses the kit. Before that, `src/scene/kit/standIn.ts` draws plain boxes in the same places. A new kind needs boxes there too.
 - **Weight:** the iron balcony has about 14,000 triangles in detail and 1,300 in the simple version, so the detailed one is for close by only.
