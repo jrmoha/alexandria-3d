@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Color, DataTexture, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4,
+  Color, DataTexture, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4,
   MeshBasicMaterial, Object3D, PlaneGeometry, RedFormat,
 } from 'three';
 import { baseDirection, layoutRuns, splitRuns } from '../shared/scriptRuns.ts';
@@ -58,10 +58,17 @@ async function print(names: readonly string[]): Promise<Printed> {
 
 /** Paint on the road has no light of its own. At night this much of its red, green and blue is left, warm like the lamps. */
 const PAINT_AT_NIGHT = [0.16, 0.13, 0.095] as const;
+/** Letters give their own light, and nearly black ones would look brown at night. Of those, this much is left. */
+const DARK_INK_AT_NIGHT = 0.25;
+const INK = { dark: 0.03, pale: 0.05 } as const;
 /** The color of a name's sharp letters at this time of day. The printed ones get the same in their shader. */
 export function colorAt(label: Label, dark: number): string {
   const color = new Color(textColor(label));
   if (label.kind === 'street') color.multiply(new Color(...PAINT_AT_NIGHT).lerp(new Color(1, 1, 1), 1 - dark));
+  else {
+    const pale = MathUtils.smoothstep(0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b, INK.dark, INK.pale);
+    color.multiplyScalar(1 - (1 - DARK_INK_AT_NIGHT) * (1 - pale) * dark);
+  }
   return `#${color.getHexString()}`;
 }
 
@@ -77,7 +84,9 @@ function inkMaterial(texture: DataTexture) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D ink;\nuniform float uNight;\nvarying vec2 vInk;\nflat varying float vLies;')
       .replace('#include <map_fragment>', 'diffuseColor.a *= texture2D(ink, vInk).r;\nif (diffuseColor.a < 0.02) discard;')
-      .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), vec3(${PAINT_AT_NIGHT.join(', ')}), uNight * vLies);`);
+      .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), vec3(${PAINT_AT_NIGHT.join(', ')}), uNight * vLies);
+float pale = smoothstep(${INK.dark}, ${INK.pale}, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+diffuseColor.rgb *= 1.0 - (1.0 - ${DARK_INK_AT_NIGHT}) * (1.0 - pale) * uNight * (1.0 - vLies);`);
   };
   return material;
 }

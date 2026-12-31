@@ -84,7 +84,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables }: Front & Stre
   const add = (kind: PartKind, along: number, up: number, out: number, scale: Part['scale'], color: number, spin = 0) =>
     parts.push({ kind, at: place(along, up, out), scale, turn: turn + spin, color });
   const slab = (along: number, up: number, out: number, size: Box['size'], color: number) =>
-    boxes.push({ at: place(along, up, out), size, turn, color, ...(color === GLASS && { glass: true }) });
+    boxes.push({ at: place(along, up, out), size, turn, color, ...(color === GLASS && { glass: true, worn: 'curtains' }) });
   const shadow = (start: number, end: number, y: number, drop: number, dark: number) =>
     shades.push({ from: place(start, y, 0.02), to: place(end, y, 0.02), drop, dark });
   const clear = (from: number, to: number, out: number) =>

@@ -34,6 +34,10 @@ if (vLit > 0.5) {
   // Pale letters need a board that stays darker than they are.
   float glare = dot(shine, vec3(0.2126, 0.7152, 0.0722));
   totalEmissiveRadiance += shine * (vLit < 0.75 ? min(1.0, 0.07 / max(glare, 0.001)) : 1.0);
+} else {
+  // A pale board catches the light of the street, so its dark letters stay readable.
+  float pale = smoothstep(0.12, 0.35, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * 0.1 * pale * uNight;
 }`);
 });
 const postMaterial = surfaceOf({ color: '#3a3d40', roughness: 0.5 });
