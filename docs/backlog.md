@@ -348,6 +348,33 @@ Changes: `station` by day and at night, and views with manhole covers.
 Done when: the rails stand at most 2 cm above the asphalt, don't flicker or break into dashes, and look like worn steel in `station`. The look reviewer sees repairs and worn paths on the square that don't repeat, and no dark spots where the far manhole covers are. `npm run perf` passes.
 Result: PASS. code BLOCK, FLAG in round 2; look BLOCK, FLAG in round 2; map not needed. The rails stand 1.5 cm above the asphalt (3 cm before), with a worn top and rust at the edges, and the tram stands on them. The square has mended parts and three worn paths, by rule and only on the square. Covers fade into the road where they get too small to see their lines. Round 1 found the nearest rail broken into dots and a mended part cut off where two layers meet; both are fixed and confirmed. Fixed after round 2, not seen by the reviewers: covers are drawn before the light of the lamps, so they don't darken from some sides, and patches no longer show on sidewalks around the square. I checked both in new pictures. No one watched the rails while walking: that they don't flicker is judged from still pictures 15 cm apart. 303 tests. `npm run perf` on the final version: PASS, 191/192 draw calls, 7.71 million triangles, 2.66 MB at the start, 60 fps.
 
+## Batch K: corners and the station up close
+
+Approved: no
+New packages: none
+No new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.71 of 8 million triangles, 2.66 of 2.7 MB at the start. This batch may add no draw calls, at most 150,000 triangles and 0.02 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Approving this batch also adds one line to decision 002: dirt and wear on the platform, roof and columns of the station, and on the signs of doctors and lawyers.
+
+### K1 [todo] Corner houses that match around the corner
+On Saad Zaghloul Street the front of a corner house comes from the kit, but its wall in the side street keeps the older, cleaner front. Give the kit, by the same rule as D1, to the side walls that you can see from Saad Zaghloul Street. Balconies, ledges, colors and wear meet at the corner. Real shops keep their fronts and signs. Houses in `LEFT_OUT` stay as they are. If the triangles don't allow all corners, do the ones nearest to the fixed views first, and list the rest here.
+Changes: views of Saad Zaghloul Street where a side wall shows, and new close-ups of at least four corners, with a picture from before each.
+Done when: the look reviewer sees the same style and wear on both sides of the corner in at least four close-ups, and no balcony or ledge that is cut off or runs into another at a corner. A test lists the side walls with the kit, and finds no balcony over a shop sign on them. `npm run perf` passes.
+
+### K2 [todo] The station's platform, roof and columns
+The columns, the platform and the roof are plain, clean shapes beside worn walls. Give them dirt at the foot, rain marks under the roof's edge, worn platform edges and joints in the concrete, by rule and drawn on the shapes that are there. The small pale wedges at the corners of the platform's edge go away. The shapes, sizes and places don't change.
+Changes: `station` by day and at night, and close-ups of a column, the platform's edge and the roof from below.
+Done when: the look reviewer sees wear on the columns, the platform and the roof in `station` that doesn't repeat from column to column, and no pale wedges in the close-ups. The night limits hold. `npm run perf` passes.
+
+### K3 [todo] Paths, rails, signs and one shop
+- From eye level the worn paths on the square look like patches of dirt. They should read as paths in `station`.
+- Up close the tops of the rails have no shine.
+- Signs of doctors and lawyers are clean and flat. Give them fading, dirt and rust.
+- The two floors of the shop "Pause" have back walls of different colors, so it can look like two shops. Give both floors of every two-floor shop the same colors.
+Changes: `station`, `saad-west`, `saad-east`, `photo-6` and views with two-floor shops, by day and at night.
+Done when: the look reviewer can follow a path across the square in `station`, sees shine on the rails in a close-up and no two signs with the same wear in `saad-west`. A test finds the same back wall on both floors of every two-floor shop. `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
