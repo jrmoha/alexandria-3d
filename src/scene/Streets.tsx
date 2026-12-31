@@ -20,11 +20,12 @@ export function Streets({ area }: { area: Area }) {
       for (const s of streets) if (s.kind !== 'foot') for (const p of s.line) passing.set(p.join(), (passing.get(p.join()) ?? 0) + 1);
       const joints = ({ kind, line, width }: Area['streets'][number]) =>
         kind === 'foot' ? [] : [line[0]!, line.at(-1)!].filter((p) => passing.get(p.join())! > 1).flatMap((p) => joint(p, width));
-      const { corners } = sidewalks(area);
+      const { corners, paths } = sidewalks(area);
+      const beside = paths.flatMap(([a, b, c, d]) => [...faceUp(a!, b!, c!), ...faceUp(a!, c!, d!)]);
       const round = (kind: string) => corners.filter((c) => c.kind === kind).flatMap(({ ring }) => ring.slice(2).flatMap((b, i) => faceUp(ring[0]!, ring[i + 1]!, b)));
       return LAYERS.map((layer) => ({
         ...layer,
-        geometry: flatGeometry([...streets.filter((s) => s.kind === layer.kind).flatMap((s) => [...ribbon(s.line, s.width), ...joints(s)]), ...round(layer.kind)]),
+        geometry: flatGeometry([...streets.filter((s) => s.kind === layer.kind).flatMap((s) => [...ribbon(s.line, s.width), ...joints(s)]), ...round(layer.kind), ...(layer.kind === 'foot' ? beside : [])]),
       }));
     },
     [area, streets],

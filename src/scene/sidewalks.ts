@@ -101,17 +101,70 @@ function edgeOf(road: Street, side: 1 | -1, round: readonly [boolean, boolean]):
   return edge;
 }
 
-/** Says how far paving can go before it meets something. It ends just inside walls, so no gap shows. */
-function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) => boolean, byTram: (p: Pt, within: number) => boolean) {
+/** Streets for walking are at least this wide. Narrower footpaths run through gardens and alleys. */
+const WALKING = 4;
+/** The paving of a walking street goes on to a wall up to this far beside it, as far as paving behind a sidewalk. */
+const BESIDE_PATH = SIDEWALK + FILL;
+/** It also runs on past a gap between houses, up to this far from the last one. */
+const OPENING = 10;
+
+/** The paving of walking streets between the path that OSM has and the walls on both sides, as four corners each. */
+function besidePaths(area: Area, near: ReturnType<typeof createRoads>['near'], byTram: (p: Pt, within: number) => boolean): Pt[][] {
   const walled = insideAny(area.buildings.map((b) => b.outer));
-  const paths = linesNear(area.streets.filter((s) => s.kind === 'foot'), (s) => s.width / 2);
+  const other = insideAny([...[...area.greens, ...area.squares].map((g) => g.outer), ...area.sea, ...[...GROUNDS.values()].map((g) => g.outer)]);
+  // A road that ends on the path ends flat, so the ground beyond its end is free.
+  const onRoad = (p: Pt) => near(p).some(({ of, a, b }) => {
+    const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+    const t = (p[0] - a[0]) * dx + (p[1] - a[1]) * dz;
+    return t >= 0 && t <= dx * dx + dz * dz && distToSegment(p, a, b) < of.width / 2;
+  });
+  const blocked = (p: Pt) => other(p) || onRoad(p) || byTram(p, 1.4);
+  /** Meters to the wall, or how much is free when there is none. */
+  const look = (e: Edge): { wall: boolean; free: number } => {
+    let free = 0;
+    for (let d = 0.02; d <= BESIDE_PATH; d += 0.25) {
+      if (walled(out(e, d))) return { wall: true, free: lastGood(free, d, (t) => !walled(out(e, t))) + 0.2 };
+      if (blocked(out(e, d))) return { wall: false, free };
+      free = d;
+    }
+    return { wall: false, free };
+  };
+  /** Where a yard or an alley opens between two houses, the paving runs on, as deep as at the house that stands further back. */
+  const depths = (edge: readonly Edge[]): Edge[] => {
+    const seen = edge.map(look);
+    return edge.map((e, i) => {
+      const { wall, free } = seen[i]!;
+      if (wall) return { ...e, fill: free };
+      const [from, to] = [seen.findLastIndex((o, k) => k < i && o.wall), seen.findIndex((o, k) => k > i && o.wall)];
+      const [a, b] = [edge[from], edge[to]];
+      if ((a ? e.s - a.s : Infinity) > OPENING && (b ? b.s - e.s : Infinity) > OPENING) return { ...e, fill: 0 };
+      return { ...e, fill: Math.min(free, Math.max(seen[from]?.free ?? 0, seen[to]?.free ?? 0)) };
+    });
+  };
+  return area.streets.filter((s) => s.kind === 'foot' && s.width >= WALKING).flatMap((path) => ([1, -1] as const).flatMap((side) => {
+    const edge = edgeOf(path, side, [false, false]);
+    if (!edge.length) return [];
+    const fine = edge.flatMap((e, i) => (i ? [0.2, 0.4, 0.6, 0.8, 1].map((t) => between(edge[i - 1]!, e, t)) : [e]));
+    const kept = simpler(depths(fine), 'fill');
+    return kept.slice(1).flatMap((b, i): Pt[][] => {
+      const a = kept[i]!;
+      // It starts a little under the path, so no gap shows.
+      return a.fill > 0 && b.fill > 0 ? [[out(a, -0.1), out(b, -0.1), out(b, b.fill), out(a, a.fill)]] : [];
+    });
+  }));
+}
+
+/** Says how far paving can go before it meets something. It ends just inside walls, so no gap shows. */
+function createReach(area: Area, onRoad: (p: Pt, except: null, margin: number) => boolean, byTram: (p: Pt, within: number) => boolean, paths: readonly Pt[][]) {
+  const walled = insideAny(area.buildings.map((b) => b.outer));
+  const footpaths = linesNear(area.streets.filter((s) => s.kind === 'foot'), (s) => s.width / 2);
   // The Corniche has its own paving.
   const walk = promenade(area);
   const open = insideAny([
-    ...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea,
+    ...area.greens.map((g) => g.outer), ...area.squares.map((s) => s.outer), ...area.sea, ...paths,
     ...Array.from({ length: walk.length / 3 }, (_, i) => walk.slice(i * 3, i * 3 + 3)),
   ]);
-  const stops = (p: Pt) => open(p) || onRoad(p, null, 0.3) || byTram(p, 1.9) || paths(p).some(({ of, a, b }) => distToSegment(p, a, b) < of.width / 2);
+  const stops = (p: Pt) => open(p) || onRoad(p, null, 0.3) || byTram(p, 1.9) || footpaths(p).some(({ of, a, b }) => distToSegment(p, a, b) < of.width / 2);
   const yard = insideAny([...GROUNDS.values()].map((g) => g.outer));
   return (edge: Edge): number => {
     const at = (d: number) => out(edge, SIDEWALK + d);
@@ -286,7 +339,7 @@ function roundCorners(runs: readonly Run[], blocked: (p: Pt) => boolean, things:
   return corners;
 }
 
-type Sidewalks = { slabs: Slab[]; fills: Slab[]; curbs: Box[]; lanes: { a: Pt; b: Pt }[]; corners: Corner[]; edges: Pt[][] };
+type Sidewalks = { slabs: Slab[]; fills: Slab[]; curbs: Box[]; lanes: { a: Pt; b: Pt }[]; corners: Corner[]; edges: Pt[][]; paths: Pt[][] };
 const done = new WeakMap<Area, Sidewalks>();
 
 /** The roads, the details and the people share one result per map. */
@@ -305,7 +358,8 @@ function buildSidewalks(area: Area): Sidewalks {
   const { roads, onRoad, near } = createRoads(area);
   const tracks = linesNear(tramTracks(area).map((line) => ({ line })), () => 2);
   const byTram = (p: Pt, within: number) => tracks(p).some(({ a, b }) => distToSegment(p, a, b) < within);
-  const reach = createReach(area, onRoad, byTram);
+  const paths = besidePaths(area, near, byTram);
+  const reach = createReach(area, onRoad, byTram, paths);
   const wet = insideAny(area.sea);
   const [slabs, fills, curbs, lanes]: [Slab[], Slab[], Box[], { a: Pt; b: Pt }[]] = [[], [], [], []];
   const key = (p: Pt) => p.join();
@@ -409,5 +463,5 @@ function buildSidewalks(area: Area): Sidewalks {
       from = i + 1;
     }
   }
-  return { slabs, fills, curbs, lanes, corners, edges };
+  return { slabs, fills, curbs, lanes, corners, edges, paths };
 }
