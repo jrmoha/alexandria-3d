@@ -43,11 +43,13 @@ const poleMaterial = change(surfaceOf({ color: '#a9aeaa', roughness: 0.5, metaln
   float low = 1.0 - smoothstep(0.4, 3.2, vUp);
   float rust = smoothstep(0.5, 0.64, fxNoise(vRust * vec2(13.0, 2.6))) * (0.3 + 0.7 * low);
   diffuseColor.rgb *= 0.78 + 0.32 * fxCloud(vRust * vec2(5.0, 1.1));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.08, 0.04), 0.82 * rust);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.082, 0.03), 0.85 * rust);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.25, 0.215, 0.165), 0.7 * (1.0 - smoothstep(0.05, 1.2, vUp + 0.5 * fxNoise(vRust * 6.0))));
 }`)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 float shaded = 1.0 - 0.96 * uNight * smoothstep(${(HEIGHT - 1.5).toFixed(1)}, ${HEIGHT.toFixed(1)}, vUp);
+// At night the bright sidewalk throws light back onto the base.
+reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.74, 0.45) * 0.14 * uNight * (1.0 - smoothstep(0.1, 2.2, vUp));
 reflectedLight.directDiffuse *= shaded;
 reflectedLight.directSpecular *= shaded;`);
 });
