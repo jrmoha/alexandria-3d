@@ -205,6 +205,41 @@ Changes: every view of a street.
 Done when: the look reviewer sees wear on shop fronts, awnings, sidewalks and lamp posts in `saad-west`, `saad-east` and `photo-6`, reads every sign that could be read before, and sees shadows of lamp posts in `corniche` and `station`. The limits of E4 still hold at night. The limits of this batch hold, and `npm run perf` passes.
 Result: PASS, with other pictures as proof for two parts, which Mostafa allowed on 2026-12-31. The lamp shadows count in `saad-west` and in two close pictures instead of `corniche` and `station`: seen from eye level in `corniche` they are thinner than a pixel. Worn awnings count in `photo-4` instead of `saad-east`, which shows no awning. code FLAG, look BLOCK twice; the second one was only about those two views. Fixed after the first round: dust in open doorways, stained shutters on the ground floor, gum spots that looked like a pattern, and rain streaks that smeared on signs on diagonal walls. The code reviewer did not see those fixes. Every sign that could be read before still can. 0% burnt out, station wall 74, dark road 21. 289 tests. 191 draw calls by day and 192 at night, as before, 7.69 and 7.70 million triangles, 60 fps, 2.65 MB at the start. The whole batch added about 90,000 triangles and no draw calls. Picture: docs/screenshots/f5-wear.jpg (before and after).
 
+## Batch G: finish the streets
+
+Approved: no
+New packages: none
+No new streets, no new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.69 and 7.70 of 8 million triangles, 2.65 of 2.7 MB at the start. This batch may add no draw calls, at most 50,000 triangles and 0.02 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+
+### G1 [todo] One paving on Nabi Daniel Street
+- Two paving colors meet in a hard edge, from about 400, 740 to 80, 890 in `nabi-daniel`. The street is a footpath 6 meters wide in OSM. Its paving stops there, and the last strip up to the wall gets the general ground of the city. Let the paving go on to the walls, as it does behind sidewalks. The street itself keeps its width in the data.
+- In `nabi-daniel-north-night` a curb thins out and ends in the middle of the paving (995-1320, 665-900), and a dark flat patch lies in the street (735-810, 553-560). Find the cause of both first. If the patch is a piece of road from OSM, it stays, and the result says so.
+Changes: views of streets for walking, mainly `nabi-daniel` and `nabi-daniel-north`, by day and at night.
+Done when: in `nabi-daniel` the 40 by 40 pixels around 60, 860 and around 330, 860 have the same tint: red minus blue differs by at most 5 (-4 and 14 in F4). Stains may make one of them darker. The look reviewer sees no edge there and no curb that ends in the open. Shops, doors and lamps stand on the ground as before. `npm run perf` passes.
+
+### G2 [todo] A tram track that looks used
+- The bed of the track is one flat beige color (`station`, 0-690, 500-670), and the rails are flat grey bands. Give the bed a surface, joints, oil and dust, darker between the rails, and give the rails a worn, shiny top. First look at free photos of the track at Raml station, for looking only (decision 003), to see what the bed is made of. If no photo shows it, use plain worn concrete and say so in the result.
+- The line, the width and the place of the tracks don't change.
+This needs a line in decision 002. Approving this batch approves this line: "dirt and wear on the tram track, kiosks, ad boards and bins".
+Changes: `station`, `above` and other views of the track.
+Done when: the look reviewer sees texture and wear on the bed in `station`, no flicker or stripes far away in `above`, and rails that stand out from the bed. `npm run perf` passes.
+
+### G3 [todo] Kiosks, balcony floors and lamp bases
+- The red kiosk is spotless beside worn shops (`photo-5`, 603-732, 720-843; `photo-6`, 715-749, 466-544). Give kiosks, ad boards and bins the same faded paint, streaks and dust as the shop fronts. Names and prices stay easy to read.
+- Floors of iron balconies are nearly black from below, by day and at night (`photo-5`, 0-340, 80-300). The kit paints them dark brown-grey (`UNDERSIDE` in `scripts/kit/parts.py`), so it isn't missing light. Make them old plaster with rust marks and stains, and build the kit files again with `npm run kit` if needed.
+- Rusty lamp bases are nearly black at night (`saad-east-night`, 440-482, 598-665).
+Changes: views with kiosks, iron balconies or lamps.
+Done when: the look reviewer sees wear on the kiosk in `photo-5`, balcony floors that can be told from a black hole in `photo-5` and `nabi-daniel-night`, and rust on the lamp base in `saad-east-night`. `npm run perf` passes.
+
+### G4 [todo] Shops at night, second look
+- Closed shops lose almost all detail (`nabi-daniel-north-night`, 80-620, 230-720), and the side pane of a bay window is flat black (145-245, 0-108).
+- Dark names on yellow signs that aren't lit are hard to read (`photo-6-night`, 440-528, 385-438).
+- Some open shops still put little light on the sidewalk (`station-night`, 175-420, 440-515).
+Changes: every night picture. The pictures by day must stay the same.
+Done when: the look reviewer can tell what is in the closed shops in `nabi-daniel-north-night`, reads the yellow sign in `photo-6-night`, and sees light in front of the open shops in `station-night`. Closed shops stay clearly darker than open ones. The pictures at 10:00 match the ones from G3 within 0.5% of their pixels. `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
