@@ -2,8 +2,8 @@ import { Color, MeshStandardMaterial, Texture } from 'three';
 import { HALLWAY, LIT_ROOM, MIRROR, NOISE, SKY, WORN_PAINT } from '../glsl.ts';
 import { roofs } from '../roofs.ts';
 import { sky } from '../skyLight.ts';
-import { COLUMNS, ROOM_ROWS, ROWS, shopAtlas } from './atlas.ts';
-import { FLAT, SHOP_KINDS } from './kinds.ts';
+import { COLUMNS, ROOM_ROWS, ROWS, SHELVES, shopAtlas } from './atlas.ts';
+import { FLAT, ROOMS, SHOP_KINDS } from './kinds.ts';
 import { DARK, TONES } from './lit.ts';
 import { BOTTOMS, CLOTHS, DRAWN, FIGURES, GOWNS } from './outfits.ts';
 
@@ -67,12 +67,42 @@ float barsAt(float at, float first, float gap, float thick, float wide) {
   return mix(sharp, thick / gap, smoothstep(0.35, 0.8, wide / gap));
 }
 const float ROOM = 2.6;
+const vec3 SHELVES[${ROOMS.length}] = vec3[](${ROOMS.map((room) => glsl(SHELVES[room] ?? [0, 0, 0])).join(', ')});
 vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
   vec2 cell = vec2(mod(kind, ${COLUMNS}.0), floor(kind / ${COLUMNS}.0) + row);
   vec2 uv = (cell + vec2(1.0, 0.0) * clamp(at.x, 0.01, 0.99) + vec2(0.0, 1.0) * clamp(1.0 - at.y, 0.01, 0.99)) / vec2(${COLUMNS}.0, ${ROWS}.0);
   uv.y = 1.0 - uv.y;
   vec2 cells = vec2(${COLUMNS}.0, ${ROWS}.0);
   return textureGrad(uAtlas, uv, dx / cells, dy / cells);
+}
+// The wall of any other shop. Every look has its shelves in another order and moved along, or the whole wall the other way around, and its
+// own wood or paint. "stock" in outfits.ts says which looks show the same.
+vec3 stocked(vec2 at, float kind, float look, vec2 dx, vec2 dy) {
+  vec3 shelves = SHELVES[int(kind + 0.5)];
+  float down = (1.0 - at.y) * 512.0;
+  // A shelf goes from the bottom of the board above it to the bottom of its own.
+  float row = floor((down - shelves.x - 18.0) / max(shelves.y, 1.0)) + 1.0;
+  if (shelves.z > 0.5) {
+    if (row >= 0.0 && row < shelves.z) {
+      float other = mod(row * (mod(look, 2.0) < 0.5 ? 1.0 : shelves.z - 1.0) + look, shelves.z);
+      at.y -= (other - row) * shelves.y / 512.0;
+      at.x = fract(at.x + look * 0.382 + row * 0.27 * look);
+    }
+  } else if (mod(look, 2.0) > 0.5) at.x = 1.0 - at.x;
+  vec3 wall = drawn(at, kind, 0.0, dx, dy).rgb;
+  float strong = max(wall.r, max(wall.g, wall.b));
+  float plain = 1.0 - smoothstep(0.35, 0.6, 1.0 - min(wall.r, min(wall.g, wall.b)) / max(strong, 0.001));
+  float coat = mod(floor(look / 2.0), 4.0);
+  vec3 paint = coat < 0.5 ? vec3(1.0) : coat < 1.5 ? vec3(0.86, 0.62, 0.40) : coat < 2.5 ? vec3(0.62, 0.74, 0.80) : vec3(0.74, 0.80, 0.66);
+  // A tint hardly shows on the dark wood of a café, so its panels are painted over: cream, blue or green.
+  // Cups are brighter than the wood, and keep their color. So do the pastries in their glass case, whose place is in atlas.ts.
+  if (abs(kind - ${SHOP_KINDS.indexOf('cafe')}.0) < 0.5 && coat > 0.5) {
+    float pastry = step(abs(at.x * 512.0 - 365.0), 85.0) * step(abs(down - 300.0), 30.0);
+    vec3 panel = coat < 1.5 ? vec3(5.2, 4.7, 3.7) : coat < 2.5 ? vec3(1.3, 2.3, 2.9) : vec3(1.3, 2.2, 1.5);
+    return mix(wall, min(dot(wall, vec3(0.3, 0.5, 0.2)) * panel, 0.8), 0.9 * (1.0 - plain) * (1.0 - pastry) * (1.0 - smoothstep(0.2, 0.25, strong)));
+  }
+  // A pharmacy stays white.
+  return wall * mix(vec3(1.0), paint, plain * (abs(kind - ${SHOP_KINDS.indexOf('pharmacy')}.0) < 0.5 ? 0.25 : 1.0));
 }
 // The wall behind the figures. Every look moves the racks along, dyes the clothes on them, and may swap one rack of a clothes shop for
 // shelves with folded clothes, so that shops beside each other differ. The numbers are places in the drawing, see atlas.ts.
@@ -184,7 +214,7 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
       bool back = t == toBack;
       vec2 at = vec2(fract(back ? (hit.x / size.x + 0.5) * times : deep * 0.8), hit.y / size.y);
       float wide = back ? 1.6 : 2.5;
-      room = (worn ? racks(at, kind, vFront.z, folds, dx * wide, dy * wide) : drawn(at, kind, 0.0, dx * wide, dy * wide).rgb) * (back ? 1.0 : 0.62);
+      room = (worn ? racks(at, kind, vFront.z, folds, dx * wide, dy * wide) : stocked(at, kind, vFront.z, dx * wide, dy * wide)) * (back ? 1.0 : 0.62);
     }
     else if (slope.y > 0.0) room = mix(vec3(0.55), vec3(1.5, 1.4, 1.2), step(abs(fract(hit.x / unit.x + 0.5 * times) - 0.5) * unit.x, 0.22) * step(abs(deep - 0.5), 0.28));
     else {
@@ -198,8 +228,15 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
     float inRoom = step(abs(shown.x), size.x * 0.5) * step(0.0, shown.y) * step(shown.y, size.y);
     float across = (shown.x / size.x + 0.5) * times;
     float flip = fract(seed * 5.0 + floor(across) * 0.5) > 0.5 ? -1.0 : 1.0;
+    if (!worn) flip = mod(floor(across) + vFront.z, 2.0) > 0.5 ? -1.0 : 1.0;
     vec4 goods = drawn(vec2(flip * (fract(across) - 0.5) + 0.5, shown.y / size.y), kind, ${ROOM_ROWS}.0, dx * 1.1, dy * 1.1);
     vec3 ware = goods.rgb / max(goods.a, 0.01);
+    if (abs(kind - ${SHOP_KINDS.indexOf('shoes')}.0) < 0.5 || abs(kind - ${SHOP_KINDS.indexOf('bags')}.0) < 0.5) {
+      // Darker or paler leather, on the same stands.
+      float leather = smoothstep(0.45, 0.7, 1.0 - min(ware.r, min(ware.g, ware.b)) / max(max(ware.r, max(ware.g, ware.b)), 0.001));
+      float turn = mod(vFront.z, 3.0);
+      ware *= mix(1.0, turn < 0.5 ? 1.0 : turn < 1.5 ? 0.3 : 1.9, leather);
+    }
     if (worn) {
       // Every figure is picked on its own, and dressed as in outfits.ts. The drawing says which part it is: red is the top or the dress,
       // green what is worn below, and blue the figure itself.
@@ -254,7 +291,9 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
     float under = middle * step(0.5, low) * (1.0 - rolledDown);
     float rails = step(0.5, vFront.x) * step(0.5, low) * (1.0 - smoothstep(0.045, 0.045 + px.x, abs(abs(vPane.x) - size.x * 0.21)));
     solid = max(mix(solid * (1.0 - middle), 1.0, rolledDown), rails);
-    seen = mix(seen, empty * tone * max(lit, 0.002), under);
+    // By day the street is brighter than the shop, so the opening is darker than the glass, and darkest right under the door.
+    float gloom = mix(0.22 + 0.3 * smoothstep(0.0, 1.1, low - vPane.y), 1.0, uNight);
+    seen = mix(seen, empty * tone * max(lit, 0.002) * gloom, under);
     shopLight = seen * (1.0 - solid);
     clear = 1.0 - solid;
     // Dust on the glass, most of it low down. An open doorway has no glass.

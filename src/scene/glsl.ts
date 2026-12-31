@@ -65,7 +65,9 @@ vec3 wornPaint(vec3 paint, vec2 at, float up) {
   float splash = 1.0 - smoothstep(0.0, 0.95, up - 0.15 + 0.5 * fxNoise(vec2(at.x * 3.0, 2.0)));
   paint = mix(paint, vec3(0.27, 0.235, 0.18), 0.34 * splash);
   // Bags, feet and doors knock the paint off, so there is little of it higher up.
-  float chip = smoothstep(0.78, 0.84, fxNoise(at * vec2(27.0, 19.0))) * smoothstep(0.52, 0.7, fxCloud(at * 1.1 + 20.0)) * (1.0 - smoothstep(0.7, 1.7, up));
+  // Turned and bent, because the noise nearly repeats itself every three steps, which shows as an even row along the ground.
+  vec2 bent = mat2(0.8, 0.6, -0.6, 0.8) * (at * vec2(27.0, 19.0)) + 5.0 * vec2(fxNoise(at * 1.9 + 4.0), fxNoise(at * 2.3 + 13.0));
+  float chip = smoothstep(0.78, 0.84, fxNoise(bent)) * smoothstep(0.52, 0.7, fxCloud(at * 1.1 + 20.0)) * (1.0 - smoothstep(0.7, 1.7, up));
   return mix(paint, paint * 0.5 + vec3(0.12, 0.11, 0.095), 0.75 * chip * fine);
 }`;
 

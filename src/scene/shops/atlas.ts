@@ -40,6 +40,14 @@ const round = (c: Pen, color: string, x: number, y: number, rx: number, ry = rx)
   c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   c.fill();
 };
+/** Shelves at equal distances on a back wall: the lowest line of the first one, the way to the next, and how many. The shader gives every shop its own order of them. */
+export const SHELVES: Partial<Record<Room, readonly [first: number, pitch: number, count: number]>> = {
+  shoes: [88, 64, 7], pharmacy: [98, 60, 5], grocery: [82, 64, 7], bakery: [128, 78, 3], books: [74, 64, 7], bags: [112, 96, 4], homeware: [100, 90, 5], bicycles: [214, 68, 3],
+};
+const shelfRows = (room: Room): number[] => {
+  const [first, pitch, count] = SHELVES[room]!;
+  return Array.from({ length: count }, (_, i) => first + i * pitch);
+};
 /** Shelves across the wall, with `put` called along each one. */
 function shelves(c: Pen, rows: number[], board: string, put: (x: number, y: number) => number) {
   for (const y of rows) {
@@ -151,7 +159,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   },
   shoes(c, roll) {
     rect(c, '#cdbfa6', 0, 0, 512, 512);
-    shelves(c, [88, 152, 216, 280, 344, 408, 472], '#f2ecdf', (x, y) => {
+    shelves(c, shelfRows('shoes'), '#f2ecdf', (x, y) => {
       shoe(c, one(['#1c1a19', '#5b3420', '#8a5a34', '#c9c4ba', '#6d1f22', '#27354a', '#b99468'], roll), x, y, 38);
       return 48;
     });
@@ -159,7 +167,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   pharmacy(c, roll) {
     rect(c, '#eef2ee', 0, 0, 512, 512);
     rect(c, '#2f9a5a', 0, 0, 512, 34);
-    shelves(c, [98, 158, 218, 278, 338], '#c9d2cc', (x, y) => {
+    shelves(c, shelfRows('pharmacy'), '#c9d2cc', (x, y) => {
       const [w, h] = [roll(12, 26), roll(18, 44)];
       rect(c, one(['#ffffff', '#d7e6f1', '#8fc3da', '#e2bf5a', '#d9705f', '#7fb58c', '#f0f0ec'], roll), x, y - h, w, h);
       rect(c, 'rgba(30,60,90,0.4)', x + 3, y - h * 0.6, w - 6, 3);
@@ -171,7 +179,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   },
   grocery(c, roll) {
     rect(c, '#b8b2a2', 0, 0, 512, 512);
-    shelves(c, [82, 146, 210, 274, 338, 402, 466], '#8f959a', (x, y) => {
+    shelves(c, shelfRows('grocery'), '#8f959a', (x, y) => {
       const [w, h] = [roll(12, 30), roll(24, 48)];
       const color = one(PACKS, roll);
       if (roll(0, 1) > 0.6) {
@@ -187,7 +195,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   bakery(c, roll) {
     rect(c, '#e2c795', 0, 0, 512, 512);
     rect(c, '#a8432f', 0, 0, 512, 40);
-    shelves(c, [128, 206, 284], '#8a5a30', (x, y) => {
+    shelves(c, shelfRows('bakery'), '#8a5a30', (x, y) => {
       const w = roll(30, 52);
       round(c, one(['#b9742f', '#c98a42', '#94551f', '#d9a45a'], roll), x + w / 2, y - 12, w / 2, 14);
       round(c, 'rgba(255,235,190,0.35)', x + w / 2 - 3, y - 17, w / 4, 5);
@@ -242,7 +250,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   },
   books(c, roll) {
     rect(c, '#6a4a30', 0, 0, 512, 512);
-    shelves(c, [74, 138, 202, 266, 330, 394, 458], '#8a6242', (x, y) => {
+    shelves(c, shelfRows('books'), '#8a6242', (x, y) => {
       const [w, h] = [roll(6, 14), roll(34, 50)];
       rect(c, one(['#7a2a28', '#24476b', '#2f5b40', '#c9b58a', '#d8d2c2', '#93662e', '#4a3357', '#1f2226'], roll), x, y - h, w, h);
       rect(c, 'rgba(255,235,180,0.5)', x + 2, y - h * 0.8, w - 4, 3);
@@ -289,7 +297,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   },
   bags(c, roll) {
     rect(c, '#d3c8b4', 0, 0, 512, 512);
-    shelves(c, [112, 208, 304, 400, 490], '#f0e9da', (x, y) => {
+    shelves(c, [...shelfRows('bags'), 490], '#f0e9da', (x, y) => {
       const [w, h] = [roll(40, 58), roll(34, 48)];
       const color = one(['#1d1b1a', '#7a4526', '#b5793f', '#8a2530', '#c9b796', '#3a4a5c'], roll);
       c.strokeStyle = color;
@@ -304,7 +312,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
   },
   homeware(c, roll) {
     rect(c, '#dcd8cc', 0, 0, 512, 512);
-    shelves(c, [100, 190, 280, 370, 460], '#a99a80', (x, y) => {
+    shelves(c, shelfRows('homeware'), '#a99a80', (x, y) => {
       const color = one(['#c8d0d2', '#b4472f', '#e9e4d6', '#3f7f8a', '#d9a53a', '#8f979a'], roll);
       const pick2 = roll(0, 3);
       if (pick2 < 1) {
@@ -328,7 +336,7 @@ const BACK: Record<Room, (c: Pen, roll: Dice) => void> = {
       wheel(c, x, 92, 42);
       rect(c, '#6d7174', x - 2, 34, 4, 18);
     }
-    shelves(c, [214, 282, 350], '#8f959a', (x, y) => {
+    shelves(c, shelfRows('bicycles'), '#8f959a', (x, y) => {
       const [w, h] = [roll(20, 44), roll(18, 42)];
       rect(c, one(PACKS, roll), x, y - h, w, h);
       rect(c, 'rgba(255,255,255,0.6)', x + 4, y - h * 0.65, w - 8, h * 0.25);

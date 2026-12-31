@@ -4,7 +4,7 @@ import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
-import { outfits, wears } from './outfits.ts';
+import { onStands, outfits, stock, wears } from './outfits.ts';
 import { buildFront } from '../kit/front.ts';
 import { estimateWidth, shopSigns } from '../labels.ts';
 import { bayCount } from '../kit/layout.ts';
@@ -207,6 +207,20 @@ test('windows with clothes beside each other show nothing twice', () => {
     }
   }
   expect(pairs).toBeGreaterThan(100);
+});
+
+test('shops of one kind beside each other have different shelves', () => {
+  const rooms = shops.filter((s) => isShop(s) && !wears(s));
+  const gapOf = (a: Shop, b: Shop) => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) - (a.size[0] + b.size[0]) / 2;
+  let pairs = 0;
+  for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) {
+    if (a.kind !== b.kind || gapOf(a, b) >= 4 || Math.abs(a.at[1] - b.at[1]) >= 6) continue;
+    pairs++;
+    const where = `${a.kind} at ${a.at.map(Math.round).join()} and ${b.at.map(Math.round).join()}`;
+    expect(stock(a), where).not.toBe(stock(b));
+    if (onStands(a)) expect(onStands(a), where).not.toBe(onStands(b));
+  }
+  expect(pairs).toBeGreaterThan(20);
 });
 
 test('steps of shops beside each other leave no gap that shows the wall', () => {

@@ -318,12 +318,13 @@ Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.70 and 7.7
 The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
 Approving this batch also adds one line to decision 002: hanging signs of doctors and lawyers without names or readable text, and repairs and worn paths on squares.
 
-### J1 [todo] Shops and kiosks that don't repeat
+### J1 [done] Shops and kiosks that don't repeat
 - The two shoe shops side by side in `photo-4` (605-1000, 600-700) show the same shelves with the same shoes. I3 made only the racks behind figures differ. Let neighbors of every other kind differ too, without a bigger picture file.
 - By day the half-open door in `nabi-daniel` (1262-1350, 475-510) is hard to tell from the lit shelves behind it. The door and the opening under it should be easy to tell apart. At night the opening stays lit, as I3 made it.
 - The rust marks at the foot of a kiosk stand in even rows. Spread them unevenly.
 Changes: views with shops by day and at night, and `photo-5`.
 Done when: the look reviewer sees different shelves in the two shoe shops of `photo-4`, a door that stands out from the shop behind it in `nabi-daniel`, and no rows of marks on a kiosk seen from 5 m. A test finds no two neighboring shops of one kind with the same shelves. `npm run perf` passes.
+Result: PASS. code FLAG, FLAG in round 2; look PASS, FLAG in round 2; map not needed. Every shop has a look of its own: its shelves are in another order and moved along, and walls and leather have other colors. All of that is worked out while drawing, so the picture file is the same. A test counts only differences you can see, and finds no two neighbors of one kind with the same wall, or with the same shoes or bags in the window. By day the opening under a half-open door is darker than the windows; at night it is lit as before. The chips in the paint of kiosks, shop fronts and signs no longer stand in rows. After round 2, cups and pastries in repainted cafés got their own color back (both reviewers' finding); the reviewers didn't see that, and I checked it in one café by day and at night. 300 tests. `npm run perf`: PASS before that last change of color, 191/192 draw calls, 7.70/7.71 million triangles, 2.65 MB at the start.
 
 ### J2 [todo] Walls in shade, by day and at night
 - By day the wall between the brackets in `nabi-daniel` (275-325, 215-260) is still very dark: 57 before I4, beside brackets at 129.
@@ -359,6 +360,6 @@ Things noticed along the way. Not approved.
 - From I2: the bright line along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612) is still there, because it is sunlight. At 10:00 the sun passes the roofs across the street and reaches the first 0.7 to 1.2 m in front of the shops. Calculated from the outlines, heights and cornices alone, the edge of the light falls within 6 pixels of the one in the picture, at 14 spots. Removing it would make the light wrong. A striped sidewalk that ends in a walking street still has an edge of about 5 cm.
 - From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
-- From the look review of I4: rain marks and dirt now show less at night, so some walls look cleaner than by day (`saad-west-night`, 0-580, 200-640). By day the wall between the brackets in `nabi-daniel` (275-325, 215-260) is still very dark. The rust marks at the foot of a kiosk stand in even rows.
-- From the look review of I3: the two shoe shops side by side in `photo-4` (605-1000, 600-700) show the same shelves with the same shoes. By day the half-open door in `nabi-daniel` (1262-1350, 475-510) is hard to tell from the lit shelves behind it.
+- From the look review of J1: the two floors of the shop "Pause" have back walls of another color, so it can look like two shops.
+- From the look review of I4: rain marks and dirt now show less at night, so some walls look cleaner than by day (`saad-west-night`, 0-580, 200-640). By day the wall between the brackets in `nabi-daniel` (275-325, 215-260) is still very dark.
 - From the reviews of I1: the rails are pale and stand up from the asphalt, and real ones lie nearly level with it. The square at the station has no repairs, worn paths or litter.
