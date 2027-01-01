@@ -39,6 +39,13 @@ export function worstPlaces(seen: readonly Seen[], count: number): Seen['at'][] 
   return [...found.values()];
 }
 
+/** What is over the limit in any of the lists, in words. Each list fails on its own. */
+export const problemsIn = (lists: Readonly<Record<string, readonly Seen[]>>, limits: Measured): string[] =>
+  Object.entries(lists).flatMap(([name, seen]) => {
+    const { drawCalls, triangles } = heaviest(seen);
+    return overLimits({ drawCalls: drawCalls.drawCalls, triangles: triangles.triangles }, limits).map((problem) => `${name} ${problem}`);
+  });
+
 /** What is over the limit, in words. Empty when all is well. */
 export function overLimits(most: Measured, limits: Measured): string[] {
   const over = (name: string, value: number, limit: number) =>

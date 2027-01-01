@@ -4,21 +4,26 @@ import type { Browser, BrowserContext, Page } from 'playwright';
 import type { PerspectiveCamera, WebGLRenderer } from 'three';
 import type { Pt } from '../src/shared/geometry.ts';
 import { areaSchema } from '../src/shared/schema.ts';
-import { openQuietly, withApp } from './browser.ts';
-import { heaviest, limitsFrom, type Measured, overLimits, type Seen, type Stand, START_MB, worstPlaces } from './budget.ts';
+import { openQuietly, withApp, withoutMultiDraw } from './browser.ts';
+import { heaviest, LIMITS, limitsFrom, type Measured, problemsIn, type Seen, type Stand, START_MB, worstPlaces } from './budget.ts';
 
 /** The method is described in docs/performance.md. */
 const PLACES = 115;
 /** The heaviest view can lie between the directions of a street, so every place is seen from all sides. */
 const TURNS = Array.from({ length: 9 }, (_, i) => i * 40);
-/** Night adds the same few draw calls everywhere, so only the heaviest places are counted again then. */
+/** Night adds the same few draw calls everywhere, so only the heaviest places are counted again then, in smaller steps. */
 const AT_NIGHT = 12;
+const FINE_TURNS = Array.from({ length: 36 }, (_, i) => i * 10);
 /** Nearby details change over after a jump to another place, but not after a turn. */
 const WAIT_MS = { jump: 600, turn: 300 };
 const DAY = 10;
 const NIGHT = 22;
 const EYE = 1.7;
+/** Without multi-draw a view is only counted again if it takes more than this part of a limit with it. The others are far from any limit. */
+const CLOSE = 0.8;
 const PAGES = 4;
+/** Counts are the same in a smaller picture of the same shape, and come sooner. Frame rates are timed in the full one. */
+const SIZE = { counted: { width: 960, height: 540 }, timed: { width: 1920, height: 1080 } };
 const HEAVIEST = { day: 5, night: 3 };
 const TIMED_MS = 2500;
 /** The longest waits on a busy computer: for the page to open, and for the kit files on their street. */
@@ -36,7 +41,7 @@ declare global {
 /** A place, and the direction of its street. */
 type Place = { at: Pt; along: number };
 
-const looking = ({ at, along }: Place): Stand[] => TURNS.map((turn) => ({ at, yaw: along + (turn * Math.PI) / 180 }));
+const looking = ({ at, along }: Place, turns: readonly number[]): Stand[] => turns.map((turn) => ({ at, yaw: along + (turn * Math.PI) / 180 }));
 
 /** Places at equal distances along all streets joined end to end. */
 function places(): Place[] {
@@ -141,10 +146,11 @@ async function visit(browser: Browser, url: string): Promise<{ size: number; ear
 }
 
 /** A page of its own, ready to be moved around. */
-async function open(browser: Browser | BrowserContext, url: string, hour = DAY): Promise<Page> {
+async function open(browser: Browser | BrowserContext, url: string, { hour = DAY, multiDraw = true, size = SIZE.timed } = {}): Promise<Page> {
   const page = await browser.newPage();
+  if (!multiDraw) await withoutMultiDraw(page);
   page.setDefaultTimeout(PATIENCE_MS.open);
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.setViewportSize(size);
   // A fixed view, because walking would keep setting the camera. The wider lens is the one used for walking.
   await openQuietly(page, `${url}?view=photo-1&hour=${hour}&still&perf`, PATIENCE_MS.open);
   await page.waitForFunction(() => 'sceneForChecks' in globalThis && globalThis.sceneForChecks.gl.info.render.calls > 0);
@@ -157,12 +163,13 @@ async function open(browser: Browser | BrowserContext, url: string, hour = DAY):
 }
 
 /** Counts don't depend on speed, so several pages share the work. */
-async function count(browser: Browser, url: string, hour: number, all: readonly Place[]): Promise<Seen[]> {
+async function count(browser: Browser, url: string, hour: number, all: readonly Stand[][], multiDraw = true): Promise<Seen[]> {
   const parts = await Promise.all(Array.from({ length: PAGES }, async (_, i) => {
-    const page = await open(browser, url, hour);
+    const page = await open(browser, url, { hour, multiDraw, size: SIZE.counted });
+    if (await page.evaluate(() => globalThis.sceneForChecks.gl.extensions.has('WEBGL_multi_draw')) !== multiDraw) throw new Error(`WEBGL_multi_draw should be ${multiDraw ? 'on' : 'off'}`);
     const part: Seen[] = [];
-    for (const place of all.filter((_place, k) => k % PAGES === i)) {
-      for (const [k, stand] of looking(place).entries()) part.push({ ...stand, ...(await look(page, stand, k ? WAIT_MS.turn : WAIT_MS.jump)) });
+    for (const stands of all.filter((_stands, k) => k % PAGES === i)) {
+      for (const [k, stand] of stands.entries()) part.push({ ...stand, ...(await look(page, stand, k ? WAIT_MS.turn : WAIT_MS.jump)) });
     }
     await page.close();
     return part;
@@ -183,12 +190,17 @@ async function rate(page: Page, seen: readonly Seen[], views: number): Promise<s
 await withApp(async (browser, url) => {
   const all = places();
   // What is downloaded doesn't depend on speed either.
-  const [day, opened] = await Promise.all([count(browser, url, DAY, all), visit(browser, url)]);
+  const [day, opened] = await Promise.all([count(browser, url, DAY, all.map((p) => looking(p, TURNS))), visit(browser, url)]);
   const worst = new Set(worstPlaces(day, AT_NIGHT).map((at) => at.join()));
-  const night = await count(browser, url, NIGHT, all.filter((p) => worst.has(p.at.join())));
+  const heavy = all.filter((p) => worst.has(p.at.join())).map((p) => looking(p, FINE_TURNS));
+  const night = await count(browser, url, NIGHT, heavy);
+  // Some browsers can't draw many things in one call, and get the building kit in another way.
+  const near = night.filter((s) => s.drawCalls > CLOSE * LIMITS.drawCalls || s.triangles > CLOSE * LIMITS.triangles);
+  const again = heavy.map(([first]) => (near.length ? near : night).filter(({ at }) => at.join() === first!.at.join())).filter((stands) => stands.length);
+  const plain = await count(browser, url, NIGHT, again, false);
 
   // Frame rate is timed with one page open.
-  const dark = await open(browser, url, NIGHT);
+  const dark = await open(browser, url, { hour: NIGHT });
   const nightRate = await rate(dark, night, HEAVIEST.night);
   await dark.close();
   const context = await browser.newContext();
@@ -201,14 +213,13 @@ await withApp(async (browser, url) => {
   const sum = (text: boolean) => weight(downloaded.filter((f) => f.text === text));
   await context.close();
 
-  const problems: string[] = [];
   const where = ({ at, yaw }: Stand) => `at ${at.map(Math.round).join(', ')} looking ${compass(yaw)}`;
-  console.log(`Views:       ${day.length} by day and ${night.length} at night, from ${all.length} places, and the ${worst.size} heaviest of them at night`);
-  for (const [name, seen] of [['By day', day], ['At night', night]] as const) {
+  console.log(`Views:       ${day.length} by day from ${all.length} places, and ${night.length} at night from the ${worst.size} heaviest. ${plain.length} of those again without WEBGL_multi_draw`);
+  const problems = problemsIn({ 'by day': day, 'at night': night, 'without multi-draw': plain }, limits);
+  for (const [name, seen] of [['By day', day], ['At night', night], ['Without it', plain]] as const) {
     const { drawCalls, triangles } = heaviest(seen);
     console.log(`${name}:`.padEnd(13) + `${drawCalls.drawCalls} draw calls at most, ${where(drawCalls)} (limit ${limits.drawCalls})`);
     console.log(' '.repeat(13) + `${(triangles.triangles / 1e6).toFixed(2)} million triangles at most, ${where(triangles)} (limit ${limits.triangles / 1e6} million)`);
-    problems.push(...overLimits({ drawCalls: drawCalls.drawCalls, triangles: triangles.triangles }, limits).map((p) => `${name.toLowerCase()} ${p}`));
   }
   console.log(`Download:    ${megabytes(sum(true) + sum(false))}: ${megabytes(sum(true))} of code and map data, gzipped, and ${megabytes(sum(false))} of pictures and fonts`);
   console.log(`Frame rate:  ${dayRate} in the ${HEAVIEST.day} heaviest views by day, ${nightRate} in the ${HEAVIEST.night} heaviest at night (no limit)`);
