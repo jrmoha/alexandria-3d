@@ -4,26 +4,28 @@ import { BoxGeometry, BufferGeometry, Color, InstancedBufferAttribute, Instanced
 import type { Box } from './details.ts';
 import { GRIME_AT, grimy } from './grime.ts';
 import { HIGH } from './Near.tsx';
-import { NOISE, WORN_CONCRETE, WORN_PAINT } from './glsl.ts';
+import { NOISE, WORN_CONCRETE, WORN_PAINT, WORN_SIGN } from './glsl.ts';
 import { change, mirroring, surfaceOf } from './materials.ts';
 import { night } from './night.ts';
 
 const TILE = 250;
 const shape = new BoxGeometry();
-const WORN = { none: 0, paint: 1, cloth: 2, curtains: -1, concrete: 3, edge: 4 } as const;
+const WORN = { none: 0, paint: 1, cloth: 2, curtains: -1, concrete: 3, edge: 4, sign: 5, ink: 6 } as const;
 const plain = change(mirroring(grimy(surfaceOf()), 'attribute'), 'worn', (shader) => {
   shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nattribute float worn;\nflat varying float vWorn;\nflat varying float vHeight;\nvarying float vOut;\nvarying float vAlong;\nflat varying vec2 vWay;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorn = worn;\nvWay = normalize(instanceMatrix[0].xz);\nvHeight = instanceMatrix[3].y;\nvOut = position.z + 0.5;\n// Along the box and around its corners, so nothing gets stretched on a narrow side.\nvAlong = position.x * length(instanceMatrix[0].xyz) + position.z * length(instanceMatrix[2].xyz) + instanceMatrix[3].x - instanceMatrix[3].z;');
+    .replace('#include <common>', '#include <common>\nattribute float worn;\nflat varying float vWorn;\nflat varying float vHeight;\nvarying float vOut;\nvarying float vAlong;\nflat varying vec2 vWay;\nvarying vec4 vBoard;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorn = worn;\nvWay = normalize(instanceMatrix[0].xz);\n// Where on the front of the box, from its middle in parts of its size, and that size.\nvBoard = vec4(position.xy, length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));\nvHeight = instanceMatrix[3].y;\nvOut = position.z + 0.5;\n// Along the box and around its corners, so nothing gets stretched on a narrow side.\nvAlong = position.x * length(instanceMatrix[0].xyz) + position.z * length(instanceMatrix[2].xyz) + instanceMatrix[3].x - instanceMatrix[3].z;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nflat varying float vWorn;\nflat varying float vHeight;\nvarying float vOut;\nvarying float vAlong;\nflat varying vec2 vWay;\n${NOISE}\n${WORN_PAINT}\n${WORN_CONCRETE}
+    .replace('#include <common>', `#include <common>\nflat varying float vWorn;\nflat varying float vHeight;\nvarying float vOut;\nvarying float vAlong;\nflat varying vec2 vWay;\nvarying vec4 vBoard;\n${NOISE}\n${WORN_PAINT}\n${WORN_CONCRETE}\n${WORN_SIGN}
 // The tops of the roof, of the beams below it, and of the columns below those.
 float rainFrom(float middle) { return middle > 3.6 ? 3.93 : middle > 3.0 ? 3.62 : 3.38; }`)
-    .replace(GRIME_AT, `(vWorn > 2.5 && abs(facing.y) > 0.5 ? vWhere.xz : ${GRIME_AT})`)
+    .replace(GRIME_AT, `(vWorn > 2.5 && vWorn < 4.5 && abs(facing.y) > 0.5 ? vWhere.xz : ${GRIME_AT})`)
     .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
 vec3 facing = normalize(cross(dFdx(vWhere), dFdy(vWhere)));
-if (vWorn > 3.5) {
+if (vWorn > 4.5) {
+  diffuseColor.rgb = wornSign(diffuseColor.rgb, vec2(dot(vWhere.xz, vWay), vWhere.y), vBoard, vWorn < 5.5);
+} else if (vWorn > 3.5) {
   diffuseColor.rgb = wornEdge(diffuseColor.rgb, vWhere, facing, vWay);
 } else if (vWorn > 2.5) {
   diffuseColor.rgb = wornConcrete(diffuseColor.rgb, vWhere, facing, vWay, 0.0, rainFrom(vHeight), -1.0);

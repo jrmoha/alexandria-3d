@@ -145,6 +145,39 @@ vec3 wornEdge(vec3 paint, vec3 at, vec3 facing, vec2 way) {
   return paint * (1.0 - 0.35 * (1.0 - smoothstep(0.02, 0.16, at.y)));
 }`;
 
+/**
+ * Old sheet metal signs: bleached by the sun, with dirt that runs down and rust that starts at the edges and the bolts.
+ * `at` is meters along the wall and up, so that the board and the bars on it share their marks. `board` is the spot on the box
+ * and its size, and `sheet` says whether the box is the board itself. Needs NOISE.
+ */
+export const WORN_SIGN = /* glsl */ `
+vec3 wornSign(vec3 paint, vec2 at, vec4 board, bool sheet) {
+  float pixel = max(fwidth(at.x), fwidth(at.y));
+  float fine = 1.0 - smoothstep(0.01, 0.06, pixel);
+  // Changes so slowly that each sign has its own age.
+  float age = smoothstep(0.3, 0.75, fxNoise(at * 0.37 + 71.0));
+  float grey = dot(paint, vec3(0.2126, 0.7152, 0.0722));
+  float bleached = (0.12 + 0.5 * age) * (0.5 + 0.8 * fxCloud(at * 1.7 + 12.0));
+  paint = mix(paint, mix(vec3(grey), vec3(0.42, 0.40, 0.35), 0.45), bleached * (sheet ? 0.55 : 0.8));
+  float run = smoothstep(0.38, 0.85, fxNoise(vec2(at.x * 15.0, at.y * 0.9))) * smoothstep(0.25, 0.65, fxNoise(vec2(at.x * 2.3, at.y * 0.4 + 30.0)));
+  paint *= 1.0 - (0.14 + 0.46 * age) * run;
+  paint *= 0.84 + 0.26 * fxCloud(at * 3.1 + 44.0);
+  // Flakes of paint are gone, from the letters first.
+  float flake = smoothstep(0.78 - 0.2 * age, 0.84 - 0.2 * age, fxCloud(at * 11.0 + 3.0 * fxNoise(at * 2.3)));
+  paint = mix(paint, sheet ? vec3(0.20, 0.125, 0.08) : vec3(0.36, 0.33, 0.28), (sheet ? 0.45 : 0.6) * flake * mix(0.4, 1.0, fine));
+  if (sheet) {
+    vec2 rim = (0.5 - abs(board.xy)) * board.zw;
+    float eaten = min(rim.x, rim.y) + 0.05 * (fxCloud(at * 9.0 + 5.0) - 0.5);
+    float rust = (1.0 - smoothstep(0.0, 0.03 + 0.05 * age, eaten)) * (0.25 + 0.75 * age);
+    // Two bolts hold it, and water carries their rust down.
+    float bolt = abs(abs(board.x) - 0.36) * board.z + 0.012 * fxNoise(at * 20.0);
+    float under = (0.5 - board.y) * board.w;
+    rust = max(rust, (1.0 - smoothstep(0.008, 0.035, bolt)) * (1.0 - smoothstep(0.1, 0.25 + 0.4 * fxNoise(at * vec2(1.3, 0.0) + 8.0), under)) * (0.2 + 0.7 * age));
+    paint = mix(paint, vec3(0.17, 0.075, 0.032) * (0.7 + 0.6 * fxNoise(at * 23.0)), 0.85 * rust);
+  }
+  return paint;
+}`;
+
 /** The hallway behind the glass over a house door: a lamp under the ceiling, and the stairs going up. `at` runs from 0 to 1. */
 export const HALLWAY = /* glsl */ `
 float hallway(vec2 at, float dice) {

@@ -23,7 +23,7 @@ test('a kiosk is lit inside only, and lights the ground in front of its counter'
 
 test('every shop has its own light, from warm to cool, and the ground gets the light of the window', () => {
   const shops = Array.from({ length: 997 }, (_, i): Shop => ({
-    kind: 'clothes', at: [i * 10, 0, 0], size: [4, 3], turn: 0, color: '#fff', seed: i / 997, shutter: 'none', look: 0, upper: false,
+    kind: 'clothes', at: [i * 10, 0, 0], size: [4, 3], turn: 0, color: '#fff', seed: i / 997, shutter: 'none', look: 0, wall: 0, upper: false,
   })).filter(isLit);
   expect(lightPools(shops, []).map((p) => p.tone)).toEqual(shops.map(toneOf));
   for (const from of [0, 0.25, 0.5, 0.75]) {
@@ -37,7 +37,7 @@ test('every shop has its own light, from warm to cool, and the ground gets the l
 
 test('some signs shine at night, and only those over a shop with its lights on', () => {
   const shops = Array.from({ length: 500 }, (_, i): Shop => ({
-    kind: 'clothes', at: [i * 10, 0, 0], size: [4, 3], turn: 0, color: '#fff', seed: i / 500, shutter: 'none', look: 0, upper: false,
+    kind: 'clothes', at: [i * 10, 0, 0], size: [4, 3], turn: 0, color: '#fff', seed: i / 500, shutter: 'none', look: 0, wall: 0, upper: false,
   }));
   const signs = shops.map(({ at }, i): Label => ({ id: `s${i}`, name: 'A', kind: 'shop', at: [at[0] + 0.5, 3, 0.2], turn: 0, size: 0.5, maxWidth: 3 }));
   const lit = litSigns([...signs, { ...signs[0]!, id: 'far', at: [-50, 3, 0] }, ...signs.map((s) => ({ ...s, id: `blade/${s.id}`, kind: 'blade' as const }))], shops);

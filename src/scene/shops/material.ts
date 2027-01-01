@@ -77,7 +77,7 @@ vec4 drawn(vec2 at, float kind, float row, vec2 dx, vec2 dy) {
 }
 // The wall of any other shop. Every look has its shelves in another order and moved along, or the whole wall the other way around, and its
 // own wood or paint. "stock" in outfits.ts says which looks show the same.
-vec3 stocked(vec2 at, float kind, float look, vec2 dx, vec2 dy) {
+vec3 stocked(vec2 at, float kind, float look, float colors, vec2 dx, vec2 dy) {
   vec3 shelves = SHELVES[int(kind + 0.5)];
   float down = (1.0 - at.y) * 512.0;
   // A shelf goes from the bottom of the board above it to the bottom of its own.
@@ -92,7 +92,7 @@ vec3 stocked(vec2 at, float kind, float look, vec2 dx, vec2 dy) {
   vec3 wall = drawn(at, kind, 0.0, dx, dy).rgb;
   float strong = max(wall.r, max(wall.g, wall.b));
   float plain = 1.0 - smoothstep(0.35, 0.6, 1.0 - min(wall.r, min(wall.g, wall.b)) / max(strong, 0.001));
-  float coat = mod(floor(look / 2.0), 4.0);
+  float coat = mod(floor(colors / 2.0), 4.0);
   vec3 paint = coat < 0.5 ? vec3(1.0) : coat < 1.5 ? vec3(0.86, 0.62, 0.40) : coat < 2.5 ? vec3(0.62, 0.74, 0.80) : vec3(0.74, 0.80, 0.66);
   // A tint hardly shows on the dark wood of a café, so its panels are painted over: cream, blue or green.
   // Cups are brighter than the wood, and keep their color. So do the pastries in their glass case, whose place is in atlas.ts.
@@ -106,7 +106,7 @@ vec3 stocked(vec2 at, float kind, float look, vec2 dx, vec2 dy) {
 }
 // The wall behind the figures. Every look moves the racks along, dyes the clothes on them, and may swap one rack of a clothes shop for
 // shelves with folded clothes, so that shops beside each other differ. The numbers are places in the drawing, see atlas.ts.
-vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
+vec3 racks(vec2 at, float kind, float look, float colors, bool folds, vec2 dx, vec2 dy) {
   float down = (1.0 - at.y) * 512.0;
   float upper = folds ? step(down, 268.0) : 0.0;
   at.x = fract(at.x + look * 0.382 + upper * 0.31);
@@ -114,7 +114,7 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
   // Only what has a color of its own is dyed, not the wall.
   float strong = max(wall.r, max(wall.g, wall.b));
   float dyed = smoothstep(0.35, 0.6, 1.0 - min(wall.r, min(wall.g, wall.b)) / max(strong, 0.001));
-  float dye = mod(floor(look / 3.0), 3.0);
+  float dye = mod(floor(colors / 3.0), 3.0);
   vec3 other = dye < 1.5 ? wall.gbr : wall.brg;
   // A little grayer, or red cloth would come out as a glaring violet.
   if (dye > 0.5) wall = mix(wall, mix(vec3(dot(other, vec3(0.3, 0.5, 0.2))), other, 0.62), dyed);
@@ -137,6 +137,9 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
 {
   float kind = floor(vShop.x + 0.5);
   float seed = vShop.y;
+  // Two numbers in one, see Shops.tsx.
+  float colors = floor((vFront.z + 0.5) / ${CLOTHS.length}.0);
+  float look = vFront.z - colors * ${CLOTHS.length}.0;
   vec2 size = vShop.zw;
   vec2 px = fwidth(vPane);
   float near = 1.0 - smoothstep(0.02, 0.08, max(px.x, px.y));
@@ -214,7 +217,7 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
       bool back = t == toBack;
       vec2 at = vec2(fract(back ? (hit.x / size.x + 0.5) * times : deep * 0.8), hit.y / size.y);
       float wide = back ? 1.6 : 2.5;
-      room = (worn ? racks(at, kind, vFront.z, folds, dx * wide, dy * wide) : stocked(at, kind, vFront.z, dx * wide, dy * wide)) * (back ? 1.0 : 0.62);
+      room = (worn ? racks(at, kind, look, colors, folds, dx * wide, dy * wide) : stocked(at, kind, look, colors, dx * wide, dy * wide)) * (back ? 1.0 : 0.62);
     }
     else if (slope.y > 0.0) room = mix(vec3(0.55), vec3(1.5, 1.4, 1.2), step(abs(fract(hit.x / unit.x + 0.5 * times) - 0.5) * unit.x, 0.22) * step(abs(deep - 0.5), 0.28));
     else {
@@ -228,24 +231,24 @@ vec3 racks(vec2 at, float kind, float look, bool folds, vec2 dx, vec2 dy) {
     float inRoom = step(abs(shown.x), size.x * 0.5) * step(0.0, shown.y) * step(shown.y, size.y);
     float across = (shown.x / size.x + 0.5) * times;
     float flip = fract(seed * 5.0 + floor(across) * 0.5) > 0.5 ? -1.0 : 1.0;
-    if (!worn) flip = mod(floor(across) + vFront.z, 2.0) > 0.5 ? -1.0 : 1.0;
+    if (!worn) flip = mod(floor(across) + look, 2.0) > 0.5 ? -1.0 : 1.0;
     vec4 goods = drawn(vec2(flip * (fract(across) - 0.5) + 0.5, shown.y / size.y), kind, ${ROOM_ROWS}.0, dx * 1.1, dy * 1.1);
     vec3 ware = goods.rgb / max(goods.a, 0.01);
     if (abs(kind - ${SHOP_KINDS.indexOf('shoes')}.0) < 0.5 || abs(kind - ${SHOP_KINDS.indexOf('bags')}.0) < 0.5) {
       // Darker or paler leather, on the same stands.
       float leather = smoothstep(0.45, 0.7, 1.0 - min(ware.r, min(ware.g, ware.b)) / max(max(ware.r, max(ware.g, ware.b)), 0.001));
-      float turn = mod(vFront.z, 3.0);
+      float turn = mod(look, 3.0);
       ware *= mix(1.0, turn < 0.5 ? 1.0 : turn < 1.5 ? 0.3 : 1.9, leather);
     }
     if (worn) {
       // Every figure is picked on its own, and dressed as in outfits.ts. The drawing says which part it is: red is the top or the dress,
       // green what is worn below, and blue the figure itself.
       float place = clamp(floor(across * ${FIGURES}.0), 0.0, times * ${FIGURES}.0 - 1.0);
-      float shape = mod(place + vFront.z, ${FIGURES}.0);
+      float shape = mod(place + look, ${FIGURES}.0);
       goods = drawn(vec2((shape + clamp(across * ${FIGURES}.0 - place, 0.0, 1.0)) / ${FIGURES}.0, shown.y / size.y), kind, ${ROOM_ROWS}.0, dx * 1.1, dy * 1.1);
       vec3 part = goods.rgb / max(goods.a, 0.01);
-      int top = int(mod(vFront.z + place * 5.0, ${CLOTHS.length}.0) + 0.5);
-      int bottom = int(mod(place + vFront.z, ${BOTTOMS.length}.0) + 0.5);
+      int top = int(mod(look + place * 5.0, ${CLOTHS.length}.0) + 0.5);
+      int bottom = int(mod(place + look, ${BOTTOMS.length}.0) + 0.5);
       ware = (gowns > 0.5 ? uGowns[top] : uCloths[top]) * part.r + (gowns > 0.5 ? vec3(0.8) : uBottoms[bottom]) * part.g + uSkin * part.b;
     }
     room = mix(room, ware * 0.92, goods.a * inRoom);

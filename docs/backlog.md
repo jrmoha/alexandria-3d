@@ -369,13 +369,14 @@ Changes: `station` by day and at night, and close-ups of a column, the platform'
 Done when: the look reviewer sees wear on the columns, the platform and the roof in `station` that doesn't repeat from column to column, and no pale wedges in the close-ups. The night limits hold. `npm run perf` passes.
 Result: PASS. code FLAG, look FLAG, map not needed. The round columns, the floor and roof of the hall, and both tram platforms have joints, damp stains, rain marks, dirt at the foot and chipped paint, drawn from the position on the map, so no two columns match. The pale wedges were gaps in the soft shade at the corners of the floor. They are filled, and a test checks it. Fixed after the reviews, and checked by me in new pictures but not by the reviewers: a dark band on the beams, paint chips mirrored at the corners of square columns, rain marks like a barcode, a nearly black side of the floor, and floor stains with sharp edges. Night limits: 74 and 21. 309 tests. `npm run perf`: PASS, 191/192 draw calls, 7.71/7.72 million triangles, 2.66 MB at the start, 60 fps.
 
-### K3 [doing] Paths, rails, signs and one shop
+### K3 [done] Paths, rails, signs and one shop
 - From eye level the worn paths on the square look like patches of dirt. They should read as paths in `station`.
 - Up close the tops of the rails have no shine.
 - Signs of doctors and lawyers are clean and flat. Give them fading, dirt and rust.
 - The two floors of the shop "Pause" have back walls of different colors, so it can look like two shops. Give both floors of every two-floor shop the same colors.
 Changes: `station`, `saad-west`, `saad-east`, `photo-6` and views with two-floor shops, by day and at night.
 Done when: the look reviewer can follow a path across the square in `station`, sees shine on the rails in a close-up and no two signs with the same wear in `saad-west`. A test finds the same back wall on both floors of every two-floor shop. `npm run perf` passes.
+Result: PASS. code FLAG, look FLAG, map not needed. A worn path leads across the square to the station, the rails have a bright line on top, signs of doctors and lawyers are faded, flaked and rusty, each in its own way, and both floors of every two-floor shop have the same wall colors, with a test. Upstairs shows other goods. An older test that wants different walls in shops beside each other now leaves out the two floors of one bank, because this task asks for the same wall there. Fixed after the reviews, and checked by me in new pictures but not by the reviewers: the shine on the rails fades before it can flicker, and their tops are shaded round and not hollow, signs range from almost new to rusty, and the path is weaker at night, where it looked like a shadow. Night limits: 74, 21 and no burnt-out paving. 310 tests. `npm run perf`: PASS, 191/192 draw calls, 7.71/7.72 million triangles, 2.66 MB at the start, 60 fps.
 
 ## Ideas
 
@@ -389,7 +390,6 @@ Things noticed along the way. Not approved.
 - From I2: the bright line along the foot of the shaded shops in `nabi-daniel` (0, 830 to 540, 612) is still there, because it is sunlight. At 10:00 the sun passes the roofs across the street and reaches the first 0.7 to 1.2 m in front of the shops. Calculated from the outlines, heights and cornices alone, the edge of the light falls within 6 pixels of the one in the picture, at 14 spots. Removing it would make the light wrong. A striped sidewalk that ends in a walking street still has an edge of about 5 cm.
 - From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
-- From the look review of J1: the two floors of the shop "Pause" have back walls of another color, so it can look like two shops.
-- From the look review of J4: from eye level the worn paths on the square look more like patches of dirt than like paths, and up close the tops of the rails have no shine. Litter on the square stays out.
+- From the look review of J4: litter on the square stays out.
 - From the reviews of K1: past a second corner, out of sight of Saad Zaghloul Street, houses such as `way/916734846` still change to the older front. So do corner houses on the other streets with the kit.
 - From the look review of K2: the brick kiosk below the round roof, its metal doors and the clock tower are clean beside the worn columns.

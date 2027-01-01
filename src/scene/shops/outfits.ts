@@ -42,21 +42,30 @@ const SIDED: readonly string[] = ['cafe', 'food', 'office'];
  * What you can tell apart on the back wall of a shop without figures, in words. The shader in material.ts uses the same rule: shelves have an
  * order of their own in every look, and other walls one of four paints. The cinema's red curtain is always the same.
  */
-export const stock = ({ kind, look }: Pick<Shop, 'kind' | 'look'>): string =>
-  kind in SHELVES ? `${kind} ${look}` : kind === 'cinema' ? kind : `${kind} ${Math.floor(look / 2) % 4} ${SIDED.includes(kind) ? look % 2 : ''}`;
+export const stock = ({ kind, look, wall }: Pick<Shop, 'kind' | 'look' | 'wall'>): string =>
+  kind in SHELVES ? `${kind} ${look}` : kind === 'cinema' ? kind : `${kind} ${Math.floor(wall / 2) % 4} ${SIDED.includes(kind) ? look % 2 : ''}`;
 /** The shoes or bags on the stands behind the glass: which way around, and how dark their leather is. */
 export const onStands = ({ kind, look }: Pick<Shop, 'kind' | 'look'>): string | null => (kind === 'shoes' || kind === 'bags' ? `${kind} ${look % 2} ${look % 3}` : null);
 
-/** Gives every shop a look of its own, so that windows beside each other share as little as possible. */
+/** The colors on the back wall: the dye of the clothes on the racks, or the paint. The shader uses the same rule. */
+export const backWall = ({ kind, wall }: Pick<Shop, 'kind' | 'wall'>): number => (wears({ kind }) ? Math.floor(wall / 3) % 3 : Math.floor(wall / 2) % 4);
+
+/**
+ * Gives every shop a look of its own, so that windows beside each other share as little as possible. The upper floor of a shop
+ * shows other things on a wall of the same colors, or it would look like a shop of its own.
+ */
 export function dressWindows(shops: Shop[]): void {
+  // It comes right after its lower floor.
+  const below = new Map(shops.flatMap((s, i) => (s.upper ? [[s, shops[i - 1]!] as const] : [])));
+  const give = (shop: Shop, look: number): Shop => ({ ...shop, look, wall: below.get(shop)?.wall ?? look });
   const inside = shops.filter((s) => (ROOMS as readonly string[]).includes(s.kind) && !wears(s));
   for (const [i, shop] of inside.entries()) {
     const near = inside.slice(0, i).filter((d) => d.kind === shop.kind && besides(d, shop));
     const first = Math.floor(shop.seed * LOOKS);
     const looks = CLOTHS.map((_, k) => (first + k) % LOOKS);
     const same = (look: number) => near.reduce((sum, d) => sum
-      + (stock(d) === stock({ ...shop, look }) ? 10 : 0) + (onStands(d) && onStands(d) === onStands({ ...shop, look }) ? 1 : 0), 0);
-    shop.look = looks.reduce((best, look) => (same(look) < same(best) ? look : best));
+      + (stock(d) === stock(give(shop, look)) ? 10 : 0) + (onStands(d) && onStands(d) === onStands(give(shop, look)) ? 1 : 0), 0);
+    Object.assign(shop, give(shop, looks.reduce((best, look) => (same(look) < same(best) ? look : best))));
   }
   const done: Shop[] = [];
   for (const shop of shops.filter(wears)) {
@@ -64,7 +73,7 @@ export function dressWindows(shops: Shop[]): void {
     const first = Math.floor(shop.seed * CLOTHS.length);
     const looks = CLOTHS.map((_, i) => (first + i) % CLOTHS.length);
     const same = (look: number) => outfits({ ...shop, look }).filter((o) => seen.has(o)).length;
-    shop.look = looks.reduce((best, look) => (same(look) < same(best) ? look : best));
+    Object.assign(shop, give(shop, looks.reduce((best, look) => (same(look) < same(best) ? look : best))));
     done.push(shop);
   }
 }

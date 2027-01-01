@@ -14,8 +14,8 @@ const AROUND = 700;
 
 /** The middle of the open square in front of the station, and how far it reaches: not past the roads around it. */
 const SQUARE = [103, -103, 27] as const;
-/** Made up, like the wear on the houses: the short ways between the crossing by the tram, the south end of the square and the two sides of the station. */
-const WALKS: readonly [number, number, number, number][] = [[82, -121, 129, -102], [101, -78, 103, -124], [82, -121, 103, -80]];
+/** Made up, like the wear on the houses: the short ways from the crossing by the tram and from the south end of the square to the station, and between those two. */
+const WALKS: readonly [number, number, number, number][] = [[80, -121, 109, -111], [101, -78, 107.5, -113], [82, -121, 103, -80]];
 
 const land = groundMaterial(COLORS.land, 'dust');
 const square = groundMaterial(COLORS.square, 'square');

@@ -4,7 +4,7 @@ import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
-import { onStands, outfits, stock, wears } from './outfits.ts';
+import { backWall, onStands, outfits, stock, wears } from './outfits.ts';
 import { buildFront } from '../kit/front.ts';
 import { estimateWidth, shopSigns } from '../labels.ts';
 import { bayCount } from '../kit/layout.ts';
@@ -217,7 +217,8 @@ test('shops of one kind beside each other have different shelves', () => {
     if (a.kind !== b.kind || gapOf(a, b) >= 4 || Math.abs(a.at[1] - b.at[1]) >= 6) continue;
     pairs++;
     const where = `${a.kind} at ${a.at.map(Math.round).join()} and ${b.at.map(Math.round).join()}`;
-    expect(stock(a), where).not.toBe(stock(b));
+    // Both floors of one bank share their wall, and a bank shows nothing else.
+    if (!(a.kind === 'bank' && b.upper && rooms[i + 1] === b)) expect(stock(a), where).not.toBe(stock(b));
     if (onStands(a)) expect(onStands(a), where).not.toBe(onStands(b));
   }
   expect(pairs).toBeGreaterThan(20);
@@ -237,4 +238,16 @@ test('steps of shops beside each other leave no gap that shows the wall', () => 
   }));
   expect(gaps.length).toBeGreaterThan(20);
   expect(gaps.filter((g) => g < 0 || g > 0.04)).toEqual([]);
+});
+
+test('both floors of a two-floor shop have the same back wall, and show other things', () => {
+  const upstairs = shops.filter((s) => s.upper);
+  expect(upstairs.length).toBeGreaterThan(5);
+  for (const above of upstairs) {
+    const below = shops.find((s) => !s.upper && s.turn === above.turn && Math.hypot(s.at[0] - above.at[0], s.at[2] - above.at[2]) < 0.1)!;
+    expect(backWall(above), `${above.at}`).toBe(backWall(below));
+    expect(onStands(above) === null || onStands(above) !== onStands(below), `${above.at}`).toBe(true);
+    const shown = new Set(outfits(below));
+    expect(outfits(above).filter((o) => shown.has(o))).toEqual([]);
+  }
 });
