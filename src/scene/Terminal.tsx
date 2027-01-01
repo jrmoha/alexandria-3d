@@ -49,7 +49,9 @@ function bricks(shape: BufferGeometry, across: number, up: number, hex: string) 
 const box = (x: number, y: number, z: number, wide: number, high: number, deep: number, hex: string) =>
   painted(new BoxGeometry(wide, high, deep).translate(x, y, z), hex);
 /** Says what gets old on a shape, for the shader: nothing, the concrete, the tower's stone or the shops' metal. */
-const [CLEAN, OLD_CONCRETE, METAL] = [0, 1, -2];
+const [CLEAN, OLD_CONCRETE, METAL, SLATS] = [0, 1, -2, -3];
+/** The bars on the shops' doors: the height of the lowest, and how far they are apart. */
+const BARS = { low: 0.15, apart: 0.2 };
 /** Stone of the tower, and how high its top is, because rain runs down from there. */
 const stoneTo = (top: number) => -1 - top / 100;
 /** On bricks it is a number for each wall, so that no two have the same marks. Those of the tower start at 1. */
@@ -121,13 +123,13 @@ function hall(outline: readonly Pt[]) {
   const back = bricks(new PlaneGeometry(r * 2, ROOF.low).rotateY(Math.PI).translate(0, ROOF.low / 2, 0), r * 2, ROOF.low, '#c4926c');
   // Three shops in grey frames, with metal doors.
   const shops = [-0.95, 0, 0.95].flatMap((t, i) => [
-    box(0, 1.5, r - 0.05, 2.9, 3, 0.4, '#6a6462'), box(0, 1.15, r + 0.14, 2.3, 2.3, 0.06, i === 1 ? '#d5d8d8' : '#b9bcbb'),
-    ...Array.from({ length: 11 }, (_, k) => box(0, 0.15 + k * 0.2, r + 0.18, 2.3, 0.03, 0.02, '#8f9394')),
+    wears(box(0, 1.5, r - 0.05, 2.9, 3, 0.4, '#6a6462'), METAL), wears(box(0, 1.15, r + 0.14, 2.3, 2.3, 0.06, i === 1 ? '#d5d8d8' : '#b9bcbb'), SLATS),
+    ...Array.from({ length: 11 }, (_, k) => wears(box(0, BARS.low + k * BARS.apart, r + 0.18, 2.3, 0.03, 0.02, '#8f9394'), METAL)),
   ].map((s) => s.rotateY(t)));
   const lamps = LAMPS.map((t) => box(0, ROOF.low - 0.05, LAMPS_OUT, 0.4, 0.1, 0.4, '#efe6cf').rotateY(t));
   return {
     walls: put([wears(drum, 0), wears(back, -1)], at),
-    solid: put(shops.map((s) => wears(s, METAL)), at),
+    solid: put(shops, at),
     worn: [
       ...[painted(roof, CONCRETE), painted(floor, '#a9a294')].map((s) => wears(s, OLD_CONCRETE)),
       ...PILLARS.map(([x, z], i) => wearsAround(painted(new CylinderGeometry(PILLAR, PILLAR, ROOF.low, 14).translate(x, ROOF.low / 2, z), '#a97a64'), i)),
@@ -165,7 +167,17 @@ else if (vWorn < -1.5) {
   // Meters around the shops, so each door has its own marks, and out from them, so that they aren't stretched on the sides of a frame.
   vec2 from = vWhere.xz - vec2(${CORE.at.map((v) => v.toFixed(2)).join(', ')});
   vec2 on = vec2(atan(from.x, from.y) * ${CORE.r.toFixed(2)} + length(from), vWhere.y - ${FLOOR.toFixed(3)});
-  diffuseColor.rgb = wornPaint(diffuseColor.rgb, on, on.y);
+  if (vWorn < -2.5) {
+    // Three slats between two bars: each catches light at its upper edge, and the gap under it is dark. Smaller than about three pixels they fade to their mean.
+    float slat = (vWhere.y - ${BARS.low.toFixed(2)}) * ${(3 / BARS.apart).toFixed(1)};
+    float fold = fract(slat);
+    float pixel = fwidth(slat);
+    float shown = 1.0 - smoothstep(0.18, 0.36, pixel);
+    float gap = 1.0 - smoothstep(0.1, 0.1 + max(pixel, 0.06), fold) + smoothstep(1.0 - max(pixel * 0.5, 0.03), 1.0, fold);
+    diffuseColor.rgb *= 1.0 + shown * (0.16 * (fold - 0.5) - 0.42 * (min(gap, 1.0) - 0.15));
+  }
+  // Under the roof no rain runs down them.
+  diffuseColor.rgb = wornPaint(diffuseColor.rgb, on, on.y, 0.0);
   float rust = smoothstep(0.52, 0.66, fxCloud(on * vec2(2.3, 3.7) + 25.0) + 0.16 * (1.0 - on.y / 0.3)) * (1.0 - smoothstep(0.1, 0.7, on.y));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.085, 0.035) * (0.7 + 0.6 * fxNoise(on * 23.0)), 0.8 * rust);
 } else if (vWorn < -0.5) {

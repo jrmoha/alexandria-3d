@@ -144,7 +144,7 @@ About half a million triangles are left before the limit of 8 million, so anothe
 
 ## Every place from all sides, 2026-12-31
 
-`npm run perf` used to look 3 ways at each place, at 10:00 only, and missed the worst view. Now it looks 9 ways, every 40 degrees, at all 115 places by day. The 12 heaviest places are counted again at 22:00, when light from shops is drawn too. It prints the most draw calls and triangles by day and at night, each with the place and the direction, and fails if any of them is over the limit. It takes just under 3 minutes on battery power.
+`npm run perf` used to look 3 ways at each place, at 10:00 only, and missed the worst view. Now it looks 9 ways, every 40 degrees, at all 115 places by day. The 12 heaviest places are counted again at 22:00, when light from shops is drawn too. It prints the most draw calls and triangles by day and at night, each with the place and the direction, and fails if any of them is over the limit. It takes just under 3 minutes on battery power. Since batch M it looks closer at night, see "After M2".
 
 The same scene, measured both ways:
 
@@ -173,4 +173,44 @@ From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 t
 
 **After L2, L3 and L4, the other side of the corner houses:** 113 more walls have the kit, and the heaviest view, at 709, -99, went from 7.59 to 7.84 million triangles (7.73 after L2, 7.86 after L3).
 - **Roof edges and window heads from 120 m:** the eight blocks of a roof edge become one band, a little darker, and the faces against the wall are left out. That saved more than the 35 walls of L4 cost.
-- **Without `WEBGL_multi_draw`** there are no far versions, and all pieces are always drawn. With the extension switched off in Chromium: 187 draw calls and 9.74 million triangles at -40, 466 looking north-east. It was 8.19 million before batch L, so those browsers were over the limit of 8 million already. `npm run perf` doesn't see this, because its browser has the extension.
+- **Without `WEBGL_multi_draw`** there are no far versions, and all pieces are always drawn. With the extension switched off in Chromium: 187 draw calls and 9.74 million triangles at -40, 466 looking north-east. It was 8.19 million before batch L, so those browsers were over the limit of 8 million already. `npm run perf` didn't see this until M2, because its browser has the extension.
+
+**After M1, browsers without `WEBGL_multi_draw`:** the kit takes at most ten draw calls there, see `src/scene/kit/inParts.ts`. Counted with the extension switched off in Chromium: all 115 places every 40°, then the 25 heaviest every 10°, by day and at night.
+
+| | Before M1 | After M1 |
+|---|---|---|
+| Triangles, at most | 10.58 million, at 100, 400 | 7.88 million, at -150, 40 |
+| Draw calls, at most | 190 | 197, at 325, 395 |
+| At 709, -99 | 8.96 million | 7.84 million, 169 calls |
+| At -40, 466 | 9.76 million, 190 calls | 6.95 million, 196 calls |
+
+- The 9.74 million measured in L4 was too low, because only two places were looked at. The numbers before M1 come from 12 places.
+- **How:** the pieces lie in one list with neighbors beside each other, in 256 groups. Right before drawing, the groups in view are joined to at most six runs, and the ones in the near shadow picture to at most four. The gaps that add the fewest triangles are closed first. A group uses the far versions once all of it is more than 120 m away. The exception is a far group that is joined to a near one, which is drawn like the near one. Which ones those are changes as you turn.
+- **Tried and dropped:** fixed parts that three.js leaves out by itself. 64 parts gave 8.10 million at -150, 40, and more parts went over 200 draw calls.
+
+**After M2, `npm run perf` sees the heaviest view:** at night it looks every 10 degrees at the 12 heaviest places, and then counts there again with the extension switched off. The command fails if any of the three rounds is over a limit.
+
+| | Draw calls, at most | Triangles, at most |
+|---|---|---|
+| By day, every 40 degrees | 191 | 7.71 million |
+| At night, every 10 degrees | 192 | 7.84 million, at 709, -99 |
+| The same places without `WEBGL_multi_draw` | 197 | 7.84 million, at 709, -99 |
+
+- **Without the extension** only the views are counted that take more than 80% of a limit with it: 123 of 432. The others are far from any limit, and counting all 432 gave the same two maximums.
+- **What it still misses:** the 12 places are the heaviest ones with the extension. Without it the heaviest view is at -150, 40, with 7.88 million, and that place isn't among them. So keep 0.05 million free there. With the extension, places outside the 12 are only seen by day and every 40 degrees.
+- **Time:** 256 seconds on average, 52 more than before (65 and 40 in two rounds), and a few more for the build before it. Counting uses pictures of 960 x 540, which give the same counts. Frame rates are still timed at 1920 x 1080.
+
+**After M3, lighter shapes from 120 m:** the heaviest view, at 709, -99, went from 7.84 to 7.77 million triangles. Without `WEBGL_multi_draw` the heaviest one, at -150, 40, went from 7.88 to 7.85 million.
+
+| Triangles of one piece from 120 m | Before | After |
+|---|---|---|
+| Air conditioner, outdoor and in a window | 120 and 48 | 24 and 12 |
+| Door | 192 | 46 |
+| Stone balcony, straight and curved | 306 and 280 | 266 and 238 |
+| Window head, flat, arched and triangular | 50, 123 and 37 | 40, 113 and 35 |
+
+- **Checked** from 117 and 123 m, at 23 spots where a piece is in plain view: at most 50 of 1.44 million pixels change by more than 2%.
+
+**After M4, the corners behind the second corner:** 27 more walls have the kit. The heaviest view, at 709, -99 at night, went from 7.77 to 7.81 million triangles, with 192 draw calls at most as before. Without `WEBGL_multi_draw`, `npm run perf` finds 197 draw calls and 7.90 million triangles at most. A count of its own at -150, 40, which that command doesn't look at without the extension, gives 7.92 million.
+- **Plain boxes** of all fronts were at 74,974 of 75,000 before this, as `front.test.ts` counts them. Boxes that are completely inside another one or inside their own house are now left out, see `inSight` in `src/scene/kit/front.ts`. With the new walls it is 74,983. Finding them takes about 75 ms at the start, measured in Node.
+- **The map draws fewer:** that test counts without the shops, and with buildings that are drawn in another way. The map itself has about 73,400.

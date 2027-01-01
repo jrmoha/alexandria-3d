@@ -1,4 +1,4 @@
-import { BatchedMesh, Box2, BufferAttribute, BufferGeometry, Color, Mesh, Object3D, ShaderChunk, Vector2 } from 'three';
+import { BatchedMesh, Box2, BufferAttribute, BufferGeometry, Color, Mesh, Object3D, ShaderChunk, type Sphere, Vector2, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HALLWAY } from '../glsl.ts';
@@ -6,7 +6,7 @@ import { grimy } from '../grime.ts';
 import { change, mirroring, surfaceOf } from '../materials.ts';
 import type { Piece, PieceKind } from './street.ts';
 
-/** `far` is made here and not in the files, and only shutters, balconies, roof edges and window heads have it. */
+/** `far` is made here and not in the files, and everything has it except shop fronts. */
 export type Version = 'detailed' | 'simple' | 'far';
 export type Shapes = Map<`${PieceKind}/${Version}`, BufferGeometry>;
 
@@ -51,6 +51,7 @@ export function shapesIn(scenes: readonly Object3D[]): Shapes {
       shapes.set(name, geometry);
       if (drawn) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, withoutFrame(geometry));
       if (/balcony.*simple$/.test(name)) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, farBalcony(name, geometry));
+      if (/^(air-conditioner|door).*simple$/.test(name)) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, farFitting(geometry));
       if (/^(cornice|[a-z]+-head).*simple$/.test(name)) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, farLedge(geometry));
     });
   }
@@ -118,7 +119,39 @@ export function farBalcony(name: string, simple: BufferGeometry): BufferGeometry
     }
     kept.push(...corners);
   }
-  return far.setIndex(kept);
+  // Nobody in the street sees what looks at the wall, or the undersides of what stands on the floor.
+  return far.setIndex(name.startsWith('stone') ? facing(far, kept, (out, low) => out.z > -0.9 && !(out.y < -0.9 && Math.abs(low) < 0.001)) : kept);
+}
+
+/** The triangles of a list that are still wanted, by the way they face and their lowest corner. */
+function facing(geometry: BufferGeometry, corners: readonly number[], wanted: (out: Vector3, low: number) => boolean): number[] {
+  const position = geometry.getAttribute('position');
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+  const kept: number[] = [];
+  for (let i = 0; i < corners.length; i += 3) {
+    const three = corners.slice(i, i + 3);
+    for (const [k, spot] of [a, b, c].entries()) spot.fromBufferAttribute(position, three[k]!);
+    const low = Math.min(a.y, b.y, c.y);
+    if (wanted(b.sub(a).cross(c.sub(a)).normalize(), low)) kept.push(...three);
+  }
+  return kept;
+}
+
+/** Brackets of an air conditioner are narrower than this, and the threshold of a door is lower. */
+const SMALL = 0.06;
+/**
+ * A simple air conditioner or door without its smallest parts and without what looks at the wall. Of fans, panels and glass only the front
+ * is left, and the frame of a door has no tops and undersides, which are 10 cm deep.
+ */
+export function farFitting(simple: BufferGeometry): BufferGeometry {
+  const position = simple.getAttribute('position');
+  const kept = partsOf(simple).flatMap((corners) => {
+    const size = (get: (i: number) => number) => Math.max(...corners.map(get)) - Math.min(...corners.map(get));
+    const [wide, high, deep] = [size((i) => position.getX(i)), size((i) => position.getY(i)), size((i) => position.getZ(i))];
+    if (wide < SMALL || high < SMALL) return [];
+    return facing(simple, corners, (out) => (deep < FLAT ? out.z > 0.7 : out.z > -0.9 && (deep > 0.2 || Math.abs(out.y) < 0.7)));
+  });
+  return simple.clone().setIndex(kept);
 }
 
 /** A part of a window head that stands out less than this is a flat field. */
@@ -141,7 +174,25 @@ export function farLedge(simple: BufferGeometry): BufferGeometry {
   const keep = (corners: readonly number[], seen: (i: number) => boolean) => {
     for (let i = 0; i < corners.length; i += 3) if (seen(corners[i]!)) kept.push(...corners.slice(i, i + 3));
   };
-  for (const { corners, z } of parts.filter((part) => !isBlock(part))) keep(corners, (i) => normal.getZ(i) > (z[1] - z[0] < FLAT ? 0.7 : -0.9));
+  const rest = parts.filter((part) => !isBlock(part));
+  for (const { corners, all, x, z } of rest) {
+    const top = Math.max(...all.map((i) => position.getY(i)));
+    const foot = Math.min(...all.map((i) => position.getY(i)));
+    // Nobody sees its top where the underside of a wider stone lies on it, all the way. The feet of an arch leave it open between them.
+    const middle = (x[0] + x[1]) / 2;
+    const covered = rest.some((other) => other.corners !== corners && other.x[0] <= x[0] && other.x[1] >= x[1] && other.z[1] >= z[1] - 0.001
+      && other.corners.some((_, k) => {
+        if (k % 3) return false;
+        const three = other.corners.slice(k, k + 3);
+        const across = three.map((i) => position.getX(i));
+        return three.every((i) => normal.getY(i) < -0.9 && Math.abs(position.getY(i) - top) < 0.011) && Math.min(...across) <= middle && Math.max(...across) >= middle;
+      }));
+    // The small undersides of brackets are left out as well.
+    const bracket = x[1] - x[0] < 0.2;
+    keep(corners, (i) => normal.getZ(i) > (z[1] - z[0] < FLAT ? 0.7 : -0.9)
+      && !(covered && normal.getY(i) > 0.9 && position.getY(i) > top - 0.001)
+      && !(bracket && normal.getY(i) < -0.9 && position.getY(i) < foot + 0.001));
+  }
   const [band] = blocks;
   if (band) {
     const [from, to] = [Math.min(...blocks.map((b) => b.x[0])), Math.max(...blocks.map((b) => b.x[1]))];
@@ -244,11 +295,40 @@ function shapeOf(shapes: Shapes, name: `${PieceKind}/${Version}`): BufferGeometr
   return shape;
 }
 
+/** The pieces in `count` groups of about the same size, each as close together as possible. `count` is a power of two. */
+export function inGroups<T extends Pick<Piece, 'at'>>(pieces: readonly T[], count: number): T[][] {
+  if (count <= 1 || pieces.length < 2) return pieces.length ? [[...pieces]] : [];
+  const wide = (k: 0 | 2) => pieces.reduce((most, { at }) => Math.max(most, at[k]), -Infinity) - pieces.reduce((least, { at }) => Math.min(least, at[k]), Infinity);
+  const k = wide(0) > wide(2) ? 0 : 2;
+  const inOrder = pieces.toSorted((a, b) => a.at[k] - b.at[k]);
+  const half = Math.ceil(inOrder.length / 2);
+  return [inOrder.slice(0, half), inOrder.slice(half)].flatMap((part) => inGroups(part, count / 2));
+}
+
+/** Which version of a kind is drawn: simple where there is no far one. */
+const versionOf = (shapes: Shapes, kind: PieceKind, version: Version) => shapeOf(shapes, version === 'far' && !shapes.has(`${kind}/far`) ? `${kind}/simple` : `${kind}/${version}`);
+
+/** Where the triangles of some pieces in a row start in the mesh of `merged`, and how many corners they have. */
+export type Ranges = (first: number, count: number) => { start: number; count: number };
+export function rangesOf(pieces: readonly Piece[], shapes: Shapes, version: Version): Ranges {
+  const starts = [0];
+  for (const { kind } of pieces) starts.push(starts.at(-1)! + versionOf(shapes, kind, version).index!.count);
+  return (first, count) => ({ start: starts[first]!, count: starts[first + count]! - starts[first]! });
+}
+
+/** Another geometry with the same lists, to draw a range of them. It takes no more memory on the graphics card. None of them may be disposed of alone. */
+export function sharing(whole: BufferGeometry, around: Sphere): BufferGeometry {
+  const part = new BufferGeometry().setIndex(whole.index);
+  for (const [name, list] of Object.entries(whole.attributes)) part.setAttribute(name, list);
+  part.boundingSphere = around;
+  return part;
+}
+
 /** All pieces in one fixed mesh, already painted. */
 export function merged(pieces: readonly Piece[], shapes: Shapes, version: Version): Mesh {
   const paint = new Color();
   const all = mergeGeometries(pieces.map((piece) => {
-    const shape = shapeOf(shapes, `${piece.kind}/${version}`).clone().applyMatrix4(matrixOf(piece));
+    const shape = versionOf(shapes, piece.kind, version).clone().applyMatrix4(matrixOf(piece));
     const [color, painted] = [shape.getAttribute('color'), shape.getAttribute('painted')];
     const [pane, glass] = [shape.getAttribute('pane'), shape.getAttribute('glass')];
     for (let i = 0; i < pane.count; i++) if (glass.getX(i) > 0.5) pane.setX(i, pane.getX(i) + 2 * hallOf(piece.at));
