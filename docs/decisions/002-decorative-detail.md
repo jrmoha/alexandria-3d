@@ -23,6 +23,8 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2027-01-01 (J3 and J4, approved by Mostafa with batch J):** hanging signs of doctors and lawyers without names or readable text, and repairs and worn paths on squares.
 
+**Added 2027-01-01 (K2 and K3, approved by Mostafa with batch K):** dirt and wear on the platform, roof and columns of the station, and on the signs of doctors and lawyers.
+
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.

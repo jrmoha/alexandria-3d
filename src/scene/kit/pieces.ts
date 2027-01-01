@@ -1,4 +1,4 @@
-import { BatchedMesh, Box2, BufferAttribute, type BufferGeometry, Color, Mesh, Object3D, ShaderChunk, Vector2 } from 'three';
+import { BatchedMesh, Box2, BufferAttribute, BufferGeometry, Color, Mesh, Object3D, ShaderChunk, Vector2 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HALLWAY } from '../glsl.ts';
@@ -6,7 +6,8 @@ import { grimy } from '../grime.ts';
 import { change, mirroring, surfaceOf } from '../materials.ts';
 import type { Piece, PieceKind } from './street.ts';
 
-export type Version = 'detailed' | 'simple';
+/** `far` is made here and not in the files, and only shutters have it. */
+export type Version = 'detailed' | 'simple' | 'far';
 export type Shapes = Map<`${PieceKind}/${Version}`, BufferGeometry>;
 
 /** The height of one slat, as in scripts/kit/parts.py. */
@@ -35,15 +36,44 @@ async function readShapes(files: string[]): Promise<Shapes> {
       const only = (wanted: number) => new BufferAttribute(Float32Array.from({ length: kind.count }, (_, i) => (Math.round(kind.getX(i)) === wanted ? 1 : 0)), 1);
       geometry.setAttribute('painted', only(PAINT)).setAttribute('glass', only(GLASS)).deleteAttribute('_kind');
       const { name } = userData as { name: `${PieceKind}/${Version}` };
-      // The simple shutters have flat fields, a little darker than their frame. The shader draws slats on those.
+      // The simple shutters have flat fields, a little darker than their frame, and simple roller doors are flat. The shader draws slats on those.
       const color = geometry.getAttribute('color');
       const drawn = name.startsWith('shutters') && name.endsWith('simple');
+      const rolls = name.startsWith('shopfront') && name.endsWith('simple');
+      const painted = geometry.getAttribute('painted');
       geometry.setAttribute('pane', acrossGlass(geometry));
-      geometry.setAttribute('slats', new BufferAttribute(Float32Array.from({ length: color.count }, (_, i) => (drawn && color.getX(i) < 0.95 ? 1 : 0)), 1));
+      geometry.setAttribute('slats', new BufferAttribute(Float32Array.from({ length: color.count }, (_, i) => ((drawn && color.getX(i) < 0.95) || (rolls && painted.getX(i) > 0.5) ? 1 : 0)), 1));
       shapes.set(name, geometry);
+      if (drawn) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, withoutFrame(geometry));
     });
   }
   return shapes;
+}
+
+/** How much of a leaf is frame, and how much is the darker field with the slats. */
+const FRAME = 0.35;
+/** Only the flat fields of a simple shutter, in the color that field and frame have together from far away. */
+export function withoutFrame(simple: BufferGeometry): BufferGeometry {
+  const [slats, index] = [simple.getAttribute('slats'), simple.index!];
+  const kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (corners.every((c) => slats.getX(c) > 0.5)) kept.push(...corners);
+  }
+  const used = [...new Set(kept)];
+  const at = new Map(used.map((corner, i) => [corner, i]));
+  const far = new BufferGeometry();
+  for (const [name, from] of Object.entries(simple.attributes)) {
+    const size = from.itemSize;
+    // The same kind of numbers as in the file, because three.js puts all versions in one list.
+    const list = new BufferAttribute(from.array.slice(0, used.length * size), size, from.normalized);
+    for (const [i, corner] of used.entries()) for (let k = 0; k < size; k++) {
+      const value = from.getComponent(corner, k);
+      list.setComponent(i, k, name === 'color' && k < 3 ? value + (1 - value) * FRAME : value);
+    }
+    far.setAttribute(name, list);
+  }
+  return far.setIndex(kept.map((corner) => at.get(corner)!));
 }
 
 /** Picks one of 8 hallways from where a door stands. Its number is kept in `pane`, as twice that many whole steps across. */
@@ -112,7 +142,7 @@ export function merged(pieces: readonly Piece[], shapes: Shapes, version: Versio
 
 /** All pieces in one draw call, each in one of these versions, simple at first. Only the ones in view are drawn. `ids` are the numbers of the shapes inside it. */
 export function batch(pieces: readonly Piece[], shapes: Shapes, versions: readonly Version[]) {
-  const names = [...new Set(pieces.map((p) => p.kind))].flatMap((kind) => versions.map((v) => `${kind}/${v}` as const));
+  const names = [...new Set(pieces.map((p) => p.kind))].flatMap((kind) => versions.filter((v) => v !== 'far' || shapes.has(`${kind}/far`)).map((v) => `${kind}/${v}` as const));
   const used = names.map((name) => shapeOf(shapes, name));
   const total = (count: (g: BufferGeometry) => number) => used.reduce((sum, g) => sum + count(g), 0);
   const mesh = new BatchedMesh(pieces.length, total((g) => g.getAttribute('position').count), total((g) => g.index!.count), material);

@@ -30,6 +30,8 @@ export type Shop = {
   shutter: Shutter;
   /** What its figures wear, see outfits.ts. */
   look: number;
+  /** Which colors its back wall has. Both floors of a shop have the same. */
+  wall: number;
   /** The upper half of a shop two floors tall: only a display, without a door. */
   upper: boolean;
 };
@@ -158,7 +160,7 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
     wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out,
   ];
   const seed = (hash(`seed/${key}`) % 997) / 997;
-  const base = { turn: wall.turn, seed, look: 0, upper: false } as const;
+  const base = { turn: wall.turn, seed, look: 0, wall: 0, upper: false } as const;
   const high = each * SHOP.high;
 
   if (!isRoom(kind)) {

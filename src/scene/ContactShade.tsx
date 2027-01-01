@@ -6,8 +6,10 @@ import type { Area } from '../shared/schema.ts';
 import type { Shade } from './kit/front.ts';
 import { lampPosts } from './lampPosts.ts';
 import { night } from './night.ts';
+import { shadeCorners } from './shadeCorners.ts';
 import { HAZE } from './skyLight.ts';
 import { PLATFORM_TOP, platformBenches } from './station.ts';
+import { HALL } from './terminal.ts';
 import { wallsOf } from './walls.ts';
 
 const OUT = 1.6;
@@ -52,6 +54,11 @@ export function ContactShade({ area }: { area: Area }) {
     const position: number[] = [];
     const dark: number[] = [];
     for (const building of area.buildings) {
+      // The station's floor ends in the open, where you see its corners.
+      if (building.id === HALL) for (const wedge of shadeCorners(wallsOf(building, []), OUT)) wedge.forEach(([x, z], i) => {
+        position.push(x, 0.19, z);
+        dark.push(i ? 0 : 1);
+      });
       for (const { a, dir, normal, length } of wallsOf(building, [])) {
         const at = (along: number, out: number): Pt => [
           a[0] + dir[0] * along + normal[0] * out, a[1] + dir[1] * along + normal[1] * out,

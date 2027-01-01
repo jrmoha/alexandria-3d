@@ -94,20 +94,30 @@ const bodyMaterial = surfaceOf({ vertexColors: true, roughness: 0.5, sheen: 0.3 
 // The rails lie in dark asphalt, and wheels keep their tops bright, as in the photos listed in docs/reference/buildings.md.
 const bedMaterial = groundMaterial('#64666a', 'track');
 /** From far away a rail is thinner than a pixel. There it takes the look of the bed, so it doesn't break into dashes that flicker. */
-const railMaterial = change(surfaceOf({ color: '#a39f97', roughness: 0.4, metalness: 0.55, sheen: 0.7 }), 'rail', (shader) => {
+const railMaterial = change(surfaceOf({ color: '#cfccc4', roughness: 0.27, metalness: 0.9, sheen: 1 }), 'rail', (shader) => {
+  shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute vec2 along;\nvarying vec2 vRail;\nvarying vec2 vAcross;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRail = position.xz;\nvAcross = along;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', `#include <common>\nvarying vec2 vRail;\nvarying vec2 vAcross;\n${NOISE}`)
+    .replace('#include <common>', `#include <common>\nvarying vec2 vRail;\nvarying vec2 vAcross;\nuniform float uNight;\n${NOISE}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 // Wheels polish the middle of the top. Its edges stay dark with rust, and so do short stretches where sand and oil lie.
 float dull = clamp(smoothstep(0.024, 0.024 + max(0.01, fwidth(vAcross.y)), abs(vAcross.y)) + 0.35 * smoothstep(0.45, 0.75, fxCloud(vec2(vAcross.x * 0.7, vAcross.y * 9.0))), 0.0, 1.0);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.06, 0.045), 0.85 * dull);
 float railFar = smoothstep(0.06, 0.4, min(length(dFdx(vRail)), length(dFdy(vRail))));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.105, 0.108), railFar);`)
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, max(railFar, dull));')
-    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - max(railFar, dull);');
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n// Fine scratches along the rail break the shine up.\nroughnessFactor = mix(roughnessFactor + 0.16 * fxNoise(vec2(vAcross.x * 1.5, vAcross.y * 400.0)) * (1.0 - smoothstep(0.0008, 0.002, fwidth(vAcross.y))), 0.85, max(railFar, dull));')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - max(railFar, dull);')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+// The top of a rail is a little round, so a narrow strip of it always mirrors the light.
+// It fades before it gets narrower than a pixel, or it would flicker.
+float railNear = 1.0 - smoothstep(0.008, 0.022, fwidth(vAcross.y));
+vec3 railX = dFdx(vViewPosition);
+vec3 railY = dFdy(vViewPosition);
+vec3 over = dFdx(vAcross.y) * cross(railY, normal) + dFdy(vAcross.y) * cross(normal, railX);
+normal = normalize(normal - sign(dot(railX, cross(railY, normal))) * normalize(over + 1e-9) * clamp(vAcross.y / 0.03, -1.0, 1.0) * 0.45 * railNear);`)
+    .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n// A bright line along the middle, where the wheels run.\nreflectedLight.indirectSpecular *= 1.0 + mix(1.1, 0.25, uNight) * railNear * (1.0 - smoothstep(0.0, 0.012, abs(vAcross.y - 0.004))) * (1.0 - dull);');
 });
 const glassMaterial = mirroring(surfaceOf({ color: '#22343d', emissive: '#ffdca0' }), 'everywhere');
 

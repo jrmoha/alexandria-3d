@@ -4,9 +4,9 @@ import { change, surfaceOf } from './materials.ts';
 import { night, PALE_AT_NIGHT } from './night.ts';
 import { loaded, surface } from './surfaces.ts';
 
-/** Years of feet, spilled tea and chewing gum. Needs `p` and `near`. */
+/** Years of feet, spilled tea and chewing gum. Needs `p`, `near`, and `calm`, which is 1 where the large stains are weaker. */
 const TRODDEN = /* glsl */ `
-    diffuseColor.rgb *= 1.0 - 0.26 * smoothstep(0.54, 0.74, fxCloud(p * 0.6 + 41.0));
+    diffuseColor.rgb *= 1.0 - 0.26 * smoothstep(0.54, 0.74, fxCloud(p * 0.6 + 41.0)) * (1.0 - 0.6 * calm);
     diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.7, 0.76, fxNoise(p * 1.1 + 70.0));
     vec2 patchOf = floor(p / 0.55);
     vec2 fromGum = (fract(p / 0.55) - 0.2 - 0.6 * vec2(fxHash(patchOf + 3.0), fxHash(patchOf + 8.0))) * 0.55;
@@ -26,14 +26,14 @@ const CROSSED = /* glsl */ `
     float ragged = 0.0;
     vec2 stray = p;
     if (open > 0.0) {
-      ragged = 0.5 * (fxCloud(p * 1.3 + 14.0) - 0.4);
+      ragged = 0.55 * (fxCloud(p * 1.3 + 14.0) - 0.4);
       stray += 3.2 * (vec2(fxNoise(p * 0.13 + 5.0), fxNoise(p * 0.12 + 25.0)) - 0.5);
     }
     float path = 0.0;
     for (int i = 0; i < 3; i++) {
       vec2 way = uWalks[i].zw - uWalks[i].xy;
       float off = distance(stray, uWalks[i].xy + way * clamp(dot(stray - uWalks[i].xy, way) / max(dot(way, way), 0.001), 0.0, 1.0));
-      path = max(path, 1.0 - smoothstep(0.3, 0.95, off + ragged));
+      path = max(path, 1.0 - smoothstep(0.62, 1.05, off + 1.3 * ragged));
     }
     path *= open;
     // Every 9 by 9 slabs may have one mended part, with a size and a place of its own.
@@ -50,7 +50,9 @@ const MENDED = (paint: string) => /* glsl */ `
       ${paint} = mix(${paint}, vec3(0.335, 0.325, 0.30) * (0.82 + 0.36 * fxCloud(p * 1.1 + 9.0)), 0.8 * poured);
       ${paint} *= 1.0 + 0.16 * (mended - poured);
       ${paint} *= 1.0 - 0.35 * near * mended * (1.0 - smoothstep(0.02, 0.06 + max(w.x, w.y), deep));
-      ${paint} *= 1.0 - 0.36 * path * (0.7 + 0.5 * fxCloud(p * 0.9 + 33.0));
+      // Dark from soles, and a little paler in the middle, where they have polished the stone.
+      // Weaker at night, where it would look like a shadow.
+      ${paint} *= 1.0 - mix(0.6, 0.42, uNight) * path * (1.0 - 0.22 * smoothstep(0.75, 1.0, path)) * (0.84 + 0.3 * fxCloud(p * 0.9 + 33.0));
     }`;
 
 /** `p` is the spot on the ground in meters, or along and up on an upright side, and `near` fades fine detail out with distance. */
@@ -96,10 +98,12 @@ const PATTERNS = {
     vec2 slab = p / 0.6;
     vec2 edge = abs(fract(slab) - 0.5);
     float joint = smoothstep(0.455, 0.49, max(edge.x, edge.y));${CROSSED}
-    diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
-    diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * joint * (1.0 - 0.3 * path) * (1.0 - poured)), near);${MENDED('diffuseColor.rgb')}
+    // Large stains would look like paths, so the square has weaker ones.
+    diffuseColor.rgb *= 0.84 + 0.26 * mix(fxCloud(p * 0.3), 0.5, 0.6 * open);
+    diffuseColor.rgb *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * joint * (1.0 - 0.6 * path) * (1.0 - poured)), near);${MENDED('diffuseColor.rgb')}
     diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);
-    diffuseColor.rgb *= 1.0 - 0.2 * near * (1.0 - poured) * step(0.955, fxHash(floor(slab) + 5.0));${TRODDEN}`,
+    diffuseColor.rgb *= 1.0 - 0.2 * near * (1.0 - poured) * step(0.955, fxHash(floor(slab) + 5.0));
+    float calm = open;${TRODDEN}`,
   // Pink and cream bands across the sidewalk, as on Saad Zaghloul Street.
   striped: /* glsl */ `
     vec2 tile = vec2(vAlong.x / 0.3, vAlong.y / 0.3);
@@ -111,7 +115,8 @@ const PATTERNS = {
     diffuseColor.rgb *= 0.84 + 0.26 * fxCloud(p * 0.3);
     diffuseColor.rgb *= mix(1.0, (0.92 + 0.14 * fxHash(floor(tile))) * (1.0 - 0.3 * joint), near);
     diffuseColor.rgb *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.6);
-    diffuseColor.rgb *= 1.0 - 0.2 * near * step(0.955, fxHash(floor(tile) + 5.0));${TRODDEN}`,
+    diffuseColor.rgb *= 1.0 - 0.2 * near * step(0.955, fxHash(floor(tile) + 5.0));
+    float calm = 0.0;${TRODDEN}`,
   // The Corniche: big red squares of pressed concrete between grey bands, along the shore.
   promenade: /* glsl */ `
     vec2 q = vec2(dot(p, uShore), dot(p, vec2(-uShore.y, uShore.x)));
@@ -139,8 +144,9 @@ const PATTERNS = {
     vec2 slab = p / 0.6;
     vec2 rim = abs(fract(slab) - 0.5);
     float gap = smoothstep(0.455, 0.49, max(rim.x, rim.y));
-    vec3 worn = vec3(0.50, 0.455, 0.375) * (0.80 + 0.34 * fxCloud(p * 0.3));${CROSSED}
-    worn *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * gap * (1.0 - 0.3 * path) * (1.0 - poured)), near);${MENDED('worn')}
+${CROSSED}
+    vec3 worn = vec3(0.50, 0.455, 0.375) * (0.80 + 0.34 * mix(fxCloud(p * 0.3), 0.5, 0.6 * open));
+    worn *= mix(1.0, (0.90 + 0.18 * fxHash(floor(slab))) * (1.0 - 0.32 * gap * (1.0 - 0.6 * path) * (1.0 - poured)), near);${MENDED('worn')}
     worn *= mix(1.0, clamp(dot(texture2D(uSurface, p * 0.37).rgb, vec3(0.333)) / 0.216, 0.5, 1.4), uLoaded * 0.55);
     diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.9 + 0.2 * fxNoise(p * 9.0), near), worn, city);`,
   grass: /* glsl */ `

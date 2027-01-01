@@ -109,23 +109,23 @@ export function doctorSigns({ id, wall, bays, floors, each, work, worn, place, p
 
     const [board, ink, strip] = PAINT[pick(key, 'paint', 0, PAINT.length - 1)]!;
     /** `x` runs along the board, and `front` away from its middle. */
-    const add = (x: number, y: number, front: number, size: Box['size'], color: number, painted = true) => boxes.push({
-      at: flat ? place(along + x, up + y, 0.145 + front) : place(along + front, up + y, GAP + wide / 2 + x), size, turn: wall.turn + (flat ? 0 : Math.PI / 2), color, ...(painted && { worn: 'paint' as const }),
+    const add = (x: number, y: number, front: number, size: Box['size'], color: number, wear?: Box['worn']) => boxes.push({
+      at: flat ? place(along + x, up + y, 0.145 + front) : place(along + front, up + y, GAP + wide / 2 + x), size, turn: wall.turn + (flat ? 0 : Math.PI / 2), color, worn: wear,
     });
     const iron = 0x3d3b38;
     // Two irons hold it a little off the wall, in front of the ledges between the floors, or carry it above and below.
     for (const k of [-1, 1]) {
-      if (flat) add(k * wide * 0.36, 0, -0.085, [0.05, tall * 0.8, 0.12], iron, false);
-      else add(-GAP / 2, k * (tall / 2 + 0.02), 0, [wide + GAP, 0.04, 0.04], iron, false);
+      if (flat) add(k * wide * 0.36, 0, -0.085, [0.05, tall * 0.8, 0.12], iron);
+      else add(-GAP / 2, k * (tall / 2 + 0.02), 0, [wide + GAP, 0.04, 0.04], iron);
     }
-    add(0, 0, 0, [wide, tall, 0.05], board);
+    add(0, 0, 0, [wide, tall, 0.05], board, 'sign');
     for (const face of flat ? [1] : [1, -1]) {
       /** Which way the right side of this face is. Bars start there, as Arabic lines do. */
       const right = flat ? -1 : face;
-      const line = (y: number, long: number, thick: number) => add((right * (1 - long) * wide * 0.86) / 2, y * tall, face * 0.03, [wide * 0.86 * long, thick * tall, 0.02], ink);
+      const line = (y: number, long: number, thick: number) => add((right * (1 - long) * wide * 0.86) / 2, y * tall, face * 0.03, [wide * 0.86 * long, thick * tall, 0.02], ink, 'ink');
       line(0.27, 0.6 + 0.4 * dice('name'), 0.2);
       for (let i = pick(key, 'lines', 2, 3); i--; ) line(0.05 - i * 0.13, 0.45 + 0.5 * dice(`line${i}`), 0.065);
-      if (dice('strip') < 0.5) add(0, -0.42 * tall, face * 0.03, [wide * 0.98, 0.1 * tall, 0.02], strip);
+      if (dice('strip') < 0.5) add(0, -0.42 * tall, face * 0.03, [wide * 0.98, 0.1 * tall, 0.02], strip, 'ink');
     }
   }
   return boxes;

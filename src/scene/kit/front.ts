@@ -31,6 +31,8 @@ const AC = 0xd5d6d0;
 const GLASS = 0x3f4d54;
 const WINDOW_FRAMES = [0xe4e2da, 0x8d8a80, 0x5a4636, 0xcfd3d3];
 const PIPES = [0x4a4d4e, 0x9a9486, 0x6d6a62];
+/** The steps of the kit's cornice, from `cornice` in scripts/kit/parts.py: how far each stands out, and from what height to what height. */
+const CORNICE = [[0.1, 0, 0.15], [0.17, 0.15, 0.27], [0.38, 0.27, 0.4], [0.5, 0.4, 0.5]] as const;
 const BIG_OUT = 0.95;
 const SMALL_OUT = 0.5;
 const WRAP_OUT = 1.4;
@@ -49,7 +51,8 @@ export const tallKey = (id: string, seed: number, bay: number) => `${id}/${seed}
 export function buildFront(building: Building, facade: Facade, others: readonly Building[], covered: ReadonlySet<string> = NOTHING, bare: ReadonlySet<string> = NOTHING): Front & StreetExtras {
   const front: Front & StreetExtras = { boxes: [], parts: [], shades: [], pieces: [], marks: [], cables: [], plates: [] };
   const near = neighbors(building, others);
-  for (const wall of wallsOf(building, near)) dressWall(front, building, facade, wall, near, covered, bare);
+  const walls = wallsOf(building, near);
+  for (const wall of walls) dressWall(front, building, facade, wall, walls, near, covered, bare);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
   return { ...front, parts: front.parts.filter(({ at: [x, , z] }) => !near.some((o) => inRing([x, z], o.outer))) };
 }
@@ -73,7 +76,7 @@ function extent(ring: readonly Pt[]) {
   return found;
 }
 
-function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, others: readonly Building[], covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
+function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, walls: readonly Wall[], others: readonly Building[], covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -270,6 +273,24 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     slab(middle, y + 0.13 + tall * 0.76, out - 0.09, [wide - 0.08, 0.06, 0.08], frame);
   }
 
+  /** The kit's cornice stops where its wall does. At an outside corner this fills the notch between two of them. */
+  function corniceEnds() {
+    const near = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05;
+    const endOf = (w: Wall): Pt => [w.a[0] + w.dir[0] * w.length, w.a[1] + w.dir[1] * w.length];
+    for (const [end, next] of [[0, walls.find((w) => near(endOf(w), a))], [1, walls.find((w) => near(w.a, endOf(wall)))]] as const) {
+      if (!next?.open || !streetFront(building.id, facade, next)?.cornice) continue;
+      const turned = (dir[0] * next.dir[1] - dir[1] * next.dir[0]) * (end ? 1 : -1);
+      if (turned < 0.05) continue;
+      const angle = Math.acos(dir[0] * next.dir[0] + dir[1] * next.dir[1]);
+      // At a sharp corner the full length would stick out of the other wall's cornice, so there the tip stays blunt.
+      const reach = Math.min(Math.tan(angle / 2), 1 / Math.sin(angle));
+      for (const [deep, bottom, top] of CORNICE) {
+        const wide = deep * reach;
+        slab(end ? length + wide / 2 : -wide / 2, height - 0.46 + (bottom + top) / 2, deep / 2, [wide, top - bottom, deep], trim);
+      }
+    }
+  }
+
   function roofEdge() {
     const { roof } = facade;
     const top = shade(paint, 0.97);
@@ -281,6 +302,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     // The cornice: two steps, on a row of small supports.
     if (kit?.cornice) {
       slab(length / 2, height + 0.4, -0.1, [length, 0.8, 0.2], top);
+      corniceEnds();
       return;
     }
     slab(length / 2, height - 0.06, 0.24, [length + 0.4, 0.2, 0.52], trim);
