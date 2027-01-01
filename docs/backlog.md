@@ -487,12 +487,13 @@ Result: PASS, with eight made-up balconies fewer. code FLAG, look FLAG, map not 
 - Raised: the test limits for side walls, pieces from 6,000 to 6,600 and marks from 10,000 to 10,800, because there are more side walls. The limit of 75,000 is not raised.
 - Noted by the look reviewer and left as it is: shutters of `way/1162853379` and `way/1328553978` differ around the corner, as tenants change them; the kit's doors are square where some were arched; laundry and air conditioners hang in other places or are gone.
 
-### M5 [todo] The station's metal doors up close
+### M5 [done] The station's metal doors up close
 They are flat sheets with ten bars, and dark streaks run down them although they stand dry under the roof. Draw narrow slats between the bars, as on the roller doors of the kit, and leave the streaks out. Dust, chips and the rust at the foot stay, and so do the three different sets of marks. The grey frames follow. Street kiosks keep their streaks.
 Files: `src/scene/Terminal.tsx`, `src/scene/glsl.ts`, `docs/reference/buildings.md`.
 Speed: no triangles and no draw call, because the slats are drawn in the material that is there. Under 0.003 MB.
 Changes: `station` by day and at night, and close-ups of the three doors and the side of a frame.
 Done when: the look reviewer sees slats and no streaks on the three doors up close, by day and at night, and no two doors with the same marks. The slats don't flicker or turn into waves in two pictures taken 15 cm apart, from 8 m and from 30 m. The shop's name can be read as before. `npm run perf` passes with the same number of triangles.
+Result: PASS. code PASS, look PASS, map not needed. Three slats between every two bars, and no streaks on the doors and their frames. Speed is the same as after M4: 191/192 draw calls, 7.69/7.81 million triangles, 2.67 MB at the start. The slats fade out where one is smaller than about three pixels, so from 30 m you see only the bars. Not shown: the right door from 30 m, because the book stand and a column hide it, and how the slats fade between 8 and 30 m.
 
 ## Ideas
 
@@ -509,6 +510,7 @@ Things noticed along the way. Not approved.
 - From the reviews of G4: the sidewalk in `saad-east-night` is as bright as it should get. Closed shops are lit evenly, without a visible lamp. The strip of light at the station is only a few pixels high from that view.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
 - From the look review of J4: litter on the square stays out.
+- From the review of M5: the name board over the station's middle door still has one faint streak, although it is under the roof.
 - From M4: a wall that the map takes as covered by its neighbor gets no kit, even if you see part of it, such as the 3.9 m wide one of `gob/8G3F5WW2+GC2C` at 101, 448. And balconies go through each other at inner corners between walls with the old front: `way/1050646546`, `gob/8G3F5WX2+VFP8`, `gob/8G3F5WW2+P9XW` and `gob/8G3F5WW2+MC8Q`.
 - From the reviews of K1: past a second corner, 20 walls on Nabi Daniel, Mohamed Talaat Noaman and Dr Hassan Fadaly streets still change to the older front, see M4. So do Le Metropole and the Triomphe Hotel's building, which wait for Mostafa's answer. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
 - From L4: browsers without `WEBGL_multi_draw` draw every piece of the kit all the time, up to 9.74 million triangles, and the limit is 8 million. Before batch L it was 8.19 million. Cut the kit into a few parts there, so what is out of view isn't drawn, or use the far versions everywhere. `npm run perf` should then check it too.
