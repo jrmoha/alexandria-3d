@@ -75,6 +75,7 @@ export const STREETS: readonly { name: string; line: readonly Pt[]; walls: Walls
 /**
  * Side walls of corner houses on Saad Zaghloul Street, as the middle of the wall and the building. They look at a side street, but you see nearly all of
  * them from Saad Zaghloul Street, so they get the same kit, doors, colors and wear as the front. New ones go at the end, because the place gives the stains.
+ * Where a house has a low part in front of a tall one, two walls stand back to back. Then the place lies 0.3 m in front of the one that is meant.
  */
 export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [-155.4, 234.3, 'way/1050646522'], [-165.1, 229.3, 'way/1050646522'], [-168.5, 188.4, 'way/1050646523'], [-219.7, 219.0, 'way/1050646523'],
@@ -89,6 +90,24 @@ export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [-0.3, -16.4, 'way/263558576'], [11.2, -5.3, 'way/263558576'], [18.9, -36, 'way/263558577'], [12.2, -6.1, 'way/263558577'], [35.2, 25.6, 'gob/8G3F6W22+23MW'],
   // The rounded corners of Le Metropole, between its front and its sides.
   [47.1, -23.6, 'way/559460421'], [71.8, -49.9, 'way/559460421'],
+  // Walls behind a second corner of these houses, which you see from other streets.
+  [-137.1, 227.1, 'way/1050646522'], [-179.9, 184.1, 'way/1050646523'], [-203.7, 198.2, 'way/1050646523'], [-170.3, 154, 'way/1050646525'],
+  [-149.6, 136.3, 'way/1050646526'], [-67.6, 66.8, 'way/1050646528'], [-87, 85, 'way/1050646529'], [-6, 18, 'way/1051627085'], [-120, 209.2, 'way/1071216956'],
+  [-103.5, 194.2, 'way/1071216957'], [-221.9, 286.9, 'way/1071216959'], [-30.9, 128.2, 'way/1275993677'], [-39.3, 29.4, 'way/1275993678'],
+  [-101.7, 97, 'way/1275993679'], [-62.9, 152.1, 'way/1284300574'], [-83.6, 177.3, 'way/1287095285'], [-7.4, -5.2, 'way/263558576'],
+  [-18.3, 2.2, 'way/263558576'], [-11.6, -9.2, 'way/263558576'], [12.1, -24.4, 'way/263558577'], [0.9, -17.4, 'way/263558577'], [7.3, -29.1, 'way/263558577'],
+  [-256.6, 299.2, 'way/916734846'], [-73.2, 150.8, 'gen/way/29230136/9/r/4'], [32.6, 53.3, 'gob/8G3F5WX2+X326'], [-248.6, 220.1, 'gob/8G3F5VXW+8W29'],
+  [43.3, 21.2, 'gob/8G3F6W22+3446'],
+  // The back of the tower, which shows above the roofs from farther away.
+  [-50.7, 149.9, 'way/1284300574'],
+];
+
+/** Walls of houses with a front on Saad Zaghloul Street that you can see from some street, but that keep their old front. Places as in SIDES. */
+export const SIDES_LEFT_OUT: readonly (readonly [x: number, z: number, id: string, why: string])[] = [
+  [36.9, -59.9, 'way/559460421', 'Le Metropole waits for an answer from Mostafa, see docs/backlog.md'],
+  [24.8, -44.8, 'way/559460421', 'The same'],
+  [49.7, -72.5, 'way/559460421', 'The same'],
+  [-61.6, 139.6, 'way/1284300574', 'The tall part of the tower. The front part hides its lower 40 m'],
 ];
 
 /** Houses on these streets that keep their old front, and why. */
@@ -131,6 +150,12 @@ export function placeOn(line: readonly Pt[], { a, dir, normal, length }: Side, r
   return best && { along: best.along, side: best.side };
 }
 
+/** Whether a wall is the one at a place in SIDES: its middle is there, and the place isn't behind it. */
+export function isAt([x, z, known]: readonly [x: number, z: number, id: string, ...unknown[]], id: string, { a, dir, normal, length }: Side): boolean {
+  const [dx, dz] = [x - a[0] - (dir[0] * length) / 2, z - a[1] - (dir[1] * length) / 2];
+  return known === id && Math.hypot(dx, dz) < 0.5 && dx * normal[0] + dz * normal[1] > -0.15;
+}
+
 const ALL = STREETS.flatMap(({ line, walls }) => walls.map(([along, id]) => ({ line, along, id })));
 const IDS: ReadonlySet<string> = new Set([...ALL.map(({ id }) => id), ...SIDES.map(([, , id]) => id)]);
 
@@ -142,8 +167,7 @@ export function wallNumber(id: string, wall: Side): number {
     return here !== null && Math.abs(known.along - here.along) < 3;
   });
   if (onStreet >= 0) return onStreet;
-  const [x, z] = [wall.a[0] + (wall.dir[0] * wall.length) / 2, wall.a[1] + (wall.dir[1] * wall.length) / 2];
-  const side = SIDES.findIndex(([sx, sz, known]) => known === id && Math.hypot(sx - x, sz - z) < 0.5);
+  const side = SIDES.findIndex((place) => isAt(place, id, wall));
   return side < 0 ? -1 : ALL.length + side;
 }
 

@@ -115,7 +115,7 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 | Download after a walk to Saad Zaghloul Street | 5.61 MB | 5.62 MB |
 | Draw calls and triangles, at most | 186 and 7.07 million | the same |
 
-- **When:** the kit is loaded within 70 m of a house that uses it, or from more than 20 m above the ground, as in the view `above`.
+- **When:** the kit is loaded within 65 m of a house that uses it (70 m before L2, which brought it to the back of Omar Effendi, 68 m from where the map opens), or from more than 20 m above the ground, as in the view `above`.
 - **Until then** plain boxes stand in for the pieces, in one draw call, with the map's older railings and shutters in front of them close by. They also stay if the files can't be loaded. Rain marks and cables don't need the files.
 - **The change** waits until the graphics card is ready. With the files held back until the camera stood on the street, the longest frame was 23 ms.
 - **`npm run perf`** also opens the map as a visitor does. It fails over 2.7 MB, if a kit file is loaded there, or if one is still missing 20 seconds after going to the street.

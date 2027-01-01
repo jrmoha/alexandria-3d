@@ -128,7 +128,9 @@ export function streetFront(id: string, facade: Facade, wall: Side): StreetFront
   if (!front) return byRule;
   // Around the corner the house stays the same one.
   const { heads, cornice, shutters, door, roller, cooled, wet, tenant } = front;
-  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet, ...(tenant?.around && { tenant: { ...tenant, first: 0, count: bayCount(wall.length, facade.bay) } }) };
+  // Ribs go on around it too, and cables pass in front of them.
+  const proud = Math.max(byRule.proud, front.proud);
+  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet, proud, ...(tenant?.around && { tenant: { ...tenant, first: 0, count: bayCount(wall.length, facade.bay) } }) };
 }
 
 /** Balconies stand this far above the ledge of their floor, so the brackets end above the shop signs. */

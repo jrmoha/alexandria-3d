@@ -8,10 +8,11 @@ import { arrange } from '../arrange.ts';
 import { landmarkDetails } from '../landmarks.ts';
 import { wallsOf } from '../walls.ts';
 import { buildFront, floorsOf } from './front.ts';
+import { LOAD_FROM } from './StreetKit.tsx';
 import { bayCount, windowOf } from './layout.ts';
 import { streetDirt } from './wear.ts';
 import { DOOR, houseNumber, type Piece, streetFront } from './street.ts';
-import { HASSAN_FADALY, LEFT_OUT, NABI_DANIEL, placeOn, SAAD, SIDES, STREETS, TALAAT_NOAMAN } from './streets.ts';
+import { HASSAN_FADALY, isAt, LEFT_OUT, NABI_DANIEL, placeOn, SAAD, SIDES, SIDES_LEFT_OUT, STREETS, TALAAT_NOAMAN } from './streets.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
 const area = areaSchema.parse(read('public/data/raml.json'));
@@ -34,8 +35,7 @@ for (const file of new Set(pieces.map((p) => p.kind.split('/')[0]!))) {
 
 /** Side walls of corner houses stand on no street of the kit. */
 const SIDE: (typeof STREETS)[number] = { name: 'side walls', line: [], walls: [] };
-const isSide = (id: string, { a, dir, length }: ReturnType<typeof wallsOf>[number]) =>
-  SIDES.some(([x, z, known]) => known === id && Math.hypot(a[0] + (dir[0] * length) / 2 - x, a[1] + (dir[1] * length) / 2 - z) < 0.5);
+const isSide = (id: string, wall: ReturnType<typeof wallsOf>[number]) => SIDES.some((place) => isAt(place, id, wall));
 const walls = dressed.flatMap(({ building, facade }) => wallsOf(building, []).filter((w) => streetFront(building.id, facade, w)).map((wall) => {
   if (isSide(building.id, wall)) return { id: building.id, height: building.height, wall, street: SIDE, along: 0, side: 1 as const };
   const street = STREETS.find(({ line }) => placeOn(line, wall))!;
@@ -127,25 +127,39 @@ test('side walls of corner houses match the front on Saad Zaghloul Street', () =
   expect(balconies).toBeGreaterThan(20);
 });
 
-test('every side wall that you see from Saad Zaghloul Street has the kit', () => {
-  const near = area.buildings.filter((b) => b.outer.some((p) => distToLine(p, SAAD) < 60));
-  const edges = near.flatMap(({ id, outer }) => outer.map((p, i) => [id, p, outer[(i + 1) % outer.length]!] as const));
+test('every wall of a house on Saad Zaghloul Street that you see from any street has the kit, or a reason why not', () => {
   const side = (p: Pt, q: Pt, r: Pt) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
   const crosses = (p: Pt, q: Pt, r: Pt, s: Pt) => side(p, q, r) * side(p, q, s) < 0 && side(r, s, p) * side(r, s, q) < 0;
-  // Eyes in the middle of the street, 3 m apart.
-  const eyes = SAAD.slice(1).flatMap((b, i): Pt[] => {
-    const a = SAAD[i]!;
+  const edgesOf = ({ outer }: { outer: readonly Pt[] }) => outer.map((p, i) => [p, outer[(i + 1) % outer.length]!] as const);
+  // Eyes in the middle of every street, 3 m apart. Every other building hides what is behind it here, however low it is, so this doesn't find a tower that
+  // shows above the roofs.
+  const eyes = area.streets.flatMap(({ line }) => line.slice(1).flatMap((b, i): Pt[] => {
+    const a = line[i]!;
     const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3);
     return Array.from({ length: steps }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / steps, a[1] + ((b[1] - a[1]) * k) / steps]);
-  });
+  }));
+  const FAR = 60;
   const houses = new Set(walls.filter((w) => w.street.line === SAAD).map((w) => w.id));
-  const missing = dressed.filter((d) => houses.has(d.building.id)).flatMap(({ building, facade }) => wallsOf(building, near.filter((o) => o.id !== building.id))
-    .filter((w) => w.open && w.length >= 2.5 && !streetFront(building.id, facade, w)).flatMap((w) => {
+  const used = new Set<(typeof SIDES_LEFT_OUT)[number]>();
+  const missing = dressed.filter((d) => houses.has(d.building.id)).flatMap(({ building, facade }) => {
+    const [xs, zs] = [building.outer.map((p) => p[0]), building.outer.map((p) => p[1])];
+    const near = (ring: readonly Pt[], by: number) => Math.max(...ring.map((p) => p[0])) > Math.min(...xs) - by && Math.min(...ring.map((p) => p[0])) < Math.max(...xs) + by
+      && Math.max(...ring.map((p) => p[1])) > Math.min(...zs) - by && Math.min(...ring.map((p) => p[1])) < Math.max(...zs) + by;
+    const others = area.buildings.filter((o) => o.id !== building.id && near(o.outer, FAR));
+    // You see a tall part over the lower one in front of it, but not the other way round.
+    const own = dressed.filter((d) => d.building.id === building.id && d.building.height >= building.height).map((d) => d.building);
+    const edges = [...others, ...own].flatMap(edgesOf);
+    const around = eyes.filter((eye) => near([eye], FAR));
+    return wallsOf(building, others).filter((w) => w.open && w.length >= 2.5 && !streetFront(building.id, facade, w)).flatMap((w) => {
       const spots = [0.1, 0.5, 0.9].map((t): Pt => [w.a[0] + w.dir[0] * w.length * t + w.normal[0] * 0.2, w.a[1] + w.dir[1] * w.length * t + w.normal[1] * 0.2]);
-      const seen = eyes.filter((eye) => spots.some((s) => (eye[0] - s[0]) * w.normal[0] + (eye[1] - s[1]) * w.normal[1] > 0 && Math.hypot(eye[0] - s[0], eye[1] - s[1]) < 60 && !edges.some(([, p, q]) => crosses(eye, s, p, q))));
-      return seen.length ? [`${building.id} at ${spots[1]!.map((v) => v.toFixed(1)).join()}, ${w.length.toFixed(1)} m, from ${seen.length * 3} m of the street`] : [];
-    }));
+      const seen = around.filter((eye) => spots.some((s) => (eye[0] - s[0]) * w.normal[0] + (eye[1] - s[1]) * w.normal[1] > 0 && Math.hypot(eye[0] - s[0], eye[1] - s[1]) < FAR && !edges.some(([p, q]) => crosses(eye, s, p, q))));
+      const known = SIDES_LEFT_OUT.find((place) => isAt(place, building.id, w));
+      if (known) used.add(known);
+      return seen.length && !known ? [`${building.id} at ${spots[1]!.map((v) => v.toFixed(1)).join()}, ${w.length.toFixed(1)} m, from ${seen.length * 3} m of street`] : [];
+    });
+  });
   expect(missing).toEqual([]);
+  expect(SIDES_LEFT_OUT.filter((place) => !used.has(place))).toEqual([]);
 });
 
 test('cornices meet at the outside corners of a house', () => {
@@ -188,9 +202,14 @@ test('nothing outside these streets uses the kit', () => {
   expect(pieces.length).toBeGreaterThan(900);
   const onSide = pieces.filter((p) => walls.some((w) => w.street === SIDE && Math.abs(w.wall.turn - p.turn) < 0.01 && on(w, [p]).length)).length;
   expect(pieces.length - onSide).toBeLessThan(5000);
-  expect(onSide).toBeLessThan(2000);
+  expect(onSide).toBeLessThan(3500);
   const lost = pieces.filter((p) => !walls.some((w) => on(w, [p]).length));
   expect(lost).toEqual([]);
+});
+
+test('the files of the kit are not loaded where the map opens', () => {
+  const [x, z] = area.spawn.at;
+  expect(Math.min(...pieces.map(({ at }) => Math.hypot(at[0] - x, at[2] - z)))).toBeGreaterThan(LOAD_FROM + 2);
 });
 
 test('the six houses of batch C are exactly as they were', () => {
@@ -325,7 +344,7 @@ test('rain marks and dirt are the same on every build, and only on these streets
   expect(floating).toEqual([]);
   const onSide = marks.filter((m) => walls.some((w) => w.street === SIDE && w.wall.dir[0] === m.dir[0] && w.wall.dir[1] === m.dir[1] && on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length)).length;
   expect(marks.length - onSide).toBeLessThan(8000);
-  expect(onSide).toBeLessThan(3000);
+  expect(onSide).toBeLessThan(5000);
   expect(marks.filter((m) => !walls.some((w) => on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length))).toEqual([]);
 });
 

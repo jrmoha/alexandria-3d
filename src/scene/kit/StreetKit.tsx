@@ -17,8 +17,8 @@ const EXTRA = 2;
 /** Farther than this, the frame around the slats and the bars of a railing are thinner than half a pixel, and shutters and balconies are drawn without them. */
 const FAR = 120;
 
-/** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. */
-export const LOAD_FROM = 70;
+/** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. Less than the 68 m from where the map opens to Omar Effendi. */
+export const LOAD_FROM = 65;
 
 /** The dressed fronts of the streets with the building kit: one draw call, and one for their shadows. Boxes and older parts until the files are there. */
 export function StreetKit({ pieces }: { pieces: Piece[] }) {
