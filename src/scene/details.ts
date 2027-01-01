@@ -17,7 +17,7 @@ export type Box = {
   /** Glass mirrors the sky and the buildings around it. */
   glass?: boolean;
   /** Old paint on a shop front, or cloth that has hung in the sun and the rain. */
-  worn?: 'paint' | 'cloth' | 'curtains';
+  worn?: 'paint' | 'cloth' | 'curtains' | 'concrete' | 'edge';
 };
 export type RoofItem = { at: [number, number, number]; turn: number; scale: number; color: number };
 

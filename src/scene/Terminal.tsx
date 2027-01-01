@@ -2,14 +2,15 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry,
-  PlaneGeometry, RepeatWrapping, Shape,
+  Float32BufferAttribute, PlaneGeometry, RepeatWrapping, Shape,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import { useClock } from '../state/clock.ts';
 import { painted } from './geometry/painted.ts';
-import { grimy } from './grime.ts';
+import { NOISE, ROUND_COLUMN, WORN_CONCRETE } from './glsl.ts';
+import { GRIME_AT, grimy } from './grime.ts';
 import { drawing } from './kit/parts.ts';
 import { night } from './night.ts';
 import { SIDEWALK_TOP } from './sidewalks.ts';
@@ -24,6 +25,8 @@ const LAMPS = [-0.7, 0, 0.7];
 const LAMPS_OUT = CORE.r + 1.7;
 
 const FLOOR = SIDEWALK_TOP + 0.03;
+/** The direction of the two arms, which the joints in the concrete follow. */
+const ARMS = 0.72;
 
 /** One square meter of bricks, painted over by the color of each wall. */
 const brickMap = drawing(256, 256, (c) => {
@@ -45,6 +48,14 @@ function bricks(shape: BufferGeometry, across: number, up: number, hex: string) 
 }
 const box = (x: number, y: number, z: number, wide: number, high: number, deep: number, hex: string) =>
   painted(new BoxGeometry(wide, high, deep).translate(x, y, z), hex);
+/** Says which shapes are old concrete, for the shader. */
+const wears = (shape: BufferGeometry, worn: 0 | 1) =>
+  shape.setAttribute('worn', new Float32BufferAttribute(new Float32Array(shape.getAttribute('position').count).fill(worn), 1));
+/** For a round column: 2, and how far around it a corner is, and 10 for every column before it. */
+const wearsAround = (shape: BufferGeometry, index: number) => {
+  const uv = shape.getAttribute('uv');
+  return shape.setAttribute('worn', new Float32BufferAttribute(Array.from({ length: uv.count }, (_, i) => 2 + index * 10 + uv.getX(i) * ROUND_COLUMN), 1));
+};
 /** From a spot's own axes to the map. */
 const put = (shapes: BufferGeometry[], [x, z]: Pt, turn = TURN) => shapes.map((s) => s.rotateY(turn).translate(x, 0, z));
 
@@ -108,9 +119,10 @@ function hall(outline: readonly Pt[]) {
   const lamps = LAMPS.map((t) => box(0, ROOF.low - 0.05, LAMPS_OUT, 0.4, 0.1, 0.4, '#efe6cf').rotateY(t));
   return {
     walls: put([drum, back], at),
-    solid: [
-      painted(roof, CONCRETE), painted(floor, '#a9a294'), ...put(shops, at),
-      ...PILLARS.map(([x, z]) => painted(new CylinderGeometry(PILLAR, PILLAR, ROOF.low, 14).translate(x, ROOF.low / 2, z), '#a97a64')),
+    solid: put(shops, at),
+    worn: [
+      ...[painted(roof, CONCRETE), painted(floor, '#a9a294')].map((s) => wears(s, 1)),
+      ...PILLARS.map(([x, z], i) => wearsAround(painted(new CylinderGeometry(PILLAR, PILLAR, ROOF.low, 14).translate(x, ROOF.low / 2, z), '#a97a64'), i)),
     ],
     glow: put(lamps, at),
   };
@@ -131,9 +143,16 @@ function stand(at: Pt) {
 /** At night the lamps under the roof light the concrete around them, and a weak floodlight reaches the tower's crown. */
 const stone = change(grimy(surfaceOf({ vertexColors: true })), 'terminal', (shader) => {
   shader.uniforms.uNight = night;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float worn;\nvarying float vWorn;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWorn = worn;');
   const lamps = LAMPS.map((t) => [CORE.at[0] + Math.sin(TURN + t) * LAMPS_OUT, CORE.at[1] + Math.cos(TURN + t) * LAMPS_OUT]);
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float uNight;')
+    .replace('#include <common>', `#include <common>\nuniform float uNight;\nvarying float vWorn;\n${NOISE}\n${WORN_CONCRETE}`)
+    .replace(GRIME_AT, `(vWorn > 0.5 && abs(facing.y) > 0.5 ? vWhere.xz : ${GRIME_AT})`)
+    .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+vec3 facing = normalize(cross(dFdx(vWhere), dFdy(vWhere)));
+if (vWorn > 0.5) diffuseColor.rgb = wornConcrete(diffuseColor.rgb, vWhere, facing, vec2(${Math.cos(ARMS).toFixed(4)}, ${(-Math.sin(ARMS)).toFixed(4)}), 1.0, vWhere.y > ${(ROOF.low + 0.01).toFixed(2)} ? ${ROOF.high.toFixed(2)} : ${ROOF.low.toFixed(2)}, vWorn > 1.5 ? vWorn - 2.0 : -1.0);`)
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {
   float lamp = 0.0;
@@ -155,7 +174,7 @@ export function Terminal({ area }: { area: Area }) {
     const books = area.places.find((p) => p.id === BOOKS);
     return {
       walls: mergeGeometries([...t.walls, ...h.walls]),
-      solid: mergeGeometries([...t.solid, ...h.solid, ...(books ? stand(books.at) : [])]),
+      solid: mergeGeometries([...[...t.solid, ...h.solid, ...(books ? stand(books.at) : [])].map((s) => wears(s, 0)), ...h.worn]),
       glow: mergeGeometries([...t.glow, ...h.glow]),
     };
   }, [area]);

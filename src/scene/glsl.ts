@@ -1,4 +1,5 @@
 import { TALLEST } from './roofs.ts';
+import { PILLAR } from './terminal.ts';
 
 /** Smooth random patterns for plaster, asphalt and paving. */
 export const NOISE = /* glsl */ `
@@ -69,6 +70,79 @@ vec3 wornPaint(vec3 paint, vec2 at, float up) {
   vec2 bent = mat2(0.8, 0.6, -0.6, 0.8) * (at * vec2(27.0, 19.0)) + 5.0 * vec2(fxNoise(at * 1.9 + 4.0), fxNoise(at * 2.3 + 13.0));
   float chip = smoothstep(0.78, 0.84, fxNoise(bent)) * smoothstep(0.52, 0.7, fxCloud(at * 1.1 + 20.0)) * (1.0 - smoothstep(0.7, 1.7, up));
   return mix(paint, paint * 0.5 + vec3(0.12, 0.11, 0.095), 0.75 * chip * fine);
+}`;
+
+/** How far it is around a round column of the station, in meters. */
+export const ROUND_COLUMN = Math.PI * 2 * PILLAR;
+
+/**
+ * Old concrete and painted columns. `at` is the spot in the world, so no two columns get the same marks, `facing` the way
+ * the surface looks, `way` the direction of the building, and `top` the height the rain runs down from. Floors have joints
+ * across `way`, and along it too with `both`. `column` is how many meters around a round column a spot is, from 0 at its
+ * seam, plus 10 for every column before it, or -1 for flat sides. Needs NOISE.
+ */
+export const WORN_CONCRETE = /* glsl */ `
+float concreteLine(float along, float every, float wide, float pixel) {
+  float away = (0.5 - abs(fract(along / every) - 0.5)) * every;
+  return (1.0 - smoothstep(wide, wide + pixel, away)) * min(1.0, 2.0 * wide / pixel);
+}
+vec3 wornConcrete(vec3 color, vec3 at, vec3 facing, vec2 way, float both, float top, float column) {
+  float pixel = max(max(fwidth(at.x), fwidth(at.z)), max(fwidth(at.y), 0.0005));
+  float fine = 1.0 - smoothstep(0.015, 0.08, pixel);
+  vec2 p = vec2(dot(at.xz, way), dot(at.xz, vec2(-way.y, way.x)));
+  if (facing.y > 0.5) {
+    vec2 slab = floor(p / 2.5) * vec2(1.0, both);
+    color *= 0.93 + 0.12 * fxHash(slab + 3.0);
+    color *= 1.0 - 0.38 * smoothstep(0.42, 0.74, fxCloud(p * 0.62 + 40.0));
+    color *= 1.0 - 0.22 * smoothstep(0.55, 0.72, fxCloud(p * 2.3 + 9.0)) * mix(0.5, 1.0, fine);
+    color *= 1.0 - 0.24 * smoothstep(0.7, 0.98, fxCloud(p * 11.0 + 3.0 * fxNoise(p * 1.7)) + 0.12) * fine;
+    float joint = max(concreteLine(p.x, 2.5, 0.012, pixel), both * concreteLine(p.y, 2.5, 0.012, pixel));
+    return color * (1.0 - 0.6 * joint);
+  }
+  if (facing.y < -0.5) {
+    // The boards it was cast on, and water that came through and dried with a pale rim.
+    color *= 1.0 + (fxHash(vec2(floor(p.y / 0.3), floor(p.x / 3.0 + 0.37 * floor(p.y / 0.3)))) - 0.5) * 0.14;
+    color *= 1.0 - 0.3 * concreteLine(p.y, 0.3, 0.005, pixel);
+    float damp = fxCloud(p * 0.5 + 31.0) + 0.16 * fxCloud(p * 4.0);
+    color *= 1.0 - 0.34 * smoothstep(0.58, 0.8, damp);
+    return color * (1.0 + 0.16 * smoothstep(0.5, 0.6, damp) * (1.0 - smoothstep(0.6, 0.7, damp)) * (0.4 + 0.9 * fxNoise(p * 1.9 + 3.0)));
+  }
+  // The pattern of threads hangs on the spot on the ground, so they run straight down, around a round column as well.
+  vec2 turned = mat2(0.8, 0.6, -0.6, 0.8) * at.xz;
+  float below = max(top - at.y, 0.0);
+  // In groups, and each of its own length. The edge of a roof is low, so they are shorter there.
+  float reach = (0.15 + 1.6 * fxNoise(turned * 5.3 + 5.0)) * (top > 3.5 ? 0.5 : 1.0);
+  float group = smoothstep(0.22, 0.68, fxNoise(turned * 1.15 + 60.0));
+  float thread = smoothstep(0.35, 0.9, fxNoise(turned * 13.0 + 0.3 * at.y)) * group * (1.0 - smoothstep(0.0, reach, below));
+  color *= 1.0 - 0.6 * thread * mix(0.6, 1.0, fine);
+  color *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.2, below + 0.12 * fxNoise(turned * 6.0)));
+  // Every side has its own pattern, or it would be mirrored at the corners. Nothing crosses the seam of a round column.
+  vec2 around = vec2(column >= 0.0 ? column : abs(dot(facing.xz, way)) > 0.5 ? p.y + 37.0 : p.x, at.y);
+  float seam = mod(max(column, 0.0), 10.0);
+  float whole = column < 0.0 ? 1.0 : smoothstep(0.0, 0.15, min(seam, ${ROUND_COLUMN.toFixed(3)} - seam));
+  float up = at.y - 0.2;
+  float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(color, mix(color, vec3(grey), 0.35) * 1.18, 0.6 * whole * smoothstep(0.42, 0.7, fxCloud(around * vec2(1.1, 0.8) + 17.0)));
+  float high = 0.45 + 1.3 * fxNoise(turned * 1.9 + 21.0);
+  float splash = 1.0 - smoothstep(0.0, high, up + 0.22 * fxNoise(turned * 7.0));
+  // The low side of a floor is all foot. It would be one black band.
+  splash *= up > -0.012 ? 0.85 : 0.1 + 0.6 * smoothstep(0.3, 0.75, fxCloud(vec2(around.x * 1.3, at.y * 5.0) + 8.0));
+  color = mix(color, vec3(0.075, 0.066, 0.052), splash);
+  // Paint that came off low down, where bags and feet touch it.
+  vec2 bent = around * 9.0 + 3.0 * vec2(fxNoise(around * 2.1 + 4.0), fxNoise(around * 2.7 + 13.0));
+  float chip = smoothstep(0.7, 0.78, fxCloud(bent) + 0.07 * (fxNoise(around * 60.0) - 0.5)) * (1.0 - smoothstep(0.9, 2.1, up)) * step(0.0, up);
+  return mix(color, vec3(0.27, 0.235, 0.18), 0.5 * chip * whole * mix(0.3, 1.0, fine));
+}
+/** The painted edge of a platform: shoes have worn the paint down to the concrete. */
+vec3 wornEdge(vec3 paint, vec3 at, vec3 facing, vec2 way) {
+  float pixel = max(fwidth(at.x), fwidth(at.z));
+  float fine = 1.0 - smoothstep(0.015, 0.08, pixel);
+  vec2 flatOn = vec2(dot(at.xz, way), dot(at.xz, vec2(-way.y, way.x)));
+  vec2 p = mat2(0.8, 0.6, -0.6, 0.8) * (abs(facing.y) > 0.5 ? flatOn : vec2(flatOn.x + flatOn.y, at.y));
+  paint *= 1.0 - 0.42 * smoothstep(0.35, 0.75, fxCloud(p * 1.4 + 6.0));
+  float bare = fxCloud(p * 11.0 + 4.0 * vec2(fxNoise(p * 2.3), fxNoise(p * 2.9 + 8.0))) * 0.5 + fxCloud(p * 0.9 + 50.0) * 0.5;
+  paint = mix(paint, vec3(0.30, 0.27, 0.22), 0.75 * smoothstep(0.55, mix(0.74, 0.61, fine), bare));
+  return paint * (1.0 - 0.35 * (1.0 - smoothstep(0.02, 0.16, at.y)));
 }`;
 
 /** The hallway behind the glass over a house door: a lamp under the ceiling, and the stairs going up. `at` runs from 0 to 1. */

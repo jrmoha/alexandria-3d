@@ -73,16 +73,17 @@ export const platformBenches = (): { at: Pt; turn: number }[] => [...PLATFORMS.v
 function platform(corners: [Pt, Pt, Pt, Pt]): Box[] {
   const { at, length, width, turn } = platformFrame(corners);
   const { put } = local(at, turn);
+  const worn = (box: Box, how: Box['worn'] = 'concrete'): Box => ({ ...box, worn: how });
   return [
-    put(0, PLATFORM_TOP / 2, 0, [length, PLATFORM_TOP, width], 0xb9ae99),
-    ...[-1, 1].map((s) => put(0, PLATFORM_TOP / 2 + 0.01, s * (width / 2 - 0.07), [length + 0.02, PLATFORM_TOP, 0.16], 0xe0b93a)),
+    worn(put(0, PLATFORM_TOP / 2, 0, [length, PLATFORM_TOP, width], 0xb9ae99)),
+    ...[-1, 1].map((s) => worn(put(0, PLATFORM_TOP / 2 + 0.01, s * (width / 2 - 0.07), [length + 0.02, PLATFORM_TOP, 0.16], 0xe0b93a), 'edge')),
     // A flat concrete roof with a thicker edge, on one row of brown pillars.
-    put(0, ROOF, 0, [length + 1, 0.16, width + 0.9], CONCRETE),
-    ...[-1, 1].map((s) => put(0, ROOF + 0.06, s * (width / 2 + 0.45), [length + 1.1, 0.34, 0.12], 0xe4d9c1)),
-    ...[-1, 1].map((s) => put(s * (length / 2 + 0.5), ROOF + 0.06, 0, [0.12, 0.34, width + 0.9], 0xe4d9c1)),
+    worn(put(0, ROOF, 0, [length + 1, 0.16, width + 0.9], CONCRETE)),
+    ...[-1, 1].map((s) => worn(put(0, ROOF + 0.06, s * (width / 2 + 0.45), [length + 1.1, 0.34, 0.12], 0xe4d9c1))),
+    ...[-1, 1].map((s) => worn(put(s * (length / 2 + 0.5), ROOF + 0.06, 0, [0.12, 0.34, width + 0.9], 0xe4d9c1))),
     ...pillarsAlong(length).flatMap((along) => [
-      put(along, ROOF / 2, 0, [0.42, ROOF, 0.42], PILLAR),
-      put(along, ROOF - 0.2, 0, [0.8, 0.24, width + 0.3], CONCRETE),
+      worn(put(along, ROOF / 2, 0, [0.42, ROOF, 0.42], PILLAR)),
+      worn(put(along, ROOF - 0.2, 0, [0.8, 0.24, width + 0.3], CONCRETE)),
     ]),
     // Benches between the pillars.
     ...benchesAlong(length).flatMap((along) => [
