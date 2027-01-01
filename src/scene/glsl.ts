@@ -146,6 +146,35 @@ vec3 wornEdge(vec3 paint, vec3 at, vec3 facing, vec2 way) {
 }`;
 
 /**
+ * Old bricks, 12 rows of 4 in a square meter as in the drawing of Terminal.tsx: some baked darker, pale salt, dark patches and
+ * dirt at the foot. `at` is meters along and up the wall, `side` another number for every wall, and `top` the height the rain
+ * runs down from, or 0 under a roof. Needs NOISE.
+ */
+export const WORN_BRICK = /* glsl */ `
+vec3 wornBrick(vec3 color, vec2 at, float side, float top) {
+  float pixel = max(max(fwidth(at.x), fwidth(at.y)), 0.0005);
+  float fine = 1.0 - smoothstep(0.015, 0.08, pixel);
+  float row = floor(-at.y * 12.0);
+  vec2 one = vec2(floor(at.x * 4.0 - 0.5 * mod(row, 2.0)) + side * 31.0, row);
+  float baked = fxHash(one * 0.37 + 11.0);
+  color *= 1.0 + ((baked - 0.5) * 0.34 - 0.3 * step(0.93, baked)) * fine;
+  vec2 p = vec2(at.x + side * 17.3, at.y);
+  color *= 1.0 - 0.14 * fine * smoothstep(0.45, 0.8, fxNoise(p * 31.0));
+  color *= 1.0 - 0.42 * smoothstep(0.45, 0.74, fxCloud(p * vec2(0.75, 0.6) + 40.0));
+  float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  float salt = smoothstep(0.5, 0.74, fxCloud(p * vec2(0.9, 1.2) + 12.0)) * (0.55 + 0.45 * fxNoise(p * 9.0));
+  color = mix(color, mix(color, vec3(grey), 0.5) * 1.45 + 0.03, 0.6 * salt);
+  if (top > 0.0) {
+    float below = max(top - at.y, 0.0);
+    float reach = 0.5 + 3.2 * fxNoise(vec2(p.x * 2.3, 5.0));
+    float thread = smoothstep(0.3, 0.85, fxNoise(vec2(p.x * 7.0, at.y * 0.25))) * (1.0 - smoothstep(0.0, reach, below));
+    color *= 1.0 - 0.55 * thread * mix(0.7, 1.0, fine);
+  }
+  float splash = 1.0 - smoothstep(0.0, 0.5 + 0.8 * fxNoise(vec2(p.x * 1.9, 21.0)), at.y - 0.18 + 0.2 * fxNoise(p * 6.0));
+  return mix(color, vec3(0.075, 0.062, 0.048), 0.78 * splash);
+}`;
+
+/**
  * Old sheet metal signs: bleached by the sun, with dirt that runs down and rust that starts at the edges and the bolts.
  * `at` is meters along the wall and up, so that the board and the bars on it share their marks. `board` is the spot on the box
  * and its size, and `sheet` says whether the box is the board itself. Needs NOISE.
