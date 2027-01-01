@@ -199,3 +199,14 @@ From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 t
 - **Without the extension** only the views are counted that take more than 80% of a limit with it: 123 of 432. The others are far from any limit, and counting all 432 gave the same two maximums.
 - **What it still misses:** the 12 places are the heaviest ones with the extension. Without it the heaviest view is at -150, 40, with 7.88 million, and that place isn't among them. So keep 0.05 million free there. With the extension, places outside the 12 are only seen by day and every 40 degrees.
 - **Time:** 256 seconds on average, 52 more than before (65 and 40 in two rounds), and a few more for the build before it. Counting uses pictures of 960 x 540, which give the same counts. Frame rates are still timed at 1920 x 1080.
+
+**After M3, lighter shapes from 120 m:** the heaviest view, at 709, -99, went from 7.84 to 7.77 million triangles. Without `WEBGL_multi_draw` the heaviest one, at -150, 40, went from 7.88 to 7.85 million.
+
+| Triangles of one piece from 120 m | Before | After |
+|---|---|---|
+| Air conditioner, outdoor and in a window | 120 and 48 | 24 and 12 |
+| Door | 192 | 46 |
+| Stone balcony, straight and curved | 306 and 280 | 266 and 238 |
+| Window head, flat, arched and triangular | 50, 123 and 37 | 40, 113 and 35 |
+
+- **Checked** from 117 and 123 m, at 23 spots where a piece is in plain view: at most 50 of 1.44 million pixels change by more than 2%.

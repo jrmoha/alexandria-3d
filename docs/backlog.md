@@ -466,14 +466,15 @@ Speed: nothing changes on the map. The command may take at most one minute longe
 Done when: it reports about 7.84 million triangles at 709, -99, and prints the numbers without the extension on a line of their own. A test shows that it fails when only one of the two is over its limit.
 Result: PASS. code FLAG, look and map not needed. It reports 7.84 million triangles at 709, -99, and prints the numbers without the extension on a line of their own: 197 draw calls and 7.84 million. With a limit of 7.838 million the final version fails for both night rounds. It takes 52 seconds longer on average, 65 in one round and 40 in the other, so one round was over the minute. Without the extension it counts only the views that take more than 80% of a limit with it, 123 of 432; counting all gave the same maximums. It still misses the heaviest view without the extension, 7.88 million at -150, 40. Not changed, because it isn't in the "Files" line: README.md says the command takes 2 to 3 minutes, and it is over 4 now. After the review I corrected sentences in `docs/performance.md`; the reviewer hasn't seen them.
 
-### M3 [doing] Room for the last corners
+### M3 [done] Room for the last corners
 From 120 m, draw four more kinds of pieces more simply, as L1 and L4 did: air conditioners and doors without their small parts, and stone balconies and window heads without the sides that nobody sees. Shape, size and color stay the same.
 Files: `src/scene/kit/pieces.ts` and its test, `docs/reference/kit.md`, `docs/performance.md`.
 Speed: about 50,000 triangles less in the heaviest view, calculated. No draw call. Under 0.003 MB.
 Changes: nothing at normal size. Pictures from just under and just over 120 m for each kind, before and after, normal and magnified.
 Done when: the heaviest view has at least 40,000 triangles less than before this task. The look reviewer can't tell before from after at normal size, and every far version is tested as in L4. `npm run perf` passes.
+Result: PASS. code FLAG, look PASS, map not needed. The heaviest view has 68,000 triangles less: 7.77 million instead of 7.84. 191/192 draw calls, 60 fps. Without `WEBGL_multi_draw` the heaviest view has 7.85 million instead of 7.88. At 23 spots where the pieces are in plain view, at most 50 of 1.44 million pixels change. After the reviews I put the top of the step under arched window heads back, which shows from above, corrected two sentences in the docs, and added a test that compares what is seen from ahead, from a slant and from above. I set its limits just above what I measured. No reviewer has seen these fixes, and the pictures are from before them.
 
-### M4 [todo] The corners behind the second corner
+### M4 [doing] The corners behind the second corner
 L3 and L4 stopped at the walls you can see from the street of the front. Give the kit, by the same rule as L2, to the walls behind them that can be seen from any street: 51 walls of 37 houses on Nabi Daniel, Mohamed Talaat Noaman and Dr Hassan Fadaly streets. Windows and balconies stay where the map has them now. Real shops keep their fronts and signs, and houses in `LEFT_OUT` stay as they are. If the triangles don't allow all of them, do the ones seen from the longest stretch of street first, and list the rest here. 13 of them are seen from less than 15 m of street.
 Files: `SIDES` in `src/scene/kit/streets.ts`, `src/scene/kit/street.test.ts`, `docs/reference/kit.md`, and if needed `front.ts`, `street.ts` and `wear.ts` beside it.
 Speed: about 95,000 triangles more from far away, calculated. L2 cost about twice its estimate, so up to 140,000 is possible. No draw call. Under 0.005 MB. Without the extension more, so M2's check must pass too.
@@ -491,6 +492,7 @@ Done when: the look reviewer sees slats and no streaks on the three doors up clo
 
 Things noticed along the way. Not approved.
 
+- On Saad Zaghloul Street a litter bin seems to stand in the roadway, seen from about -112, 161 and -129, 178. At the Cecil Hotel a lantern covers the last letter of the sign, seen from about 120 m. Found by the look reviewer in M3.
 - Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Similar streaks are on the right wall in the view `photo-3`. Found by the look reviewer in M1.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.

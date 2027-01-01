@@ -33,7 +33,7 @@ test('far shutters keep only their fields, in a color between field and frame', 
   expect(far.getAttribute('color').getX(0)).toBeLessThan(1);
 });
 
-const files = readdirSync('public/kit').filter((file) => /balcony|cornice|head/.test(file));
+const files = readdirSync('public/kit').filter((file) => /balcony|cornice|head|air-conditioner|door/.test(file));
 const loaded = await Promise.all(files.map(async (file) => {
   const data = readFileSync(`public/kit/${file}`);
   return new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, '');
@@ -41,9 +41,10 @@ const loaded = await Promise.all(files.map(async (file) => {
 const shapes = shapesIn(loaded.map(({ scene }) => scene));
 const KINDS = ['iron-balcony/long', 'iron-balcony/short', 'iron-balcony/single', 'stone-balcony/curved', 'stone-balcony/straight'] as const;
 const LEDGES = ['arch-head/plain', 'cornice/blocks', 'cornice/plain', 'flat-head/plain', 'triangle-head/plain'] as const;
+const FITTINGS = ['air-conditioner/outdoor', 'air-conditioner/window', 'door/plain'] as const;
 
-test('every balcony, roof edge and window head in the files has a far version', () => {
-  expect([...shapes.keys()].filter((name) => name.endsWith('/far')).toSorted()).toEqual([...KINDS, ...LEDGES].toSorted().map((kind) => `${kind}/far`));
+test('everything in the files but shop fronts and shutters has a far version made here', () => {
+  expect([...shapes.keys()].filter((name) => name.endsWith('/far')).toSorted()).toEqual([...KINDS, ...LEDGES, ...FITTINGS].toSorted().map((kind) => `${kind}/far`));
 });
 
 /** The same size, the same kinds of numbers, and no side inside out. */
@@ -78,6 +79,63 @@ test.each(LEDGES)('from far away %s is lighter and as large as the real one', (k
   const [simple, far] = [shapes.get(`${kind}/simple`)!, shapes.get(`${kind}/far`)!];
   expect(far.index!.count).toBeLessThan(simple.index!.count * (kind === 'cornice/blocks' ? 0.35 : 0.95));
   sameOutside(simple, far);
+});
+
+test.each(FITTINGS)('from far away %s is much lighter, and its front is as large as the real one', (kind) => {
+  const [simple, far] = [shapes.get(`${kind}/simple`)!, shapes.get(`${kind}/far`)!];
+  expect(far.index!.count).toBeLessThan(simple.index!.count * 0.3);
+  // Brackets and thresholds are thinner than half a pixel from there, so they are left out of both.
+  const body = simple.clone();
+  const position = simple.getAttribute('position');
+  const small = kind === 'air-conditioner/outdoor' ? (i: number) => position.getY(i) < 0.04 || (Math.abs(position.getX(i)) < 0.33 && position.getZ(i) < 0.01) || (Math.abs(Math.abs(position.getX(i)) - 0.3) < 0.021 && position.getY(i) < 0.051)
+    : kind === 'air-conditioner/window' ? (i: number) => position.getY(i) < 0.001 && Math.abs(position.getX(i)) < 0.27 && position.getZ(i) < 0.46
+      : (i: number) => position.getZ(i) > 0.11;
+  body.setIndex(Array.from({ length: simple.index!.count / 3 }, (_, i) => [0, 1, 2].map((k) => simple.index!.getX(i * 3 + k))).filter((three) => !three.every(small)).flat());
+  sameOutside(body, far);
+});
+
+test.each([...FITTINGS, 'stone-balcony/curved', 'stone-balcony/straight', ...LEDGES] as const)('nothing of a far %s looks at the wall', (kind) => {
+  const far = shapes.get(`${kind}/far`)!;
+  const corner = (i: number) => new Vector3().fromBufferAttribute(far.getAttribute('position'), far.index!.getX(i));
+  for (let i = 0; i < far.index!.count; i += 3) {
+    const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)];
+    expect(b.sub(a).cross(c.sub(a)).normalize().z).toBeGreaterThan(-0.9);
+  }
+});
+
+/** How much of a shape looks different in the far version from one side: nothing is there, or another surface. Turned around and looked down on, in degrees. */
+function changed(simple: BufferGeometry, far: BufferGeometry, around: number, down: number): number {
+  const turn = new Matrix4().makeRotationX((down * Math.PI) / 180).multiply(new Matrix4().makeRotationY((around * Math.PI) / 180));
+  const facing = (shape: BufferGeometry) => Array.from({ length: shape.index!.count / 3 }, (_, i) => [0, 1, 2].map((k) => new Vector3().fromBufferAttribute(shape.getAttribute('position'), shape.index!.getX(i * 3 + k)).applyMatrix4(turn)) as [Vector3, Vector3, Vector3])
+    .map(([a, b, c]) => ({ a, b, c, size: (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) })).filter(({ size }) => size > 1e-7);
+  /** How near the first surface is at a spot. */
+  const nearest = (shape: ReturnType<typeof facing>, x: number, y: number) => shape.reduce((most, { a, b, c, size }) => {
+    const [p, q, r] = [(c.x - b.x) * (y - b.y) - (c.y - b.y) * (x - b.x), (a.x - c.x) * (y - c.y) - (a.y - c.y) * (x - c.x), (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x)];
+    return p >= 0 && q >= 0 && r >= 0 ? Math.max(most, (p * a.z + q * b.z + r * c.z) / size) : most;
+  }, -Infinity);
+  const [real, rough] = [facing(simple), facing(far)];
+  let [all, other] = [0, 0];
+  for (let x = -1.1; x <= 1.1; x += 0.0213) for (let y = -0.9; y <= 2.9; y += 0.0213) {
+    const at = nearest(real, x, y);
+    if (at === -Infinity) continue;
+    all++;
+    if (Math.abs(nearest(rough, x, y) - at) > 0.015) other++;
+  }
+  expect(all).toBeGreaterThan(200);
+  return other / all;
+}
+
+// From ahead, from 45 degrees aside, and from 30 degrees above. Only thin things are gone: the brackets of air conditioners (4 cm) and the edge
+// of their fan, and the threshold of a door (2 cm) and the tops in its frame (10 cm). Window heads lose nothing.
+test.each([
+  ['air-conditioner/outdoor', 0.055, 0.12, 0.03], ['air-conditioner/window', 0.012, 0.08, 0.01], ['door/plain', 0.01, 0.01, 0.07],
+  ['flat-head/plain', 0.0001, 0.0001, 0.0001], ['triangle-head/plain', 0.0001, 0.0001, 0.0001], ['arch-head/plain', 0.0001, 0.0001, 0.0001],
+] as const)('a far %s shows the same surfaces', (kind, ahead, aside, above) => {
+  const [simple, far] = [shapes.get(`${kind}/simple`)!, shapes.get(`${kind}/far`)!];
+  const found = [[0, 0], [45, 0], [0, 30]].map(([around, down]) => changed(simple, far, around!, down!));
+  for (const [i, most] of [ahead, aside, above].entries()) expect(found[i]).toBeLessThan(most);
+  // The test sees it when one part is missing.
+  if (kind === 'door/plain') expect(changed(simple, far.clone().setIndex(Array.from(far.index!.array).slice(0, -6)), 0, 0)).toBeGreaterThan(ahead);
 });
 
 test('the parts hold every piece once, are about as large, and lie apart', () => {
