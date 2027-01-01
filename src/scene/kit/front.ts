@@ -5,6 +5,7 @@ import { type Facade, shade, toNumber } from '../../shared/facades.ts';
 import { storeys } from '../../shared/storeys.ts';
 import type { Box } from '../details.ts';
 import { type Wall, wallsOf, windowState } from '../walls.ts';
+import { hasOwnShape } from '../worshipPlace.ts';
 import { balconySpans, bayCount, shutterAt, windowOf } from './layout.ts';
 import type { PartKind } from './parts.ts';
 import { doctorSigns } from './plates.ts';
@@ -54,7 +55,65 @@ export function buildFront(building: Building, facade: Facade, others: readonly 
   const walls = wallsOf(building, near);
   for (const wall of walls) dressWall(front, building, facade, wall, walls, near, covered, bare);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
-  return { ...front, parts: front.parts.filter(({ at: [x, , z] }) => !near.some((o) => inRing([x, z], o.outer))) };
+  return { ...front, boxes: inSight(front.boxes, building), parts: front.parts.filter(({ at: [x, , z] }) => !near.some((o) => inRing([x, z], o.outer))) };
+}
+
+/** The four corners of a box, seen from above. */
+function cornersOf({ at: [x, , z], size, turn }: Box): Pt[] {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+    const [across, out] = [(i! * size[0]) / 2, (j! * size[2]) / 2];
+    return [x + across * c + out * s, z - across * s + out * c];
+  });
+}
+
+/** The floor of a balcony, seen from above. It starts a little in front of the wall, so that two in line don't meet. */
+function standing({ a, dir, normal }: Wall, middle: number, wide: number, deep: number): Pt[] {
+  return [[-wide / 2, 0.02], [wide / 2, 0.02], [wide / 2, deep], [-wide / 2, deep]].map(([s, o]) => [a[0] + dir[0] * (middle + s!) + normal[0] * o!, a[1] + dir[1] * (middle + s!) + normal[1] * o!]);
+}
+const meet = (p: readonly Pt[], q: readonly Pt[]) => touched(p, q) || touched(q, p);
+/** Where the balconies of a wall are. Ones around a whole house meet at its corners on purpose. */
+function balconiesOn(id: string, facade: Facade, wall: Wall): Pt[][] {
+  const { where } = facade.balcony;
+  const bays = bayCount(wall.length, facade.bay);
+  if (!bays || where === 'ends') return [];
+  const bay = wall.length / bays;
+  const kit = streetFront(id, facade, wall);
+  if (kit) return kit.balconies.map((b) => standing(wall, (b.first + b.count / 2) * bay, b.width, b.kind === 'own' && where !== 'every' ? BIG_OUT : 1));
+  return balconySpans(where, bays, wall.length).map(([first, count]) => standing(wall, (first + count / 2) * bay, where === 'every' ? windowOf(facade).half * 2 * bay + 0.5 : count * bay - 0.6, where === 'every' ? SMALL_OUT : BIG_OUT));
+}
+
+/** Whether a side of the ring passes through the area between these corners. A ledge across a recess has its ends in the house, and the rest of it is in the open. */
+function touched(corners: readonly Pt[], ring: readonly Pt[]) {
+  const turn = (p: Pt, q: Pt, r: Pt) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return ring.some((a, i) => {
+    const b = ring[(i + 1) % ring.length]!;
+    return inRing(a, corners) || corners.some((c, k) => {
+      const d = corners[(k + 1) % corners.length]!;
+      return turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+    });
+  });
+}
+
+/** The boxes without those that are completely inside another one or inside their own house, where nobody can see them. Other houses may have a low part or a passage. */
+export function inSight(boxes: readonly Box[], house: Building): Box[] {
+  const solid = !house.holes.length && !hasOwnShape(house.id);
+  const around = boxes.map((box) => ({ box, low: box.at[1] - box.size[1] / 2, high: box.at[1] + box.size[1] / 2, corners: cornersOf(box), cos: Math.cos(box.turn), sin: Math.sin(box.turn) }));
+  type Around = (typeof around)[number];
+  const within = (a: Around, b: Around) => {
+    // Most boxes differ in height, so this comes first.
+    if (a.low < b.low - 1e-6 || a.high > b.high + 1e-6 || b.box.tilt) return false;
+    const { at, size } = b.box;
+    return a.corners.every(([x, z]) => {
+      const [dx, dz] = [x - at[0], z - at[2]];
+      return Math.abs(dx * b.cos - dz * b.sin) <= size[0] / 2 + 1e-6 && Math.abs(dx * b.sin + dz * b.cos) <= size[2] / 2 + 1e-6;
+    });
+  };
+  const hidden = (a: Around, i: number) => !a.box.tilt && (
+    (solid && a.high < house.height && a.corners.every((corner) => inRing(corner, house.outer)) && !touched(a.corners, house.outer))
+    // Of two equal boxes the last one stays.
+    || around.some((b, k) => k !== i && within(a, b) && (k > i || !within(b, a))));
+  return boxes.filter((_, i) => !hidden(around[i]!, i));
 }
 
 const REACH = 4;
@@ -99,6 +158,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     }));
 
   const kit = streetFront(building.id, facade, wall);
+  const taken = kit?.fromWall ? walls.filter((w) => w !== wall && w.open && (w.length > length || !streetFront(building.id, facade, w))).flatMap((w) => balconiesOn(building.id, facade, w)) : [];
   roofEdge();
   if (!open) return;
   const bays = bayCount(length, facade.bay);
@@ -144,7 +204,13 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
   const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
 
   if (kit && bays) {
-    const front = { ...kit, balconies: kit.balconies.filter((b) => !kit.fromWall || clear((b.first + b.count / 2) * bay - b.width / 2, (b.first + b.count / 2) * bay + b.width / 2, Math.max(1, out))) };
+    const front = { ...kit, balconies: kit.balconies.filter((b) => {
+      if (!kit.fromWall) return true;
+      const middle = (b.first + b.count / 2) * bay;
+      // The kit's balconies are 1 m deep. The others are as deep as on the map's other streets.
+      const deep = b.kind === 'own' ? out : Math.max(1, out);
+      return clear(middle - b.width / 2, middle + b.width / 2, deep) && !taken.some((other) => meet(standing(wall, middle, b.width, deep), other));
+    }) };
     const work = dressStreet({
       id: building.id, wall, facade, front, drawn: (...b) => (kit.fromWall ? drawn(...b) : null), bays, floors, each, place, tint: shade, colors: { trim, wood }, hidden: (floor, i) => hidden(floor, i, 1),
     });

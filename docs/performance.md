@@ -210,3 +210,7 @@ From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 t
 | Window head, flat, arched and triangular | 50, 123 and 37 | 40, 113 and 35 |
 
 - **Checked** from 117 and 123 m, at 23 spots where a piece is in plain view: at most 50 of 1.44 million pixels change by more than 2%.
+
+**After M4, the corners behind the second corner:** 27 more walls have the kit. The heaviest view, at 709, -99 at night, went from 7.77 to 7.81 million triangles, with 192 draw calls at most as before. Without `WEBGL_multi_draw`, `npm run perf` finds 197 draw calls and 7.90 million triangles at most. A count of its own at -150, 40, which that command doesn't look at without the extension, gives 7.92 million.
+- **Plain boxes** of all fronts were at 74,974 of 75,000 before this, as `front.test.ts` counts them. Boxes that are completely inside another one or inside their own house are now left out, see `inSight` in `src/scene/kit/front.ts`. With the new walls it is 74,983. Finding them takes about 75 ms at the start, measured in Node.
+- **The map draws fewer:** that test counts without the shops, and with buildings that are drawn in another way. The map itself has about 73,400.

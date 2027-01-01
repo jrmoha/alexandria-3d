@@ -130,9 +130,9 @@ test('side walls of corner houses match the front', () => {
 /** From where the walls of the houses on a street are looked at. */
 const LOOKS = [
   { name: 'Saad Zaghloul Street', from: 'any street', line: SAAD, lines: area.streets.map((s) => s.line) },
-  { name: 'Nabi Daniel Street', from: 'there', line: NABI_DANIEL, lines: [NABI_DANIEL] },
-  { name: 'Mohamed Talaat Noaman Street', from: 'there', line: TALAAT_NOAMAN, lines: [TALAAT_NOAMAN] },
-  { name: 'Dr Hassan Fadaly Street', from: 'there', line: HASSAN_FADALY, lines: [HASSAN_FADALY] },
+  { name: 'Nabi Daniel Street', from: 'any street', line: NABI_DANIEL, lines: area.streets.map((s) => s.line) },
+  { name: 'Mohamed Talaat Noaman Street', from: 'any street', line: TALAAT_NOAMAN, lines: area.streets.map((s) => s.line) },
+  { name: 'Dr Hassan Fadaly Street', from: 'any street', line: HASSAN_FADALY, lines: area.streets.map((s) => s.line) },
 ];
 test.each(LOOKS)('every wall of a house on $name that you see from $from has the kit, or a reason why not', ({ line: street, lines }) => {
   const side = (p: Pt, q: Pt, r: Pt) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
@@ -209,7 +209,7 @@ test('nothing outside these streets uses the kit', () => {
   expect(pieces.length).toBeGreaterThan(900);
   const onSide = pieces.filter((p) => walls.some((w) => w.street === SIDE && Math.abs(w.wall.turn - p.turn) < 0.01 && on(w, [p]).length)).length;
   expect(pieces.length - onSide).toBeLessThan(5000);
-  expect(onSide).toBeLessThan(6000);
+  expect(onSide).toBeLessThan(6600);
   const lost = pieces.filter((p) => !walls.some((w) => on(w, [p]).length));
   expect(lost).toEqual([]);
 });
@@ -351,7 +351,7 @@ test('rain marks and dirt are the same on every build, and only on these streets
   expect(floating).toEqual([]);
   const onSide = marks.filter((m) => walls.some((w) => w.street === SIDE && w.wall.dir[0] === m.dir[0] && w.wall.dir[1] === m.dir[1] && on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length)).length;
   expect(marks.length - onSide).toBeLessThan(8000);
-  expect(onSide).toBeLessThan(10000);
+  expect(onSide).toBeLessThan(10800);
   expect(marks.filter((m) => !walls.some((w) => on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length))).toEqual([]);
 });
 
