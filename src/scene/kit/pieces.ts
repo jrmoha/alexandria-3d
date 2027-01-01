@@ -6,7 +6,7 @@ import { grimy } from '../grime.ts';
 import { change, mirroring, surfaceOf } from '../materials.ts';
 import type { Piece, PieceKind } from './street.ts';
 
-/** `far` is made here and not in the files, and only shutters have it. */
+/** `far` is made here and not in the files, and only shutters and balconies have it. */
 export type Version = 'detailed' | 'simple' | 'far';
 export type Shapes = Map<`${PieceKind}/${Version}`, BufferGeometry>;
 
@@ -26,9 +26,14 @@ export function loadShapes(pieces: readonly Piece[]): Promise<Shapes> {
 
 async function readShapes(files: string[]): Promise<Shapes> {
   const loader = new GLTFLoader();
-  const shapes: Shapes = new Map();
   const scenes = await Promise.all(files.map((file) => loader.loadAsync(`${import.meta.env.BASE_URL}kit/${file}.glb`)));
-  for (const { scene } of scenes) {
+  return shapesIn(scenes.map(({ scene }) => scene));
+}
+
+/** All shapes in the files, and the far versions made from them. */
+export function shapesIn(scenes: readonly Object3D[]): Shapes {
+  const shapes: Shapes = new Map();
+  for (const scene of scenes) {
     scene.traverse((thing) => {
       if (!(thing instanceof Mesh)) return;
       const { geometry, userData } = thing as Mesh;
@@ -45,6 +50,7 @@ async function readShapes(files: string[]): Promise<Shapes> {
       geometry.setAttribute('slats', new BufferAttribute(Float32Array.from({ length: color.count }, (_, i) => ((drawn && color.getX(i) < 0.95) || (rolls && painted.getX(i) > 0.5) ? 1 : 0)), 1));
       shapes.set(name, geometry);
       if (drawn) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, withoutFrame(geometry));
+      if (/balcony.*simple$/.test(name)) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, farBalcony(name, geometry));
     });
   }
   return shapes;
@@ -75,6 +81,83 @@ export function withoutFrame(simple: BufferGeometry): BufferGeometry {
   }
   return far.setIndex(kept.map((corner) => at.get(corner)!));
 }
+
+/** Nothing on a balcony that is wider than this is a bar or a baluster. */
+const THIN = 0.13;
+/** How much higher the rails of a far iron balcony are, for the bars between them that it leaves out. */
+const BARS = 0.045;
+/** How much of its light the floor of a far iron balcony keeps, because bars stood in front of it. */
+const BEHIND_BARS = 0.6;
+/** A simple balcony without what is thinner than a pixel from far away: no iron bars, and stone balusters with three flat sides. */
+export function farBalcony(name: string, simple: BufferGeometry): BufferGeometry {
+  const [position, color, painted] = [simple.getAttribute('position'), simple.getAttribute('color'), simple.getAttribute('painted')];
+  const far = simple.clone();
+  const [moved, shaded, normal] = [far.getAttribute('position'), far.getAttribute('color'), far.getAttribute('normal')];
+  const kept: number[] = [];
+  for (const corners of partsOf(simple)) {
+    const all = [...new Set(corners)];
+    const range = (get: (i: number) => number) => [Math.min(...all.map(get)), Math.max(...all.map(get))] as const;
+    const [[x0, x1], [y0, y1], [z0, z1]] = [range((i) => position.getX(i)), range((i) => position.getY(i)), range((i) => position.getZ(i))];
+    const thin = x1 - x0 < THIN && z1 - z0 < THIN;
+    const iron = painted.getX(all[0]!) < 0.5 && color.getX(all[0]!) < 0.2;
+    if (iron) {
+      // Bars, posts, and the lowest of the four rails, which lies just above the floor.
+      if (thin || y1 < 0.1) continue;
+      const middle = (y0 + y1) / 2;
+      // The top rail only grows down, so the balcony stays as high as it is.
+      for (const i of all) {
+        const up = position.getY(i) > middle;
+        moved.setY(i, position.getY(i) + (up ? (y1 > 0.9 ? 0 : BARS / 2) : y1 > 0.9 ? -BARS : -BARS / 2));
+      }
+    } else if (thin && corners.length > 36) {
+      kept.push(...threeSided(all, simple, [(x0 + x1) / 2, (z0 + z1) / 2], [y0, y1]));
+      continue;
+    } else if (x1 - x0 > 2 && name.startsWith('iron')) {
+      for (const i of all) if (normal.getY(i) > 0.7) for (let k = 0; k < 3; k++) shaded.setComponent(i, k, color.getComponent(i, k) * BEHIND_BARS);
+    }
+    kept.push(...corners);
+  }
+  return far.setIndex(kept);
+}
+
+/** The corners of the triangles of each part: a slab, a rail, a bar. Parts that touch share a corner. */
+function partsOf(geometry: BufferGeometry): number[][] {
+  const [position, index] = [geometry.getAttribute('position'), geometry.index!];
+  const spot = (i: number) => [position.getX(i), position.getY(i), position.getZ(i)].map((v) => Math.round(v * 1e4)).join();
+  const above = new Map<string, string>();
+  const top = (key: string): string => {
+    let at = key;
+    for (let next = above.get(at); next !== undefined; next = above.get(at)) at = next;
+    return at;
+  };
+  for (let i = 0; i < index.count; i++) {
+    const [one, other] = [top(spot(index.getX(i))), top(spot(index.getX(i - (i % 3))))];
+    if (one !== other) above.set(one, other);
+  }
+  const parts = new Map<string, number[]>();
+  for (let i = 0; i < index.count; i++) {
+    const key = top(spot(index.getX(i)));
+    const part = parts.get(key);
+    if (part) part.push(index.getX(i));
+    else parts.set(key, [index.getX(i)]);
+  }
+  return [...parts.values()];
+}
+
+/** Three upright sides between the lowest and the highest ring of a round part, from corners that it has. */
+function threeSided(all: readonly number[], geometry: BufferGeometry, [x, z]: readonly [number, number], [low, high]: readonly [number, number]): number[] {
+  const [position, normal] = [geometry.getAttribute('position'), geometry.getAttribute('normal')];
+  const round = (i: number) => Math.atan2(position.getZ(i) - z, position.getX(i) - x);
+  // Without the corners of its flat ends, which are lit from above or below.
+  const ring = (up: number) => all.filter((i) => Math.abs(position.getY(i) - up) < 0.001 && Math.abs(normal.getY(i)) < 0.7);
+  const [foot, head] = [ring(low), ring(high)];
+  const nearest = (list: readonly number[], angle: number) => list.reduce((best, i) => (Math.cos(round(i) - angle) > Math.cos(round(best) - angle) ? i : best));
+  const start = round(foot[0]!);
+  const [a, b, c] = [0, 1, 2].map((k) => start + (k * Math.PI * 2) / 3).map((angle) => [nearest(foot, angle), nearest(head, angle)] as const) as [Side, Side, Side];
+  // Going from x to z is clockwise seen from above, so this order faces out.
+  return ([[a, b], [b, c], [c, a]] as const).flatMap(([p, q]) => [p[0], p[1], q[1], p[0], q[1], q[0]]);
+}
+type Side = readonly [foot: number, head: number];
 
 /** Picks one of 8 hallways from where a door stands. Its number is kept in `pane`, as twice that many whole steps across. */
 const HALL_PICK = [0.37, 0.61] as const;

@@ -158,3 +158,15 @@ The same scene, measured both ways:
 - **Speed:** a page waits 0.6 seconds after a jump to another place, and at least 0.3 seconds after a turn. In 189 views, waiting 0.9 seconds after a turn gave exactly the same counts.
 - **Not covered:** places between the 115, and hours other than 10:00 and 22:00.
 - **Frame rate** depends on what else the computer does: one run on battery power gave 34 to 46 fps, and the next one 60 fps in the same views.
+
+## After L1: balconies far away, 2027-01-01
+
+From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 to 1,268. Counted in the same views, in the built app, from 709, -99:
+
+| Looking | Before | After |
+|---|---|---|
+| west (90 degrees) | 7,600,204 | 7,355,836 |
+| south-west (120 degrees) | 7,830,584 | 7,586,216 |
+
+- **Between the directions:** `npm run perf` looks every 40 degrees, and the heaviest view of this place lies between two of them. So its 7.71 million before L1 was about 0.12 million too low.
+- **No draw call more,** because the far versions are in the same batch. Browsers without `WEBGL_multi_draw` don't use them.

@@ -14,7 +14,7 @@ const CLOSE = 20;
 /** Farther than this, the gaps between slats are thinner than a pixel and would turn into waves. */
 const CLOSE_SHUTTERS = 13;
 const EXTRA = 2;
-/** Farther than this, the frame around the slats is thinner than half a pixel, and shutters are drawn without it. */
+/** Farther than this, the frame around the slats and the bars of a railing are thinner than half a pixel, and shutters and balconies are drawn without them. */
 const FAR = 120;
 
 /** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. */
@@ -92,7 +92,7 @@ function Pieces({ pieces, shapes, visible, onReady }: { pieces: Piece[]; shapes:
       const away = Math.hypot(at[0] - x, at[1] - y, at[2] - z);
       const close = kind.startsWith('shutters') ? CLOSE_SHUTTERS : CLOSE;
       const now: Version = away < close + (before === 'detailed' ? EXTRA : 0) ? 'detailed'
-        : kind.startsWith('shutters') && away > FAR + (before === 'far' ? 0 : EXTRA) ? 'far' : 'simple';
+        : ids.has(`${kind}/far`) && away > FAR + (before === 'far' ? 0 : EXTRA) ? 'far' : 'simple';
       if (now === before) continue;
       versions.current[i] = now;
       shown.setGeometryIdAt(i, ids.get(`${kind}/${now}`)!);
