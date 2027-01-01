@@ -152,8 +152,9 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
   // The six houses described by hand have no window head this close, and keep their boxes where they were.
   const first = endsHang ? (pipe ? 0.7 : 0.35) : pipe ? BESIDE_PIPE : 0.32;
   let start = 0;
+  // On a narrow wall the window head reaches almost to the corner.
   for (const { from, to } of [...work.covered, ...work.rooms, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {
-    if (from - start > 1.5) free.push([start ? start + 0.35 : first, from - 0.35]);
+    if (from - start > 1.5) free.push([start ? start + 0.35 : first, from - (from === wall.length && wall.length < 2.6 ? 0.3 : 0.35)]);
     start = Math.max(start, to);
   }
   const box = (along: number) => found.boxes.push({ at: place(along, line - 0.1, (proud + 0.14) / 2), size: [0.24, 0.34, proud + 0.14], color: 0x7c7a72 });

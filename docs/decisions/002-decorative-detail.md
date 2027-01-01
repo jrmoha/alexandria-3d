@@ -25,6 +25,8 @@ Date: 2026-12-25. Approved by Mostafa after T3.
 
 **Added 2027-01-01 (K2 and K3, approved by Mostafa with batch K):** dirt and wear on the platform, roof and columns of the station, and on the signs of doctors and lawyers.
 
+**Added 2027-01-01 (L5, approved by Mostafa with batch L):** dirt and wear on the station's brick shops, their metal doors and the clock tower.
+
 **Switched off for now:** people, cars and sound, in `src/shared/features.ts`.
 
 **Limits:** streets, names, footprints, building heights and `raml.json` don't change. Decoration is made when the app loads, by rule, and is the same on every visit. No packages are added.

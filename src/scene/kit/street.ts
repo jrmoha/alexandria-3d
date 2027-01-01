@@ -115,8 +115,8 @@ function amongSix({ a, dir, normal, length }: Side): boolean {
   return Math.abs(off) < HALF_STREET && facing * off < 0 && Math.abs(facing) > 0.98;
 }
 
-/** The rounded corners of Le Metropole are 2.9 and 3 m wide. */
-const NARROWEST = 2.9;
+/** The pieces of rounded corners are 2.6 to 3 m wide. */
+const NARROWEST = 2.5;
 
 /** What a wall gets from the kit, or nothing if it isn't on a street that has it. */
 export function streetFront(id: string, facade: Facade, wall: Side): StreetFront | null {
@@ -128,7 +128,9 @@ export function streetFront(id: string, facade: Facade, wall: Side): StreetFront
   if (!front) return byRule;
   // Around the corner the house stays the same one.
   const { heads, cornice, shutters, door, roller, cooled, wet, tenant } = front;
-  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet, ...(tenant?.around && { tenant: { ...tenant, first: 0, count: bayCount(wall.length, facade.bay) } }) };
+  // Ribs go on around it too, and cables pass in front of them.
+  const proud = Math.max(byRule.proud, front.proud);
+  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet, proud, ...(tenant?.around && { tenant: { ...tenant, first: 0, count: bayCount(wall.length, facade.bay) } }) };
 }
 
 /** Balconies stand this far above the ledge of their floor, so the brackets end above the shop signs. */

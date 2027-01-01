@@ -73,8 +73,9 @@ export const STREETS: readonly { name: string; line: readonly Pt[]; walls: Walls
 ];
 
 /**
- * Side walls of corner houses on Saad Zaghloul Street, as the middle of the wall and the building. They look at a side street, but you see nearly all of
- * them from Saad Zaghloul Street, so they get the same kit, doors, colors and wear as the front. New ones go at the end, because the place gives the stains.
+ * Side walls of corner houses on these streets, as the middle of the wall and the building. They look at a side street, but you see nearly all of
+ * them from the street of the front, so they get the same kit, doors, colors and wear as the front. New ones go at the end, because the place gives the stains.
+ * Where a house has a low part in front of a tall one, two walls stand back to back. Then the place lies 0.3 m in front of the one that is meant.
  */
 export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [-155.4, 234.3, 'way/1050646522'], [-165.1, 229.3, 'way/1050646522'], [-168.5, 188.4, 'way/1050646523'], [-219.7, 219.0, 'way/1050646523'],
@@ -89,6 +90,58 @@ export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [-0.3, -16.4, 'way/263558576'], [11.2, -5.3, 'way/263558576'], [18.9, -36, 'way/263558577'], [12.2, -6.1, 'way/263558577'], [35.2, 25.6, 'gob/8G3F6W22+23MW'],
   // The rounded corners of Le Metropole, between its front and its sides.
   [47.1, -23.6, 'way/559460421'], [71.8, -49.9, 'way/559460421'],
+  // Walls behind a second corner of these houses, which you see from other streets.
+  [-137.1, 227.1, 'way/1050646522'], [-179.9, 184.1, 'way/1050646523'], [-203.7, 198.2, 'way/1050646523'], [-170.3, 154, 'way/1050646525'],
+  [-149.6, 136.3, 'way/1050646526'], [-67.6, 66.8, 'way/1050646528'], [-87, 85, 'way/1050646529'], [-6, 18, 'way/1051627085'], [-120, 209.2, 'way/1071216956'],
+  [-103.5, 194.2, 'way/1071216957'], [-221.9, 286.9, 'way/1071216959'], [-30.9, 128.2, 'way/1275993677'], [-39.3, 29.4, 'way/1275993678'],
+  [-101.7, 97, 'way/1275993679'], [-62.9, 152.1, 'way/1284300574'], [-83.6, 177.3, 'way/1287095285'], [-7.4, -5.2, 'way/263558576'],
+  [-18.3, 2.2, 'way/263558576'], [-11.6, -9.2, 'way/263558576'], [12.1, -24.4, 'way/263558577'], [0.9, -17.4, 'way/263558577'], [7.3, -29.1, 'way/263558577'],
+  [-256.6, 299.2, 'way/916734846'], [-73.2, 150.8, 'gen/way/29230136/9/r/4'], [32.6, 53.3, 'gob/8G3F5WX2+X326'], [-248.6, 220.1, 'gob/8G3F5VXW+8W29'],
+  [43.3, 21.2, 'gob/8G3F6W22+3446'],
+  // The back of the tower, which shows above the roofs from farther away.
+  [-50.7, 149.9, 'way/1284300574'],
+  // Side walls of corner houses on Nabi Daniel Street.
+  [-97.9, 1.4, 'way/1008650744'], [-109.6, 8.2, 'way/1008650744'], [-121.4, -26, 'way/1008650744'], [-109.2, -29.3, 'way/1008650744'],
+  [147.5, 465.7, 'way/1050090373'], [127.8, 417.5, 'way/1050090373'], [109.8, 463.5, 'way/1050090374'], [123, 477.3, 'way/1050090374'],
+  [21.2, 246.4, 'way/1050646543'], [28.5, 258.8, 'way/1050646543'], [73.8, 283.3, 'way/1115210205'], [63.5, 257.2, 'way/1115210205'],
+  [57, 353.6, 'way/1162853376'], [66.4, 375.2, 'way/1162853376'], [98.8, 419.6, 'way/1162853379'], [98.6, 423.1, 'way/1162853379'],
+  [95.5, 427.6, 'way/1162853379'], [90.2, 404.6, 'way/1162853380'], [82.8, 407.9, 'way/1162853380'], [19.2, 141.1, 'way/655976365'],
+  [20.4, 161.4, 'gen/way/1283326434/1/r/76'], [-6.2, 159.6, 'gen/way/1283326434/1/l/90'], [0.2, 175.3, 'gen/way/1283326434/1/l/90'],
+  [-8.6, 158.9, 'gen/way/1283326434/2/l/4'], [23.7, 239.6, 'gen/way/1283326434/1/l/22'], [12.8, 213.6, 'gen/way/1283326434/1/l/37'],
+  [75.9, 305.7, 'gen/way/234941312/1/l/10'], [82, 313.7, 'gen/way/234941312/1/l/10'], [105.4, 356.9, 'gob/8G3F5WW2+V97X'], [97.5, 336, 'gob/8G3F5WW2+V97X'],
+  [98.6, 435.7, 'gob/8G3F5WW2+G9M9'], [68, 239.2, 'gob/8G3F5WX2+76MW'], [41.2, 281.2, 'gob/8G3F5WX2+34P8'], [78.3, 299.3, 'gob/8G3F5WX2+373Q'],
+  [74.4, 289.6, 'gob/8G3F5WX2+373Q'], [44.2, 276.4, 'gob/8G3F5WX2+44MM'], [37.2, 266.9, 'gob/8G3F5WX2+44MM'], [101.4, 368.4, 'gob/8G3F5WW2+P9XW'],
+  [53.8, 304.9, 'gob/8G3F5WX2+25JC'], [45.3, 303.3, 'gob/8G3F5WX2+25JC'], [47.4, 295.4, 'gob/8G3F5WX2+25JC'], [51.6, 296.6, 'gob/8G3F5WX2+25JC'],
+  [87.3, 330.8, 'gob/8G3F5WW2+W8JM'], [83.4, 324.6, 'gob/8G3F5WW2+W8JM'], [116.4, 414.1, 'gob/8G3F5WW2+MC8Q'], [124.5, 410.4, 'gob/8G3F5WW2+MC8Q'],
+  [63.7, 329.2, 'gob/8G3F5WW2+W67F'], [66.2, 337.3, 'gob/8G3F5WW2+W67F'], [111.6, 450.8, 'gob/8G3F5WW2+GC2C'], [105.3, 451.2, 'gob/8G3F5WW2+GC2C'],
+  // Side walls of corner houses on Mohamed Talaat Noaman and Dr Hassan Fadaly streets.
+  [-162.9, 73.6, 'way/1050646536'], [-170.1, 55, 'way/1050646536'], [75.1, 31.2, 'way/1050646546'], [51.8, 50.4, 'way/1050646546'],
+  [-130.4, 77.7, 'way/1113132942'], [-123.3, 72.6, 'way/1113132942'], [-106.6, 91.5, 'way/1113132942'], [-206.7, -39.5, 'way/1306905710'],
+  [-126.6, 106.8, 'way/1328553978'], [-145.7, 88.6, 'way/1328553978'], [-116.6, 55, 'way/649207650'], [-132.8, 62.5, 'way/649207650'],
+  [-134.2, 41.5, 'way/649207650'], [136.8, 15.4, 'gen/way/42316059/14/r/4'], [139.5, 19.7, 'gen/way/42316059/14/r/4'],
+  [133.9, 25.2, 'gen/way/42316059/14/r/4'], [129.7, 22.4, 'gen/way/42316059/14/r/4'], [-180, 33.5, 'gen/way/687668605/9/r/0'],
+  [-182.2, -38.6, 'gen/way/97409640/1/r/61'], [-175.2, -42.4, 'gen/way/97409640/1/r/61'], [36.9, 105.9, 'gen/way/1434536438/1/r/0'],
+  [24.9, 113.1, 'gen/way/1434536438/1/r/0'], [42.9, 102.3, 'gen/way/1434536438/1/l/0'], [-186.3, 3.6, 'gen/way/97409640/1/l/24'],
+  [92.3, 44.6, 'gob/8G3F5WX2+X969'], [103.1, 38.5, 'gob/8G3F5WX2+X969'], [32.2, 73.5, 'gob/8G3F5WX2+V469'], [49.4, 63.1, 'gob/8G3F5WX2+V469'],
+  [111.3, 34.6, 'gob/8G3F5WX2+XCV9'], [119.3, 29.9, 'gob/8G3F5WX2+XCV9'], [124.7, 83.2, 'gob/8G3F5WX2+VFP8'], [114.4, 71.1, 'gob/8G3F5WX2+VFP8'],
+  [24.4, 78.2, 'gob/8G3F5WX2+R28V'], [127.1, 23.3, 'gob/8G3F6W22+2FFH'], [124, 26.2, 'gob/8G3F6W22+2FFH'],
+];
+
+/** Walls of corner houses that are in sight, but keep their old front. Places as in SIDES. */
+export const SIDES_LEFT_OUT: readonly (readonly [x: number, z: number, id: string, why: string])[] = [
+  [36.9, -59.9, 'way/559460421', 'Le Metropole waits for an answer from Mostafa, see docs/backlog.md'],
+  [24.8, -44.8, 'way/559460421', 'The same'],
+  [49.7, -72.5, 'way/559460421', 'The same'],
+  [-61.6, 139.6, 'way/1284300574', 'The tall part of the tower. The front part hides its lower 40 m'],
+  [28.8, 27.4, 'gob/8G3F6W22+23MW', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [87.3, 321.7, 'gob/8G3F5WW2+W8JM', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [94.4, 446.6, 'gob/8G3F5WW2+G9M9', 'It is 2.2 m wide, and the kit is for walls from 2.5 m'],
+  [96.5, 420.9, 'way/1162853379', 'A strip 1.7 m wide, without windows'],
+  [-99, 4.1, 'way/1008650744', 'A strip 1.5 m wide, without windows'],
+  [-143.8, 66.7, 'way/649207650', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [86.6, 50.4, 'way/1050646546', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [-142.1, 22.3, 'way/1050646530', 'The building of the Triomphe Hotel waits for an answer from Mostafa, see docs/backlog.md'],
+  [-155.3, 26.2, 'way/1050646530', 'The same'],
 ];
 
 /** Houses on these streets that keep their old front, and why. */
@@ -100,7 +153,7 @@ export const LEFT_OUT: ReadonlyMap<string, string> = new Map([
   ['gen/way/178199821/5/r/2', 'It has one floor, and the kit is for the floors above the shops'],
   ['gob/8G3F5WX2+V878', 'It has one floor, and the kit is for the floors above the shops'],
   ['gen/way/178199821/8/r/20', 'It has one floor, and the kit is for the floors above the shops'],
-  ['way/1262955454', 'Its front on Mohamed Talaat Noaman Street is 2.6 m wide, and the kit is for walls from 3 m'],
+  ['way/1262955454', 'Only a strip of it, 2.6 m wide, stands on Mohamed Talaat Noaman Street, so it stays as it is'],
   ['way/1104033793', 'The Chamber of Commerce has columns and no windows, balconies or shops'],
   ['way/1113132943', 'The balconies of the New Capry Hotel run around its corner, and the kit has none like that'],
   ['way/110658142', 'The Cecil Hotel has balconies and window heads of its own, made from its photos, in landmarks.ts'],
@@ -131,6 +184,12 @@ export function placeOn(line: readonly Pt[], { a, dir, normal, length }: Side, r
   return best && { along: best.along, side: best.side };
 }
 
+/** Whether a wall is the one at a place in SIDES: its middle is there, and the place isn't behind it. */
+export function isAt([x, z, known]: readonly [x: number, z: number, id: string, ...unknown[]], id: string, { a, dir, normal, length }: Side): boolean {
+  const [dx, dz] = [x - a[0] - (dir[0] * length) / 2, z - a[1] - (dir[1] * length) / 2];
+  return known === id && Math.hypot(dx, dz) < 0.5 && dx * normal[0] + dz * normal[1] > -0.15;
+}
+
 const ALL = STREETS.flatMap(({ line, walls }) => walls.map(([along, id]) => ({ line, along, id })));
 const IDS: ReadonlySet<string> = new Set([...ALL.map(({ id }) => id), ...SIDES.map(([, , id]) => id)]);
 
@@ -142,8 +201,7 @@ export function wallNumber(id: string, wall: Side): number {
     return here !== null && Math.abs(known.along - here.along) < 3;
   });
   if (onStreet >= 0) return onStreet;
-  const [x, z] = [wall.a[0] + (wall.dir[0] * wall.length) / 2, wall.a[1] + (wall.dir[1] * wall.length) / 2];
-  const side = SIDES.findIndex(([sx, sz, known]) => known === id && Math.hypot(sx - x, sz - z) < 0.5);
+  const side = SIDES.findIndex((place) => isAt(place, id, wall));
   return side < 0 ? -1 : ALL.length + side;
 }
 

@@ -115,7 +115,7 @@ The sun has a sharp shadow picture that reaches about 40 m ahead of you, 28 m to
 | Download after a walk to Saad Zaghloul Street | 5.61 MB | 5.62 MB |
 | Draw calls and triangles, at most | 186 and 7.07 million | the same |
 
-- **When:** the kit is loaded within 70 m of a house that uses it, or from more than 20 m above the ground, as in the view `above`.
+- **When:** the kit is loaded within 65 m of a house that uses it (70 m before L2, which brought it to the back of Omar Effendi, 68 m from where the map opens), or from more than 20 m above the ground, as in the view `above`.
 - **Until then** plain boxes stand in for the pieces, in one draw call, with the map's older railings and shutters in front of them close by. They also stay if the files can't be loaded. Rain marks and cables don't need the files.
 - **The change** waits until the graphics card is ready. With the files held back until the camera stood on the street, the longest frame was 23 ms.
 - **`npm run perf`** also opens the map as a visitor does. It fails over 2.7 MB, if a kit file is loaded there, or if one is still missing 20 seconds after going to the street.
@@ -158,3 +158,19 @@ The same scene, measured both ways:
 - **Speed:** a page waits 0.6 seconds after a jump to another place, and at least 0.3 seconds after a turn. In 189 views, waiting 0.9 seconds after a turn gave exactly the same counts.
 - **Not covered:** places between the 115, and hours other than 10:00 and 22:00.
 - **Frame rate** depends on what else the computer does: one run on battery power gave 34 to 46 fps, and the next one 60 fps in the same views.
+
+## After L1: balconies far away, 2027-01-01
+
+From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 to 1,268. Counted in the same views, in the built app, from 709, -99:
+
+| Looking | Before | After |
+|---|---|---|
+| west (90 degrees) | 7,600,204 | 7,355,836 |
+| south-west (120 degrees) | 7,830,584 | 7,586,216 |
+
+- **Between the directions:** `npm run perf` looks every 40 degrees, and the heaviest view of this place lies between two of them. So its 7.71 million before L1 was about 0.12 million too low.
+- **No draw call more,** because the far versions are in the same batch. Browsers without `WEBGL_multi_draw` don't use them.
+
+**After L2, L3 and L4, the other side of the corner houses:** 113 more walls have the kit, and the heaviest view, at 709, -99, went from 7.59 to 7.84 million triangles (7.73 after L2, 7.86 after L3).
+- **Roof edges and window heads from 120 m:** the eight blocks of a roof edge become one band, a little darker, and the faces against the wall are left out. That saved more than the 35 walls of L4 cost.
+- **Without `WEBGL_multi_draw`** there are no far versions, and all pieces are always drawn. With the extension switched off in Chromium: 187 draw calls and 9.74 million triangles at -40, 466 looking north-east. It was 8.19 million before batch L, so those browsers were over the limit of 8 million already. `npm run perf` doesn't see this, because its browser has the extension.
