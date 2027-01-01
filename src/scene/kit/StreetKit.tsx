@@ -14,6 +14,8 @@ const CLOSE = 20;
 /** Farther than this, the gaps between slats are thinner than a pixel and would turn into waves. */
 const CLOSE_SHUTTERS = 13;
 const EXTRA = 2;
+/** Farther than this, the frame around the slats is thinner than half a pixel, and shutters are drawn without it. */
+const FAR = 120;
 
 /** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. */
 export const LOAD_FROM = 70;
@@ -60,7 +62,7 @@ function Pieces({ pieces, shapes, visible, onReady }: { pieces: Piece[]; shapes:
     caster.castShadow = true;
     // Only the near shadow picture sees this layer.
     caster.layers.set(FINE_LAYER);
-    const { mesh, ids: found } = many ? batch(pieces, shapes, ['detailed', 'simple']) : { mesh: merged(pieces, shapes, 'simple'), ids: null };
+    const { mesh, ids: found } = many ? batch(pieces, shapes, ['detailed', 'simple', 'far']) : { mesh: merged(pieces, shapes, 'simple'), ids: null };
     mesh.receiveShadow = true;
     return { shown: mesh, ids: found, shadow: caster };
   }, [gl, pieces, shapes]);
@@ -89,7 +91,8 @@ function Pieces({ pieces, shapes, visible, onReady }: { pieces: Piece[]; shapes:
       const before = versions.current[i] ?? 'simple';
       const away = Math.hypot(at[0] - x, at[1] - y, at[2] - z);
       const close = kind.startsWith('shutters') ? CLOSE_SHUTTERS : CLOSE;
-      const now: Version = away < close + (before === 'detailed' ? EXTRA : 0) ? 'detailed' : 'simple';
+      const now: Version = away < close + (before === 'detailed' ? EXTRA : 0) ? 'detailed'
+        : kind.startsWith('shutters') && away > FAR + (before === 'far' ? 0 : EXTRA) ? 'far' : 'simple';
       if (now === before) continue;
       versions.current[i] = now;
       shown.setGeometryIdAt(i, ids.get(`${kind}/${now}`)!);

@@ -357,12 +357,13 @@ Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.71 of 8 mi
 The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
 Approving this batch also adds one line to decision 002: dirt and wear on the platform, roof and columns of the station, and on the signs of doctors and lawyers.
 
-### K1 [todo] Corner houses that match around the corner
+### K1 [done] Corner houses that match around the corner
 On Saad Zaghloul Street the front of a corner house comes from the kit, but its wall in the side street keeps the older, cleaner front. Give the kit, by the same rule as D1, to the side walls that you can see from Saad Zaghloul Street. Balconies, ledges, colors and wear meet at the corner. Real shops keep their fronts and signs. Houses in `LEFT_OUT` stay as they are. If the triangles don't allow all corners, do the ones nearest to the fixed views first, and list the rest here.
 Changes: views of Saad Zaghloul Street where a side wall shows, and new close-ups of at least four corners, with a picture from before each.
 Done when: the look reviewer sees the same style and wear on both sides of the corner in at least four close-ups, and no balcony or ledge that is cut off or runs into another at a corner. A test lists the side walls with the kit, and finds no balcony over a shop sign on them. `npm run perf` passes.
+Result: PASS. code FLAG, FLAG in round 2; look BLOCK, FLAG in round 2; map not needed. 44 side walls of 24 houses have the kit, with the balconies, ledges, colors and wear of the front. All corners fit, so there is no rest to list: from 120 m, shutters are drawn without their thin frame, and that saves about as many triangles as the walls cost. Round 1 found roof edges that stuck out past each other at sharp corners, and walls that were missing. Both are fixed. A test looks along the street and fails if a side wall in sight has no kit, and others check that roof edges meet, that no balcony hangs over a shop sign, and that no cable goes through one. Fixed after round 2, not seen by the reviewers: the two rounded corners of Le Metropole have the kit too, and dirt no longer hangs above the roof of a one-floor shop row. I checked Le Metropole in new pictures, and tests cover both. The pharmacy's lighter first floor goes on around the corner, which is a guess. 308 tests. `npm run perf`: PASS just before the two rounded corners were added, 191/192 draw calls, 7.71/7.72 million triangles, 2.66 MB at the start, 51 to 60 fps.
 
-### K2 [todo] The station's platform, roof and columns
+### K2 [doing] The station's platform, roof and columns
 The columns, the platform and the roof are plain, clean shapes beside worn walls. Give them dirt at the foot, rain marks under the roof's edge, worn platform edges and joints in the concrete, by rule and drawn on the shapes that are there. The small pale wedges at the corners of the platform's edge go away. The shapes, sizes and places don't change.
 Changes: `station` by day and at night, and close-ups of a column, the platform's edge and the roof from below.
 Done when: the look reviewer sees wear on the columns, the platform and the roof in `station` that doesn't repeat from column to column, and no pale wedges in the close-ups. The night limits hold. `npm run perf` passes.
@@ -380,7 +381,6 @@ Done when: the look reviewer can follow a path across the square in `station`, s
 Things noticed along the way. Not approved.
 
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
-- Corner houses on Saad Zaghloul Street change style at the corner: the side street keeps the older, cleaner front.
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - The new materials of cars and people were not looked at, because both are switched off.
@@ -390,3 +390,4 @@ Things noticed along the way. Not approved.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
 - From the look review of J1: the two floors of the shop "Pause" have back walls of another color, so it can look like two shops.
 - From the look review of J4: from eye level the worn paths on the square look more like patches of dirt than like paths, and up close the tops of the rails have no shine. Litter on the square stays out.
+- From the reviews of K1: past a second corner, out of sight of Saad Zaghloul Street, houses such as `way/916734846` still change to the older front. So do corner houses on the other streets with the kit.

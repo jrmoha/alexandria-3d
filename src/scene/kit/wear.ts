@@ -94,7 +94,7 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
     mark('run', 0, wall.length, floor * each - 0.05 - drop, floor * each - 0.05, (0.25 + 0.6 * wear) * (0.6 + 0.4 * chance(`${floor}`, 'much')), SOOT);
   }
   // Dust lies on the ledge over the shops, and splashes up from it.
-  mark('dirt', 0, wall.length, each + 0.1, each + 1.2 + 0.7 * wear, 0.35 + 0.5 * wear, SOOT);
+  if (floors > 1) mark('dirt', 0, wall.length, each + 0.1, each + 1.2 + 0.7 * wear, 0.35 + 0.5 * wear, SOOT);
 
   for (const [i, { from, to, up }] of work.shades.entries()) {
     const key = `balcony/${i}`;

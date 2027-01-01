@@ -72,6 +72,25 @@ export const STREETS: readonly { name: string; line: readonly Pt[]; walls: Walls
   { name: 'Dr Hassan Fadaly Street', line: HASSAN_FADALY, walls: ON_HASSAN_FADALY },
 ];
 
+/**
+ * Side walls of corner houses on Saad Zaghloul Street, as the middle of the wall and the building. They look at a side street, but you see nearly all of
+ * them from Saad Zaghloul Street, so they get the same kit, doors, colors and wear as the front. New ones go at the end, because the place gives the stains.
+ */
+export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
+  [-155.4, 234.3, 'way/1050646522'], [-165.1, 229.3, 'way/1050646522'], [-168.5, 188.4, 'way/1050646523'], [-219.7, 219.0, 'way/1050646523'],
+  [-171.8, 178.7, 'way/1050646525'], [-128.7, 141.3, 'way/1050646526'], [-198.7, 247.8, 'way/1071216959'], [-204.6, 269.8, 'way/1071216959'],
+  [-226.4, 267.3, 'way/1071216959'], [-78.6, 160.9, 'way/1287095285'], [-237.2, 276.7, 'way/916734846'], [-264.8, 263.0, 'way/916734846'],
+  [-82.8, 149.9, 'gen/way/29230136/9/r/4'], [-3.3, 76.9, 'gen/way/1283326434/3/r/28'], [0.2, 67.8, 'gen/way/178199809/1/l/30'], [14.4, 60.3, 'gen/way/178199809/1/l/30'],
+  [63.4, -1.5, 'gen/way/178199827/4/r/58'], [72.0, -6.7, 'gen/way/178199827/4/r/58'], [57.6, 8.2, 'gen/way/178199827/4/l/54'], [10.9, 43.9, 'gen/way/29230136/11/r/40'],
+  [3.0, 52.9, 'gen/way/29230136/11/r/40'], [84.3, -38.8, 'gen/way/29230136/14/r/4'], [75.7, -30.3, 'gen/way/29230136/14/r/4'], [22.2, 26.4, 'gob/8G3F6W22+23MW'],
+  [26.0, 27.6, 'gob/8G3F6W22+23MW'], [-227.7, 228.2, 'gob/8G3F5VXW+7XMW'], [-264.7, 234.7, 'gob/8G3F5VXW+7R4F'], [-266.6, 238.7, 'gob/8G3F5VXW+7R4F'],
+  [19.1, 48.8, 'gob/8G3F5WX2+X326'], [35.1, 38.7, 'gob/8G3F5WX2+X326'], [49.5, -1.7, 'gob/8G3F6W22+4485'], [47.2, 3.6, 'gob/8G3F6W22+4485'],
+  [30.2, -24.7, 'way/263558577'], [35.1, -33.3, 'way/559460421'], [61.1, -62.4, 'way/559460421'], [-230.3, 220.1, 'gob/8G3F5VXW+8W29'], [46, 21.6, 'gob/8G3F6W22+3446'],
+  [-0.3, -16.4, 'way/263558576'], [11.2, -5.3, 'way/263558576'], [18.9, -36, 'way/263558577'], [12.2, -6.1, 'way/263558577'], [35.2, 25.6, 'gob/8G3F6W22+23MW'],
+  // The rounded corners of Le Metropole, between its front and its sides.
+  [47.1, -23.6, 'way/559460421'], [71.8, -49.9, 'way/559460421'],
+];
+
 /** Houses on these streets that keep their old front, and why. */
 export const LEFT_OUT: ReadonlyMap<string, string> = new Map([
   ['way/1050646527', 'The Chicurel Building is only seen from far away in the photos, so it stays as it is. See docs/reference/kit.md'],
@@ -113,16 +132,23 @@ export function placeOn(line: readonly Pt[], { a, dir, normal, length }: Side, r
 }
 
 const ALL = STREETS.flatMap(({ line, walls }) => walls.map(([along, id]) => ({ line, along, id })));
-const IDS: ReadonlySet<string> = new Set(ALL.map(({ id }) => id));
+const IDS: ReadonlySet<string> = new Set([...ALL.map(({ id }) => id), ...SIDES.map(([, , id]) => id)]);
 
-/** The place of a wall in the lists, or -1. A building can have more than one wall on the street. */
+/** The place of a wall in the lists, or -1. A building can have more than one wall on the street. Side walls come after all streets. */
 export function wallNumber(id: string, wall: Side): number {
   if (!IDS.has(id)) return -1;
-  return ALL.findIndex((known) => {
+  const onStreet = ALL.findIndex((known) => {
     const here = known.id === id ? placeOn(known.line, wall) : null;
     return here !== null && Math.abs(known.along - here.along) < 3;
   });
+  if (onStreet >= 0) return onStreet;
+  const [x, z] = [wall.a[0] + (wall.dir[0] * wall.length) / 2, wall.a[1] + (wall.dir[1] * wall.length) / 2];
+  const side = SIDES.findIndex(([sx, sz, known]) => known === id && Math.hypot(sx - x, sz - z) < 0.5);
+  return side < 0 ? -1 : ALL.length + side;
 }
 
 /** The place of a building's first wall in the lists. It gives all its walls the same doors, roof edge and wear. */
-export const firstNumber = (id: string) => ALL.findIndex((known) => known.id === id);
+export function firstNumber(id: string): number {
+  const onStreet = ALL.findIndex((known) => known.id === id);
+  return onStreet >= 0 ? onStreet : ALL.length + SIDES.findIndex(([, , known]) => known === id);
+}

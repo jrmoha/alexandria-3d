@@ -2,7 +2,7 @@ import type { Facade } from '../../shared/facades.ts';
 import type { Pt } from '../../shared/geometry.ts';
 import { pick } from '../../shared/hash.ts';
 import { type Wall, windowState } from '../walls.ts';
-import { shutterAt, windowOf } from './layout.ts';
+import { bayCount, shutterAt, windowOf } from './layout.ts';
 import { frontByRule } from './rule.ts';
 import { firstNumber, wallNumber } from './streets.ts';
 
@@ -49,8 +49,8 @@ export type StreetFront = {
   wet: number;
   /** How far its pillars or ribs stand out from the wall. Cables pass in front of them. */
   proud: number;
-  /** A part that one tenant painted, with its own shutters. */
-  tenant?: { first: number; count: number; floor: number; wall: number; shutter?: number };
+  /** A part that one tenant painted, with its own shutters. `around` means the whole floor, so its paint goes on around the corner. */
+  tenant?: { first: number; count: number; floor: number; wall: number; shutter?: number; around?: boolean };
   /** Of 100 places for an AC unit, how many have one. */
   cooled: number;
   /** Whether windows count from the wall's start, and not along the street. */
@@ -72,7 +72,7 @@ const FRONTS: Record<string, StreetFront> = {
   'gen/way/29230136/9/r/4': {
     ...HOUSE, balconies: [{ kind: 'iron-balcony/short', first: 1, count: 2, width: 6.6 }], from: 2, door: 0x33453a, roller: 0x8c8274,
     // The whole first floor is painted lighter than the floors above, as in photo 07.
-    tenant: { first: 0, count: 4, floor: 1, wall: 0xe0dad1 },
+    tenant: { first: 0, count: 4, floor: 1, wall: 0xe0dad1, around: true },
     heads: [{ single: 'flat', block: 'triangle' }, { single: 'flat', block: 'triangle' }, { single: 'none', block: 'none' }],
   },
   // The house beside Premark.s. Only seen from the side: iron balconies on two floors, and more worn than Premark.s. The rest is the map's own.
@@ -115,17 +115,20 @@ function amongSix({ a, dir, normal, length }: Side): boolean {
   return Math.abs(off) < HALF_STREET && facing * off < 0 && Math.abs(facing) > 0.98;
 }
 
+/** The rounded corners of Le Metropole are 2.9 and 3 m wide. */
+const NARROWEST = 2.9;
+
 /** What a wall gets from the kit, or nothing if it isn't on a street that has it. */
 export function streetFront(id: string, facade: Facade, wall: Side): StreetFront | null {
-  if (wall.length < 3) return null;
+  if (wall.length < NARROWEST) return null;
   const front = FRONTS[id];
   if (front && amongSix(wall)) return front;
   if (wallNumber(id, wall) < 0) return null;
   const byRule = frontByRule(id, facade, wall.length, firstNumber(id));
   if (!front) return byRule;
   // Around the corner the house stays the same one.
-  const { heads, cornice, shutters, door, roller, cooled, wet } = front;
-  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet };
+  const { heads, cornice, shutters, door, roller, cooled, wet, tenant } = front;
+  return { ...byRule, heads, cornice, shutters, door, roller, cooled, wet, ...(tenant?.around && { tenant: { ...tenant, first: 0, count: bayCount(wall.length, facade.bay) } }) };
 }
 
 /** Balconies stand this far above the ledge of their floor, so the brackets end above the shop signs. */
