@@ -495,6 +495,43 @@ Changes: `station` by day and at night, and close-ups of the three doors and the
 Done when: the look reviewer sees slats and no streaks on the three doors up close, by day and at night, and no two doors with the same marks. The slats don't flicker or turn into waves in two pictures taken 15 cm apart, from 8 m and from 30 m. The shop's name can be read as before. `npm run perf` passes with the same number of triangles.
 Result: PASS. code PASS, look PASS, map not needed. Three slats between every two bars, and no streaks on the doors and their frames. Speed is the same as after M4: 191/192 draw calls, 7.69/7.81 million triangles, 2.67 MB at the start. The slats fade out where one is smaller than about three pixels, so from 30 m you see only the bars. Not shown: the right door from 30 m, because the book stand and a column hide it, and how the slats fade between 8 and 30 m.
 
+## Batch N: last faults on the streets
+
+Approved: no
+New packages: none
+No new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.69 and 7.81 of 8 million triangles in `npm run perf`, 2.67 of 2.7 MB at the start. Without `WEBGL_multi_draw` 197 draw calls and 7.92 million triangles.
+This batch may add no draw calls, and at most 0.02 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Two buildings wait for Mostafa's answer, so their walls, parts and colors don't change: the Triomphe Hotel's building (`way/1050646530`) and Le Metropole (`way/559460421`).
+
+### N1 [todo] Litter bins off the road
+Three of the eight bins from OSM stand in a roadway of our map, 0.4 to 2.4 m from its edge, because its road widths don't quite match: `node/9641958553`, `node/9641958559` and `node/9641958561`. Draw each on the nearest free spot on the sidewalk, as bus stops already are. The place from OSM stays in `osmObjects.ts`.
+Files: `src/scene/streetPlaces.ts` and its test, `src/scene/StreetObjects.tsx`, `src/scene/sidewalks.ts` if it needs the new places, `README.md` for the time of the speed check.
+Speed: nothing changes.
+Changes: close-ups of the three bins, before and after.
+Done when: a test finds no bin in a roadway, and the other five are where OSM has them. The look reviewer sees the three bins on the sidewalk.
+
+### N2 [todo] No balconies through each other
+On houses with the old front, balconies of two walls go through each other at inner corners, at about 45 houses by a rough count. Leave out the made-up one on the shorter wall, as M4 did for the kit. Balconies known from photos stay.
+Files: `src/scene/kit/front.ts`, `src/scene/kit/front.test.ts`, `docs/reference/kit.md`.
+Speed: a little less to draw.
+Changes: close-ups of at least four of these corners, before and after.
+Done when: a test finds no balconies through each other on the whole map, except any that stay because of a photo, which are listed here. The two waiting buildings come out the same. `npm run perf` passes.
+
+### N3 [todo] The last 20 corner walls
+Give the kit to the 20 walls in `SIDES_LEFT_OUT` that had no room in M4. The box test counts only what the map draws, without the boxes behind shops. In a trial the map drew 73,583 boxes with them, and 7.85 million triangles, or 7.91 without `WEBGL_multi_draw`.
+Files: `src/scene/kit/streets.ts`, `src/scene/kit/front.test.ts`, `src/scene/kit/street.test.ts`, `docs/reference/kit.md`, `docs/performance.md`, and if needed `front.ts`, `street.ts` and `wear.ts` beside them.
+Raised on purpose, approved by Mostafa: the test limits for side walls, pieces from 6,600 to 7,000 and marks from 10,800 to 11,500. The limit of 75,000 boxes stays.
+Done when: the look reviewer sees the same style on both sides of the corner in at least six close-ups, and nothing cut off or running into another part. `npm run perf` passes.
+
+### N4 [todo] The Chamber of Commerce up close
+The stone blocks of `way/1104033793` look like stretched planks, and its columns are smooth, though our notes say fluted. Draw even blocks and fluted columns. Change the door only as far as the free photo shows it.
+Files: the code that draws this building, `docs/reference/buildings.md`.
+Speed: no draw call, and at most 5,000 triangles.
+Changes: `photo-3`, and close-ups by day and at night.
+Done when: the look reviewer sees even blocks that aren't stretched, and fluted columns, by day and at night. Other buildings with the same stone don't get worse. `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
@@ -513,6 +550,4 @@ Things noticed along the way. Not approved.
 - From the review of M5: the name board over the station's middle door still has one faint streak, although it is under the roof.
 - From M4: a wall that the map takes as covered by its neighbor gets no kit, even if you see part of it, such as the 3.9 m wide one of `gob/8G3F5WW2+GC2C` at 101, 448. And balconies go through each other at inner corners between walls with the old front: `way/1050646546`, `gob/8G3F5WX2+VFP8`, `gob/8G3F5WW2+P9XW` and `gob/8G3F5WW2+MC8Q`.
 - From the reviews of K1: past a second corner, 20 walls on Nabi Daniel, Mohamed Talaat Noaman and Dr Hassan Fadaly streets still change to the older front, see M4. So do Le Metropole and the Triomphe Hotel's building, which wait for Mostafa's answer. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
-- From L4: browsers without `WEBGL_multi_draw` draw every piece of the kit all the time, up to 9.74 million triangles, and the limit is 8 million. Before batch L it was 8.19 million. Cut the kit into a few parts there, so what is out of view isn't drawn, or use the far versions everywhere. `npm run perf` should then check it too.
-- From the look review of L5: dark streaks run down the station's metal doors, though they stand dry under the roof. They come with the wear of street kiosks. Mostafa should judge whether they may stay.
 - From the look review of L1: from about 87 m up over the middle of the map, the lawn of Saad Zaghloul Square and the sea vanish under the paving, and distant roads get jagged edges. It was there before L1. Visitors can't get up there.
