@@ -170,3 +170,7 @@ From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 t
 
 - **Between the directions:** `npm run perf` looks every 40 degrees, and the heaviest view of this place lies between two of them. So its 7.71 million before L1 was about 0.12 million too low.
 - **No draw call more,** because the far versions are in the same batch. Browsers without `WEBGL_multi_draw` don't use them.
+
+**After L2, L3 and L4, the other side of the corner houses:** 113 more walls have the kit, and the heaviest view, at 709, -99, went from 7.59 to 7.84 million triangles (7.73 after L2, 7.86 after L3).
+- **Roof edges and window heads from 120 m:** the eight blocks of a roof edge become one band, a little darker, and the faces against the wall are left out. That saved more than the 35 walls of L4 cost.
+- **Without `WEBGL_multi_draw`** there are no far versions, and all pieces are always drawn. With the extension switched off in Chromium: 187 draw calls and 9.74 million triangles at -40, 466 looking north-east. It was 8.19 million before batch L, so those browsers were over the limit of 8 million already. `npm run perf` doesn't see this, because its browser has the extension.

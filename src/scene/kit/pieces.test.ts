@@ -31,21 +31,21 @@ test('far shutters keep only their fields, in a color between field and frame', 
   expect(far.getAttribute('color').getX(0)).toBeLessThan(1);
 });
 
-const files = readdirSync('public/kit').filter((file) => file.includes('balcony'));
+const files = readdirSync('public/kit').filter((file) => /balcony|cornice|head/.test(file));
 const loaded = await Promise.all(files.map(async (file) => {
   const data = readFileSync(`public/kit/${file}`);
   return new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, '');
 }));
 const shapes = shapesIn(loaded.map(({ scene }) => scene));
 const KINDS = ['iron-balcony/long', 'iron-balcony/short', 'iron-balcony/single', 'stone-balcony/curved', 'stone-balcony/straight'] as const;
+const LEDGES = ['arch-head/plain', 'cornice/blocks', 'cornice/plain', 'flat-head/plain', 'triangle-head/plain'] as const;
 
-test('every kind of balcony in the files has a far version', () => {
-  expect([...shapes.keys()].filter((name) => name.endsWith('/far')).toSorted()).toEqual(KINDS.map((kind) => `${kind}/far`));
+test('every balcony, roof edge and window head in the files has a far version', () => {
+  expect([...shapes.keys()].filter((name) => name.endsWith('/far')).toSorted()).toEqual([...KINDS, ...LEDGES].toSorted().map((kind) => `${kind}/far`));
 });
 
-test.each(KINDS)('from far away %s is much lighter and stays inside the real one', (kind) => {
-  const [simple, far] = [shapes.get(`${kind}/simple`)!, shapes.get(`${kind}/far`)!];
-  expect(far.index!.count).toBeLessThan(simple.index!.count * 0.5);
+/** The same size, the same kinds of numbers, and no side inside out. */
+function sameOutside(simple: BufferGeometry, far: BufferGeometry) {
   // What is drawn, because corners that nothing uses stay in the list.
   const drawn = (shape: BufferGeometry) => Array.from(shape.index!.array, (i) => new Vector3().fromBufferAttribute(shape.getAttribute('position'), i));
   const ends = (points: readonly Vector3[]) => (['x', 'y', 'z'] as const).flatMap((k) => [Math.min(...points.map((p) => p[k])), Math.max(...points.map((p) => p[k]))]);
@@ -64,4 +64,16 @@ test.each(KINDS)('from far away %s is much lighter and stays inside the real one
     const told = [0, 1, 2].reduce((sum, k) => sum.add(new Vector3().fromBufferAttribute(normal, far.index!.getX(i + k))), new Vector3());
     expect(out.dot(told)).toBeGreaterThan(0);
   }
+}
+
+test.each(KINDS)('from far away %s is much lighter and stays inside the real one', (kind) => {
+  const [simple, far] = [shapes.get(`${kind}/simple`)!, shapes.get(`${kind}/far`)!];
+  expect(far.index!.count).toBeLessThan(simple.index!.count * 0.5);
+  sameOutside(simple, far);
+});
+
+test.each(LEDGES)('from far away %s is lighter and as large as the real one', (kind) => {
+  const [simple, far] = [shapes.get(`${kind}/simple`)!, shapes.get(`${kind}/far`)!];
+  expect(far.index!.count).toBeLessThan(simple.index!.count * (kind === 'cornice/blocks' ? 0.35 : 0.95));
+  sameOutside(simple, far);
 });

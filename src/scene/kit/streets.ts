@@ -114,6 +114,17 @@ export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [53.8, 304.9, 'gob/8G3F5WX2+25JC'], [45.3, 303.3, 'gob/8G3F5WX2+25JC'], [47.4, 295.4, 'gob/8G3F5WX2+25JC'], [51.6, 296.6, 'gob/8G3F5WX2+25JC'],
   [87.3, 330.8, 'gob/8G3F5WW2+W8JM'], [83.4, 324.6, 'gob/8G3F5WW2+W8JM'], [116.4, 414.1, 'gob/8G3F5WW2+MC8Q'], [124.5, 410.4, 'gob/8G3F5WW2+MC8Q'],
   [63.7, 329.2, 'gob/8G3F5WW2+W67F'], [66.2, 337.3, 'gob/8G3F5WW2+W67F'], [111.6, 450.8, 'gob/8G3F5WW2+GC2C'], [105.3, 451.2, 'gob/8G3F5WW2+GC2C'],
+  // Side walls of corner houses on Mohamed Talaat Noaman and Dr Hassan Fadaly streets.
+  [-162.9, 73.6, 'way/1050646536'], [-170.1, 55, 'way/1050646536'], [75.1, 31.2, 'way/1050646546'], [51.8, 50.4, 'way/1050646546'],
+  [-130.4, 77.7, 'way/1113132942'], [-123.3, 72.6, 'way/1113132942'], [-106.6, 91.5, 'way/1113132942'], [-206.7, -39.5, 'way/1306905710'],
+  [-126.6, 106.8, 'way/1328553978'], [-145.7, 88.6, 'way/1328553978'], [-116.6, 55, 'way/649207650'], [-132.8, 62.5, 'way/649207650'],
+  [-134.2, 41.5, 'way/649207650'], [136.8, 15.4, 'gen/way/42316059/14/r/4'], [139.5, 19.7, 'gen/way/42316059/14/r/4'],
+  [133.9, 25.2, 'gen/way/42316059/14/r/4'], [129.7, 22.4, 'gen/way/42316059/14/r/4'], [-180, 33.5, 'gen/way/687668605/9/r/0'],
+  [-182.2, -38.6, 'gen/way/97409640/1/r/61'], [-175.2, -42.4, 'gen/way/97409640/1/r/61'], [36.9, 105.9, 'gen/way/1434536438/1/r/0'],
+  [24.9, 113.1, 'gen/way/1434536438/1/r/0'], [42.9, 102.3, 'gen/way/1434536438/1/l/0'], [-186.3, 3.6, 'gen/way/97409640/1/l/24'],
+  [92.3, 44.6, 'gob/8G3F5WX2+X969'], [103.1, 38.5, 'gob/8G3F5WX2+X969'], [32.2, 73.5, 'gob/8G3F5WX2+V469'], [49.4, 63.1, 'gob/8G3F5WX2+V469'],
+  [111.3, 34.6, 'gob/8G3F5WX2+XCV9'], [119.3, 29.9, 'gob/8G3F5WX2+XCV9'], [124.7, 83.2, 'gob/8G3F5WX2+VFP8'], [114.4, 71.1, 'gob/8G3F5WX2+VFP8'],
+  [24.4, 78.2, 'gob/8G3F5WX2+R28V'], [127.1, 23.3, 'gob/8G3F6W22+2FFH'], [124, 26.2, 'gob/8G3F6W22+2FFH'],
 ];
 
 /** Walls of corner houses that are in sight, but keep their old front. Places as in SIDES. */
@@ -127,6 +138,10 @@ export const SIDES_LEFT_OUT: readonly (readonly [x: number, z: number, id: strin
   [94.4, 446.6, 'gob/8G3F5WW2+G9M9', 'It is 2.2 m wide, and the kit is for walls from 2.5 m'],
   [96.5, 420.9, 'way/1162853379', 'A strip 1.7 m wide, without windows'],
   [-99, 4.1, 'way/1008650744', 'A strip 1.5 m wide, without windows'],
+  [-143.8, 66.7, 'way/649207650', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [86.6, 50.4, 'way/1050646546', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [-142.1, 22.3, 'way/1050646530', 'The building of the Triomphe Hotel waits for an answer from Mostafa, see docs/backlog.md'],
+  [-155.3, 26.2, 'way/1050646530', 'The same'],
 ];
 
 /** Houses on these streets that keep their old front, and why. */
@@ -138,7 +153,7 @@ export const LEFT_OUT: ReadonlyMap<string, string> = new Map([
   ['gen/way/178199821/5/r/2', 'It has one floor, and the kit is for the floors above the shops'],
   ['gob/8G3F5WX2+V878', 'It has one floor, and the kit is for the floors above the shops'],
   ['gen/way/178199821/8/r/20', 'It has one floor, and the kit is for the floors above the shops'],
-  ['way/1262955454', 'Its front on Mohamed Talaat Noaman Street is 2.6 m wide, and the kit is for walls from 3 m'],
+  ['way/1262955454', 'Only a strip of it, 2.6 m wide, stands on Mohamed Talaat Noaman Street, so it stays as it is'],
   ['way/1104033793', 'The Chamber of Commerce has columns and no windows, balconies or shops'],
   ['way/1113132943', 'The balconies of the New Capry Hotel run around its corner, and the kit has none like that'],
   ['way/110658142', 'The Cecil Hotel has balconies and window heads of its own, made from its photos, in landmarks.ts'],

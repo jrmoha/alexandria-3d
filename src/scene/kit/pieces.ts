@@ -6,7 +6,7 @@ import { grimy } from '../grime.ts';
 import { change, mirroring, surfaceOf } from '../materials.ts';
 import type { Piece, PieceKind } from './street.ts';
 
-/** `far` is made here and not in the files, and only shutters and balconies have it. */
+/** `far` is made here and not in the files, and only shutters, balconies, roof edges and window heads have it. */
 export type Version = 'detailed' | 'simple' | 'far';
 export type Shapes = Map<`${PieceKind}/${Version}`, BufferGeometry>;
 
@@ -51,6 +51,7 @@ export function shapesIn(scenes: readonly Object3D[]): Shapes {
       shapes.set(name, geometry);
       if (drawn) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, withoutFrame(geometry));
       if (/balcony.*simple$/.test(name)) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, farBalcony(name, geometry));
+      if (/^(cornice|[a-z]+-head).*simple$/.test(name)) shapes.set(name.replace('simple', 'far') as `${PieceKind}/${Version}`, farLedge(geometry));
     });
   }
   return shapes;
@@ -116,6 +117,41 @@ export function farBalcony(name: string, simple: BufferGeometry): BufferGeometry
       for (const i of all) if (normal.getY(i) > 0.7) for (let k = 0; k < 3; k++) shaded.setComponent(i, k, color.getComponent(i, k) * BEHIND_BARS);
     }
     kept.push(...corners);
+  }
+  return far.setIndex(kept);
+}
+
+/** A part of a window head that stands out less than this is a flat field. */
+const FLAT = 0.07;
+/** How much of their light the blocks under a roof edge keep as one band, because there are shadows between them. */
+const BETWEEN_BLOCKS = 0.8;
+/** A simple roof edge or window head without the faces against the wall, with one band for the blocks and only the front of flat fields. */
+export function farLedge(simple: BufferGeometry): BufferGeometry {
+  const position = simple.getAttribute('position');
+  const far = simple.clone();
+  const [moved, shaded, normal] = [far.getAttribute('position'), far.getAttribute('color'), far.getAttribute('normal')];
+  const parts = partsOf(simple).map((corners) => {
+    const all = [...new Set(corners)];
+    const ends = (get: (i: number) => number) => [Math.min(...all.map(get)), Math.max(...all.map(get))] as const;
+    return { corners, all, x: ends((i) => position.getX(i)), z: ends((i) => position.getZ(i)) };
+  });
+  const isBlock = ({ x }: (typeof parts)[number]) => x[1] - x[0] < 0.1;
+  const blocks = parts.filter(isBlock);
+  const kept: number[] = [];
+  const keep = (corners: readonly number[], seen: (i: number) => boolean) => {
+    for (let i = 0; i < corners.length; i += 3) if (seen(corners[i]!)) kept.push(...corners.slice(i, i + 3));
+  };
+  for (const { corners, z } of parts.filter((part) => !isBlock(part))) keep(corners, (i) => normal.getZ(i) > (z[1] - z[0] < FLAT ? 0.7 : -0.9));
+  const [band] = blocks;
+  if (band) {
+    const [from, to] = [Math.min(...blocks.map((b) => b.x[0])), Math.max(...blocks.map((b) => b.x[1]))];
+    const middle = (band.x[0] + band.x[1]) / 2;
+    for (const i of band.all) {
+      moved.setX(i, position.getX(i) < middle ? from : to);
+      for (let k = 0; k < 3; k++) shaded.setComponent(i, k, shaded.getComponent(i, k) * BETWEEN_BLOCKS);
+    }
+    // Its top is against the roof edge.
+    keep(band.corners, (i) => normal.getZ(i) > -0.9 && normal.getY(i) < 0.9);
   }
   return far.setIndex(kept);
 }
