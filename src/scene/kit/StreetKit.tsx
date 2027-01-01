@@ -1,10 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BatchedMesh } from 'three';
+import { type DirectionalLight, Object3D } from 'three';
 import { Boxes } from '../Boxes.tsx';
 import { HIGH } from '../Near.tsx';
 import { FINE_LAYER } from '../sunShadows.ts';
-import { batch, loadShapes, merged, type Shapes, type Version } from './pieces.ts';
+import { type Drawn, EXTRA, FAR, inParts } from './inParts.ts';
+import { batch, loadShapes, type Shapes, type Version } from './pieces.ts';
 import { Kit } from './Kit.tsx';
 import { oldParts, standIn } from './standIn.ts';
 import type { Piece } from './street.ts';
@@ -13,10 +14,6 @@ import type { Piece } from './street.ts';
 const CLOSE = 20;
 /** Farther than this, the gaps between slats are thinner than a pixel and would turn into waves. */
 const CLOSE_SHUTTERS = 13;
-const EXTRA = 2;
-/** Farther than this, the frame around the slats and the bars of a railing are thinner than half a pixel, and shutters and balconies are drawn without them. */
-const FAR = 120;
-
 /** The files are only loaded once someone is this close to a piece, because they are more than half of the whole download. Less than the 68 m from where the map opens to Omar Effendi. */
 export const LOAD_FROM = 65;
 
@@ -53,19 +50,54 @@ export function StreetKit({ pieces }: { pieces: Piece[] }) {
   );
 }
 
+/** All pieces in one draw call. Each has its own version, by how far away it is. */
+function atOnce(pieces: readonly Piece[], shapes: Shapes): Drawn {
+  const { mesh: shown, ids } = batch(pieces, shapes, ['detailed', 'simple', 'far']);
+  const { mesh: shadow } = batch(pieces, shapes, ['simple']);
+  const versions: Version[] = [];
+  return {
+    shown, shadow,
+    choose(x, y, z) {
+      for (const [i, { kind, at }] of pieces.entries()) {
+        const before = versions[i] ?? 'simple';
+        const away = Math.hypot(at[0] - x, at[1] - y, at[2] - z);
+        const close = kind.startsWith('shutters') ? CLOSE_SHUTTERS : CLOSE;
+        const now: Version = away < close + (before === 'detailed' ? EXTRA : 0) ? 'detailed'
+          : ids.has(`${kind}/far`) && away > FAR + (before === 'far' ? 0 : EXTRA) ? 'far' : 'simple';
+        if (now === before) continue;
+        versions[i] = now;
+        shown.setGeometryIdAt(i, ids.get(`${kind}/${now}`)!);
+      }
+    },
+  };
+}
+
 function Pieces({ pieces, shapes, visible, onReady }: { pieces: Piece[]; shapes: Shapes; visible: boolean; onReady: (ready: boolean) => void }) {
   const { gl, camera: eye, scene } = useThree();
-  const { shown, ids, shadow } = useMemo(() => {
-    // Without this extension three.js would draw every piece in its own call, so then all are one mesh, always simple.
-    const many = gl.extensions.has('WEBGL_multi_draw');
-    const caster = many ? batch(pieces, shapes, ['simple']).mesh : merged(pieces, shapes, 'simple');
-    caster.castShadow = true;
-    // Only the near shadow picture sees this layer.
-    caster.layers.set(FINE_LAYER);
-    const { mesh, ids: found } = many ? batch(pieces, shapes, ['detailed', 'simple', 'far']) : { mesh: merged(pieces, shapes, 'simple'), ids: null };
-    mesh.receiveShadow = true;
-    return { shown: mesh, ids: found, shadow: caster };
-  }, [gl, pieces, shapes]);
+  const { shown, shadow, choose } = useMemo(() => {
+    // Without this extension three.js would draw every piece in its own call.
+    const drawn = (gl.extensions.has('WEBGL_multi_draw') ? atOnce : inParts)(pieces, shapes);
+    drawn.shown.traverse((part) => {
+      part.receiveShadow = true;
+    });
+    drawn.shadow.traverse((part) => {
+      part.castShadow = true;
+      // Only the near shadow picture sees this layer.
+      part.layers.set(FINE_LAYER);
+    });
+    const { aim, shown: seen } = drawn;
+    if (aim) {
+      // The light that carries the near shadow picture.
+      let light: DirectionalLight | undefined;
+      // three.js calls this when it starts to draw, after everything that moves the camera and the light.
+      seen.updateMatrixWorld = (force) => {
+        light ??= scene.getObjectsByProperty('isDirectionalLight', true).map((found) => found as DirectionalLight).find((found) => found.shadow.camera.layers.isEnabled(FINE_LAYER));
+        if (light) aim(eye, light);
+        Object3D.prototype.updateMatrixWorld.call(seen, force);
+      };
+    }
+    return drawn;
+  }, [gl, eye, scene, pieces, shapes]);
   // The boxes stay until the graphics card is ready to draw the pieces, so that nobody sees a gap.
   useEffect(() => {
     let here = true;
@@ -79,24 +111,12 @@ function Pieces({ pieces, shapes, visible, onReady }: { pieces: Piece[]; shapes:
     };
   }, [gl, eye, scene, shown, onReady]);
 
-  const versions = useRef<Version[]>([]);
   const wait = useRef(0);
-  useFrame(({ camera }, delta) => {
-    if (!ids || !(shown instanceof BatchedMesh)) return;
+  useFrame(({ camera: { position } }, delta) => {
     wait.current -= delta;
     if (wait.current > 0) return;
     wait.current = 0.2;
-    const { x, y, z } = camera.position;
-    for (const [i, { kind, at }] of pieces.entries()) {
-      const before = versions.current[i] ?? 'simple';
-      const away = Math.hypot(at[0] - x, at[1] - y, at[2] - z);
-      const close = kind.startsWith('shutters') ? CLOSE_SHUTTERS : CLOSE;
-      const now: Version = away < close + (before === 'detailed' ? EXTRA : 0) ? 'detailed'
-        : ids.has(`${kind}/far`) && away > FAR + (before === 'far' ? 0 : EXTRA) ? 'far' : 'simple';
-      if (now === before) continue;
-      versions.current[i] = now;
-      shown.setGeometryIdAt(i, ids.get(`${kind}/${now}`)!);
-    }
+    choose(position.x, position.y, position.z);
   });
   return (
     <>

@@ -1,4 +1,4 @@
-import { BatchedMesh, Box2, BufferAttribute, BufferGeometry, Color, Mesh, Object3D, ShaderChunk, Vector2 } from 'three';
+import { BatchedMesh, Box2, BufferAttribute, BufferGeometry, Color, Mesh, Object3D, ShaderChunk, type Sphere, Vector2 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HALLWAY } from '../glsl.ts';
@@ -244,11 +244,40 @@ function shapeOf(shapes: Shapes, name: `${PieceKind}/${Version}`): BufferGeometr
   return shape;
 }
 
+/** The pieces in `count` groups of about the same size, each as close together as possible. `count` is a power of two. */
+export function inGroups<T extends Pick<Piece, 'at'>>(pieces: readonly T[], count: number): T[][] {
+  if (count <= 1 || pieces.length < 2) return pieces.length ? [[...pieces]] : [];
+  const wide = (k: 0 | 2) => pieces.reduce((most, { at }) => Math.max(most, at[k]), -Infinity) - pieces.reduce((least, { at }) => Math.min(least, at[k]), Infinity);
+  const k = wide(0) > wide(2) ? 0 : 2;
+  const inOrder = pieces.toSorted((a, b) => a.at[k] - b.at[k]);
+  const half = Math.ceil(inOrder.length / 2);
+  return [inOrder.slice(0, half), inOrder.slice(half)].flatMap((part) => inGroups(part, count / 2));
+}
+
+/** Which version of a kind is drawn: simple where there is no far one. */
+const versionOf = (shapes: Shapes, kind: PieceKind, version: Version) => shapeOf(shapes, version === 'far' && !shapes.has(`${kind}/far`) ? `${kind}/simple` : `${kind}/${version}`);
+
+/** Where the triangles of some pieces in a row start in the mesh of `merged`, and how many corners they have. */
+export type Ranges = (first: number, count: number) => { start: number; count: number };
+export function rangesOf(pieces: readonly Piece[], shapes: Shapes, version: Version): Ranges {
+  const starts = [0];
+  for (const { kind } of pieces) starts.push(starts.at(-1)! + versionOf(shapes, kind, version).index!.count);
+  return (first, count) => ({ start: starts[first]!, count: starts[first + count]! - starts[first]! });
+}
+
+/** Another geometry with the same lists, to draw a range of them. It takes no more memory on the graphics card. None of them may be disposed of alone. */
+export function sharing(whole: BufferGeometry, around: Sphere): BufferGeometry {
+  const part = new BufferGeometry().setIndex(whole.index);
+  for (const [name, list] of Object.entries(whole.attributes)) part.setAttribute(name, list);
+  part.boundingSphere = around;
+  return part;
+}
+
 /** All pieces in one fixed mesh, already painted. */
 export function merged(pieces: readonly Piece[], shapes: Shapes, version: Version): Mesh {
   const paint = new Color();
   const all = mergeGeometries(pieces.map((piece) => {
-    const shape = shapeOf(shapes, `${piece.kind}/${version}`).clone().applyMatrix4(matrixOf(piece));
+    const shape = versionOf(shapes, piece.kind, version).clone().applyMatrix4(matrixOf(piece));
     const [color, painted] = [shape.getAttribute('color'), shape.getAttribute('painted')];
     const [pane, glass] = [shape.getAttribute('pane'), shape.getAttribute('glass')];
     for (let i = 0; i < pane.count; i++) if (glass.getX(i) > 0.5) pane.setX(i, pane.getX(i) + 2 * hallOf(piece.at));

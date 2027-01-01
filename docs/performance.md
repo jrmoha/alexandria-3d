@@ -174,3 +174,16 @@ From 120 m, a balcony of the kit has 180 to 306 triangles, and before that 636 t
 **After L2, L3 and L4, the other side of the corner houses:** 113 more walls have the kit, and the heaviest view, at 709, -99, went from 7.59 to 7.84 million triangles (7.73 after L2, 7.86 after L3).
 - **Roof edges and window heads from 120 m:** the eight blocks of a roof edge become one band, a little darker, and the faces against the wall are left out. That saved more than the 35 walls of L4 cost.
 - **Without `WEBGL_multi_draw`** there are no far versions, and all pieces are always drawn. With the extension switched off in Chromium: 187 draw calls and 9.74 million triangles at -40, 466 looking north-east. It was 8.19 million before batch L, so those browsers were over the limit of 8 million already. `npm run perf` doesn't see this, because its browser has the extension.
+
+**After M1, browsers without `WEBGL_multi_draw`:** the kit takes at most ten draw calls there, see `src/scene/kit/inParts.ts`. Counted with the extension switched off in Chromium: all 115 places every 40°, then the 25 heaviest every 10°, by day and at night.
+
+| | Before M1 | After M1 |
+|---|---|---|
+| Triangles, at most | 10.58 million, at 100, 400 | 7.88 million, at -150, 40 |
+| Draw calls, at most | 190 | 197, at 325, 395 |
+| At 709, -99 | 8.96 million | 7.84 million, 169 calls |
+| At -40, 466 | 9.76 million, 190 calls | 6.95 million, 196 calls |
+
+- The 9.74 million measured in L4 was too low, because only two places were looked at. The numbers before M1 come from 12 places.
+- **How:** the pieces lie in one list with neighbors beside each other, in 256 groups. Right before drawing, the groups in view are joined to at most six runs, and the ones in the near shadow picture to at most four. The gaps that add the fewest triangles are closed first. A group uses the far versions once all of it is more than 120 m away. The exception is a far group that is joined to a near one, which is drawn like the near one. Which ones those are changes as you turn.
+- **Tried and dropped:** fixed parts that three.js leaves out by itself. 64 parts gave 8.10 million at -150, 40, and more parts went over 200 draw calls.

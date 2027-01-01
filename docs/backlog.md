@@ -451,12 +451,13 @@ The night limits of E4 and F4 hold in every task: the wall in `station-night` un
 Two buildings wait for Mostafa's answer, so their walls, parts and colors don't change: the Triomphe Hotel's building (`way/1050646530`) and Le Metropole (`way/559460421`). Their corners stay under Ideas. M1 and M3 change only how their parts are drawn from more than 120 m away.
 No new line in decision 002 is needed: M4 is the wear and detail of C4 on more walls, and M5 is part of the line for L5.
 
-### M1 [todo] Under the limits without `WEBGL_multi_draw`
+### M1 [done] Under the limits without `WEBGL_multi_draw`
 Without this extension the whole building kit is one mesh, always the simple version and always drawn, and it is drawn a second time for its shadows. That is 1.7 million triangles each time. Cut it into 6 to 10 parts by place. A part out of view isn't drawn, a part that is wholly more than 120 m away uses the far versions, and only parts near the visitor draw shadows. Browsers with the extension keep what they have.
 Files: `src/scene/kit/StreetKit.tsx`, `src/scene/kit/pieces.ts` and its test, `scripts/browser.ts` for a switch that turns the extension off, `docs/performance.md`, `docs/reference/kit.md`.
 Speed without the extension: about 7.0 to 7.5 million triangles and 192 to 197 draw calls, calculated. With it: no change. Under 0.005 MB.
 Changes: nothing that a visitor should notice. The fixed views with the extension stay the same. The same views are also taken with the extension off, before and after.
 Done when: with the extension switched off in Chromium, the heaviest views of `npm run perf` and the ones at 709, -99 and -40, 466 have at most 8 million triangles and 200 draw calls. The look reviewer finds no missing or doubled parts in the pictures without it, and sees no part change over at normal size. With the extension, `npm run perf` passes with the same numbers as before.
+Result: PASS. code FLAG, look PASS, map not needed. Without the extension: 7.88 million triangles and 197 draw calls at most, from 115 places every 40 degrees and the 25 heaviest every 10, by day and at night. At 709, -99 it is 7.84 million and 169, at -40, 466 6.95 million and 196. Before it was up to 10.58 million. With the extension nothing changed: 191/192 draw calls, 7.71/7.72 million triangles. Built in another way than planned: 256 groups, drawn in at most ten runs, because 6 to 10 fixed parts stayed over the limit. It has a file of its own, `src/scene/kit/inParts.ts`, which the "Files" line doesn't name. After the code review I fixed the shadow part of the new test and two sentences in the docs; no reviewer has seen those fixes. Left as it is: about 4 MB of short-lived lists per second, 0.015 ms per frame.
 
 ### M2 [todo] A speed check that sees the heaviest view
 `npm run perf` looks every 40 degrees, so it misses the heaviest view by 0.12 million triangles. It also never tries a browser without the extension. Look again every 10 degrees at the 12 heaviest places, and count those places once more with the extension off. Both must stay under the limits, or the command fails.
@@ -489,6 +490,7 @@ Done when: the look reviewer sees slats and no streaks on the three doors up clo
 
 Things noticed along the way. Not approved.
 
+- Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Similar streaks are on the right wall in the view `photo-3`. Found by the look reviewer in M1.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.

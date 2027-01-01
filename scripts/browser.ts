@@ -1,4 +1,4 @@
-import { type Browser, chromium, type Page, type Request } from 'playwright';
+import { type Browser, type BrowserContext, chromium, type Page, type Request } from 'playwright';
 import { preview } from 'vite';
 
 /** Serves the built app and opens a browser that draws with the graphics card. Both close when `work` ends. */
@@ -20,6 +20,20 @@ export async function withApp(work: (browser: Browser, url: string) => Promise<v
   } finally {
     await server.close();
   }
+}
+
+/** Makes new pages act like a browser without this extension, where the building kit is drawn in a few parts. */
+export async function withoutMultiDraw(pages: Page | BrowserContext): Promise<void> {
+  await pages.addInitScript(() => {
+    const { getExtension, getSupportedExtensions } = WebGL2RenderingContext.prototype;
+    const hidden = 'WEBGL_multi_draw';
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      return name === hidden ? null : getExtension.call(this, name as never);
+    } as typeof getExtension;
+    WebGL2RenderingContext.prototype.getSupportedExtensions = function () {
+      return getSupportedExtensions.call(this)?.filter((name) => name !== hidden) ?? null;
+    };
+  });
 }
 
 /** Moments of 50 ms without a download, one after the other, until a page counts as loaded. */
