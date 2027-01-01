@@ -115,8 +115,8 @@ function amongSix({ a, dir, normal, length }: Side): boolean {
   return Math.abs(off) < HALF_STREET && facing * off < 0 && Math.abs(facing) > 0.98;
 }
 
-/** The rounded corners of Le Metropole are 2.9 and 3 m wide. */
-const NARROWEST = 2.9;
+/** The pieces of rounded corners are 2.6 to 3 m wide. */
+const NARROWEST = 2.5;
 
 /** What a wall gets from the kit, or nothing if it isn't on a street that has it. */
 export function streetFront(id: string, facade: Facade, wall: Side): StreetFront | null {

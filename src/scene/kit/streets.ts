@@ -73,8 +73,8 @@ export const STREETS: readonly { name: string; line: readonly Pt[]; walls: Walls
 ];
 
 /**
- * Side walls of corner houses on Saad Zaghloul Street, as the middle of the wall and the building. They look at a side street, but you see nearly all of
- * them from Saad Zaghloul Street, so they get the same kit, doors, colors and wear as the front. New ones go at the end, because the place gives the stains.
+ * Side walls of corner houses on these streets, as the middle of the wall and the building. They look at a side street, but you see nearly all of
+ * them from the street of the front, so they get the same kit, doors, colors and wear as the front. New ones go at the end, because the place gives the stains.
  * Where a house has a low part in front of a tall one, two walls stand back to back. Then the place lies 0.3 m in front of the one that is meant.
  */
 export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
@@ -100,14 +100,33 @@ export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [43.3, 21.2, 'gob/8G3F6W22+3446'],
   // The back of the tower, which shows above the roofs from farther away.
   [-50.7, 149.9, 'way/1284300574'],
+  // Side walls of corner houses on Nabi Daniel Street.
+  [-97.9, 1.4, 'way/1008650744'], [-109.6, 8.2, 'way/1008650744'], [-121.4, -26, 'way/1008650744'], [-109.2, -29.3, 'way/1008650744'],
+  [147.5, 465.7, 'way/1050090373'], [127.8, 417.5, 'way/1050090373'], [109.8, 463.5, 'way/1050090374'], [123, 477.3, 'way/1050090374'],
+  [21.2, 246.4, 'way/1050646543'], [28.5, 258.8, 'way/1050646543'], [73.8, 283.3, 'way/1115210205'], [63.5, 257.2, 'way/1115210205'],
+  [57, 353.6, 'way/1162853376'], [66.4, 375.2, 'way/1162853376'], [98.8, 419.6, 'way/1162853379'], [98.6, 423.1, 'way/1162853379'],
+  [95.5, 427.6, 'way/1162853379'], [90.2, 404.6, 'way/1162853380'], [82.8, 407.9, 'way/1162853380'], [19.2, 141.1, 'way/655976365'],
+  [20.4, 161.4, 'gen/way/1283326434/1/r/76'], [-6.2, 159.6, 'gen/way/1283326434/1/l/90'], [0.2, 175.3, 'gen/way/1283326434/1/l/90'],
+  [-8.6, 158.9, 'gen/way/1283326434/2/l/4'], [23.7, 239.6, 'gen/way/1283326434/1/l/22'], [12.8, 213.6, 'gen/way/1283326434/1/l/37'],
+  [75.9, 305.7, 'gen/way/234941312/1/l/10'], [82, 313.7, 'gen/way/234941312/1/l/10'], [105.4, 356.9, 'gob/8G3F5WW2+V97X'], [97.5, 336, 'gob/8G3F5WW2+V97X'],
+  [98.6, 435.7, 'gob/8G3F5WW2+G9M9'], [68, 239.2, 'gob/8G3F5WX2+76MW'], [41.2, 281.2, 'gob/8G3F5WX2+34P8'], [78.3, 299.3, 'gob/8G3F5WX2+373Q'],
+  [74.4, 289.6, 'gob/8G3F5WX2+373Q'], [44.2, 276.4, 'gob/8G3F5WX2+44MM'], [37.2, 266.9, 'gob/8G3F5WX2+44MM'], [101.4, 368.4, 'gob/8G3F5WW2+P9XW'],
+  [53.8, 304.9, 'gob/8G3F5WX2+25JC'], [45.3, 303.3, 'gob/8G3F5WX2+25JC'], [47.4, 295.4, 'gob/8G3F5WX2+25JC'], [51.6, 296.6, 'gob/8G3F5WX2+25JC'],
+  [87.3, 330.8, 'gob/8G3F5WW2+W8JM'], [83.4, 324.6, 'gob/8G3F5WW2+W8JM'], [116.4, 414.1, 'gob/8G3F5WW2+MC8Q'], [124.5, 410.4, 'gob/8G3F5WW2+MC8Q'],
+  [63.7, 329.2, 'gob/8G3F5WW2+W67F'], [66.2, 337.3, 'gob/8G3F5WW2+W67F'], [111.6, 450.8, 'gob/8G3F5WW2+GC2C'], [105.3, 451.2, 'gob/8G3F5WW2+GC2C'],
 ];
 
-/** Walls of houses with a front on Saad Zaghloul Street that you can see from some street, but that keep their old front. Places as in SIDES. */
+/** Walls of corner houses that are in sight, but keep their old front. Places as in SIDES. */
 export const SIDES_LEFT_OUT: readonly (readonly [x: number, z: number, id: string, why: string])[] = [
   [36.9, -59.9, 'way/559460421', 'Le Metropole waits for an answer from Mostafa, see docs/backlog.md'],
   [24.8, -44.8, 'way/559460421', 'The same'],
   [49.7, -72.5, 'way/559460421', 'The same'],
   [-61.6, 139.6, 'way/1284300574', 'The tall part of the tower. The front part hides its lower 40 m'],
+  [28.8, 27.4, 'gob/8G3F6W22+23MW', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [87.3, 321.7, 'gob/8G3F5WW2+W8JM', 'It is 2.4 m wide, and the kit is for walls from 2.5 m'],
+  [94.4, 446.6, 'gob/8G3F5WW2+G9M9', 'It is 2.2 m wide, and the kit is for walls from 2.5 m'],
+  [96.5, 420.9, 'way/1162853379', 'A strip 1.7 m wide, without windows'],
+  [-99, 4.1, 'way/1008650744', 'A strip 1.5 m wide, without windows'],
 ];
 
 /** Houses on these streets that keep their old front, and why. */
