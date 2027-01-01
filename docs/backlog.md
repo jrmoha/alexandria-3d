@@ -378,6 +378,62 @@ Changes: `station`, `saad-west`, `saad-east`, `photo-6` and views with two-floor
 Done when: the look reviewer can follow a path across the square in `station`, sees shine on the rails in a close-up and no two signs with the same wear in `saad-west`. A test finds the same back wall on both floors of every two-floor shop. `npm run perf` passes.
 Result: PASS. code FLAG, look FLAG, map not needed. A worn path leads across the square to the station, the rails have a bright line on top, signs of doctors and lawyers are faded, flaked and rusty, each in its own way, and both floors of every two-floor shop have the same wall colors, with a test. Upstairs shows other goods. An older test that wants different walls in shops beside each other now leaves out the two floors of one bank, because this task asks for the same wall there. Fixed after the reviews, and checked by me in new pictures but not by the reviewers: the shine on the rails fades before it can flicker, and their tops are shaded round and not hollow, signs range from almost new to rusty, and the path is weaker at night, where it looked like a shadow. Night limits: 74, 21 and no burnt-out paving. 310 tests. `npm run perf`: PASS, 191/192 draw calls, 7.71/7.72 million triangles, 2.66 MB at the start, 60 fps.
 
+## Batch L: the other corners, and the rest of the station
+
+Approved: no
+New packages: none
+No new map data and no made-up names. Each task removes the ideas it settles from the list below. What it doesn't settle stays there, with the reason.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.71 and 7.72 of 8 million triangles, 2.66 of 2.7 MB at the start. This batch may add no draw calls and at most 0.02 MB at the start, and after every task the map stays at or under 7.9 million triangles. L1 comes first because the corners need the triangles it saves.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Two buildings wait for Mostafa's answer, so their walls, parts and colors don't change: the Triomphe Hotel's building (`way/1050646530`) and Le Metropole (`way/559460421`). Their corners stay under Ideas. L1 changes only how their balconies are drawn from more than 120 m away.
+Approving this batch also adds one line to decision 002, for L5: dirt and wear on the station's brick shops, their metal doors and the clock tower. L1 to L4 need no new line, because rain marks, dirt and cables on building fronts are there since C4.
+
+### L1 [todo] Simpler balconies far away
+The worst view for triangles looks west over the whole map from 709, -99, and every balcony of the kit counts there with 636 to 1,268 triangles, far too small to see. From 120 m, draw balconies as the few plain boxes that `standIn.ts` already has for them, in the colors the simple version has from there. K1 did the same for shutters. The pieces, their places and the files don't change.
+Files: `src/scene/kit/pieces.ts` and its test, `src/scene/kit/StreetKit.tsx`, `src/scene/kit/standIn.ts`, `docs/reference/kit.md`, `docs/performance.md`.
+Speed: about 0.3 million triangles fewer in that view, calculated from the files. No draw call, because the new shapes go into the same batch. Nothing to download, because they are made when the kit loads.
+The night limits hold: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Changes: `above`, and balconies more than 120 m away in other views.
+Done when: the view from 709, -99 looking west has at least 200,000 triangles fewer than before, measured as `npm run perf` does. In pairs of pictures of one iron and one stone balcony from just under and just over 120 m, the look reviewer sees no jump in color or shape. A test shows that every kind of balcony has a far version inside the space of the real one. `npm run perf` passes.
+
+### L2 [todo] Houses on Saad Zaghloul Street, past the second corner
+K1 stopped at the walls you can see from Saad Zaghloul Street, so houses such as `way/916734846` still change to the older front at their next corner. Give the kit, by the same rule as K1, to the walls behind that corner that can be seen from any street on the map: about 25 to 30 walls. Windows and balconies stay where the map has them now. Walls that no street sees keep the old front, and so do houses in `LEFT_OUT` and Le Metropole.
+The back of Omar Effendi (`way/263558577`) starts 69 m from where the map opens, and the kit loads from 70 m. Start loading a little later, or leave that wall out and say so here. The kit must not load at the start.
+Files: `SIDES` in `src/scene/kit/streets.ts`, `src/scene/kit/street.test.ts`, `docs/reference/kit.md`, and if needed `LOAD_FROM` in `src/scene/kit/StreetKit.tsx`, `front.ts` and `wear.ts` beside it.
+Speed: about 70,000 triangles more from far away, calculated with L1's saving. No draw call, because pieces, marks and cables each are one already. Under 0.005 MB, for the list of walls.
+The night limits hold: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Changes: streets behind Saad Zaghloul Street, and new close-ups of at least four second corners, with a picture from before each.
+Done when: the look reviewer sees the same style and wear on both sides of the corner in at least four close-ups, and no balcony or ledge that is cut off or runs into another. A test fails if a wall of these houses that a street sees has no kit, unless it is on a list with the reason. The tests of K1 for shop signs, roof edges and cables cover the new walls too. `npm run perf` passes, with 0 files of the kit at the start.
+
+### L3 [todo] Corner houses on Nabi Daniel Street
+The front of a corner house has the kit, and its wall in the side street has the older one. Give the kit to the side walls that you can see from Nabi Daniel Street, with the doors, window heads, shutter colors, roof edge and wear of the front: about 50 walls of 30 houses. Balconies and ledges meet at the corner. Real shops keep their fronts and signs, and houses in `LEFT_OUT` stay as they are. If the triangles don't allow all corners, do the ones nearest to the fixed views first, and list the rest here. Walls behind a second corner stay as they are and go under Ideas.
+Files: `SIDES` in `src/scene/kit/streets.ts`, `src/scene/kit/street.test.ts`, `docs/reference/kit.md`, and if needed `front.ts`, `street.ts` and `wear.ts` beside it.
+Speed: about 100,000 triangles more from far away with L1's saving, and up to 190,000 where they are all closer than 120 m, calculated. No draw call. Under 0.005 MB.
+The night limits hold: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Changes: `nabi-daniel` by day and at night, `nabi-daniel-north-night`, `photo-3`, and new close-ups of at least four corners, with a picture from before each.
+Done when: the look reviewer sees the same style and wear on both sides of the corner in at least four close-ups, and no balcony or ledge that is cut off or runs into another. The test that looks along Saad Zaghloul Street also looks along Nabi Daniel Street, and fails if a side wall in sight has no kit, unless it is listed with the reason. No balcony hangs over a shop sign. `npm run perf` passes.
+
+### L4 [todo] Corner houses on Mohamed Talaat Noaman and Dr Hassan Fadaly streets
+The same as L3 on these two streets: about 33 walls of 19 houses. The Triomphe Hotel's building (`way/1050646530`) stays as it is. Balconies are neither added nor left out, also on `way/1050646536`, where a question is still open.
+Files: the same as L3.
+Speed: about 80,000 triangles more from far away with L1's saving, and up to 165,000 where they are all closer than 120 m, calculated. No draw call. Under 0.005 MB. Browsers without `WEBGL_multi_draw` get no far versions, so measure them once at the end of this task and write the number in `docs/performance.md`.
+The night limits hold: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+Changes: `talaat-noaman` and `hassan-fadaly` by day and at night, and new close-ups of at least two corners on each street, with a picture from before each.
+Done when: the look reviewer sees the same style and wear on both sides of the corner in at least four close-ups, and no balcony or ledge that is cut off or runs into another. The test of L3 covers these two streets, with `way/1050646530` on the list of exceptions. Pictures of that building's own walls are the same before and after. `npm run perf` passes.
+
+### L5 [todo] The station's brick shops, metal doors and clock tower
+They are clean beside the worn columns. Give them wear by rule, drawn on the shapes that are there:
+- **Brick walls** of the shops and the tower: uneven bricks, pale and dark patches, and dirt at the foot. Rain marks only on the tower, because the shops stand dry under the roof. `WORN_CONCRETE` has joints and flaking paint that don't fit bricks, so they get a small pattern of their own from the same noise.
+- **Crown, ledge and window frame of the tower:** the upright part of `WORN_CONCRETE`, with rain that starts at the top of the crown.
+- **Metal doors and their grey frames:** `WORN_PAINT`, as on street kiosks, with rust at the foot.
+
+The clock's face and hands, the flags and the shop's name stay clean and readable. The bookshop's green stand isn't part of this. Shapes, sizes and places don't change.
+Files: `src/scene/Terminal.tsx`, `src/scene/glsl.ts`, `docs/reference/buildings.md`, `docs/decisions/002-decorative-detail.md`. `src/scene/grime.ts` is used as it is.
+Speed: no triangles and no draw call, because the wear is worked out while drawing, in the two materials that are there. Under 0.005 MB of code.
+The night limits hold: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out. The floodlight on the bricks must show the wear too.
+Changes: `station` by day and at night, and close-ups of a door, the brick wall, the foot of the tower and its crown.
+Done when: the look reviewer sees wear on the brick walls, the doors and the tower in `station`, by day and at night, and no two doors with the same marks. The clock and the shop's name can be read as before. Nothing flickers or turns into stripes in two pictures of the tower taken 15 cm apart. `npm run perf` passes with the same number of triangles as before this task.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
