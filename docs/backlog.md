@@ -523,13 +523,18 @@ Result: PASS. code PASS, look FLAG, map not needed. 44 houses changed, and no ma
 - Stay because of photos, though they touch or cross: `way/1071216936` (2 places), `way/1181773835` (18), `way/614226126` (1), and `way/1113132943` (33), whose balconies go around the house and meet at its corners on purpose.
 - Found by both reviewers and fixed: 14 air conditioners under freed windows stuck into the balcony of the other wall. The code reviewer looked at the fix, the look reviewer didn't. The speed check is from just before it, and the fix only takes air conditioners away.
 
-### N3 [doing] The last 20 corner walls
+### N3 [done] The last 20 corner walls
 Give the kit to the 20 walls in `SIDES_LEFT_OUT` that had no room in M4. The box test counts only what the map draws, without the boxes behind shops. In a trial the map drew 73,583 boxes with them, and 7.85 million triangles, or 7.91 without `WEBGL_multi_draw`.
 Files: `src/scene/kit/streets.ts`, `src/scene/kit/front.test.ts`, `src/scene/kit/street.test.ts`, `docs/reference/kit.md`, `docs/performance.md`, and if needed `front.ts`, `street.ts` and `wear.ts` beside them.
 Raised on purpose, approved by Mostafa: the test limits for side walls, pieces from 6,600 to 7,000 and marks from 10,800 to 11,500. The limit of 75,000 boxes stays.
 Done when: the look reviewer sees the same style on both sides of the corner in at least six close-ups, and nothing cut off or running into another part. `npm run perf` passes.
+Result: PASS. code FLAG, look FLAG after a BLOCK in the first round, map not needed. All 20 walls have the kit, and the look reviewer saw eleven views with eight corners that match on both sides. 191/192 draw calls, 7.73/7.85 million triangles, without `WEBGL_multi_draw` 197 and 7.93 million, 2.67 MB at the start. The map draws 73,035 plain boxes. The night limits hold: their pictures didn't change.
+- Fixed after the first round: cable boxes of two walls touched at an inner corner of two houses (now 2 cm apart), pillars reached over windows at `way/1008650744`, and window sills stuck out under the long balconies of `gen/way/1283326434/1/r/61`. The pillar fix also improves `way/1138756359`, which is not one of the 20; no clear picture shows it.
+- The test for cable boxes in window heads now looks only at boxes on the same wall. It had counted one on a neighbor's wall, 0.6 m in front.
+- Not shown in a picture with both sides: 03, 05, 07, 08, 09, 11, 12, 13, 16 and 17 in the order of the list. Some of them have a wall without the kit beside them that no street sees.
+- Frame rates were 41 to 60 this time, because another program used the graphics card. The version before N3, timed in turn with this one, was as slow (44 to 50 and 41 to 50).
 
-### N4 [todo] The Chamber of Commerce up close
+### N4 [doing] The Chamber of Commerce up close
 The stone blocks of `way/1104033793` look like stretched planks, and its columns are smooth, though our notes say fluted. Draw even blocks and fluted columns. Change the door only as far as the free photo shows it.
 Files: the code that draws this building, `docs/reference/buildings.md`.
 Speed: no draw call, and at most 5,000 triangles.
@@ -556,5 +561,6 @@ Things noticed along the way. Not approved.
 - From the look review of J4: litter on the square stays out.
 - From the review of M5: the name board over the station's middle door still has one faint streak, although it is under the roof.
 - From M4: a wall that the map takes as covered by its neighbor gets no kit, even if you see part of it, such as the 3.9 m wide one of `gob/8G3F5WW2+GC2C` at 101, 448.
-- From the reviews of K1: past a second corner, 20 walls on Nabi Daniel, Mohamed Talaat Noaman and Dr Hassan Fadaly streets still change to the older front, see M4. So do Le Metropole and the Triomphe Hotel's building, which wait for Mostafa's answer. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
+- From the reviews of K1: Le Metropole and the Triomphe Hotel's building keep the older front on their sides, until Mostafa answers. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
+- From N3: on other houses with small iron balconies the kit may hang them so high that the window sill sticks out below, as it did at `gen/way/1283326434/1/r/61`. Among them are the two buildings that wait for an answer.
 - From the look review of L1: from about 87 m up over the middle of the map, the lawn of Saad Zaghloul Square and the sea vanish under the paving, and distant roads get jagged edges. It was there before L1. Visitors can't get up there.

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, inRing, type Pt } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
+import { arrange } from '../arrange.ts';
 import { dress } from '../dress.ts';
 import { rounded } from '../walls.ts';
 import type { Box } from '../details.ts';
@@ -11,15 +12,21 @@ import { balconySpans } from './layout.ts';
 import type { PieceKind } from './street.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
-const { buildings } = areaSchema.parse(read('public/data/raml.json'));
-const dressed = dress(buildings, facadesSchema.parse(read('public/data/facades.json')).facades);
+const area = areaSchema.parse(read('public/data/raml.json'));
+const { buildings } = area;
+const { facades } = facadesSchema.parse(read('public/data/facades.json'));
+const dressed = dress(buildings, facades);
 const others = (id: string) => buildings.filter((o) => o.id !== id);
 const fronts = dressed.map((d) => ({ ...d, ...buildFront(d.building, d.facade, others(d.building.id)) }));
 
 test('fronts are the same every time and stay within budget', () => {
   const { building, facade, boxes, parts, shades, pieces, marks, cables, plates } = fronts[3]!;
   expect(buildFront(building, facade, others(building.id))).toEqual({ boxes, parts, shades, pieces, marks, cables, plates });
-  expect(fronts.reduce((n, f) => n + f.boxes.length, 0)).toBeLessThan(75_000);
+  // As the map draws them: shops have fronts of their own, so the boxes behind those aren't there.
+  const { dressed: shown, fronts: shops } = arrange(area, facades);
+  const drawn = shown.reduce((n, d) => n + buildFront(d.building, d.facade, others(d.building.id), shops.tall, shops.bare).boxes.length, 0);
+  expect(drawn).toBeGreaterThan(50_000);
+  expect(drawn).toBeLessThan(75_000);
   const count = fronts.reduce((n, f) => n + f.parts.length, 0);
   expect(count).toBeGreaterThan(20_000);
   expect(count).toBeLessThan(290_000);

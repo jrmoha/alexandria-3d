@@ -68,6 +68,8 @@ function cornersOf({ at: [x, , z], size, turn }: Box): Pt[] {
   });
 }
 
+const endOf = ({ a, dir, length }: Wall): Pt => [a[0] + dir[0] * length, a[1] + dir[1] * length];
+
 /** The floor of a balcony, seen from above. It starts a little in front of the wall, so that two in line don't meet. */
 function standing({ a, dir, normal }: Wall, middle: number, wide: number, deep: number): Pt[] {
   return [[-wide / 2, 0.02], [wide / 2, 0.02], [wide / 2, deep], [-wide / 2, deep]].map(([s, o]) => [a[0] + dir[0] * (middle + s!) + normal[0] * o!, a[1] + dir[1] * (middle + s!) + normal[1] * o!]);
@@ -228,7 +230,11 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
   if (facade.ribs) {
     for (let i = 0; i <= bays; i++) {
       const along = Math.min(length - 0.4, Math.max(0.4, i * bay));
-      slab(along, (each + height) / 2, 0.06, [i % 2 ? 0.8 : 1.15, height - each, 0.14], trim);
+      const wide = i % 2 ? 0.8 : 1.15;
+      // On a narrow wall it would reach over the window.
+      const opening = windowOf(facade).half * bay + 0.02;
+      const over = [i > 0 ? (i - 0.5) * bay + opening - (along - wide / 2) : 0, i < bays ? along + wide / 2 - ((i + 0.5) * bay - opening) : 0].map((d) => Math.max(0, d)) as [number, number];
+      slab(along + (over[0] - over[1]) / 2, (each + height) / 2, 0.06, [wide - over[0] - over[1], height - each, 0.14], trim);
     }
   }
 
@@ -265,7 +271,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     for (const b of work.blocks) slab(b.along, b.up, b.out, b.size, b.color ?? trim);
     for (const s of work.shades) shadow(s.from, s.to, s.up, 1.5, 1);
     const { half, low, high } = windowOf(facade);
-    const worn = weather({ id: building.id, wall, wear: Math.min(1, facade.wear * kit.wet), bays, floors, each, work, place, window: [half, low, high], proud: kit.proud, eaves: kit.fromWall === true && !kit.cornice && facade.roof !== 'plain', endsHang: !kit.fromWall, pipe: typical && length > 6 });
+    const worn = weather({ id: building.id, wall, wear: Math.min(1, facade.wear * kit.wet), bays, floors, each, work, place, window: [half, low, high], proud: kit.proud, eaves: kit.fromWall === true && !kit.cornice && facade.roof !== 'plain', endsHang: !kit.fromWall, inner: innerCorner(), pipe: typical && length > 6 });
     marks.push(...worn.marks);
     cables.push(...worn.cables);
     boxes.push(...worn.boxes.map((b) => ({ ...b, turn })));
@@ -316,7 +322,10 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     if (kind === 'own') {
       // Only the ones on brackets hang higher. The others start at the ledge, as on the map's other streets.
       const room = isRoom(middle, ledge);
-      const up = rail === 'solid' || room ? ledge : y;
+      // One around the whole house hangs low enough to cover the window sills, which would stick out under it.
+      const opening = windowOf(facade);
+      const sill = ledge + (opening.low - (opening.high - opening.low) * 0.11) * each + 0.01;
+      const up = rail === 'solid' || room ? ledge : where === 'ends' ? Math.min(y, sill) : y;
       balcony(middle, wide, up, false, ledge);
       return { up, room };
     }
@@ -380,10 +389,15 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     slab(middle, y + 0.13 + tall * 0.76, out - 0.09, [wide - 0.08, 0.06, 0.08], frame);
   }
 
+  /** Whether another wall with the kit comes out toward the street where this one starts. */
+  function innerCorner() {
+    return walls.some((w) => w !== wall && w.open && streetFront(building.id, facade, w) && [[w.a, endOf(w)], [endOf(w), w.a]].some(([p, q]) =>
+      Math.hypot(p![0] - a[0], p![1] - a[1]) < 0.05 && (q![0] - a[0]) * normal[0] + (q![1] - a[1]) * normal[1] > 0.3));
+  }
+
   /** The kit's cornice stops where its wall does. At an outside corner this fills the notch between two of them. */
   function corniceEnds() {
     const near = (p: Pt, q: Pt) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05;
-    const endOf = (w: Wall): Pt => [w.a[0] + w.dir[0] * w.length, w.a[1] + w.dir[1] * w.length];
     for (const [end, next] of [[0, walls.find((w) => near(endOf(w), a))], [1, walls.find((w) => near(w.a, endOf(wall)))]] as const) {
       if (!next?.open || !streetFront(building.id, facade, next)?.cornice) continue;
       const turned = (dir[0] * next.dir[1] - dir[1] * next.dir[0]) * (end ? 1 : -1);
