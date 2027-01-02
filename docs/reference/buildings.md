@@ -83,13 +83,25 @@ Cream 1940s tower, 12 floors, solid rounded balconies on the narrow end, small w
 
 Five food shops on Al Iskandar Al Akbar Street, all in OSM. No logos are used.
 
-- [KFC](https://commons.wikimedia.org/wiki/File:KFC_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: a dark red front with a white sign and at least three floors, so the building is 12 m high
+- [KFC](https://commons.wikimedia.org/wiki/File:KFC_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: a dark red front with a white sign and at least three floors, so the building is 12 m high. Street photo 3 shows a newer front, which the map has: grey metal, two floors of wide windows, and red bands over them. The logo over the bands and the small KFC sign at the far end stay out
 - [Taverna](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_restaurant_Taverna.jpg), 2024, and [at night](https://commons.wikimedia.org/wiki/File:Taverna_restaurant_in_Alexandria_at_night.jpg), 2022, Marsupium, CC BY 4.0: red bricks and a tile roof under a white wall with arched windows
 - [Mostafa Gad](https://commons.wikimedia.org/wiki/File:Mostafa_Gad_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: grey metal, red letters and a red awning, with Buffet Misr beside it. OSM calls it جاد
 - [Buffet Misr](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_coffee_shop_Buffet_Misr.jpg), Marsupium, CC BY 4.0, 2024: dark brown stone and a striped awning, under very worn plaster
 - [El Saidy, 2024](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry_in_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria_in_2024.jpg) and [2022](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg), Marsupium, CC BY 4.0: red granite, gold letters and a turquoise awning, under peeling ochre plaster
 
 The outlines are generated, so where each building starts and ends is a guess. The shops between them (العمدة, نظارات لندن, عويضة, الحلبي) are not in OSM and come from these photos, see `docs/decisions/004-shops-from-photos.md`.
+
+## The old cinema at the Trianon junction (`gen/way/178125339/1/r/6`)
+
+Street photo 3 shows the corner of Al Iskandar Al Akbar and Safia Zaghloul Streets, and the row beside it. From the corner: سينما ستراند, العزبى, Baskin Robbins, KFC, and farther on Taverna.
+
+- White panels with a round corner, wide dark windows, and the letters of Santos on the roof. Under it a slab on round columns, a stone base with a railing, and a closed, dark ground floor
+- سينما ستراند is in faded letters over the corner, and some are missing. Overture has the cinema by this name, about 30 m from the middle of this building. The map has the whole name
+- العزبى has a big blue board. This branch is in neither of our sources, so its spot comes from the photo alone. Its metal doors are down, as in the photo. There one is light grey, with a solid blue door beside it, and the map has two blue ones. Most of the lower blue sign is hidden, and it may show a phone number: the name there is our choice
+- Baskin Robbins and Santos Cafe are from Overture, and moved to where the photo has them, see `moved` in `data/overrides.json`
+- محمصة مفيد is off the map: Overture has it where the photo shows Baskin Robbins. It may be the brown shop with a red awning after KFC, but its sign can't be read for sure
+- Guesses: the outline, which is generated, all sizes, the stone base in front of Baskin Robbins, which a car hides, and the side on Safia Zaghloul Street beyond what the photo shows
+- Left out: logos, the advertising boards, the posters, a round black sign near the top, the writing on the slab, satellite dishes on the windows, and between KFC and Taverna a dark grey sign, the brown shop and a blue shop
 
 ## Alexa Tower (`gen/way/42316059/16/r/4` and `17/r/2`)
 

@@ -66,7 +66,7 @@ test('the Triomphe Hotel has its name over the tram street, in the building wher
 
 test('only known landmarks get extras, and nothing hangs where people walk', () => {
   const special = dressed.filter(({ building, facade }) => landmarkDetails(building, facade).boxes.length);
-  expect(new Set(special.map((d) => d.building.id)).size).toBe(12);
+  expect(new Set(special.map((d) => d.building.id)).size).toBe(14);
   for (const { building, facade } of special) {
     const ring = [...building.outer, building.outer[0]!];
     const { boxes } = landmarkDetails(building, facade);

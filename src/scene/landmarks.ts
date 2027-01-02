@@ -12,6 +12,8 @@ import type { Label } from './labels.ts';
 import { GATE, gateBlocks, HALL_FRONT, hallBlocks } from './operaPlace.ts';
 import { RIO, rioBuilding } from './rioPlace.ts';
 import { BROWN } from './shops/slatted.ts';
+import { strandGlass } from './strand.ts';
+import { STRAND, strandBlock, strandSigns } from './strandPlace.ts';
 import { isCorner, METROPOLE, metropoleWalls } from './metropolePlace.ts';
 import { type Wall, wallsOf } from './walls.ts';
 
@@ -57,6 +59,7 @@ export function stepped(dressed: Dressed): Dressed[] {
     ];
   }
   if (building.id === AMIR) return amirBlocks(dressed);
+  if (building.id === STRAND) return [strandBlock(dressed)];
   if (building.id === RIO) return [{ facade, building: rioBuilding(building) }];
   if (building.id === GATE) return gateBlocks(building).map((b) => ({ facade, building: b }));
   if (building.id === HALL_FRONT) {
@@ -88,6 +91,8 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
   if (building.id === QNB) for (const wall of wallsOf(building, [])) qnb(front, building, facade, wall);
   if (building.id === METRO) metroRows(front, building);
+  if (building.id === KFC) kfc(front, building);
+  if (building.id === STRAND) front.boxes.push(...strandGlass(building));
   if (building.id === METROPOLE) for (const wall of wallsOf(building, []).filter(isCorner)) metropoleCorner(front, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
@@ -273,11 +278,31 @@ function metroRows(front: Front, building: Building) {
   slab(end / 2, 9.98, 0.24, [end + 0.1, 0.16, 0.5], LEDGE);
   slab(end / 2, 10.68, 0.05, [end - 0.04, 1.24, 0.14], LEDGE);
 }
-/** Air conditioners hang under windows, and the street side of Metro Cinema's building has no single windows left. */
+const KFC = 'gen/way/178125339/2/r/10';
+/** KFC has four of its building's bays, at the end beside Baskin Robbins. */
+const kfcWide = (length: number) => (length / bayCount(length)) * 4;
+/** KFC's front in street photo 3: grey metal, and red bands on the top floor. Its logo stays out. */
+function kfc(front: Front, building: Building) {
+  const wall = tramSide(building);
+  const { slab } = tools(front, wall);
+  const [wide, grey, red] = [kfcWide(wall.length), 0x55585c, 0xb3202e];
+  const [low, high] = [7.95, building.height + 0.45];
+  slab(wide / 2, (low + high) / 2, 0.16, [wide, high - low, 0.36], grey);
+  slab(wide / 2, low, 0.3, [wide + 0.06, 0.2, 0.64], shade(grey, 0.8));
+  // From the far end: one wide red field, and then bands that get narrower.
+  for (const [from, to] of [[7.6, wide - 0.06], [6.45, 7.3], [5.45, 6.15], [4.65, 5.15], [4.05, 4.35]] as const) slab((from + to) / 2, (low + high) / 2 + 0.12, 0.36, [to - from, high - low - 0.3, 0.12], red);
+  // The pillar in the middle stops for the sign.
+  for (const [from, to] of [[0, 2.95], [3.95, low]] as const) slab(wide / 2, (from + to) / 2, 0.14, [0.6, to - from, 0.3], grey);
+  // The building's own corner, beside the old cinema.
+  slab(0.1, high / 2, 0.1, [0.34, high - 0.02, 0.3], grey);
+  slab(wide / 2, 2.98, 0.24, [wide - 0.3, 0.12, 0.5], red);
+}
+/** Air conditioners hang under windows, and the street side of Metro Cinema's building has no single windows left. Neither does KFC's front. */
 export function withoutLoose<F extends Pick<Front, 'parts'>>(building: Building, front: F): F {
-  if (building.id !== METRO) return front;
-  const { a, normal } = metroCorner(building).front;
-  const onWall = ([x, , z]: Box['at']) => Math.abs((x - a[0]) * normal[0] + (z - a[1]) * normal[1]) < 0.5;
+  if (building.id !== METRO && building.id !== KFC) return front;
+  const { a, dir, normal, length } = building.id === METRO ? metroCorner(building).front : tramSide(building);
+  const reach = building.id === METRO ? length : kfcWide(length);
+  const onWall = ([x, , z]: Box['at']) => Math.abs((x - a[0]) * normal[0] + (z - a[1]) * normal[1]) < 0.5 && (x - a[0]) * dir[0] + (z - a[1]) * dir[1] < reach;
   return { ...front, parts: front.parts.filter((p) => p.kind !== 'cooler' || !onWall(p.at)) };
 }
 const LEDGE = 0xe6dabb;
@@ -318,6 +343,7 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
   return buildings.flatMap((building): Label[] => {
     if (building.id === FEITER) return feiterSigns([building]);
     if (building.id === AMIR) return amirSigns([building]);
+    if (building.id === STRAND) return strandSigns(building);
     if (building.id === K_TRAVEL) {
       // On the balconies two floors above هنكوك.
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));

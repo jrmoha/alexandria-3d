@@ -642,12 +642,19 @@ Result: PASS. code FLAG, look FLAG after a BLOCK for a missing picture, map FLAG
 - Files outside the list: `labels.ts` and `StreetObjects.tsx`, and the new `metropole.ts` and `metropolePlace.ts`.
 - Left as it is: the plain font, a balcony over the canopy, a litter bin in front of the gate, and curtains without folds.
 
-### P2 [todo] Shops at the Trianon junction
-Street photo 3 shows KFC's grey front with red bands, العزبي pharmacy, and the old cinema with Santos above it. Draw them without logos. A shop whose spot the sources don't confirm stays out, and the result says so.
+### P2 [done] Shops at the Trianon junction
+Street photo 3 shows KFC's grey front with red bands, العزبى pharmacy, and the old cinema with Santos above it. Draw them without logos. A shop whose spot the sources don't confirm stays out, and the result says so.
 Files: `src/scene/shops`, `data/overrides.json` and `public/data/raml.json` through `npm run data` if a place is missing, `docs/decisions/004-shops-from-photos.md`, `docs/reference/buildings.md`.
 Speed: at most 8,000 triangles.
 Changes: close-ups from the spot of photo 3, `shopping`, by day and at night.
 Done when: the map checker agrees with every spot and name. The look reviewer recognizes each front that was drawn. `npm run perf` passes.
+Result: PASS. code FLAG, map FLAG after a BLOCK for a wrong spelling, look FLAG after a BLOCK for a cut-off shopfront, both fixed in round 2. The corner has the old cinema with its round white front, Santos on the roof, العزبى, Baskin Robbins and KFC, in the order of photo 3. 191/192 draw calls, 7.76/7.88 million triangles, without `WEBGL_multi_draw` 197 and 7.96 million, 54 to 60 fps, 2.68 MB at the start. The new front has about 2,500 triangles.
+- العزبى is in neither source here. Its spot is clear in the photo, so it is in the code and not in the map data.
+- محمصة مفيد is off the map: the photo shows Baskin Robbins at its spot, and where it is instead is not known.
+- Baskin Robbins moved 14 m and Santos 66 m. `moved` in `data/overrides.json` now also works for places from Overture.
+- Three tests changed: two more landmarks are counted, the rule about plain bays skips the old cinema and counts the space behind its columns as inside, and one title. `strand.test.ts` checks the corner.
+- Files outside the list: `labels.ts`, `landmarks.ts`, `arrange.ts`, `StreetObjects.tsx`, `ContactShade.tsx`, `Player.tsx`, `scripts/area.ts`, `scripts/overture.ts`, decision 009 (a dated note), and the new `strand.ts` and `strandPlace.ts`.
+- Left as it is: a wire ends on the cinema's name box without a bracket, the wall over the wooden boards is flat and dark, and the name is faint by day.
 
 ### P3 [todo] Lamps and a crossing on Safia Zaghloul Street
 Street photos 9, 11 and 13 show street lamps with one curved arm and one lantern there, and the map draws two. The crossing over Al Iskandar Al Akbar Street stands about 10 m from its place in photo 3: it moves next to the yellow box.
@@ -674,6 +681,7 @@ Done when: tests find the three bins, no air conditioner in a balcony at the two
 
 Things noticed along the way. Not approved.
 
+- From P2, for Mostafa: is the brown shop with the red awning after KFC محمصة مفيد? Is العزبى at the junction still open? Should بـ لبن beside Taverna be added? Its sign can be read in photo 3, and Overture is 69% sure of it, just under our limit of 70%.
 - Two litter bins from OSM are missing from the map: `node/9407937908` at about 404, 308 and `node/11645472081` at about 787, 192. Found by the map checker in N1.
 - The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.
 - Two air conditioners reach into a balcony of the wall around the corner: `gob/8G3F5VWX+M9V5` at -138, 406 and `gob/8G3F6W24+4PHP` at 680, 1. And at inner corners open shutters may stand very close to a balcony, such as at `way/1173027063`. Found by the reviewers in N2.
@@ -694,6 +702,6 @@ Things noticed along the way. Not approved.
 - From the reviews of K1: Le Metropole and the Triomphe Hotel's building keep the older front on their sides, until Mostafa answers. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
 - From N3: on other houses with small iron balconies the kit may hang them so high that the window sill sticks out below, as it did at `gen/way/1283326434/1/r/61`. Among them are the two buildings that wait for an answer.
 - From the look review of L1: from about 87 m up over the middle of the map, the lawn of Saad Zaghloul Square and the sea vanish under the paving, and distant roads get jagged edges. It was there before L1. Visitors can't get up there.
-- From the street photos, left out of batch O: the street lamps on Safia Zaghloul Street have one curved arm with one lantern (photos 9, 11 and 13), and the map draws two. KFC's grey front with red bands, العزبي pharmacy and the old cinema with Santos above it stand at the junction at Trianon (photo 3). Cinema Rio has a grey shop beside its entrance (photos 16 and 17).
+- From the street photos, left out of batch O: the street lamps on Safia Zaghloul Street have one curved arm with one lantern (photos 9, 11 and 13), and the map draws two. KFC's grey front with red bands, العزبى pharmacy and the old cinema with Santos above it stand at the junction at Trianon (photo 3). Cinema Rio has a grey shop beside its entrance (photos 16 and 17).
 - The crossing over Al Iskandar Al Akbar Street at the Trianon junction is right beside the yellow box in street photo 3, about 10 m from where the general rule puts it (near 96, -66.5).
 - Questions for Mostafa about the street photos: does the traffic light in front of the Metropole have a countdown on the side of the sea? is Banque Misr beside Metro Cinema still closed, and what is beside it: a real entrance or closed doors? is Elite on the corner of Safia Zaghloul and شارع قيصر, with its long front on Safia Zaghloul Street? on which street is the row of shops in photo 6 (أمير, ساعاتي الأمانة, Hamasat)? Where are the furniture shop in photo 18, Chuan Chin in photo 19, and the junction with the palms in photo 14? Is there a fourth Trianon window near the sea end of Safia Zaghloul Street, and what stands after the hotel's entrance on Saad Zaghloul Street? Is the entrance of Amir Cinema on Al Horeya Road, just west of Safia Zaghloul Street, and what stands between it and the corner?

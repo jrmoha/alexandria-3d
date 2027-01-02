@@ -64,6 +64,7 @@ const LEFT_OUT = new Map([
   ['Lail Caffe and Restaurant', 'OSM has it as ليل'],
   ['Steigenberger Cecil Hotel', 'more than 300 m from the real one, which the map has'],
   ['Le Jardin at Sofitel Alexandria', "an old name of the Cecil's café"],
+  ['محمصة مفيد فرع محطة الرمل', 'street photo 3 shows Baskin Robbins at its spot, and where it is instead is not known'],
   ['نادي وفندق محطة الرمل للقوات المسلحة', 'a club of the armed forces, not a shop'],
 ]);
 const EAT = new Set(['cafe', 'restaurant', 'fast_food', 'ice_cream', 'pastry', 'bakery']);

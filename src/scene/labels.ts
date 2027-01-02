@@ -8,6 +8,7 @@ import { storeys } from '../shared/storeys.ts';
 import { bayCount } from './kit/layout.ts';
 import { REAL_SHOPS } from './shops/real.ts';
 import { PLATE, plateSpots } from './shops/slatted.ts';
+import { BASKIN_ROBBINS, STRAND, strandSpace } from './strandPlace.ts';
 import { wallsOf } from './walls.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 
@@ -119,6 +120,7 @@ const BLADE_WIDTH = 1.5;
  */
 export function shopSigns({ places, buildings, plain }: Pick<Area, 'places' | 'buildings'> & { plain?: ReadonlySet<string> }): Label[] {
   const built = insideAny(buildings.map((b) => b.outer));
+  const columns = insideAny(strandSpace(buildings));
   const walls = buildings.flatMap((b) => {
     const { each } = storeys(b.height);
     return wallsOf(b, []).filter((w) => w.length >= 1.5).map((w) => ({ ...w, key: `${b.id}/${w.seed}`, of: b.id, each }));
@@ -139,7 +141,7 @@ export function shopSigns({ places, buildings, plain }: Pick<Area, 'places' | 'b
         const q = nearestOnSegment(place.at, a, [a[0] + dir[0] * length, a[1] + dir[1] * length]);
         return { wall, q, gap: Math.hypot(q[0] - place.at[0], q[1] - place.at[1]) };
       })
-      .filter((w) => w.gap <= SIGN_REACH && facesRight(place.id, w.wall.normal) && !(guess && plain?.has(w.wall.of)))
+      .filter((w) => w.gap <= SIGN_REACH && facesRight(place.id, w.wall.normal) && !(guess && plain?.has(w.wall.of)) && (w.wall.of !== STRAND || place.id === BASKIN_ROBBINS))
       .toSorted((x, y) => x.gap - y.gap);
 
     search: for (const { wall, q } of near) {
@@ -168,7 +170,10 @@ export function shopSigns({ places, buildings, plain }: Pick<Area, 'places' | 'b
           const reach = row ? [0.15, 1, BLADE_OUT + BLADE_WIDTH / 2] : [0.15, 1];
           const open = [-0.5, 0, 0.5].every((k) => {
             const [ex, ez] = along(s + k * width);
-            return reach.every((d) => !built([ex + normal[0] * d, ez + normal[1] * d]));
+            return reach.every((d): boolean => {
+              const p: Pt = [ex + normal[0] * d, ez + normal[1] * d];
+              return !built(p) && (wall.of === STRAND || !columns(p));
+            });
           });
           if (!open) continue;
           taken.set(wall.key, [...others, { s, width, row }]);

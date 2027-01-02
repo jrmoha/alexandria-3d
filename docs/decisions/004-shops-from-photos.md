@@ -44,6 +44,8 @@ Date: 2026-12-26. Approved by Mostafa.
 
 Elite was here too until batch O. OSM has it as `node/9652132261`, 55 m away, so it was on the map twice.
 
+**One more, in batch P:** العزبى (pharmacy) at the Trianon junction, from street photo 3, which Mostafa may use for looking only. The spot is good: between the old cinema and Baskin Robbins. The photo has no public link, so the shop is in `src/scene/strandPlace.ts` and not in `data/overrides.json`.
+
 Photos: CC BY 4.0, by Marsupium, 18 May 2024, except El Saidy, 3 April 2022. Only names and colors are used, not logos. Mostafa said on 2026-12-26 that more can be added without asking, when a photo clearly shows the name and the spot.
 
 **To undo:** empty `places` in `data/overrides.json` and run `npm run data`.

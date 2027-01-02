@@ -8,6 +8,7 @@ import { AMIR_LATIN, amirSpace } from '../amirPlace.ts';
 import { METRO, metroCorner } from '../cinemaPlace.ts';
 import { TRIANON_CORNER } from '../landmarks.ts';
 import { isCorner, METROPOLE, metropoleWalls } from '../metropolePlace.ts';
+import { STRAND, STRAND_NAMES, strandSpace } from '../strandPlace.ts';
 import { ADDA, ADDA_DOORS, addaDoors } from '../eastPlace.ts';
 import { floorsOf, tallKey } from '../kit/front.ts';
 import { bayCount, SHOP } from '../kit/layout.ts';
@@ -69,15 +70,19 @@ const NEAR_SHOPS = 26;
  * counts where OSM has it: it is closed, and the made-up shops of other buildings shouldn't change because of it.
  */
 const MOVED_BANK: { id: string; from: Pt } = { id: 'node/3053266391', from: [424.9, 310.4] };
+/** The same for Santos, which has no front at the street any more, see strandPlace.ts. */
+const MOVED_CAFE: Pt = [179.2, -50.9];
 const PILLAR = 0.24;
 const isRoom = (kind: ShopKind) => (ROOMS as readonly string[]).includes(kind);
 
 /**
  * What photos show in a bay. Metro Cinema's building has closed doors beside its bank, in street photos 11 and 13: which of them is
  * the way in, is a guess. Le Metropole has plain wall beside Trianon, around the arched windows, the way in and the corner door of metropole.ts.
+ * The closed cinema in strand.ts has no shops either.
  */
 function photographed(building: Dressed['building'], wall: Wall, bay: number): ShopKind | 'wall' | null {
   if (building.id === METROPOLE) return isCorner(wall) || wall.seed === metropoleWalls([building])?.saad.seed ? 'wall' : null;
+  if (building.id === STRAND) return 'wall';
   if (building.id !== METRO || wall.seed !== metroCorner(building).front.seed) return null;
   return bay === 1 ? 'entry' : 'closed';
 }
@@ -95,8 +100,9 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
   // Some places have a name more than once, and count as one.
-  const crowd = boards.filter((b) => b.id !== AMIR_LATIN && b.id !== TRIANON_CORNER).map((b): Pt => (b.id === MOVED_BANK.id ? MOVED_BANK.from : [b.at[0], b.at[2]]));
+  const crowd = boards.filter((b) => b.id !== AMIR_LATIN && b.id !== TRIANON_CORNER && !STRAND_NAMES.has(b.id)).map((b): Pt => (b.id === MOVED_BANK.id ? MOVED_BANK.from : [b.at[0], b.at[2]])).concat([MOVED_CAFE]);
   const taken = insideAny([...dressed.map((d) => d.building.outer), ...amirSpace(dressed)]);
+  const columns = insideAny(strandSpace(dressed.map((d) => d.building)));
   const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), bare: new Set(), pieces: [] };
 
   for (const { building, facade } of dressed) {
@@ -110,7 +116,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
       const spot = (s: number, out: number): Pt => [
         wall.a[0] + wall.dir[0] * s + wall.normal[0] * out, wall.a[1] + wall.dir[1] * s + wall.normal[1] * out,
       ];
-      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6))
+      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6)) && (building.id === STRAND || !columns(spot((i + 0.5) * bay, 0.6)))
         && !entrances.some((e) => distToLine(spot((i + 0.5) * bay, 0), e.line) < e.half + bay / 2));
       const units: Unit[] = [];
       const own = boards.filter((l) => {
@@ -131,7 +137,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
 
     // One opening is the way up to the flats, on the wall with the most open bays.
     const main = walls.toSorted((a, b) => b.free.filter(Boolean).length - a.free.filter(Boolean).length)[0];
-    if (main) {
+    if (main && building.id !== STRAND) {
       const spare = main.free.flatMap((ok, i) => (ok && !main.units.some((u) => i >= u.first && i < u.first + u.count) ? [i] : []));
       const first = spare[Math.floor(spare.length / 2)];
       if (first !== undefined) main.units.push({ first, count: 1, kind: 'entry', key: `${building.id}/entry` });
@@ -149,7 +155,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
         const seen = photographed(building, wall, i);
         if (seen === 'wall') {
           used.add(i);
-          if (!isCorner(wall)) walled.add(i);
+          if (!isCorner(wall) && building.id !== STRAND) walled.add(i);
           continue;
         }
         if (seen) {

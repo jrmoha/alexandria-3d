@@ -98,8 +98,15 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/omda': { bays: 2, board: '#d01f28', text: '#ffffff', faces: [-1, -1], awning: ['#b5202a'], shutter: 'middle' },
   // كشرى الهرم: red letters on black, over white metal doors.
   'photo/haram': { bays: 2, board: '#17171a', text: '#d8392f', faces: [-1, 1], shutter: 'middle' },
-  // The food row by the station. KFC: a white sign with red letters in a dark red front, two floors tall.
-  'node/6591779089': { bays: 3, board: '#f4f2ee', text: '#d0202c', clad: '#961b32', tall: true },
+  // The food row by the station. KFC: white letters on grey metal, two floors tall, with the red bands of landmarks.ts. Street photo 3.
+  'node/6591779089': { bays: 4, board: '#55585c', text: '#f4f4f2', clad: '#55585c', tall: true, faces: [-1, -1], sign: 'KFC دجاج كنتاكي', letters: 0.6 },
+  // Baskin Robbins: white letters on dark purple, beside KFC.
+  'ovt/50e6504d-05a9-4d1a-8d15-67278ac18f04': { bays: 1, board: '#3b2f68', text: '#f4f2f4', faces: [-1, -1] },
+  // العزبى at the junction: white letters on blue, with its metal doors down. Its big board and the names above it are in strand.ts.
+  'sign/ezaby': { bays: 2, board: '#1f3f9a', text: '#ffffff', inside: 'closed' },
+  'sign/ezaby-board': { bays: 1, board: '#1f3f9a', text: '#ffffff', painted: true },
+  'sign/strand': { bays: 1, board: '#d6d7da', text: '#756b57', painted: true },
+  'sign/santos': { bays: 1, board: '#d6d7da', text: '#b02a5c', painted: true },
   // جاد: red letters on grey metal, over a red awning. It faces the station, beside Buffet Misr.
   'node/9379262474': { bays: 2, board: '#a3a8ad', text: '#a00d18', clad: '#4a4f56', faces: [-1, -1], awning: ['#c8232d'] },
   // بوفيه مصر: white letters on dark brown stone, and a striped awning.

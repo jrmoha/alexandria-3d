@@ -4,6 +4,7 @@ import { benches, benchFloor } from '../life/people.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
 import type { Shade } from './kit/front.ts';
+import { STRAND, strandBuilding } from './strandPlace.ts';
 import { AMIR, amirBuilding } from './amirPlace.ts';
 import { lampPosts } from './lampPosts.ts';
 import { night } from './night.ts';
@@ -54,7 +55,7 @@ export function ContactShade({ area }: { area: Area }) {
   const geometry = useMemo(() => {
     const position: number[] = [];
     const dark: number[] = [];
-    for (const building of area.buildings.map((b) => (b.id === AMIR ? amirBuilding(b) : b))) {
+    for (const building of area.buildings.map((b) => (b.id === AMIR ? amirBuilding(b) : b.id === STRAND ? strandBuilding(b) : b))) {
       // The station's floor ends in the open, where you see its corners.
       if (building.id === HALL) for (const wedge of shadeCorners(wallsOf(building, []), OUT)) wedge.forEach(([x, z], i) => {
         position.push(x, 0.19, z);

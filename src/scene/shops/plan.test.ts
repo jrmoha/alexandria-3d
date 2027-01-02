@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { STRAND, strandSpace } from '../strandPlace.ts';
 import { isCorner, METROPOLE, metropoleWalls } from '../metropolePlace.ts';
 import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
@@ -80,7 +81,8 @@ test('windows at the street are of one kind in a building, and the stone base le
 });
 
 test('no wall at the street has two plain bays side by side, and short walls have none', () => {
-  const inBuilding = insideAny(dressed.map((d) => d.building.outer));
+  // No neighbor opens into the space behind the old cinema's columns, so it counts as inside.
+  const inBuilding = insideAny([...dressed.map((d) => d.building.outer), ...strandSpace(dressed.map((d) => d.building))]);
   const bad: string[] = [];
   let plain = 0;
   // Doors from the building kit are openings too.
@@ -92,6 +94,8 @@ test('no wall at the street has two plain bays side by side, and short walls hav
     for (const wall of wallsOf(building, [])) {
       // The walls of Le Metropole at the junction follow photos, not this rule: see metropole.test.ts.
       if (building.id === METROPOLE && (isCorner(wall) || photographed.has(wall.seed))) continue;
+      // The closed cinema behind the columns: see strand.test.ts.
+      if (building.id === STRAND) continue;
       const bays = bayCount(wall.length, facade.bay);
       const bay = wall.length / Math.max(1, bays);
       const own = openings.flatMap((s) => {

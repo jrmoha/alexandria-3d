@@ -61,7 +61,7 @@ test('every shop from a photo is on the map, and is not in OSM already', () => {
   }
 });
 
-test('places that a photo shows somewhere else are moved, and exist in OSM', () => {
+test('places that a photo shows somewhere else are moved, and exist in our sources', () => {
   const moved = Object.entries(overrides.moved ?? {});
   expect(moved.length).toBeGreaterThan(0);
   const before = buildArea(load(), { ...overrides, moved: {} }, heights, mix);

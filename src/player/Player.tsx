@@ -14,6 +14,7 @@ import { eastOutlines } from '../scene/eastPlace.ts';
 import { medicineOutlines } from '../scene/medicinePlace.ts';
 import { fuelOutlines } from '../scene/fuelPlace.ts';
 import { operaOutlines, openGate } from '../scene/operaPlace.ts';
+import { STRAND, strandBuilding } from '../scene/strandPlace.ts';
 import { AMIR, amirBuilding, amirOutlines } from '../scene/amirPlace.ts';
 import { RIO, rioBuilding } from '../scene/rioPlace.ts';
 import { statueOutline } from '../scene/statuePlace.ts';
@@ -32,7 +33,7 @@ const MAX_FRAME_S = 0.5;
 
 export function Player({ area, facades }: { area: Area; facades: Facades }) {
   const { collider, landing } = useMemo(() => {
-    const buildings = openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b.id === AMIR ? amirBuilding(b) : b));
+    const buildings = openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b.id === AMIR ? amirBuilding(b) : b.id === STRAND ? strandBuilding(b) : b));
     const solids = [
       ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...amirOutlines(area), ...operaOutlines(area), ...fuelOutlines(area), ...eastOutlines(area), ...medicineOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
       ...streetOutlines(arrange(area, facades).objects),
