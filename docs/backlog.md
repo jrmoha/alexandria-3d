@@ -683,12 +683,18 @@ Result: PASS. code FLAG, map FLAG after a BLOCK for a false sentence in the note
 - Outside the list: `rioPlace.ts`.
 - Left as it is: at night the shelves light nothing around them.
 
-### P5 [todo] Small faults
+### P5 [done] Small faults
 Two litter bins from OSM are missing (`node/9407937908`, `node/11645472081`), and one stands half inside a wall (`node/9641958550`). Two air conditioners reach into a balcony around the corner, at `gob/8G3F5VWX+M9V5` and `gob/8G3F6W24+4PHP`. You can walk through the columns of the Chamber of Commerce.
 Files: `src/scene/osmObjects.ts`, `src/scene/streetPlaces.ts`, `src/scene/kit/front.ts`, `src/player/Player.tsx`, their tests.
 Speed: at most 2,000 triangles.
 Changes: a close-up of each spot.
 Done when: tests find the three bins, no air conditioner in a balcony at the two corners, and both columns in the player's list of solid things. `npm run perf` passes.
+Result: PASS. code PASS, map PASS, look FLAG without a blocking fault. Measured together with the other changes after P3: 191/192 draw calls, 7.75/7.88 million triangles, without `WEBGL_multi_draw` 197 and 7.95 million, 55 to 60 fps, 2.68 MB at the start.
+- All ten bins of OSM are on the map, and a test compares them with the raw file. `node/11645472081` stands 1.8 m from its point, which lies in a roadway on our map, and `node/9641958550` 1.25 m from its own, clear of a door.
+- Exactly two of 3,921 air conditioners are gone.
+- Both columns are solid. What the player can't walk through is now in `src/player/solids.ts`, so that a test can walk into it.
+- Outside the list: `sidewalks.ts` (a bin that is moved off a roadway no longer keeps the corner there from being round), `chamber.ts` and `solids.ts`.
+- Left as it is: the moved bin stands near the middle of a narrow sidewalk.
 
 ## Ideas
 
@@ -697,12 +703,10 @@ Things noticed along the way. Not approved.
 - From P3, for Mostafa: do the lamps on Safia Zaghloul Street have one arm all the way from Trianon to Metro Cinema, and past Al Horeya Road? Should the ones on at least the first 50 m of Al Iskandar Al Akbar Street get one arm too, as in photo 3?
 - From the map check of P4: street photo 16 shows light blue-grey stone around Cinema Rio's entrance, and the map has brown granite, from photos of 2022 and 2025. Question for Mostafa: which one is there now? And `docs/reference/buildings.md` still says that thirty-six shops follow the street photos, which is an old number.
 - From P2, for Mostafa: does محمصة مفيد sell nuts and coffee, or ice cream as Overture says?
-- Two litter bins from OSM are missing from the map: `node/9407937908` at about 404, 308 and `node/11645472081` at about 787, 192. Found by the map checker in N1.
-- The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.
-- Two air conditioners reach into a balcony of the wall around the corner: `gob/8G3F5VWX+M9V5` at -138, 406 and `gob/8G3F6W24+4PHP` at 680, 1. And at inner corners open shutters may stand very close to a balcony, such as at `way/1173027063`. Found by the reviewers in N2.
+- At inner corners open shutters may stand very close to a balcony, such as at `way/1173027063`. Found by the reviewers in N2.
 - At the Cecil Hotel a lantern covers the last letter of the sign, seen from about 120 m. Found by the look reviewer in M3.
 - Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Found by the look reviewer in M1. In pictures from there, taken for the plan of batch N, no such wall was found. The one on the right in `photo-3` was the Chamber of Commerce, see N4.
-- From the reviews of N4: you can walk into the columns of the Chamber of Commerce, because they are not in the player's list of solid things. In the photo they stand farther apart, back in an opening, and there are a coat of arms and carved brackets. Question for Mostafa: do its two long sides really have no windows or doors? The photo doesn't show them. And the brown posts of a bay window on the white house near -20, 2 show a zigzag pattern from there.
+- From the reviews of N4: in the photo the columns of the Chamber of Commerce stand farther apart, back in an opening, and there are a coat of arms and carved brackets. Question for Mostafa: do its two long sides really have no windows or doors? The photo doesn't show them. And the brown posts of a bay window on the white house near -20, 2 show a zigzag pattern from there.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge. Street photo 5 shows cables above Trianon, and what look like folded grey shutters beside the balcony doors.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.

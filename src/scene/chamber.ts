@@ -12,6 +12,8 @@ const FLUTES = 24;
 /** Meters. The column stands on a square foot and carries a square plate. */
 const SHAFT = { foot: 0.62, head: 0.52, groove: 0.07 };
 const BASE = 0.75;
+/** The side of the square foot. */
+const FOOT = 1.6;
 const CAPITAL = 1.5;
 
 export type Column = { at: Pt; turn: number; tall: number };
@@ -25,6 +27,13 @@ export function chamberColumns(area: Area): Column[] {
     const along = front.length * (0.5 + side * 0.16);
     return { at: [front.a[0] + front.dir[0] * along + front.normal[0] * 0.2, front.a[1] + front.dir[1] * along + front.normal[1] * 0.2], turn: front.turn, tall: building.height * 0.8 };
   });
+}
+
+/** Their square feet, for the player. */
+export function chamberOutlines(area: Area): Pt[][] {
+  return chamberColumns(area).map(({ at, turn }) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i = 0, j = 0]): Pt => [
+    at[0] + (Math.cos(turn) * i + Math.sin(turn) * j) * FOOT / 2, at[1] + (-Math.sin(turn) * i + Math.cos(turn) * j) * FOOT / 2,
+  ]));
 }
 
 /** A shaft with round grooves and a narrow ridge between two of them. */
@@ -80,7 +89,7 @@ export function chamberColumn(tall: number): BufferGeometry[] {
   const top = tall - CAPITAL;
   const around = (count: number, shift: number) => Array.from({ length: count }, (_, i) => ((i + shift) / count) * Math.PI * 2);
   return [
-    plate(1.6, 0, 0.28), drum(0.78, 0.78, 0.28, 0.44), drum(0.68, 0.66, 0.44, 0.56, SHADY), drum(0.72, 0.68, 0.56, BASE),
+    plate(FOOT, 0, 0.28), drum(0.78, 0.78, 0.28, 0.44), drum(0.68, 0.66, 0.44, 0.56, SHADY), drum(0.72, 0.68, 0.56, BASE),
     shaft(BASE, top),
     drum(0.58, 0.58, top, top + 0.1), drum(0.47, 0.72, top + 0.1, tall - 0.2, SHADY),
     ...around(8, 0).flatMap((angle) => leaf(angle, 0.5, top + 0.1, 0.55, 0.34)),

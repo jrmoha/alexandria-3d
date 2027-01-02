@@ -287,6 +287,8 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
   const { half, low, high } = windowOf(facade);
   if (!half) return;
   const width = half * 2 * bay;
+  // At an inner corner a balcony of the next wall can reach in front of this one.
+  const nextTo = (middle: number) => walls.some((w) => w !== wall && w.open && balconiesOn(house, w).some((other) => meet(standing(wall, middle, 0.9, 0.45), other)));
   for (let floor = facade.ground === 'windows' ? 0 : 1; floor < floors; floor++) {
     const bottom = (floor + low) * each;
     const tall = (high - low) * each;
@@ -312,7 +314,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
       // Where one is gone, the balcony of the other wall is too close for an air conditioner.
       const onBalcony = floor >= from && [...spans, ...gone].some((s) => i >= s.first && i < s.first + s.count);
       const cooled = typical && pick(`${building.id}/${seed}/${floor}/${i}`, 'cooler', 0, 99) < 14;
-      if ((state === 10 || cooled) && !onBalcony && floor > 0) add('cooler', middle, bottom - 0.45, 0.06, [1, 1, 1], AC);
+      if ((state === 10 || cooled) && !onBalcony && floor > 0 && !(floor >= from && nextTo(middle))) add('cooler', middle, bottom - 0.45, 0.06, [1, 1, 1], AC);
     }
   }
 

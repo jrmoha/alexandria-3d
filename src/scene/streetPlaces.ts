@@ -21,6 +21,12 @@ export type StreetPlaces = { kiosks: Placed[]; ads: Placed[]; tables: Placed[]; 
 /** Our road widths don't quite match OSM's points, so some of its bins would stand in a roadway. */
 const onRoad = (at: Pt, streets: Area['streets']) => streets.some((s) => s.kind !== 'foot' && distToLine(at, s.line) < s.width / 2);
 
+/** Half a bin and a little room. */
+const BIN = 0.4;
+/** Whether a bin can stand where OSM has it: not in a roadway, and not in or right at a wall. */
+const inWall = (at: Pt, { buildings }: Area) => buildings.some(({ outer }) => inRing(at, outer) || distToLine(at, [...outer, outer[0]!]) < BIN);
+const binFits = (at: Pt, area: Area) => !onRoad(at, area.streets) && !inWall(at, area);
+
 /** Everything that must stay free: roads, walls, trees, lamps, the tram and what is already placed. */
 function createRoom(area: Area) {
   const lamps = lampPositions(area);
@@ -29,7 +35,7 @@ function createRoom(area: Area) {
   const taken: { at: Pt; r: number }[] = [
     ...lamps.map((at) => ({ at, r: 0.5 })), ...poles.map((at) => ({ at, r: 0.5 })), ...area.trees.map((at) => ({ at, r: 0.8 })),
     ...MASTS.map(({ at }) => ({ at, r: 0.5 })), ...[...SHELTERS.values()].map((at) => ({ at, r: 2.6 })), ...[...FOUNTAINS.values()].map((at) => ({ at, r: FOUNTAIN_RADIUS + 0.5 })),
-    ...[...[...BINS.values()].filter((at) => !onRoad(at, area.streets)), ...TAPS.values()].map((at) => ({ at, r: 0.5 })),
+    ...[...[...BINS.values()].filter((at) => binFits(at, area)), ...TAPS.values()].map((at) => ({ at, r: 0.5 })),
     ...worshipFronts(area).map(({ spot, place }) => ({ at: spot(...place.board), r: 2.2 })),
   ];
   const { minX, maxX, minZ, maxZ } = area.bounds;
@@ -150,10 +156,11 @@ export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces 
     if (pick(spot.key, 'ad', 0, 2) < 2 && !hides(spot.at, 0.7)) add(found.ads, { ...spot, turn: spot.turn + Math.PI / 2 }, 0.6, 55, 0.9);
   }
 
-  // Bins in a roadway go to the nearest free spot beside it. Last, so that nothing else has to make room for them.
+  // Bins in a roadway or a wall go to the nearest free spot beside it. Last, so that nothing else has to make room for them.
   for (const [key, at] of BINS) {
-    if (!onRoad(at, area.streets)) found.bins.push({ key, at, turn: 0 });
-    else around(at).some((p) => add(found.bins, { key, at: p, turn: 0 }, 0.4));
+    if (binFits(at, area)) found.bins.push({ key, at, turn: 0 });
+    // From a wall it goes far enough not to stand in front of a door.
+    else around(at).some((p) => add(found.bins, { key, at: p, turn: 0 }, BIN, 0, inWall(at, area) ? 1.2 : BIN));
   }
   return found;
 }

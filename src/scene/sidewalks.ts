@@ -515,7 +515,8 @@ function buildSidewalks(area: Area): Sidewalks {
 
   const walled = insideAny(area.buildings.map((b) => b.outer));
   const blocked = (p: Pt) => walled(p) || onRoad(p, null) || byTram(p, 1.9);
-  const things = [...lampPositions(area), ...area.trees, ...wirePoles(area).map((p) => p.at), ...BINS.values(), ...TAPS.values()];
+  // A bin in a roadway is moved to a free spot later, so the corner there can be round.
+  const things = [...lampPositions(area), ...area.trees, ...wirePoles(area).map((p) => p.at), ...[...BINS.values()].filter((p) => !onRoad(p, null)), ...TAPS.values()];
   const corners = roundCorners(all, blocked, things);
   // A short bit of curb along the old edge would be left standing in front of a round corner.
   const edges: Pt[][] = [];

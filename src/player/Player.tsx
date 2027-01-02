@@ -5,26 +5,11 @@ import { Euler } from 'three';
 import type { Facades } from '../shared/facades.ts';
 import type { Area } from '../shared/schema.ts';
 import { pose } from '../state/pose.ts';
-import { parkedIn } from '../life/shared.ts';
-import { arrange } from '../scene/arrange.ts';
-import { stationOutlines } from '../scene/station.ts';
-import { streetOutlines } from '../scene/streetPlaces.ts';
-import { darwishOutline } from '../scene/cinemaPlace.ts';
-import { eastOutlines } from '../scene/eastPlace.ts';
-import { medicineOutlines } from '../scene/medicinePlace.ts';
-import { fuelOutlines } from '../scene/fuelPlace.ts';
-import { operaOutlines, openGate } from '../scene/operaPlace.ts';
-import { STRAND, strandBuilding } from '../scene/strandPlace.ts';
-import { AMIR, amirBuilding, amirOutlines } from '../scene/amirPlace.ts';
-import { RIO, rioBuilding } from '../scene/rioPlace.ts';
-import { statueOutline } from '../scene/statuePlace.ts';
-import { HALL, terminalOutlines } from '../scene/terminal.ts';
-import { worshipOutlines } from '../scene/worshipPlace.ts';
-import { carOutline } from '../life/traffic.ts';
 import { useMap } from '../state/map.ts';
 import { createCollider } from './collision.ts';
 import { createLanding, yawTo } from './landing.ts';
 import { EYE_HEIGHT, MOVE_KEYS, velocity } from './motion.ts';
+import { solidsOf } from './solids.ts';
 
 /** Clicking inside this element captures the mouse. The clock and map stay clickable. */
 export const SCENE_ID = 'scene';
@@ -33,11 +18,7 @@ const MAX_FRAME_S = 0.5;
 
 export function Player({ area, facades }: { area: Area; facades: Facades }) {
   const { collider, landing } = useMemo(() => {
-    const buildings = openGate(area.buildings.filter((b) => b.id !== HALL)).map((b) => (b.id === RIO ? rioBuilding(b) : b.id === AMIR ? amirBuilding(b) : b.id === STRAND ? strandBuilding(b) : b));
-    const solids = [
-      ...parkedIn(area).map(carOutline), ...statueOutline(area), ...darwishOutline(area), ...amirOutlines(area), ...operaOutlines(area), ...fuelOutlines(area), ...eastOutlines(area), ...medicineOutlines(area), ...stationOutlines(area), ...worshipOutlines(area), ...terminalOutlines(area),
-      ...streetOutlines(arrange(area, facades).objects),
-    ];
+    const { buildings, solids } = solidsOf(area, facades);
     const walls = createCollider({ ...area, buildings }, solids);
     return { collider: walls, landing: createLanding(area, [...buildings.map((b) => b.outer), ...solids], walls) };
   }, [area, facades]);
