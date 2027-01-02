@@ -505,14 +505,15 @@ This batch may add no draw calls, and at most 0.02 MB at the start.
 The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
 Two buildings wait for Mostafa's answer, so their walls, parts and colors don't change: the Triomphe Hotel's building (`way/1050646530`) and Le Metropole (`way/559460421`).
 
-### N1 [todo] Litter bins off the road
-Three of the eight bins from OSM stand in a roadway of our map, 0.4 to 2.4 m from its edge, because its road widths don't quite match: `node/9641958553`, `node/9641958559` and `node/9641958561`. Draw each on the nearest free spot on the sidewalk, as bus stops already are. The place from OSM stays in `osmObjects.ts`.
+### N1 [done] Litter bins off the road
+Three of the eight bins on our map, all from OSM, stand in a roadway there, 0.4 to 2.4 m from its edge, because its road widths don't quite match: `node/9641958553`, `node/9641958559` and `node/9641958561`. Draw each on the nearest free spot on the sidewalk, as bus stops already are. The place from OSM stays in `osmObjects.ts`.
 Files: `src/scene/streetPlaces.ts` and its test, `src/scene/StreetObjects.tsx`, `src/scene/sidewalks.ts` if it needs the new places, `README.md` for the time of the speed check.
 Speed: nothing changes.
 Changes: close-ups of the three bins, before and after.
 Done when: a test finds no bin in a roadway, and the other five are where OSM has them. The look reviewer sees the three bins on the sidewalk.
+Result: PASS. code PASS, look FLAG, map PASS. The bins moved 1.0, 2.5 and 2.75 m, each to its own side of the street, and nothing else on the sidewalks moved. 191/192 draw calls, 7.69/7.81 million triangles, 2.67 MB at the start. Left as it is: the bin near Safia Zaghloul Street stands at the curb in front of a shop's glass door, because that is the nearest free spot. Mostafa approved the batch in chat on 2027-01-02.
 
-### N2 [todo] No balconies through each other
+### N2 [doing] No balconies through each other
 On houses with the old front, balconies of two walls go through each other at inner corners, at about 45 houses by a rough count. Leave out the made-up one on the shorter wall, as M4 did for the kit. Balconies known from photos stay.
 Files: `src/scene/kit/front.ts`, `src/scene/kit/front.test.ts`, `docs/reference/kit.md`.
 Speed: a little less to draw.
@@ -536,7 +537,9 @@ Done when: the look reviewer sees even blocks that aren't stretched, and fluted 
 
 Things noticed along the way. Not approved.
 
-- On Saad Zaghloul Street a litter bin seems to stand in the roadway, seen from about -112, 161 and -129, 178. At the Cecil Hotel a lantern covers the last letter of the sign, seen from about 120 m. Found by the look reviewer in M3.
+- Two litter bins from OSM are missing from the map: `node/9407937908` at about 404, 308 and `node/11645472081` at about 787, 192. Found by the map checker in N1.
+- The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.
+- At the Cecil Hotel a lantern covers the last letter of the sign, seen from about 120 m. Found by the look reviewer in M3.
 - Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Similar streaks are on the right wall in the view `photo-3`. Found by the look reviewer in M1.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.

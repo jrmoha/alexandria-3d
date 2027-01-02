@@ -14,7 +14,10 @@ import { worshipFronts, worshipOutlines } from './worshipPlace.ts';
 export const FOUNTAIN_RADIUS = 2.2;
 
 export type Placed = { at: Pt; turn: number; key: string };
-export type StreetPlaces = { kiosks: Placed[]; ads: Placed[]; tables: Placed[]; pots: Placed[]; stops: Label[] };
+export type StreetPlaces = { kiosks: Placed[]; ads: Placed[]; tables: Placed[]; pots: Placed[]; bins: Placed[]; stops: Label[] };
+
+/** Our road widths don't quite match OSM's points, so some of its bins would stand in a roadway. */
+const onRoad = (at: Pt, streets: Area['streets']) => streets.some((s) => s.kind !== 'foot' && distToLine(at, s.line) < s.width / 2);
 
 /** Everything that must stay free: roads, walls, trees, lamps, the tram and what is already placed. */
 function createRoom(area: Area) {
@@ -24,7 +27,7 @@ function createRoom(area: Area) {
   const taken: { at: Pt; r: number }[] = [
     ...lamps.map((at) => ({ at, r: 0.5 })), ...poles.map((at) => ({ at, r: 0.5 })), ...area.trees.map((at) => ({ at, r: 0.8 })),
     ...[...SHELTERS.values()].map((at) => ({ at, r: 2.6 })), ...[...FOUNTAINS.values()].map((at) => ({ at, r: FOUNTAIN_RADIUS + 0.5 })),
-    ...[...BINS.values(), ...TAPS.values()].map((at) => ({ at, r: 0.5 })),
+    ...[...[...BINS.values()].filter((at) => !onRoad(at, area.streets)), ...TAPS.values()].map((at) => ({ at, r: 0.5 })),
     ...worshipFronts(area).map(({ spot, place }) => ({ at: spot(...place.board), r: 2.2 })),
   ];
   const { minX, maxX, minZ, maxZ } = area.bounds;
@@ -60,6 +63,10 @@ function towardRoad(at: Pt, streets: Area['streets']): number {
   return Math.atan2(best.q[0] - at[0], best.q[1] - at[1]);
 }
 
+/** Spots around a place, the nearest first. */
+const around = (at: Pt): Pt[] => Array.from({ length: 24 }, (_, r) => (r + 1) * 0.25).flatMap((r) => Array.from({ length: 24 }, (_, i): Pt =>
+  [at[0] + Math.cos((i / 12) * Math.PI) * r, at[1] + Math.sin((i / 12) * Math.PI) * r]));
+
 /** Spots along both sides of the main streets, this far behind the curb. */
 function alongStreets(area: Area, every: number, behind: number): Placed[] {
   const spots: Placed[] = [];
@@ -86,7 +93,7 @@ function alongStreets(area: Area, every: number, behind: number): Placed[] {
 export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces {
   const { free, take } = createRoom(area);
   const hides = namesBehind(signs);
-  const found: StreetPlaces = { kiosks: [], ads: [], tables: [], pots: [], stops: [] };
+  const found: StreetPlaces = { kiosks: [], ads: [], tables: [], pots: [], bins: [], stops: [] };
   const add = (list: Placed[], spot: Placed, r: number, apart = 0, wall = r) => {
     if (!free(spot.at, r, wall) || list.some((o) => Math.hypot(o.at[0] - spot.at[0], o.at[1] - spot.at[1]) < apart)) return false;
     list.push(spot);
@@ -134,6 +141,12 @@ export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces 
   }
   for (const spot of alongStreets(area, 23, 0.75)) {
     if (pick(spot.key, 'ad', 0, 2) < 2 && !hides(spot.at, 0.7)) add(found.ads, { ...spot, turn: spot.turn + Math.PI / 2 }, 0.6, 55, 0.9);
+  }
+
+  // Bins in a roadway go to the nearest free spot beside it. Last, so that nothing else has to make room for them.
+  for (const [key, at] of BINS) {
+    if (!onRoad(at, area.streets)) found.bins.push({ key, at, turn: 0 });
+    else around(at).some((p) => add(found.bins, { key, at: p, turn: 0 }, 0.4));
   }
   return found;
 }

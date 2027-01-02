@@ -5,7 +5,7 @@ import { hash, pick } from '../shared/hash.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
 import { NOISE, WORN_PAINT } from './glsl.ts';
 import { grimy } from './grime.ts';
-import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { FOUNTAINS, TAPS } from './osmObjects.ts';
 import { lampCaster, type Post } from './lampPosts.ts';
 import { night } from './night.ts';
 import { kioskLight } from './shops/lit.ts';
@@ -153,7 +153,7 @@ export function StreetObjects({ places, lamps }: { places: StreetPlaces; lamps: 
     return mergeGeometries([
       ...set(lamps.map(({ at, turn }) => ({ key: '', at, turn })), () => [caster.clone()], 0, () => SHADOW_ONLY),
       ...set(places.kiosks, kiosk, 0.1, kioskLight), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
-      ...set(real(BINS), bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
+      ...set(places.bins, bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
       ...set(places.stops.map((s) => ({ key: s.id, at: [s.at[0], s.at[2]], turn: s.turn })), posts, 0),
     ]);
   }, [places, lamps]);
