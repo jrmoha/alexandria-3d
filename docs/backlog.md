@@ -617,6 +617,52 @@ Result: PASS. code FLAG, look FLAG after a BLOCK for two surfaces in one place, 
 - It joins the mesh of the street objects, so there is no `Amir.tsx` and `Scene.tsx` didn't change. The code is in `src/scene/amir.ts` and `src/scene/amirPlace.ts`. Files outside the list: `Player.tsx`, `Labels.tsx`, `StreetObjects.tsx`, `ContactShade.tsx`, `arrange.ts`, `cables.ts`, `landmarks.ts`, `shops/plan.ts`, `shops/real.ts`.
 - Left as it is: the stone has no speckles, nothing shows behind the glass doors, and the floor under the canopy has no tiles.
 
+## Batch P: the rest of what the street photos show
+
+Approved: no
+New packages: none
+From the same 17 street photos, for looking only: see [decision 010](decisions/010-photos-with-permission.md). Draw only what a photo shows. What is estimated is marked as an estimate in the notes.
+It builds on batch O, so its branch starts from `batch/O`.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.74 and 7.87 of 8 million triangles in `npm run perf`, 2.68 of 2.7 MB at the start. Without `WEBGL_multi_draw` 197 draw calls and 7.94 million triangles.
+This batch may add no draw calls, at most 30,000 triangles in all five tasks together, and at most 0.01 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+The Triomphe Hotel's building (`way/1050646530`) doesn't change. Le Metropole (`way/559460421`) changes on its ground floor only, in P1.
+
+### P1 [todo] Le Metropole's ground floor
+Trianon's band runs along nearly the whole side on Safia Zaghloul Street, in the 2024 photo and street photo 4. The round corner gets its dark folding gate in a cream wall, under an iron canopy. On Saad Zaghloul Street, the made-up shops left of Trianon become pink wall with arched windows and the hotel's entrance, as far as photo 5 and the 2024 photo show them.
+Files: `src/scene/landmarks.ts`, `src/scene/shops`, `docs/reference/buildings.md`.
+Speed: at most 8,000 triangles.
+Changes: `photo-1`, and close-ups of both sides and the corner, by day and at night.
+Done when: the look reviewer sees the long band, the gate under its canopy, and the arched windows. The upper floors come out the same. The map checker agrees with the photos. `npm run perf` passes.
+
+### P2 [todo] Shops at the Trianon junction
+Street photo 3 shows KFC's grey front with red bands, العزبي pharmacy, and the old cinema with Santos above it. Draw them without logos. A shop whose spot the sources don't confirm stays out, and the result says so.
+Files: `src/scene/shops`, `data/overrides.json` and `public/data/raml.json` through `npm run data` if a place is missing, `docs/decisions/004-shops-from-photos.md`, `docs/reference/buildings.md`.
+Speed: at most 8,000 triangles.
+Changes: close-ups from the spot of photo 3, `shopping`, by day and at night.
+Done when: the map checker agrees with every spot and name. The look reviewer recognizes each front that was drawn. `npm run perf` passes.
+
+### P3 [todo] Lamps and a crossing on Safia Zaghloul Street
+Street photos 9, 11 and 13 show street lamps with one curved arm and one lantern there, and the map draws two. The crossing over Al Iskandar Al Akbar Street stands about 10 m from its place in photo 3: it moves next to the yellow box.
+Files: `src/scene/lampPosts.ts`, `src/scene/Lamps.tsx`, `src/scene/pavement.ts`, `src/scene/trianonPlace.ts`, their tests, `docs/reference/buildings.md`.
+Speed: no more triangles than before.
+Changes: close-ups from the spots of photos 3 and 9, by day and at night.
+Done when: a test finds one arm on every lamp of that street and two on the others. The look reviewer sees the lamps and the crossing beside the yellow box. Other crossings don't change. `npm run perf` passes.
+
+### P4 [todo] The shop beside Cinema Rio
+Street photos 16 and 17 show a grey shop beside the entrance of Cinema Rio. Draw it.
+Files: `src/scene/Rio.tsx`, `docs/reference/buildings.md`.
+Speed: at most 2,000 triangles.
+Changes: close-ups from the spots of photos 16 and 17, by day and at night.
+Done when: the look reviewer sees the grey shop, and the rest of the cinema comes out the same. `npm run perf` passes.
+
+### P5 [todo] Small faults
+Two litter bins from OSM are missing (`node/9407937908`, `node/11645472081`), and one stands half inside a wall (`node/9641958550`). Two air conditioners reach into a balcony around the corner, at `gob/8G3F5VWX+M9V5` and `gob/8G3F6W24+4PHP`. You can walk through the columns of the Chamber of Commerce.
+Files: `src/scene/osmObjects.ts`, `src/scene/streetPlaces.ts`, `src/scene/kit/front.ts`, `src/player/Player.tsx`, their tests.
+Speed: at most 2,000 triangles.
+Changes: a close-up of each spot.
+Done when: tests find the three bins, no air conditioner in a balcony at the two corners, and both columns in the player's list of solid things. `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
