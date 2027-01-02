@@ -25,6 +25,8 @@ export type RealShop = {
   lights?: string;
   /** The name stands on a board that is drawn elsewhere, so it gets none of its own. */
   painted?: true;
+  /** With `cloth`: a long front without a door, with four plates. */
+  long?: true;
   /** What you see inside, when the kind of place in OSM doesn't fit. */
   inside?: Room | 'closed';
   /** The name as the sign has it, when that is more than the map's name. */
@@ -165,7 +167,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   // Only the colors of the two names on Amir Cinema's board, see amirPlace.ts.
   'sign/amir': { bays: 1, board: '#a9bca8', text: '#b02f4c', painted: true },
   'sign/amir-latin': { bays: 1, board: '#a9bca8', text: '#4a4544', painted: true },
-  'sign/trianon': { bays: 3, board: '#f3e8c9', text: '#34211f', clad: '#f0dfb0', cloth: '#522129', lights: 'node/6591808485' },
+  'sign/trianon-corner': { bays: 1, board: '#f0dfb0', text: '#2b2422', painted: true },
+  'sign/trianon': { bays: 8, long: true, board: '#f3e8c9', text: '#34211f', clad: '#f0dfb0', cloth: '#522129', lights: 'node/6591808485' },
   // بنك مصر beside Metro Cinema: pale letters on dark red, in a grey frame. Street photo 9 shows it closed, with its metal doors down.
   'node/3053266391': { bays: 2, board: '#98303c', text: '#f4f0ea', clad: '#7c8186', inside: 'closed', sign: 'BANQUE MISR بنك مصر' },
   // هادر: a black sign with gold letters on pale stone, and dark wood.

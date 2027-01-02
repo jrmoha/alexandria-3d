@@ -38,7 +38,7 @@ const NAME_VIEW = 8;
 
 /** Whether something this wide on each side of a point would cover the name on a shop's board. */
 export function namesBehind(signs: readonly Label[]): (p: Pt, half: number) => boolean {
-  const names = signs.filter((s) => s.kind === 'shop').map(({ at, turn, name, size, maxWidth }) => (
+  const names = plates(signs).filter((s) => s.kind === 'shop').map(({ at, turn, name, size, maxWidth }) => (
     { x: at[0], z: at[2], sin: Math.sin(turn), cos: Math.cos(turn), half: Math.min(maxWidth, estimateWidth(name, size)) / 2 }));
   return ([x, z], half) => names.some((n) => {
     const [dx, dz] = [x - n.x, z - n.z];
@@ -191,7 +191,7 @@ const PART = '#';
 export const placeOf = (sign: string) => sign.split(PART)[0]!;
 export const plates = (signs: readonly Label[]): Label[] => signs.flatMap((s) => {
   if (!REAL_SHOPS.get(s.id)?.cloth) return [s];
-  return plateSpots(s.maxWidth).map((along, i) => ({
+  return plateSpots(s.maxWidth, REAL_SHOPS.get(s.id)?.long).map((along, i) => ({
     ...s, id: `${s.id}${PART}${i}`, maxWidth: PLATE.wide - 0.25, at: [s.at[0] + Math.cos(s.turn) * along, s.at[1], s.at[2] - Math.sin(s.turn) * along],
   }));
 });

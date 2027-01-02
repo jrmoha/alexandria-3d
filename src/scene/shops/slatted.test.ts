@@ -5,7 +5,8 @@ import { distToLine } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
 import { dress } from '../dress.ts';
 import { estimateWidth, placeOf, plates, shopSigns, signColors } from '../labels.ts';
-import { landmarkSigns, METROPOLE, TRIANON_SIDE } from '../landmarks.ts';
+import { landmarkSigns, TRIANON_SIDE } from '../landmarks.ts';
+import { METROPOLE } from '../metropolePlace.ts';
 import { wallsOf } from '../walls.ts';
 import { shopfronts } from './plan.ts';
 import { REAL_SHOPS } from './real.ts';
@@ -61,6 +62,7 @@ test('both sides of Trianon have the same lights at night', () => {
   const both = [...signs, second];
   const { shops } = shopfronts(dressed, both, [...area.places, TRIANON_SIDE]);
   const seeds = [signs.find((s) => s.id === TRIANON)!, second].map((sign) =>
-    shops.find((s) => !s.part && s.turn === sign.turn && Math.hypot(s.at[0] - sign.at[0], s.at[2] - sign.at[2]) < 1)!.seed);
-  expect(seeds[0]).toBe(seeds[1]);
+    shops.filter((s) => !s.part && s.kind === 'cafe' && s.turn === sign.turn && Math.hypot(s.at[0] - sign.at[0], s.at[2] - sign.at[2]) < sign.maxWidth / 2).map((s) => s.seed));
+  expect(seeds.map((s) => s.length)).toEqual([1, 1]);
+  expect(seeds[0]).toEqual(seeds[1]);
 });

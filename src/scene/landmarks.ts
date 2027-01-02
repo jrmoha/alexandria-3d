@@ -11,7 +11,9 @@ import { bayCount } from './kit/layout.ts';
 import type { Label } from './labels.ts';
 import { GATE, gateBlocks, HALL_FRONT, hallBlocks } from './operaPlace.ts';
 import { RIO, rioBuilding } from './rioPlace.ts';
-import { rounded, type Wall, wallsOf } from './walls.ts';
+import { BROWN } from './shops/slatted.ts';
+import { isCorner, METROPOLE, metropoleWalls } from './metropolePlace.ts';
+import { type Wall, wallsOf } from './walls.ts';
 
 type Building = Area['buildings'][number];
 
@@ -22,9 +24,6 @@ const TRIOMPHE = 'way/1050646530';
 /** The dark brown arcaded building across the side street from the hotel. It fills two generated plots. */
 const EAVES: ReadonlySet<string> = new Set(['gen/way/687668605/9/r/0', 'gen/way/97409612/1/r/6']);
 const QNB = 'way/604771022';
-export const METROPOLE = 'way/559460421';
-/** As in data/facades.json. */
-const METROPOLE_CORNER = 3.5;
 const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
@@ -89,6 +88,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
   if (building.id === QNB) for (const wall of wallsOf(building, [])) qnb(front, building, facade, wall);
   if (building.id === METRO) metroRows(front, building);
+  if (building.id === METROPOLE) for (const wall of wallsOf(building, []).filter(isCorner)) metropoleCorner(front, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -103,6 +103,24 @@ function tools({ boxes, parts }: Front, { a, dir, normal, turn }: Wall) {
     add: (kind: Part['kind'], along: number, up: number, out: number, scale: Part['scale'], color: number) =>
       parts.push({ kind, at: place(along, up, out), scale, turn, color }),
   };
+}
+
+/** Cream plaster around Le Metropole's round corner, and a dark folding gate in the middle. Its canopy is in metropole.ts. */
+function metropoleCorner(front: Front, wall: Wall) {
+  const { slab } = tools(front, wall);
+  const { length } = wall;
+  const [middle, cream, iron] = [length / 2, 0xe6d8b4, 0x2c2524];
+  // The two outer pieces go on until they meet Trianon's fronts.
+  const on = length < 2 ? 0.16 : 0;
+  const side = middle + (wall.normal[1] < 0 ? -on : on) / 2;
+  slab(side, 1.96, 0.04, [length + 0.06 + on, 3.9, 0.1], cream);
+  slab(side, 0.34, 0.07, [length + 0.1 + on, 0.68, 0.12], toNumber(BROWN));
+  if (length < 2) return;
+  for (const s of [-1, 1]) slab(middle + s * 1.08, 1.4, 0.11, [0.26, 2.8, 0.22], 0xd9caa6);
+  slab(middle, 2.78, 0.11, [2.44, 0.16, 0.26], 0xd9caa6);
+  slab(middle, 1.38, 0.1, [1.9, 2.64, 0.1], 0x171312);
+  for (let i = 0; i < 13; i++) slab(middle + (i - 6) * 0.15, 1.38, 0.16, [0.035, 2.6, 0.03], iron);
+  for (const up of [0.5, 1.4, 2.3]) slab(middle, up, 0.165, [1.9, 0.05, 0.03], iron);
 }
 
 /** The wall toward the tram, which is north-west of these buildings. */
@@ -313,11 +331,12 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
       return [{ ...sign(wall, ((Math.floor(bays / 2) + 0.5) * wall.length) / bays, (building.height * 5.9) / 6, 0.3), id: 'sign/triomphe', name: 'Triomphe Hotel', size: 0.6, maxWidth: 5 }];
     }
     if (building.id === METROPOLE) {
-      // The side on Safia Zaghloul Street, near the corner.
-      const wall = wallsOf(rounded(building, METROPOLE_CORNER), []).filter((w) => w.length > 20).reduce((best, w) => (w.normal[0] - w.normal[1] > best.normal[0] - best.normal[1] ? w : best));
-      const each = wall.length / bayCount(wall.length);
-      const along = wall.dir[1] > 0 ? wall.length - each * 1.5 : each * 1.5;
-      return [{ ...sign(wall, along, 3.48), id: TRIANON_SIDE.id, name: TRIANON_SIDE.name, size: 0.52, maxWidth: each * 3 - 0.41 }];
+      // Along the whole side on Safia Zaghloul Street, and over the door in the round corner.
+      const { safia, corner } = metropoleWalls([building])!;
+      return [
+        { ...sign(safia, safia.length / 2, 3.48), id: TRIANON_SIDE.id, name: TRIANON_SIDE.name, size: 0.52, maxWidth: safia.length - 0.41 },
+        { ...sign(corner, corner.length / 2, 3.17, 0.03), id: TRIANON_CORNER, name: 'تريانون', size: 0.42, maxWidth: 1.8 },
+      ];
     }
     if (building.id === CECIL) {
       const wall = squareSide(building.outer);
@@ -337,6 +356,8 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
     return [];
   });
 }
+/** The name over the corner door. It is not another shop. */
+export const TRIANON_CORNER = 'sign/trianon-corner';
 /** Trianon's second side. OSM has the café as one point. */
 export const TRIANON_SIDE = { id: 'sign/trianon', name: 'Trianon', kind: 'cafe', at: [67.4, -56.2] as Pt };
 /** What the sign on Omar Effendi's tram side belongs to. OSM has the shop's name on the other side only. */

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { isCorner, METROPOLE, metropoleWalls } from '../metropolePlace.ts';
 import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
@@ -83,10 +84,14 @@ test('no wall at the street has two plain bays side by side, and short walls hav
   const bad: string[] = [];
   let plain = 0;
   // Doors from the building kit are openings too.
+  const { saad, safia } = metropoleWalls(area.buildings)!;
+  const photographed = new Set([saad.seed, safia.seed]);
   const openings = [...shops, ...pieces.map((p) => ({ ...p, size: [0] }))];
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops' || entrancesOf(building).length) continue;
     for (const wall of wallsOf(building, [])) {
+      // The walls of Le Metropole at the junction follow photos, not this rule: see metropole.test.ts.
+      if (building.id === METROPOLE && (isCorner(wall) || photographed.has(wall.seed))) continue;
       const bays = bayCount(wall.length, facade.bay);
       const bay = wall.length / Math.max(1, bays);
       const own = openings.flatMap((s) => {
