@@ -1,3 +1,4 @@
+import { FRONT, METRO, metroCorner } from './cinemaPlace.ts';
 import { type Facade, shade, toNumber } from '../shared/facades.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
@@ -82,6 +83,7 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
   if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
   if (building.id === QNB) for (const wall of wallsOf(building, [])) qnb(front, building, facade, wall);
+  if (building.id === METRO) metroRows(front, building);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -217,6 +219,46 @@ function qnb(front: Front, building: Building, { trim, shutter }: Facade, wall: 
     for (let k = 1; k < 9; k++) slab(middle, y + 1 + k * 0.23, 1.055, [1.4, 0.04, 0.02], shade(wood, 0.7));
   }
 }
+
+/**
+ * The part of Metro Cinema's building beside the cinema, in street photos 9, 11 and 13: two long rows of dark windows under thin
+ * ledges, and at the end a wall with upright panels. How wide each part is, is a guess, because the wall is longer in the photos.
+ */
+function metroRows(front: Front, building: Building) {
+  const { slab } = tools(front, metroCorner(building).front);
+  const { length } = metroCorner(building).front;
+  // The rows go on behind the cinema's tall sign.
+  const [from, to, end] = [6.3, length - FRONT + 1.9, 4.5];
+  const [middle, wide] = [(from + to) / 2, to - from];
+  const panes = Math.round(wide / 0.85);
+  for (const low of [4.95, 8.95]) {
+    const tall = 2.3;
+    slab(middle, low + tall / 2, 0.08, [wide, tall, 0.12], DARK_GLASS);
+    for (let i = 0; i <= panes; i++) slab(from + (i * wide) / panes, low + tall / 2, 0.12, [0.2, tall - 0.02, 0.22], FRAMES);
+    for (const up of [low + 0.05, low + tall * 0.55]) slab(middle, up, 0.13, [wide - 0.05, 0.1, 0.1], FRAMES);
+    // The ledge over the row keeps the sun off.
+    // It stops before the letters on the side of the tall sign.
+    const stop = length - FRONT + 1.6;
+    slab((from - 0.3 + stop) / 2, low + tall + 0.08, 0.3, [stop - from + 0.3, 0.16, 0.62], LEDGE);
+  }
+  // Over the shops, along the whole wall.
+  slab((length - FRONT) / 2, 4.1, 0.34, [length - FRONT, 0.16, 0.66], LEDGE);
+  // Plain stone around the rows, over the molding and what is painted on the wall for other windows. Then panels.
+  slab((to + end) / 2, 7.75, 0.05, [to - end - 0.02, 7.1, 0.14], LEDGE);
+  slab(end / 2, 7.1, 0.05, [end - 0.04, 5.6, 0.14], shade(LEDGE, 0.94));
+  for (let i = 0; i <= 5; i++) slab(0.12 + (i * (end - 0.24)) / 5, 7.1, 0.12, [0.16, 5.58, 0.16], LEDGE);
+  slab(end / 2, 9.98, 0.24, [end + 0.1, 0.16, 0.5], LEDGE);
+  slab(end / 2, 10.68, 0.05, [end - 0.04, 1.24, 0.14], LEDGE);
+}
+/** Air conditioners hang under windows, and the street side of Metro Cinema's building has no single windows left. */
+export function withoutLoose<F extends Pick<Front, 'parts'>>(building: Building, front: F): F {
+  if (building.id !== METRO) return front;
+  const { a, normal } = metroCorner(building).front;
+  const onWall = ([x, , z]: Box['at']) => Math.abs((x - a[0]) * normal[0] + (z - a[1]) * normal[1]) < 0.5;
+  return { ...front, parts: front.parts.filter((p) => p.kind !== 'cooler' || !onWall(p.at)) };
+}
+const LEDGE = 0xe6dabb;
+const FRAMES = 0x63686b;
 
 /** Thin upright ribs between the windows. */
 function fins(front: Front, { height }: Building, { trim }: Facade, wall: Wall) {

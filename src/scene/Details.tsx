@@ -21,7 +21,7 @@ import { GATE, HALL_FRONT, passageBlock } from './operaPlace.ts';
 import { AVERINO, MUSEUM, SINIGALLIA } from './eastPlace.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 import { type Label, streetLabels } from './labels.ts';
-import { landmarkDetails } from './landmarks.ts';
+import { landmarkDetails, withoutLoose } from './landmarks.ts';
 import { cables } from './cables.ts';
 import { station } from './station.ts';
 import { Statue } from './Statue.tsx';
@@ -110,7 +110,7 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
   const { parts, pieces, marks, hanging, shades, boxes, rooms, tanks, dishes, slabs, fills, paint, iron, wires } = useMemo(() => {
     const roof = roofItems(dressed.map((d) => d.building).filter((b) => !hasOwnShape(b.id) && !BARE_ROOFS.has(b.id)));
     const around = [...area.buildings, ...area.buildings.filter((b) => b.id === GATE).map(passageBlock)];
-    const built = dressed.map((d) => buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall, shopfronts.bare));
+    const built = dressed.map((d) => withoutLoose(d.building, buildFront(d.building, d.facade, around.filter((o) => o.id !== d.building.id), shopfronts.tall, shopfronts.bare)));
     const fronts = dressed.flatMap((d, i) => [built[i]!, landmarkDetails(d.building, d.facade)]);
     const walk = sidewalks(area);
     const stop = station(area);

@@ -20,7 +20,7 @@ export type RealShop = {
   /** A row of sash windows with small panes, in this color, see paned.ts. */
   panes?: string;
   /** What you see inside, when the kind of place in OSM doesn't fit. */
-  inside?: Room;
+  inside?: Room | 'closed';
   /** The name as the sign has it, when that is more than the map's name. */
   sign?: string;
   /** The height of its letters in meters, when they fill the board more than usual. */
@@ -153,6 +153,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/brazilian': { bays: 3, board: '#2f9a86', text: '#2a1f1c', clad: '#5a3a28', awning: ['#2f8f6c', '#efeee6'] },
   // إيليت: a blue wooden front with white sash windows, and red letters. Street photo 7.
   'node/9652132261': { bays: 3, board: '#24519a', text: '#b3282c', clad: '#2a58a0', panes: '#e9ecef', inside: 'cafe', sign: 'Elite إيليت', letters: 0.64 },
+  // بنك مصر beside Metro Cinema: pale letters on dark red, in a grey frame. Street photo 9 shows it closed, with its metal doors down.
+  'node/3053266391': { bays: 2, board: '#98303c', text: '#f4f0ea', clad: '#7c8186', inside: 'closed', sign: 'BANQUE MISR بنك مصر' },
   // هادر: a black sign with gold letters on pale stone, and dark wood.
   'photo/hader': { bays: 1, board: '#16171b', text: '#c9a552', clad: '#6b3a22' },
 } satisfies Record<string, RealShop>));

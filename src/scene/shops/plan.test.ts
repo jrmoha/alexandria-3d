@@ -9,6 +9,7 @@ import { buildFront } from '../kit/front.ts';
 import { estimateWidth, shopSigns } from '../labels.ts';
 import { bayCount } from '../kit/layout.ts';
 import { wallsOf } from '../walls.ts';
+import { FRONT, METRO, metroCorner } from '../cinemaPlace.ts';
 import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
 import { entrancesOf, type Shop, shopfronts } from './plan.ts';
 import { REAL_SHOPS } from './real.ts';
@@ -33,6 +34,16 @@ test("no front is cut by a landmark's entrance", () => {
   expect(entrances.length).toBeGreaterThanOrEqual(3);
   const cut = shops.filter((s) => entrances.some((e) => distToLine([s.at[0], s.at[2]], e.line) < e.half + s.size[0] / 2 - 0.1));
   expect(cut).toEqual([]);
+});
+
+test('Banque Misr is the first front beside Metro Cinema, and closed', () => {
+  const { a, dir, normal, length } = metroCorner(area.buildings.find((b) => b.id === METRO)!).front;
+  const board = boards.find((b) => b.id === 'node/3053266391')!;
+  const [dx, dz] = [board.at[0] - a[0], board.at[2] - a[1]];
+  expect(Math.abs(dx * normal[0] + dz * normal[1])).toBeLessThan(0.3);
+  const gap = length - FRONT - (dx * dir[0] + dz * dir[1]) - board.maxWidth / 2;
+  expect(Math.abs(gap)).toBeLessThan(0.5);
+  expect(shops.find((s) => Math.hypot(s.at[0] - board.at[0], s.at[2] - board.at[2]) < 0.3)?.kind).toBe('closed');
 });
 
 test('every board has its own front, of the right type', () => {

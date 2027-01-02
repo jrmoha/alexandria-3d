@@ -567,12 +567,17 @@ Result: PASS. code FLAG, look FLAG after a BLOCK for a missing picture, map FLAG
 - Around the old spot there are fewer made-up shops, because those only stand near real ones.
 - Left as it is: two balcony brackets touch the tops of the letters, and from across the road at night the white window bars hardly show.
 
-### O2 [todo] Metro Cinema's building and its bank
+### O2 [done] Metro Cinema's building and its bank
 In street photos 9, 11 and 13 the building of Metro Cinema (`way/301228009`) is cream, with long rows of dark windows between plain bands of wall, and Banque Misr is right beside the cinema. On the map it has separate windows and clothes shops, and the bank (`node/3053266391`) is in the next building. Draw the rows of windows, and move the bank in `data/overrides.json`. In photo 9 a notice says that the branch has moved for now, so its metal doors are down.
 Files: `data/facades.json`, `data/overrides.json`, `public/data/raml.json` through `npm run data`, `src/scene/Cinema.tsx`, `src/scene/kit/front.ts` if the rows need it, `docs/reference/buildings.md`.
 Speed: at most 5,000 triangles.
 Changes: close-ups from the spots of photos 9 and 13, by day and at night.
 Done when: the look reviewer sees the long rows of windows and the bank beside the cinema. The map checker agrees with the new spot. No other building changes. `npm run perf` passes.
+Result: PASS. code PASS and look FLAG, both after a BLOCK, map FLAG. Two long rows of dark windows, and Banque Misr beside the cinema with its metal doors down. 191/192 draw calls, 7.73/7.86 million triangles, without `WEBGL_multi_draw` 197 and 7.93 million, 2.67 MB at the start. The rows have 588 triangles.
+- One other building changes, only where the bank was: `way/604771029` has a house door and closed metal doors there now, and its old house door became a metal door.
+- The speed check showed about 32 fps twice. Measured in turns with the version of O1, both have 60 fps in four heavy views, so it isn't from this task. After the speed check only the ledges became shorter, by 30 cm.
+- Files outside the list: `scripts/area.ts` reads moved places from the overrides, and `src/scene/landmarks.ts`, `src/scene/Details.tsx`, `src/scene/shops/plan.ts` and `src/scene/shops/real.ts` draw the rows and the closed fronts. `data/facades.json`, `Cinema.tsx` and `front.ts` didn't need changes.
+- Left as it is: by day the glass mirrors the blue sky and is nearly black in the photos, the door beside the bank has an arch, and the bank's front reaches about 20 cm over the cinema's red wall.
 
 ### O3 [todo] The junction at Trianon
 Street photos 3, 4 and 5 show the junction of Safia Zaghloul Street and Al Iskandar Al Akbar Street, near 86, -56. Add what they show: traffic lights on posts with an arm over the road and a countdown, red bands between the white stripes of its crossings, and the yellow box with a cross on the road. Posts stand only where a photo shows one. The lights don't change, so nothing is updated per frame.
@@ -620,4 +625,4 @@ Things noticed along the way. Not approved.
 - From N3: on other houses with small iron balconies the kit may hang them so high that the window sill sticks out below, as it did at `gen/way/1283326434/1/r/61`. Among them are the two buildings that wait for an answer.
 - From the look review of L1: from about 87 m up over the middle of the map, the lawn of Saad Zaghloul Square and the sea vanish under the paving, and distant roads get jagged edges. It was there before L1. Visitors can't get up there.
 - From the street photos, left out of batch O: the street lamps on Safia Zaghloul Street have one curved arm with one lantern (photos 9, 11 and 13), and the map draws two. KFC's grey front with red bands, العزبي pharmacy and the old cinema with Santos above it stand at the junction at Trianon (photo 3). Le Metropole has an iron canopy on its corner (photo 4). Cinema Rio has a grey shop beside its entrance (photos 16 and 17).
-- Questions for Mostafa about the street photos: is Elite on the corner of Safia Zaghloul and شارع قيصر, with its long front on Safia Zaghloul Street? on which street is the row of shops in photo 6 (أمير, ساعاتي الأمانة, Hamasat)? Where are the furniture shop in photo 18, Chuan Chin in photo 19, and the junction with the palms in photo 14?
+- Questions for Mostafa about the street photos: is Banque Misr beside Metro Cinema still closed, and what is beside it: a real entrance or closed doors? is Elite on the corner of Safia Zaghloul and شارع قيصر, with its long front on Safia Zaghloul Street? on which street is the row of shops in photo 6 (أمير, ساعاتي الأمانة, Hamasat)? Where are the furniture shop in photo 18, Chuan Chin in photo 19, and the junction with the palms in photo 14?

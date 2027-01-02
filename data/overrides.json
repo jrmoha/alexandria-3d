@@ -93,6 +93,15 @@
       "photo": "https://commons.wikimedia.org/wiki/File:Villa_Sinigallia_02.jpg"
     }
   },
+  "moved": {
+    "node/3053266391": {
+      "at": [
+        401.05,
+        284.64
+      ],
+      "why": "Banque Misr is right beside Metro Cinema, in the same building: street photos 9, 11 and 13. OSM has it in the next building, 36 m away."
+    }
+  },
   "places": {
     "photo/dody": {
       "at": [

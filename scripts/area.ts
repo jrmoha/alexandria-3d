@@ -21,6 +21,8 @@ export const overridesSchema = z.strictObject({
   ),
   /** Yards that a free photo shows as open, by the building they belong to. No generated buildings stand there. */
   yards: z.record(z.string(), z.strictObject({ outer: z.array(z.tuple([z.number(), z.number()])).min(3), photo: z.url() })).optional(),
+  /** Places from OSM that a photo shows somewhere else, with the reason. */
+  moved: z.record(z.string(), z.strictObject({ at: z.tuple([z.number(), z.number()]), why: z.string().min(1) })).optional(),
   /** Shops that OSM doesn't have but a free photo shows. See docs/decisions/004-shops-from-photos.md. */
   places: z.record(
     z.string().startsWith('photo/'),
@@ -200,7 +202,8 @@ export function buildArea(raw: FeatureCollection, overrides: Overrides, heights:
     if (!kind || !name || kind === 'archaeological_site') return [];
     const at = f.geometry.type === 'Point' ? project(f.geometry.coordinates) : polygonsOf(f).map((p) => ringCentroid(p.outer))[0];
     if (!at || at[0] < BOUNDS.minX || at[0] > BOUNDS.maxX || at[1] < BOUNDS.minZ || at[1] > BOUNDS.maxZ) return [];
-    return [{ id: String(f.id), at, name, kind }];
+    const id = String(f.id);
+    return [{ id, at: overrides.moved?.[id]?.at ?? at, name, kind }];
   });
   places.push(...Object.entries(overrides.places).map(([id, { at, name, kind }]) => ({ id, at, name, kind })));
 

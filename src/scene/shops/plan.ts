@@ -4,6 +4,7 @@ import { hash, pick } from '../../shared/hash.ts';
 import type { Area } from '../../shared/schema.ts';
 import type { Box } from '../details.ts';
 import type { Dressed } from '../geometry/buildings.ts';
+import { METRO, metroCorner } from '../cinemaPlace.ts';
 import { ADDA, ADDA_DOORS, addaDoors } from '../eastPlace.ts';
 import { floorsOf, tallKey } from '../kit/front.ts';
 import { bayCount, SHOP } from '../kit/layout.ts';
@@ -59,8 +60,19 @@ const DOORS = ['#8b9296', '#7f8a8f', '#5f7f86', '#4f6f5c', '#8a7a62', '#6f7478',
 
 /** A shop makes its surroundings busy up to this far. */
 const NEAR_SHOPS = 26;
+/**
+ * Banque Misr is drawn beside the cinema, away from its spot in OSM, see docs/reference/buildings.md. For its surroundings it still
+ * counts where OSM has it: it is closed, and the made-up shops of other buildings shouldn't change because of it.
+ */
+const MOVED_BANK: { id: string; from: Pt } = { id: 'node/3053266391', from: [424.9, 310.4] };
 const PILLAR = 0.24;
 const isRoom = (kind: ShopKind) => (ROOMS as readonly string[]).includes(kind);
+
+/** What street photos 11 and 13 show in a bay of Metro Cinema's building, beside its bank: closed doors. Which of them is the way in, is a guess. */
+function photographed(building: Dressed['building'], wall: Wall, bay: number): ShopKind | null {
+  if (building.id !== METRO || wall.seed !== metroCorner(building).front.seed) return null;
+  return bay === 1 ? 'entry' : 'closed';
+}
 
 type Unit = { first: number; count: number; kind: ShopKind; key: string; sign?: Label };
 
@@ -74,6 +86,7 @@ export function entrancesOf(building: Dressed['building']): { line: readonly Pt[
 export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[], places: Area['places']): Shopfronts {
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
+  const crowd = boards.map((b): Pt => (b.id === MOVED_BANK.id ? MOVED_BANK.from : [b.at[0], b.at[2]]));
   const taken = insideAny(dressed.map((d) => d.building.outer));
   const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), bare: new Set(), pieces: [] };
 
@@ -122,7 +135,13 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
         if (!free[i] || used.has(i)) continue;
         const key = `${building.id}/${wall.seed}/${i}`;
         const [x, z] = spot((i + 0.5) * bay, 0);
-        const busy = boards.filter((b) => Math.hypot(b.at[0] - x, b.at[2] - z) < NEAR_SHOPS).length >= 2;
+        const busy = crowd.filter((p) => Math.hypot(p[0] - x, p[1] - z) < NEAR_SHOPS).length >= 2;
+        const seen = photographed(building, wall, i);
+        if (seen) {
+          units.push({ first: i, count: 1, kind: seen, key });
+          used.add(i);
+          continue;
+        }
         const quiet: (typeof QUIET)[number] = QUIET[hash(`quiet/${key}`) % QUIET.length]!;
         // Never two plain bays side by side.
         const plain: boolean = bays >= PLAIN_FROM && !(i > 0 && free[i - 1] && !used.has(i - 1));
@@ -166,7 +185,9 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   const base = { turn: wall.turn, seed, look: 0, wall: 0, upper: false } as const;
   const high = each * SHOP.high;
 
-  if (!isRoom(kind)) {
+  // A closed shop with a name keeps its own front.
+  const real = REAL_SHOPS.get(key);
+  if (!isRoom(kind) && !(real && kind === 'closed')) {
     if (kind === 'barred' || kind === 'shutters') {
       const size: Shop['size'] = [Math.min(PANE.wide, bay * 0.6), Math.min(PANE.high, each * 0.94 - PANE.up - 0.3)];
       // A stone frame around it, and a sill.
@@ -195,7 +216,6 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   }
 
   const board = sign ? signColors(sign.id)[0] : null;
-  const real = REAL_SHOPS.get(key);
   const color = real?.clad ?? board ?? CLAD[pick(key, 'clad', 0, CLAD.length - 1)]!;
   const paint = toNumber(color);
   const wide = count * bay - 0.12;
