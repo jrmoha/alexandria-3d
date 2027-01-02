@@ -44,7 +44,9 @@ const DRESSES = /فستان|فساتين|عروس|ازياء|أزياء|ليدي
 /** OSM has a weapons shop as `sports`. It gets glass cases, and nothing in them says what it sells. */
 const WEAPONS = /[اأ]سلح/;
 
-export function shopKind({ kind, name }: { kind: string; name: string }): ShopKind {
+export function shopKind({ id, kind, name }: { id?: string; kind: string; name: string }): ShopKind {
+  const inside = id && REAL_SHOPS.get(id)?.inside;
+  if (inside) return inside;
   // The cathedral and the synagogue have their own shapes, see worshipPlace.ts.
   if (kind === 'place_of_worship') return 'mosque';
   if (kind === 'clothes' && DRESSES.test(name)) return 'gowns';

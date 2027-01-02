@@ -61,6 +61,21 @@ test('every shop from a photo is on the map, and is not in OSM already', () => {
   }
 });
 
+test('places that a photo shows somewhere else are moved, and exist in our sources', () => {
+  const moved = Object.entries(overrides.moved ?? {});
+  expect(moved.length).toBeGreaterThan(0);
+  const before = buildArea(load(), { ...overrides, moved: {} }, heights, mix);
+  for (const [id, { at }] of moved) {
+    expect(area.places.find((p) => p.id === id)?.at).toEqual(at);
+    expect(before.places.find((p) => p.id === id)?.at).not.toEqual(at);
+  }
+  expect(area.places.map((p) => p.id)).toEqual(before.places.map((p) => p.id));
+});
+
+test('Elite is on the map once', () => {
+  expect(area.places.filter((p) => /elite|إيليت/i.test(p.name)).map((p) => p.id)).toEqual(['node/9652132261']);
+});
+
 test('ids are unique and nothing leaves the bounds', () => {
   for (const list of [area.buildings, area.streets, area.places]) {
     expect(new Set(list.map((x) => x.id)).size).toBe(list.length);

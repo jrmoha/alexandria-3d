@@ -105,9 +105,10 @@ const BALCONIES: Partial<Record<PieceKind, { wide: number; out: number }>> = {
 /** Their balconies come from photos. New Capry's go around the house and meet at its corners on purpose. */
 const FROM_PHOTOS = ['way/1071216936', 'way/1113132943', 'way/1181773835', 'way/614226126'];
 
-test('no air conditioner hangs where a balcony gave way to the one around the corner', () => {
+test('no air conditioner hangs in a balcony of the wall around the corner', () => {
   // Each of these had one that stuck into the other wall's balcony.
-  const places: [string, number, number, number][] = [['way/1162853378', 67.7, 4.3, 427.3], ['gob/8G3F5VXX+CP6P', -48.6, 4.3, 206.5], ['gob/8G3F6W22+GW3P', 239.2, 12.4, -105.3], ['gob/8G3F5WW2+FR57', 213.9, 8.4, 466.4]];
+  const places: [string, number, number, number][] = [['way/1162853378', 67.7, 4.3, 427.3], ['gob/8G3F5VXX+CP6P', -48.6, 4.3, 206.5], ['gob/8G3F6W22+GW3P', 239.2, 12.4, -105.3], ['gob/8G3F5WW2+FR57', 213.9, 8.4, 466.4],
+    ['gob/8G3F5VWX+M9V5', -137.93, 8.35, 405.96], ['gob/8G3F6W24+4PHP', 680.39, 16.75, 1.42]];
   for (const [id, x, y, z] of places) {
     const near = fronts.find((f) => f.building.id === id)!.parts.filter((p) => p.kind === 'cooler' && Math.hypot(p.at[0] - x, p.at[1] - y, p.at[2] - z) < 0.5);
     expect(near, id).toEqual([]);

@@ -1,4 +1,6 @@
-/** What the free 2024 street photos show of a shop. See docs/reference/buildings.md. */
+import type { Room } from './kinds.ts';
+
+/** What photos of the street show of a shop. See docs/reference/buildings.md. */
 export type RealShop = {
   /** How many openings it joins, when the wall has room. */
   bays: number;
@@ -15,6 +17,22 @@ export type RealShop = {
   awning?: [string, string?];
   /** A small tile roof above the sign. */
   tiles?: true;
+  /** A row of sash windows with small panes, in this color, see paned.ts. */
+  panes?: string;
+  /** The name on three plates between slats, over a door and two windows with cloth in this color, see slatted.ts. */
+  cloth?: string;
+  /** The place whose lights it shares at night, when this is another side of the same shop. */
+  lights?: string;
+  /** The name stands on a board that is drawn elsewhere, so it gets none of its own. */
+  painted?: true;
+  /** With `cloth`: a long front without a door, with four plates. */
+  long?: true;
+  /** What you see inside, when the kind of place in OSM doesn't fit. */
+  inside?: Room | 'closed';
+  /** The name as the sign has it, when that is more than the map's name. */
+  sign?: string;
+  /** The height of its letters in meters, when they fill the board more than usual. */
+  letters?: number;
 };
 
 export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries({
@@ -80,8 +98,18 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/omda': { bays: 2, board: '#d01f28', text: '#ffffff', faces: [-1, -1], awning: ['#b5202a'], shutter: 'middle' },
   // كشرى الهرم: red letters on black, over white metal doors.
   'photo/haram': { bays: 2, board: '#17171a', text: '#d8392f', faces: [-1, 1], shutter: 'middle' },
-  // The food row by the station. KFC: a white sign with red letters in a dark red front, two floors tall.
-  'node/6591779089': { bays: 3, board: '#f4f2ee', text: '#d0202c', clad: '#961b32', tall: true },
+  // The food row by the station. KFC: white letters on grey metal, two floors tall, with the red bands of landmarks.ts. Street photo 3.
+  'node/6591779089': { bays: 4, board: '#55585c', text: '#f4f4f2', clad: '#55585c', tall: true, faces: [-1, -1], sign: 'KFC دجاج كنتاكي', letters: 0.6 },
+  // Baskin Robbins: white letters on dark purple, beside KFC.
+  'ovt/50e6504d-05a9-4d1a-8d15-67278ac18f04': { bays: 1, board: '#3b2f68', text: '#f4f2f4', faces: [-1, -1] },
+  // محمصة مفيد: pale letters on brown stone, with a red awning. بـ لبن: white letters on blue. That its blue awning is open is a guess. Both are after KFC.
+  'ovt/b8d2c5a2-f742-4c5e-8f7a-591446be465a': { bays: 1, board: '#7a6244', text: '#f0e8d6', clad: '#927753', faces: [-1, -1], awning: ['#98222e'], letters: 0.85 },
+  'ovt/50a76657-4ae5-405e-81bf-e196497db388': { bays: 1, board: '#3c4590', text: '#f2f2f6', clad: '#4d5aa6', faces: [-1, -1], awning: ['#4d5aa6'], sign: 'بـ لبن', letters: 0.6 },
+  // العزبى at the junction: white letters on blue. Its big board and the names above it are in strand.ts.
+  'sign/ezaby': { bays: 2, board: '#1f3f9a', text: '#ffffff' },
+  'sign/ezaby-board': { bays: 1, board: '#1f3f9a', text: '#ffffff', painted: true },
+  'sign/strand': { bays: 1, board: '#d6d7da', text: '#756b57', painted: true },
+  'sign/santos': { bays: 1, board: '#d6d7da', text: '#b02a5c', painted: true },
   // جاد: red letters on grey metal, over a red awning. It faces the station, beside Buffet Misr.
   'node/9379262474': { bays: 2, board: '#a3a8ad', text: '#a00d18', clad: '#4a4f56', faces: [-1, -1], awning: ['#c8232d'] },
   // بوفيه مصر: white letters on dark brown stone, and a striped awning.
@@ -141,8 +169,18 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/6254476293': { bays: 2, board: '#1b1d1c', text: '#f0372e', clad: '#232826', awning: ['#c96a4a'] },
   // Brazilian Coffee Stores: turquoise tiles with dark letters, and green and white cloth.
   'photo/brazilian': { bays: 3, board: '#2f9a86', text: '#2a1f1c', clad: '#5a3a28', awning: ['#2f8f6c', '#efeee6'] },
-  // إيليت: all blue, with red script letters.
-  'photo/elite': { bays: 3, board: '#3f5488', text: '#b8322c', clad: '#3a4f80' },
+  // إيليت: a blue wooden front with white sash windows, and red letters. Street photo 7.
+  'node/9652132261': { bays: 3, board: '#24519a', text: '#b3282c', clad: '#2a58a0', panes: '#e9ecef', inside: 'cafe', sign: 'Elite إيليت', letters: 0.64 },
+  // تريانون: a cream front with slats, its name three times in dark letters, and dark red cloth. Street photo 5
+  // shows the side on Saad Zaghloul Street. The other side has the same band, see landmarks.ts.
+  'node/6591808485': { bays: 3, board: '#f3e8c9', text: '#34211f', clad: '#f0dfb0', cloth: '#522129', sign: 'Trianon', letters: 0.52, faces: [0.73, 0.68] },
+  // Only the colors of the two names on Amir Cinema's board, see amirPlace.ts.
+  'sign/amir': { bays: 1, board: '#a9bca8', text: '#b02f4c', painted: true },
+  'sign/amir-latin': { bays: 1, board: '#a9bca8', text: '#4a4544', painted: true },
+  'sign/trianon-corner': { bays: 1, board: '#f0dfb0', text: '#2b2422', painted: true },
+  'sign/trianon': { bays: 8, long: true, board: '#f3e8c9', text: '#34211f', clad: '#f0dfb0', cloth: '#522129', lights: 'node/6591808485' },
+  // بنك مصر beside Metro Cinema: pale letters on dark red, in a grey frame. Street photo 9 shows it closed, with its metal doors down.
+  'node/3053266391': { bays: 2, board: '#98303c', text: '#f4f0ea', clad: '#7c8186', inside: 'closed', sign: 'BANQUE MISR بنك مصر' },
   // هادر: a black sign with gold letters on pale stone, and dark wood.
   'photo/hader': { bays: 1, board: '#16171b', text: '#c9a552', clad: '#6b3a22' },
 } satisfies Record<string, RealShop>));

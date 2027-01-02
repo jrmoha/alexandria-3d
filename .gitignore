@@ -5,3 +5,6 @@ shots/
 .env*
 .DS_Store
 *.tsbuildinfo
+
+# Photos from an account on X, used with permission for looking only. They show faces and license plates.
+real/

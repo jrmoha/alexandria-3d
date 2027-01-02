@@ -28,4 +28,6 @@ Date: 2026-12-29. Approved by Mostafa.
 - `scripts/overture.sql` downloads the list again. It needs the DuckDB command line tool, and a current release date.
 - Licenses: `public/licenses/`. Nine of the shops are from Foursquare (Apache 2.0), the rest from Meta, Microsoft (CDLA Permissive 2.0) and AllThePlaces (CC0).
 
+**Since batch P (2027-01-02):** 83 shops are added, 81 of them with a sign on a shop front. Santos has its name on a roof. بـ لبن is only 69% sure in Overture, but street photo 3 shows it, and Mostafa agreed to add it.
+
 **To undo:** in `scripts/build-area.ts`, leave out `shops`, then run `npm run data`.

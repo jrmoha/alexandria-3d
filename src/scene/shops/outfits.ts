@@ -56,9 +56,9 @@ export const backWall = ({ kind, wall }: Pick<Shop, 'kind' | 'wall'>): number =>
  */
 export function dressWindows(shops: Shop[]): void {
   // It comes right after its lower floor.
-  const below = new Map(shops.flatMap((s, i) => (s.upper ? [[s, shops[i - 1]!] as const] : [])));
+  const below = new Map(shops.flatMap((s, i) => (s.upper && !s.part ? [[s, shops[i - 1]!] as const] : [])));
   const give = (shop: Shop, look: number): Shop => ({ ...shop, look, wall: below.get(shop)?.wall ?? look });
-  const inside = shops.filter((s) => (ROOMS as readonly string[]).includes(s.kind) && !wears(s));
+  const inside = shops.filter((s) => (ROOMS as readonly string[]).includes(s.kind) && !wears(s) && !s.part);
   for (const [i, shop] of inside.entries()) {
     const near = inside.slice(0, i).filter((d) => d.kind === shop.kind && besides(d, shop));
     const first = Math.floor(shop.seed * LOOKS);
@@ -68,7 +68,7 @@ export function dressWindows(shops: Shop[]): void {
     Object.assign(shop, give(shop, looks.reduce((best, look) => (same(look) < same(best) ? look : best))));
   }
   const done: Shop[] = [];
-  for (const shop of shops.filter(wears)) {
+  for (const shop of shops.filter((s) => wears(s) && !s.part)) {
     const seen = new Set(done.filter((d) => besides(d, shop)).flatMap(outfits));
     const first = Math.floor(shop.seed * CLOTHS.length);
     const looks = CLOTHS.map((_, i) => (first + i) % CLOTHS.length);
@@ -76,4 +76,5 @@ export function dressWindows(shops: Shop[]): void {
     Object.assign(shop, give(shop, looks.reduce((best, look) => (same(look) < same(best) ? look : best))));
     done.push(shop);
   }
+  for (const [i, shop] of shops.entries()) if (shop.part) Object.assign(shop, { look: shops[i - 1]!.look, wall: shops[i - 1]!.wall });
 }

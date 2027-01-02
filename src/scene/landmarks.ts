@@ -1,3 +1,5 @@
+import { AMIR, amirBlocks, amirSigns } from './amirPlace.ts';
+import { FRONT, METRO, metroCorner } from './cinemaPlace.ts';
 import { type Facade, shade, toNumber } from '../shared/facades.ts';
 import type { Pt } from '../shared/geometry.ts';
 import type { Area } from '../shared/schema.ts';
@@ -9,6 +11,10 @@ import { bayCount } from './kit/layout.ts';
 import type { Label } from './labels.ts';
 import { GATE, gateBlocks, HALL_FRONT, hallBlocks } from './operaPlace.ts';
 import { RIO, rioBuilding } from './rioPlace.ts';
+import { BROWN } from './shops/slatted.ts';
+import { strandGlass } from './strand.ts';
+import { STRAND, strandBlock, strandSigns } from './strandPlace.ts';
+import { isCorner, METROPOLE, metropoleWalls } from './metropolePlace.ts';
 import { type Wall, wallsOf } from './walls.ts';
 
 type Building = Area['buildings'][number];
@@ -52,6 +58,8 @@ export function stepped(dressed: Dressed): Dressed[] {
       { facade, building: { ...building, outer: [left, ...outer.slice(1, -1), right] } },
     ];
   }
+  if (building.id === AMIR) return amirBlocks(dressed);
+  if (building.id === STRAND) return [strandBlock(dressed)];
   if (building.id === RIO) return [{ facade, building: rioBuilding(building) }];
   if (building.id === GATE) return gateBlocks(building).map((b) => ({ facade, building: b }));
   if (building.id === HALL_FRONT) {
@@ -82,6 +90,10 @@ export function landmarkDetails(building: Building, facade: Facade): Front {
   if (isAlexa(building.id)) for (const wall of wallsOf(building, [])) alexa(front, building, facade, wall);
   if (EAVES.has(building.id)) for (const wall of wallsOf(building, [])) eaves(front, building, facade, wall);
   if (building.id === QNB) for (const wall of wallsOf(building, [])) qnb(front, building, facade, wall);
+  if (building.id === METRO) metroRows(front, building);
+  if (building.id === KFC) kfc(front, building);
+  if (building.id === STRAND) front.boxes.push(...strandGlass(building));
+  if (building.id === METROPOLE) for (const wall of wallsOf(building, []).filter(isCorner)) metropoleCorner(front, wall);
   if (building.id === TOWER) for (const wall of wallsOf(building, [])) fins(front, building, facade, wall);
   return front;
 }
@@ -96,6 +108,24 @@ function tools({ boxes, parts }: Front, { a, dir, normal, turn }: Wall) {
     add: (kind: Part['kind'], along: number, up: number, out: number, scale: Part['scale'], color: number) =>
       parts.push({ kind, at: place(along, up, out), scale, turn, color }),
   };
+}
+
+/** Cream plaster around Le Metropole's round corner, and a dark folding gate in the middle. Its canopy is in metropole.ts. */
+function metropoleCorner(front: Front, wall: Wall) {
+  const { slab } = tools(front, wall);
+  const { length } = wall;
+  const [middle, cream, iron] = [length / 2, 0xe6d8b4, 0x2c2524];
+  // The two outer pieces go on until they meet Trianon's fronts.
+  const on = length < 2 ? 0.16 : 0;
+  const side = middle + (wall.normal[1] < 0 ? -on : on) / 2;
+  slab(side, 1.96, 0.04, [length + 0.06 + on, 3.9, 0.1], cream);
+  slab(side, 0.34, 0.07, [length + 0.1 + on, 0.68, 0.12], toNumber(BROWN));
+  if (length < 2) return;
+  for (const s of [-1, 1]) slab(middle + s * 1.08, 1.4, 0.11, [0.26, 2.8, 0.22], 0xd9caa6);
+  slab(middle, 2.78, 0.11, [2.44, 0.16, 0.26], 0xd9caa6);
+  slab(middle, 1.38, 0.1, [1.9, 2.64, 0.1], 0x171312);
+  for (let i = 0; i < 13; i++) slab(middle + (i - 6) * 0.15, 1.38, 0.16, [0.035, 2.6, 0.03], iron);
+  for (const up of [0.5, 1.4, 2.3]) slab(middle, up, 0.165, [1.9, 0.05, 0.03], iron);
 }
 
 /** The wall toward the tram, which is north-west of these buildings. */
@@ -218,6 +248,66 @@ function qnb(front: Front, building: Building, { trim, shutter }: Facade, wall: 
   }
 }
 
+/**
+ * The part of Metro Cinema's building beside the cinema, in street photos 9, 11 and 13: two long rows of dark windows under thin
+ * ledges, and at the end a wall with upright panels. How wide each part is, is a guess, because the wall is longer in the photos.
+ */
+function metroRows(front: Front, building: Building) {
+  const { slab } = tools(front, metroCorner(building).front);
+  const { length } = metroCorner(building).front;
+  // The rows go on behind the cinema's tall sign.
+  const [from, to, end] = [6.3, length - FRONT + 1.9, 4.5];
+  const [middle, wide] = [(from + to) / 2, to - from];
+  const panes = Math.round(wide / 0.85);
+  for (const low of [4.95, 8.95]) {
+    const tall = 2.3;
+    slab(middle, low + tall / 2, 0.08, [wide, tall, 0.12], DARK_GLASS);
+    for (let i = 0; i <= panes; i++) slab(from + (i * wide) / panes, low + tall / 2, 0.12, [0.2, tall - 0.02, 0.22], FRAMES);
+    for (const up of [low + 0.05, low + tall * 0.55]) slab(middle, up, 0.13, [wide - 0.05, 0.1, 0.1], FRAMES);
+    // The ledge over the row keeps the sun off.
+    // It stops before the letters on the side of the tall sign.
+    const stop = length - FRONT + 1.6;
+    slab((from - 0.3 + stop) / 2, low + tall + 0.08, 0.3, [stop - from + 0.3, 0.16, 0.62], LEDGE);
+  }
+  // Over the shops, along the whole wall.
+  slab((length - FRONT) / 2, 4.1, 0.34, [length - FRONT, 0.16, 0.66], LEDGE);
+  // Plain stone around the rows, over the molding and what is painted on the wall for other windows. Then panels.
+  slab((to + end) / 2, 7.75, 0.05, [to - end - 0.02, 7.1, 0.14], LEDGE);
+  slab(end / 2, 7.1, 0.05, [end - 0.04, 5.6, 0.14], shade(LEDGE, 0.94));
+  for (let i = 0; i <= 5; i++) slab(0.12 + (i * (end - 0.24)) / 5, 7.1, 0.12, [0.16, 5.58, 0.16], LEDGE);
+  slab(end / 2, 9.98, 0.24, [end + 0.1, 0.16, 0.5], LEDGE);
+  slab(end / 2, 10.68, 0.05, [end - 0.04, 1.24, 0.14], LEDGE);
+}
+const KFC = 'gen/way/178125339/2/r/10';
+/** KFC has four of its building's bays, at the end beside Baskin Robbins. */
+const kfcWide = (length: number) => (length / bayCount(length)) * 4;
+/** KFC's front in street photo 3: grey metal, and red bands on the top floor. Its logo stays out. */
+function kfc(front: Front, building: Building) {
+  const wall = tramSide(building);
+  const { slab } = tools(front, wall);
+  const [wide, grey, red] = [kfcWide(wall.length), 0x55585c, 0xb3202e];
+  const [low, high] = [7.95, building.height + 0.45];
+  slab(wide / 2, (low + high) / 2, 0.16, [wide, high - low, 0.36], grey);
+  slab(wide / 2, low, 0.3, [wide + 0.06, 0.2, 0.64], shade(grey, 0.8));
+  // From the far end: one wide red field, and then bands that get narrower.
+  for (const [from, to] of [[7.6, wide - 0.06], [6.45, 7.3], [5.45, 6.15], [4.65, 5.15], [4.05, 4.35]] as const) slab((from + to) / 2, (low + high) / 2 + 0.12, 0.36, [to - from, high - low - 0.3, 0.12], red);
+  // The pillar in the middle stops for the sign.
+  for (const [from, to] of [[0, 2.95], [3.95, low]] as const) slab(wide / 2, (from + to) / 2, 0.14, [0.6, to - from, 0.3], grey);
+  // The building's own corner, beside the old cinema.
+  slab(0.1, high / 2, 0.1, [0.34, high - 0.02, 0.3], grey);
+  slab(wide / 2, 2.98, 0.24, [wide - 0.3, 0.12, 0.5], red);
+}
+/** Air conditioners hang under windows, and the street side of Metro Cinema's building has no single windows left. Neither does KFC's front. */
+export function withoutLoose<F extends Pick<Front, 'parts'>>(building: Building, front: F): F {
+  if (building.id !== METRO && building.id !== KFC) return front;
+  const { a, dir, normal, length } = building.id === METRO ? metroCorner(building).front : tramSide(building);
+  const reach = building.id === METRO ? length : kfcWide(length);
+  const onWall = ([x, , z]: Box['at']) => Math.abs((x - a[0]) * normal[0] + (z - a[1]) * normal[1]) < 0.5 && (x - a[0]) * dir[0] + (z - a[1]) * dir[1] < reach;
+  return { ...front, parts: front.parts.filter((p) => p.kind !== 'cooler' || !onWall(p.at)) };
+}
+const LEDGE = 0xe6dabb;
+const FRAMES = 0x63686b;
+
 /** Thin upright ribs between the windows. */
 function fins(front: Front, { height }: Building, { trim }: Facade, wall: Wall) {
   const { slab } = tools(front, wall);
@@ -252,6 +342,8 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
   });
   return buildings.flatMap((building): Label[] => {
     if (building.id === FEITER) return feiterSigns([building]);
+    if (building.id === AMIR) return amirSigns([building]);
+    if (building.id === STRAND) return strandSigns(building);
     if (building.id === K_TRAVEL) {
       // On the balconies two floors above هنكوك.
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
@@ -263,6 +355,14 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] > best.normal[1] ? w : best));
       const bays = bayCount(wall.length, bay);
       return [{ ...sign(wall, ((Math.floor(bays / 2) + 0.5) * wall.length) / bays, (building.height * 5.9) / 6, 0.3), id: 'sign/triomphe', name: 'Triomphe Hotel', size: 0.6, maxWidth: 5 }];
+    }
+    if (building.id === METROPOLE) {
+      // Along the whole side on Safia Zaghloul Street, and over the door in the round corner.
+      const { safia, corner } = metropoleWalls([building])!;
+      return [
+        { ...sign(safia, safia.length / 2, 3.48), id: TRIANON_SIDE.id, name: TRIANON_SIDE.name, size: 0.52, maxWidth: safia.length - 0.41 },
+        { ...sign(corner, corner.length / 2, 3.17, 0.03), id: TRIANON_CORNER, name: 'تريانون', size: 0.42, maxWidth: 1.8 },
+      ];
     }
     if (building.id === CECIL) {
       const wall = squareSide(building.outer);
@@ -282,6 +382,10 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
     return [];
   });
 }
+/** The name over the corner door. It is not another shop. */
+export const TRIANON_CORNER = 'sign/trianon-corner';
+/** Trianon's second side. OSM has the café as one point. */
+export const TRIANON_SIDE = { id: 'sign/trianon', name: 'Trianon', kind: 'cafe', at: [67.4, -56.2] as Pt };
 /** What the sign on Omar Effendi's tram side belongs to. OSM has the shop's name on the other side only. */
 export const OMAR_SIGN = { id: 'sign/omar-effendi', name: 'OMAR EFFENDI', kind: 'houseware', at: [7.3, -29] as Pt };
 

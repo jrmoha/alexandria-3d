@@ -4,6 +4,11 @@ import { hash, pick } from '../../shared/hash.ts';
 import type { Area } from '../../shared/schema.ts';
 import type { Box } from '../details.ts';
 import type { Dressed } from '../geometry/buildings.ts';
+import { AMIR_LATIN, amirSpace } from '../amirPlace.ts';
+import { METRO, metroCorner } from '../cinemaPlace.ts';
+import { TRIANON_CORNER } from '../landmarks.ts';
+import { isCorner, METROPOLE, metropoleWalls } from '../metropolePlace.ts';
+import { STRAND, STRAND_NAMES, strandSpace } from '../strandPlace.ts';
 import { ADDA, ADDA_DOORS, addaDoors } from '../eastPlace.ts';
 import { floorsOf, tallKey } from '../kit/front.ts';
 import { bayCount, SHOP } from '../kit/layout.ts';
@@ -14,6 +19,8 @@ import { type Wall, wallsOf } from '../walls.ts';
 import { REAL_SHOPS } from './real.ts';
 import { ROOMS, shopKind, type ShopKind } from './kinds.ts';
 import { dressWindows } from './outfits.ts';
+import { panedFront } from './paned.ts';
+import { slattedFront } from './slatted.ts';
 
 /** Where a shop has a metal door: nowhere, in the middle between two display windows, or on both sides of one. */
 export type Shutter = 'none' | 'middle' | 'sides';
@@ -34,6 +41,8 @@ export type Shop = {
   wall: number;
   /** The upper half of a shop two floors tall: only a display, without a door. */
   upper: boolean;
+  /** One of several windows of a shop, right after its door in the list. It is drawn without a door too, and shows the same room. */
+  part?: true;
 };
 /** `tall` has the bays with a shop of two floors. `bare` has the first bay of walls that are plain there, so that a rain pipe can reach the ground. */
 export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string>; bare: Set<string>; pieces: Piece[] };
@@ -56,8 +65,27 @@ const DOORS = ['#8b9296', '#7f8a8f', '#5f7f86', '#4f6f5c', '#8a7a62', '#6f7478',
 
 /** A shop makes its surroundings busy up to this far. */
 const NEAR_SHOPS = 26;
+/**
+ * Banque Misr is drawn beside the cinema, away from its spot in OSM, see docs/reference/buildings.md. For its surroundings it still
+ * counts where OSM has it: it is closed, and the made-up shops of other buildings shouldn't change because of it.
+ */
+const MOVED_BANK: { id: string; from: Pt } = { id: 'node/3053266391', from: [424.9, 310.4] };
+/** The same for Santos, which has no front at the street any more, see strandPlace.ts. */
+const MOVED_CAFE: Pt = [179.2, -50.9];
 const PILLAR = 0.24;
 const isRoom = (kind: ShopKind) => (ROOMS as readonly string[]).includes(kind);
+
+/**
+ * What photos show in a bay. Metro Cinema's building has closed doors beside its bank, in street photos 11 and 13: which of them is
+ * the way in, is a guess. Le Metropole has plain wall beside Trianon, around the arched windows, the way in and the corner door of metropole.ts.
+ * The closed cinema in strand.ts has no shops either.
+ */
+function photographed(building: Dressed['building'], wall: Wall, bay: number): ShopKind | 'wall' | null {
+  if (building.id === METROPOLE) return isCorner(wall) || wall.seed === metropoleWalls([building])?.saad.seed ? 'wall' : null;
+  if (building.id === STRAND) return 'wall';
+  if (building.id !== METRO || wall.seed !== metroCorner(building).front.seed) return null;
+  return bay === 1 ? 'entry' : 'closed';
+}
 
 type Unit = { first: number; count: number; kind: ShopKind; key: string; sign?: Label };
 
@@ -71,7 +99,10 @@ export function entrancesOf(building: Dressed['building']): { line: readonly Pt[
 export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[], places: Area['places']): Shopfronts {
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
-  const taken = insideAny(dressed.map((d) => d.building.outer));
+  // Some places have a name more than once, and count as one.
+  const crowd = boards.filter((b) => b.id !== AMIR_LATIN && b.id !== TRIANON_CORNER && !STRAND_NAMES.has(b.id)).map((b): Pt => (b.id === MOVED_BANK.id ? MOVED_BANK.from : [b.at[0], b.at[2]])).concat([MOVED_CAFE]);
+  const taken = insideAny([...dressed.map((d) => d.building.outer), ...amirSpace(dressed)]);
+  const columns = insideAny(strandSpace(dressed.map((d) => d.building)));
   const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), bare: new Set(), pieces: [] };
 
   for (const { building, facade } of dressed) {
@@ -85,10 +116,11 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
       const spot = (s: number, out: number): Pt => [
         wall.a[0] + wall.dir[0] * s + wall.normal[0] * out, wall.a[1] + wall.dir[1] * s + wall.normal[1] * out,
       ];
-      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6))
+      const free = Array.from({ length: bays }, (_, i) => !taken(spot((i + 0.5) * bay, 0.6)) && (building.id === STRAND || !columns(spot((i + 0.5) * bay, 0.6)))
         && !entrances.some((e) => distToLine(spot((i + 0.5) * bay, 0), e.line) < e.half + bay / 2));
       const units: Unit[] = [];
       const own = boards.filter((l) => {
+        if (REAL_SHOPS.get(l.id)?.painted) return false;
         const [dx, dz] = [l.at[0] - wall.a[0], l.at[2] - wall.a[1]];
         const along = dx * wall.dir[0] + dz * wall.dir[1];
         return Math.abs(dx * wall.normal[0] + dz * wall.normal[1]) < 0.3 && along > 0 && along < wall.length && Math.abs(l.turn - wall.turn) < 0.01;
@@ -105,7 +137,7 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
 
     // One opening is the way up to the flats, on the wall with the most open bays.
     const main = walls.toSorted((a, b) => b.free.filter(Boolean).length - a.free.filter(Boolean).length)[0];
-    if (main) {
+    if (main && building.id !== STRAND) {
       const spare = main.free.flatMap((ok, i) => (ok && !main.units.some((u) => i >= u.first && i < u.first + u.count) ? [i] : []));
       const first = spare[Math.floor(spare.length / 2)];
       if (first !== undefined) main.units.push({ first, count: 1, kind: 'entry', key: `${building.id}/entry` });
@@ -119,7 +151,18 @@ export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[],
         if (!free[i] || used.has(i)) continue;
         const key = `${building.id}/${wall.seed}/${i}`;
         const [x, z] = spot((i + 0.5) * bay, 0);
-        const busy = boards.filter((b) => Math.hypot(b.at[0] - x, b.at[2] - z) < NEAR_SHOPS).length >= 2;
+        const busy = crowd.filter((p) => Math.hypot(p[0] - x, p[1] - z) < NEAR_SHOPS).length >= 2;
+        const seen = photographed(building, wall, i);
+        if (seen === 'wall') {
+          used.add(i);
+          if (!isCorner(wall) && building.id !== STRAND) walled.add(i);
+          continue;
+        }
+        if (seen) {
+          units.push({ first: i, count: 1, kind: seen, key });
+          used.add(i);
+          continue;
+        }
         const quiet: (typeof QUIET)[number] = QUIET[hash(`quiet/${key}`) % QUIET.length]!;
         // Never two plain bays side by side.
         const plain: boolean = bays >= PLAIN_FROM && !(i > 0 && free[i - 1] && !used.has(i - 1));
@@ -159,11 +202,13 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   const place = (along: number, up: number, out: number): Box['at'] => [
     wall.a[0] + wall.dir[0] * along + wall.normal[0] * out, up, wall.a[1] + wall.dir[1] * along + wall.normal[1] * out,
   ];
-  const seed = (hash(`seed/${key}`) % 997) / 997;
+  const real = REAL_SHOPS.get(key);
+  const seed = (hash(`seed/${real?.lights ?? key}`) % 997) / 997;
   const base = { turn: wall.turn, seed, look: 0, wall: 0, upper: false } as const;
   const high = each * SHOP.high;
 
-  if (!isRoom(kind)) {
+  // A closed shop with a name keeps its own front.
+  if (!isRoom(kind) && !(real && kind === 'closed')) {
     if (kind === 'barred' || kind === 'shutters') {
       const size: Shop['size'] = [Math.min(PANE.wide, bay * 0.6), Math.min(PANE.high, each * 0.94 - PANE.up - 0.3)];
       // A stone frame around it, and a sill.
@@ -192,7 +237,6 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   }
 
   const board = sign ? signColors(sign.id)[0] : null;
-  const real = REAL_SHOPS.get(key);
   const color = real?.clad ?? board ?? CLAD[pick(key, 'clad', 0, CLAD.length - 1)]!;
   const paint = toNumber(color);
   const wide = count * bay - 0.12;
@@ -204,6 +248,22 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   for (const s of [-1, 1]) boxes.push({ at: place(middle + s * (wide - PILLAR) / 2, top / 2, 0.08), size: [PILLAR, top, 0.2], turn: wall.turn, color: paint });
   boxes.push({ at: place(middle, (high + each * 0.985) / 2, 0.06), size: [wide - 0.03, each * 0.985 - high, 0.14], turn: wall.turn, color: shade(paint, 0.94) });
   boxes.push({ at: place(middle, 0.12, 0.14), size: [count * bay - 0.012, 0.24, 0.32], turn: wall.turn, color: 0x9a948a });
+  if (real?.panes) {
+    // Its parts go from left to right as you look at it, and the wall runs the other way.
+    const front = panedFront(real, inner, high, wall.turn, (along, up, out) => place(middle - along, up, out));
+    boxes.push(...front.boxes);
+    shops.push(...front.openings.map(({ along, up, size, door }): Shop => ({ ...base, kind, at: place(middle - along, up, 0), size, color, shutter: 'none', upper: !door, ...(door ? {} : { part: true }) })));
+    // A thin roof over the sign.
+    boxes.push({ at: place(middle, each * 0.985 + 0.05, 0.11), size: [wide + 0.1, 0.06, 0.26], turn: wall.turn, color: 0x55585a });
+    return;
+  }
+  if (real?.cloth) {
+    const front = slattedFront(real, inner, high, each * 0.985, wall.turn, (along, up, out) => place(middle - along, up, out));
+    boxes.push(...front.boxes);
+    // Without a door, the first window stands for the shop.
+    shops.push(...front.openings.map(({ along, up, size }, i): Shop => ({ ...base, kind, at: place(middle - along, up, 0), size, color: front.frame, shutter: 'none', upper: i > 0, ...(i ? { part: true } : {}) })));
+    return;
+  }
   const shutter: Shutter = real ? (real.shutter ?? 'none') : count > 1 && ['shoes', 'clothes', 'bags', 'gowns', 'books', 'cases'].includes(kind) && pick(key, 'shutter', 0, 9) < 5 ? 'middle' : 'none';
   shops.push({ ...base, kind, at: place(middle, 0.24, 0), size: [inner, high - 0.24], color, shutter });
   if (!two) return;

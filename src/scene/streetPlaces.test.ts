@@ -24,14 +24,22 @@ test('fountains, bins and taps are where OSM has them', () => {
   }
 });
 
-test('bins stay where OSM has them, except those in a roadway, which stand beside it', () => {
+test('the map has every bin of OSM', () => {
+  const { features } = read('data/raw/raml.geojson') as { features: { id?: string; properties: Record<string, unknown> }[] };
+  const ids = features.filter((f) => f.properties.amenity === 'waste_basket').map((f) => String(f.id ?? f.properties['@id']));
+  expect(ids).toEqual(expect.arrayContaining(['node/9407937908', 'node/11645472081', 'node/9641958550']));
+  expect(objects.bins.map((b) => b.key).toSorted()).toEqual(ids.toSorted());
+});
+
+test('bins stay where OSM has them, except those in a roadway or a wall, which stand beside it', () => {
   const inRoad = (at: Pt) => area.streets.some((s) => s.kind !== 'foot' && distToLine(at, s.line) < s.width / 2);
+  const inWall = (at: Pt) => area.buildings.some(({ outer }) => inRing(at, outer) || distToLine(at, [...outer, outer[0]!]) < 0.35);
   expect(objects.bins.map((b) => b.key).toSorted()).toEqual([...BINS.keys()].toSorted());
   const moved = objects.bins.filter(({ key, at }) => Math.hypot(at[0] - BINS.get(key)![0], at[1] - BINS.get(key)![1]) > 0);
-  expect(moved.map((b) => b.key).toSorted()).toEqual(['node/9641958553', 'node/9641958559', 'node/9641958561']);
-  for (const { key, at } of objects.bins) expect(inRoad(at), key).toBe(false);
+  expect(moved.map((b) => b.key).toSorted()).toEqual(['node/11645472081', 'node/9641958550', 'node/9641958553', 'node/9641958559', 'node/9641958561']);
+  for (const { key, at } of objects.bins) expect(inRoad(at) || inWall(at), key).toBe(false);
   for (const { key, at } of moved) {
-    expect(inRoad(BINS.get(key)!), key).toBe(true);
+    expect(inRoad(BINS.get(key)!) || inWall(BINS.get(key)!), key).toBe(true);
     expect(Math.hypot(at[0] - BINS.get(key)![0], at[1] - BINS.get(key)![1]), key).toBeLessThan(4);
     expect(area.buildings.some((b) => inRing(at, b.outer)), key).toBe(false);
   }

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { STRAND, strandSpace } from '../strandPlace.ts';
+import { isCorner, METROPOLE, metropoleWalls } from '../metropolePlace.ts';
 import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, insideAny, nearBox } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
@@ -9,9 +11,11 @@ import { buildFront } from '../kit/front.ts';
 import { estimateWidth, shopSigns } from '../labels.ts';
 import { bayCount } from '../kit/layout.ts';
 import { wallsOf } from '../walls.ts';
+import { FRONT, METRO, metroCorner } from '../cinemaPlace.ts';
 import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
 import { entrancesOf, type Shop, shopfronts } from './plan.ts';
 import { REAL_SHOPS } from './real.ts';
+import { WOOD } from './slatted.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
 const area = areaSchema.parse(read('raml'));
@@ -33,6 +37,16 @@ test("no front is cut by a landmark's entrance", () => {
   expect(entrances.length).toBeGreaterThanOrEqual(3);
   const cut = shops.filter((s) => entrances.some((e) => distToLine([s.at[0], s.at[2]], e.line) < e.half + s.size[0] / 2 - 0.1));
   expect(cut).toEqual([]);
+});
+
+test('Banque Misr is the first front beside Metro Cinema, and closed', () => {
+  const { a, dir, normal, length } = metroCorner(area.buildings.find((b) => b.id === METRO)!).front;
+  const board = boards.find((b) => b.id === 'node/3053266391')!;
+  const [dx, dz] = [board.at[0] - a[0], board.at[2] - a[1]];
+  expect(Math.abs(dx * normal[0] + dz * normal[1])).toBeLessThan(0.3);
+  const gap = length - FRONT - (dx * dir[0] + dz * dir[1]) - board.maxWidth / 2;
+  expect(Math.abs(gap)).toBeLessThan(0.5);
+  expect(shops.find((s) => Math.hypot(s.at[0] - board.at[0], s.at[2] - board.at[2]) < 0.3)?.kind).toBe('closed');
 });
 
 test('every board has its own front, of the right type', () => {
@@ -67,14 +81,21 @@ test('windows at the street are of one kind in a building, and the stone base le
 });
 
 test('no wall at the street has two plain bays side by side, and short walls have none', () => {
-  const inBuilding = insideAny(dressed.map((d) => d.building.outer));
+  // No neighbor opens into the space behind the old cinema's columns, so it counts as inside.
+  const inBuilding = insideAny([...dressed.map((d) => d.building.outer), ...strandSpace(dressed.map((d) => d.building))]);
   const bad: string[] = [];
   let plain = 0;
   // Doors from the building kit are openings too.
+  const { saad, safia } = metropoleWalls(area.buildings)!;
+  const photographed = new Set([saad.seed, safia.seed]);
   const openings = [...shops, ...pieces.map((p) => ({ ...p, size: [0] }))];
   for (const { building, facade } of dressed) {
     if (facade.ground !== 'shops' || entrancesOf(building).length) continue;
     for (const wall of wallsOf(building, [])) {
+      // The walls of Le Metropole at the junction follow photos, not this rule: see metropole.test.ts.
+      if (building.id === METROPOLE && (isCorner(wall) || photographed.has(wall.seed))) continue;
+      // The closed cinema behind the columns: see strand.test.ts.
+      if (building.id === STRAND) continue;
       const bays = bayCount(wall.length, facade.bay);
       const bay = wall.length / Math.max(1, bays);
       const own = openings.flatMap((s) => {
@@ -131,6 +152,17 @@ test('shops known from photos exist on the map and get their own look', () => {
     expect(board, id).toBeDefined();
     const own = shops.filter((s) => s.turn === board!.turn && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < 0.3);
     if (own[0]?.kind === 'mosque') continue;
+    // A door and a row of windows, each an opening of its own.
+    if (real.panes) {
+      const around = shops.filter((s) => s.turn === board!.turn && s.color === real.clad && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < board!.maxWidth * 0.75);
+      expect([around.length > 3, around.filter((s) => !s.part).length, new Set(around.map((s) => `${s.look} ${s.wall}`)).size], id).toEqual([true, 1, 1]);
+      continue;
+    }
+    // Dark wood around the glass, in a front of another color.
+    if (real.cloth) {
+      expect(own.map((s) => s.color), id).toEqual([WOOD]);
+      continue;
+    }
     expect(own.map((s) => s.color), id).toEqual(real.tall ? [real.clad ?? real.board, real.clad ?? real.board] : [real.clad ?? real.board]);
   }
 });
@@ -210,7 +242,7 @@ test('windows with clothes beside each other show nothing twice', () => {
 });
 
 test('shops of one kind beside each other have different shelves', () => {
-  const rooms = shops.filter((s) => isShop(s) && !wears(s));
+  const rooms = shops.filter((s) => isShop(s) && !wears(s) && !s.part);
   const gapOf = (a: Shop, b: Shop) => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) - (a.size[0] + b.size[0]) / 2;
   let pairs = 0;
   for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) {
@@ -241,7 +273,7 @@ test('steps of shops beside each other leave no gap that shows the wall', () => 
 });
 
 test('both floors of a two-floor shop have the same back wall, and show other things', () => {
-  const upstairs = shops.filter((s) => s.upper);
+  const upstairs = shops.filter((s) => s.upper && !s.part);
   expect(upstairs.length).toBeGreaterThan(5);
   for (const above of upstairs) {
     const below = shops.find((s) => !s.upper && s.turn === above.turn && Math.hypot(s.at[0] - above.at[0], s.at[2] - above.at[2]) < 0.1)!;

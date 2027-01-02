@@ -1,6 +1,6 @@
 # What the photos show
 
-Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. Mostafa's own scans are separate, see [decision 007](../decisions/007-scan-pilot.md). The values live in `data/facades.json`. Colors are estimated by eye.
+Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. Mostafa's own scans are separate, see [decision 007](../decisions/007-scan-pilot.md). "Street photo" with a number is one of 17 photos without a free license, used with their owner's permission, see [decision 010](../decisions/010-photos-with-permission.md). The values live in `data/facades.json`. Colors are estimated by eye.
 
 ## Le Metropole (`way/559460421`)
 
@@ -83,13 +83,26 @@ Cream 1940s tower, 12 floors, solid rounded balconies on the narrow end, small w
 
 Five food shops on Al Iskandar Al Akbar Street, all in OSM. No logos are used.
 
-- [KFC](https://commons.wikimedia.org/wiki/File:KFC_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: a dark red front with a white sign and at least three floors, so the building is 12 m high
+- [KFC](https://commons.wikimedia.org/wiki/File:KFC_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: a dark red front with a white sign and at least three floors, so the building is 12 m high. Street photo 3 shows a newer front, which the map has: grey metal, two floors of wide windows, and red bands over them. The logo over the bands and the small KFC sign at the far end stay out
 - [Taverna](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_restaurant_Taverna.jpg), 2024, and [at night](https://commons.wikimedia.org/wiki/File:Taverna_restaurant_in_Alexandria_at_night.jpg), 2022, Marsupium, CC BY 4.0: red bricks and a tile roof under a white wall with arched windows
 - [Mostafa Gad](https://commons.wikimedia.org/wiki/File:Mostafa_Gad_restaurant_branch_at_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria.jpg), Marsupium, CC BY 4.0, 2022: grey metal, red letters and a red awning, with Buffet Misr beside it. OSM calls it جاد
 - [Buffet Misr](https://commons.wikimedia.org/wiki/File:Al_Iskandar_Al_Akbar_Street_-_coffee_shop_Buffet_Misr.jpg), Marsupium, CC BY 4.0, 2024: dark brown stone and a striped awning, under very worn plaster
 - [El Saidy, 2024](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry_in_Al_Iskandar_Al_Akbar_Street,_Raml_Station,_Alexandria_in_2024.jpg) and [2022](https://commons.wikimedia.org/wiki/File:El_Saidy_Pastry.jpg), Marsupium, CC BY 4.0: red granite, gold letters and a turquoise awning, under peeling ochre plaster
 
 The outlines are generated, so where each building starts and ends is a guess. The shops between them (العمدة, نظارات لندن, عويضة, الحلبي) are not in OSM and come from these photos, see `docs/decisions/004-shops-from-photos.md`.
+
+## The old cinema at the Trianon junction (`gen/way/178125339/1/r/6`)
+
+Street photo 3 shows the corner of Al Iskandar Al Akbar and Safia Zaghloul Streets, and the row beside it. From the corner: سينما ستراند, العزبى, Baskin Robbins, KFC, محمصة مفيد, بـ لبن and Taverna.
+
+- White panels with a round corner, wide dark windows, and the letters of Santos on the roof. Under it a slab on round columns, a stone base with a railing, and a closed, dark ground floor
+- سينما ستراند is in faded letters over the corner, and some are missing. Overture has the cinema by this name, about 30 m from the middle of this building. The map has the whole name
+- العزبى has a big blue board. This branch is in neither of our sources, so its spot comes from the photo alone. Its metal doors are down in the photo, but Mostafa said on 2027-01-02 that it is still open, so the map has open windows. What they look like is a guess. Most of the lower blue sign is hidden, and it may show a phone number: the name there is our choice
+- Baskin Robbins and Santos Cafe are from Overture, and moved to where the photo has them, see `moved` in `data/overrides.json`
+- محمصة مفيد is the brown shop with a red awning after KFC. Its sign can't be read for sure, but Mostafa said so on 2027-01-02. Overture has it where the photo shows Baskin Robbins, and lists it as an ice cream shop, although its name says roastery. What it looks like inside is a guess. Its real sign has more than the name, and the map has one pale name
+- بـ لبن is the blue shop beside it. Overture has it as B Laban, 69% sure, and its sign can be read in the photo. Whether its awning is open can't be seen, and the map has an open one. The map has both shops in KFC's building, and in the photo they are in the next one
+- Guesses: the outline, which is generated, all sizes, the stone base in front of Baskin Robbins, which a car hides, and the side on Safia Zaghloul Street beyond what the photo shows
+- Left out: logos, the advertising boards, the posters, a round black sign near the top, the writing on the slab, satellite dishes on the windows, and a dark grey sign between KFC and محمصة مفيد
 
 ## Alexa Tower (`gen/way/42316059/16/r/4` and `17/r/2`)
 
@@ -198,13 +211,40 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 
 ## The new part of the map: cinemas, the opera square and four shops
 
+**The junction at Trianon** (near 86, -56, `src/scene/trianonPlace.ts` and `src/scene/trafficLights.ts`)
+- Street photos 3 and 4: traffic lights on three posts with an arm over the road, red between the white stripes of the crossings, and a yellow box with a cross. The posts stand on the island between the two lanes on the sea side, at the corner across from Trianon before KFC, and in front of the hotel. The first has a countdown, and the last probably has one too, seen from behind
+- The lights face the cars that come toward them. The one-way streets in OSM agree with the photos: from Saad Zaghloul Street for the island, and from the sea for the other two
+- The crossing in front in photo 4, over Safia Zaghloul Street, was missing on the map and is added. The one over Al Iskandar Al Akbar Street is right beside the yellow box, as in photo 3. The other three come from the general rule for crossings
+- The street lamps along Safia Zaghloul Street have one curved arm with one lantern over the road from this junction inland, as in photos 9, 11 and 13. Those photos were taken at Metro Cinema, so the rest of the street is assumed. Toward the sea they have two arms, as in photo 4. Where each lamp stands comes from the general rule. Photo 3 shows lamps with one arm along at least the first 50 m of Al Iskandar Al Akbar Street too, and the map has two arms there
+- Guesses: the exact spots and directions of the posts, the length of the arms, the size of the yellow box, and which light is on. The post in front of the hotel may be 10 m off, because a kiosk hides its foot. The lights don't change. Left out: the advertising boards, the kiosk, the smaller posts and the signs
+
+**Trianon** (`node/6591808485`, on the ground floor of Le Metropole, `src/scene/shops/slatted.ts`)
+- Street photo 5 shows the side on Saad Zaghloul Street, beside the corner of the junction: a cream front with slats, "Trianon" in dark letters on three plates, dark red cloth over the windows, grooved plaster, a stone base, dark wood around the glass, and plants beside the door
+- The Commons photo of Le Metropole from Al Iskandar Al Akbar Street (2024, listed above) shows both sides. The one on Saad Zaghloul Street ends after the third plate. The one on Safia Zaghloul Street has the same band along the whole wall, with plain wall beside the corner, and a window with cloth under the first three of its four plates. The window under the fourth is a guess, because a shelter hides that spot. The cloth is dark red as in photo 5: it was cream in 2024. The base is dark brown there and at the corner, as in 2024
+- The round corner (`src/scene/landmarks.ts` and `src/scene/metropole.ts`): a cream wall, a dark folding gate with تريانون over it, and a half-round iron canopy with a low railing on two curled brackets. Street photo 4 shows the canopy too
+- Left of Trianon on Saad Zaghloul Street, in the 2024 photo: three wide arched windows in cream frames in the pink wall, the third one down to the ground, and right beside it the hotel's entrance under a wide white box. Photo 5 shows the nearest window, with draped curtains and a curled iron grille, and the map has the same in the other two. Under the box the photo shows only a dark opening, so the glass door is a guess. Upstairs the map has nine windows side by side here and the photo about seven, so there is about 4 m of plain wall left at the far end, which the photo doesn't show. Flags cover part of the name on the box, so the box is empty
+- The name is in Latin letters, as on the plates and in OSM's `name`. OSM also has تريانون, which the photo shows on a small board at the door
+- Simpler than the real one: the plates have the map's own font instead of curly letters. The gate has upright bars instead of a mesh. The windows over the corner have balconies on the map, and none in the photo: the upper floors wait for Mostafa's answer. Left out: the flags, the second small sign and the black and yellow posts at the entrance, the rolled-up awnings over the arched windows, the pots beside the gate, a second iron canopy at the sea end, the shelter with a metal roof on Safia Zaghloul Street, the lamps over the plates, Trianon's curtains, the small board and what stands in the windows. The sizes are judged by eye. The tables that the map made up here are gone, because photo 5 shows none
+
 **Metro Cinema** (`way/301228009`, `src/scene/Cinema.tsx`)
 - [By day](https://commons.wikimedia.org/wiki/File:Metro_Cinema_in_Alexandria.jpg), CC BY 4.0, 2022, and [at night](https://commons.wikimedia.org/wiki/File:شوارع_الإسكندرية.jpg), CC BY-SA 4.0, 2024: a black canopy with posters around the corner, a tall cream front with three thin columns under a round roof, red letters, and a tall upright sign
 - The outline is from OSM. The heights, about 15 m for the front and 17 m for the sign, are estimates. The upright sign really has its letters stacked one above the other; here the words are turned on their side. The posters are plain colors
+- The rest of its street side, from street photos 9, 11 and 13 (`metroRows` in `src/scene/landmarks.ts`): two long rows of dark windows under thin ledges, and at the end smooth stone and upright panels. At the street: Banque Misr and closed doors. Which of them is the way in, is a guess
+- The wall is 16.6 m long beside the cinema on our map, and looks longer in the photos. So each part is shorter than the real one, and its width and the heights of the rows are guesses. Left out: the green marble entrance, the white and dark red doors under the panels, and a small opening above them. How high the building is above the second row can't be seen
+- **Banque Misr** (`node/3053266391`) is moved in `data/overrides.json`: OSM has it 36 m away, in the next building, and the photos show it right beside the cinema. The exact spot follows from the cinema's front, whose 17 m are an estimate. A notice on its doors says the branch works from another place for now, so they are closed here. The photos have no date, so it may have opened again
 
 **Cinema Rio** (`gen/way/1050790097/1/l/8`, `src/scene/Rio.tsx`)
 - [By day](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_13.jpg), public domain, 2025, [at night](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [from the corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: a round stone front with a stepped top, three tall windows with iron balconies, a wide canopy, brown granite around the dark way in, and old light boxes on both sides
+- Street photos 16 and 17 show a grey shop to the right of the entrance: two metal doors, the left one half open with lit shelves behind it, a long dark window above, and a wide grey roof edge. Its name can't be read, so the map has none. It goes on around the corner. The generated plot leaves only about 2 m for it at the front, so on the map it is narrower than in the photo, and its roof edge is lower, so that it stays under the first-floor windows. How far it goes around the corner, and its three equal parts there, are a guess
 - OSM has the cinema as a point only, so it stands on a generated plot, with its street side bent into a curve. The film board shows plain colors
+
+**Amir Cinema** (`way/604771021`, `src/scene/amir.ts` and `src/scene/amirPlace.ts`)
+- Street photo 15: a wide canopy under a corrugated metal sheet, with dark ovals on its ceiling and two grey piers that get narrower toward the foot, a dark space behind them with posters and glass doors, a pale wall with upright metal strips, a red-brown stone tower with round windows on the left, and a green board with سينما أمير in red and "Amir Cinema" in grey
+- OSM has the cinema as a point (`node/3051887859`), and Overture has "Cinema Amir" about 2 m away. Both points lie inside this building, which reaches Al Horeya Road, about 15 m from the edge of Safia Zaghloul Street. [Cinema Treasures](https://cinematreasures.org/theaters/20135) has it at 42 Al Horeya Road, but that doesn't confirm the spot: its map point is 140 m to the west, and the other even numbers in OSM are on the north side. That photo 15 shows this wall is an estimate
+- The sidewalk is 1 m wide on the map, so the front stands 3 m back in the plot, and the canopy covers that space. How deep it really is, isn't known
+- The board has سينما أمير, and OSM has سينما امير. The map follows the board
+- The height of 16 m comes from satellite data. A guess: everything above the photo's edge, so the shape of the top, how far the tower stands over it, and the third round window. What is right of the canopy, and the number of doors. The sizes are judged by eye
+- Left out: the film posters, which are plain colors here, the distributor's logo on the board, the peeling paint and the bulbs
 
 **QNB building** (`way/604771022`)
 - [From the west](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_14.jpg), public domain, 2025: five floors, cream walls, green shutters and bay windows around the narrow end. The photo has no position. The bank's sign and the wedge shape in OSM tell which building it is
@@ -215,7 +255,11 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 **Statue of Sayed Darwish** (`node/9656178661`)
 - [At night](https://commons.wikimedia.org/wiki/File:Statue_of_Sayed_Darwish_at_Alexandria_Operat_House_at_night.jpg), CC BY 4.0, 2022: a bronze man on a chair with his oud, on a granite base with a white plate. The way it faces is a guess from the building behind it
 
-**Shops:** إيليت, هادر, Brazilian Coffee Stores and جاد ([photo](https://commons.wikimedia.org/wiki/File:Mostafa_Gad.jpg), CC BY-SA 3.0). The first three have their photo in `data/overrides.json`.
+**Elite** (`node/9652132261`, `src/scene/shops/paned.ts`)
+- Street photo 7 (see [decision 010](../decisions/010-photos-with-permission.md)), and [at night](https://commons.wikimedia.org/wiki/File:Elite_restaurant_in_Safeya_Zaghloul_Street,_Alexandria_at_night.jpg), CC BY-SA 3.0, 2022: a blue wooden front with a glass door on the left, four white sash windows, rolled-up white awnings, and red letters in both languages. The drawn head on the board, the names on the awnings, the small windows with a fan at the right end, and the second sign around the corner are left out
+- The real one is a low building of its own at a corner, with its long front along Safeya Zaghloul Street and higher houses right behind it. OSM has only a point, where our map has no building. Its outline is unknown, so the front is on the wall behind that point, of `gob/8G3F5WX3+9998`, and faces more to the south than the real one. What you see inside is made up
+
+**Shops:** هادر, Brazilian Coffee Stores and جاد ([photo](https://commons.wikimedia.org/wiki/File:Mostafa_Gad.jpg), CC BY-SA 3.0). The first two have their photo in `data/overrides.json`.
 
 **Alexandria Opera House** (`way/1050648007`, `src/scene/Opera.tsx`)
 - [Front](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_1.png), CC BY-SA 4.0, 2017, and [from the court](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_011.JPG), CC BY-SA 3.0, 2014: three tall doors in round arches, pairs of white columns, gold masks, a gable with "Theatre Mohamed Aly", and two wings

@@ -3,6 +3,7 @@ import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { estimateWidth, type Label } from './labels.ts';
+import { frontCrossing, isReplaced, junctionPaint, sideCrossing } from './trianonPlace.ts';
 
 type Street = Area['streets'][number];
 
@@ -106,8 +107,8 @@ export function manholes(area: Area): Pt[] {
     }));
 }
 
-/** White paint as flat rectangles: middle, direction, length along it, and width. */
-export type Paint = { at: Pt; dir: Pt; length: number; width: number };
+/** Paint as flat rectangles: middle, direction, length along it, and width. White without a color. */
+export type Paint = { at: Pt; dir: Pt; length: number; width: number; color?: string };
 
 /** Whether two painted rectangles lie on each other: they don't if a line along one of their sides fits between them. */
 export function overlaps(a: Paint, b: Paint): boolean {
@@ -159,11 +160,16 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
       for (let across = -road.width / 2 + 0.6; across <= road.width / 2 - 0.5; across += 1) {
         const stripe: Paint = { at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length: ZEBRA, width: 0.5 };
         // Two roads side by side can each bring a crossing to the same spot.
-        if (!before.some((p) => overlaps(p, stripe))) paint.push(stripe);
+        if (!isReplaced(stripe) && !before.some((p) => overlaps(p, stripe))) paint.push(stripe);
       }
     }
   }
-  // No lane line runs through a crossing.
+  paint.push(...frontCrossing(ZEBRA), ...sideCrossing(ZEBRA));
+  // No lane line runs through a crossing, or through the yellow box.
   const stripes = paint.filter((p) => p.length === ZEBRA);
-  return paint.filter((p) => p.length !== DASH || stripes.every((z) => Math.hypot(z.at[0] - p.at[0], z.at[1] - p.at[1]) > 3.4));
+  const extra = junctionPaint(stripes);
+  return [
+    ...paint.filter((p) => p.length !== DASH || (stripes.every((z) => Math.hypot(z.at[0] - p.at[0], z.at[1] - p.at[1]) > 3.4) && !extra.some((e) => overlaps(e, p)))),
+    ...extra,
+  ];
 }
