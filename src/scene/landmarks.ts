@@ -1,3 +1,4 @@
+import { AMIR, amirBlocks, amirSigns } from './amirPlace.ts';
 import { FRONT, METRO, metroCorner } from './cinemaPlace.ts';
 import { type Facade, shade, toNumber } from '../shared/facades.ts';
 import type { Pt } from '../shared/geometry.ts';
@@ -56,6 +57,7 @@ export function stepped(dressed: Dressed): Dressed[] {
       { facade, building: { ...building, outer: [left, ...outer.slice(1, -1), right] } },
     ];
   }
+  if (building.id === AMIR) return amirBlocks(dressed);
   if (building.id === RIO) return [{ facade, building: rioBuilding(building) }];
   if (building.id === GATE) return gateBlocks(building).map((b) => ({ facade, building: b }));
   if (building.id === HALL_FRONT) {
@@ -297,6 +299,7 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
   });
   return buildings.flatMap((building): Label[] => {
     if (building.id === FEITER) return feiterSigns([building]);
+    if (building.id === AMIR) return amirSigns([building]);
     if (building.id === K_TRAVEL) {
       // On the balconies two floors above هنكوك.
       const wall = wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));

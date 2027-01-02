@@ -1,6 +1,7 @@
 import type { Pt } from '../shared/geometry.ts';
 import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { AMIR } from './amirPlace.ts';
 import { wallsOf } from './walls.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 
@@ -26,9 +27,9 @@ function wallAhead(from: Pt, dir: Pt, walls: readonly [Pt, Pt, number][]) {
 
 /** Cables hanging between facing buildings, as pairs of points. Decoration, see docs/decisions/002-decorative-detail.md. */
 export function cables(area: Area): Spot[] {
-  // Nothing hangs from the cathedral or the synagogue, so they count as too low.
-  const walls = area.buildings.flatMap((b) => wallsOf(b, []).map(({ a, dir, length }): [Pt, Pt, number] =>
-    [a, [a[0] + dir[0] * length, a[1] + dir[1] * length], hasOwnShape(b.id) ? 0 : b.height]));
+  // Nothing hangs from the cathedral or the synagogue, or in front of Amir Cinema's board, so they count as too low.
+  const walls = area.buildings.flatMap((b) => wallsOf(b, []).map(({ a, dir, normal, length }): [Pt, Pt, number] =>
+    [a, [a[0] + dir[0] * length, a[1] + dir[1] * length], hasOwnShape(b.id) || (b.id === AMIR && normal[1] < -0.8) ? 0 : b.height]));
   const points: Spot[] = [];
   for (const { id, line, kind } of area.streets) {
     if (kind === 'foot') continue;

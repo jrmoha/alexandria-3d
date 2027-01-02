@@ -6,6 +6,7 @@ import {
   assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, placeOf, plates, signColors, stationSign, streetLabels,
 } from './labels.ts';
 import { NOISE, WORN_PAINT } from './glsl.ts';
+import { REAL_SHOPS } from './shops/real.ts';
 import { PLATE } from './shops/slatted.ts';
 import { NameText } from './NameText.tsx';
 import { useClock } from '../state/clock.ts';
@@ -51,7 +52,7 @@ export function Labels({ area, signs: shops, lit }: { area: Area; signs: Label[]
   const { byId, all, signs } = useMemo(() => {
     const boards = plates(shops);
     const labels = [...boards, ...streetLabels(area)];
-    return { all: labels, signs: boards, byId: new Map(labels.map((l) => [l.id, l])) };
+    return { all: labels, signs: boards.filter((b) => !REAL_SHOPS.get(b.id)?.painted), byId: new Map(labels.map((l) => [l.id, l])) };
   }, [area, shops]);
   const [slots, setSlots] = useState(EMPTY);
   /** Names whose sharp letters are on screen. Until then the printed name stays, so nothing blinks. */

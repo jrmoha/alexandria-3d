@@ -222,6 +222,14 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 - [By day](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_13.jpg), public domain, 2025, [at night](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [from the corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: a round stone front with a stepped top, three tall windows with iron balconies, a wide canopy, brown granite around the dark way in, and old light boxes on both sides
 - OSM has the cinema as a point only, so it stands on a generated plot, with its street side bent into a curve. The film board shows plain colors
 
+**Amir Cinema** (`way/604771021`, `src/scene/amir.ts` and `src/scene/amirPlace.ts`)
+- Street photo 15: a wide canopy under a corrugated metal sheet, with dark ovals on its ceiling and two grey piers that get narrower toward the foot, a dark space behind them with posters and glass doors, a pale wall with upright metal strips, a red-brown stone tower with round windows on the left, and a green board with سينما أمير in red and "Amir Cinema" in grey
+- OSM has the cinema as a point (`node/3051887859`), and Overture has "Cinema Amir" about 2 m away. Both points lie inside this building, which reaches Al Horeya Road, about 15 m from the edge of Safia Zaghloul Street. [Cinema Treasures](https://cinematreasures.org/theaters/20135) has it at 42 Al Horeya Road, but that doesn't confirm the spot: its map point is 140 m to the west, and the other even numbers in OSM are on the north side. That photo 15 shows this wall is an estimate
+- The sidewalk is 1 m wide on the map, so the front stands 3 m back in the plot, and the canopy covers that space. How deep it really is, isn't known
+- The board has سينما أمير, and OSM has سينما امير. The map follows the board
+- The height of 16 m comes from satellite data. A guess: everything above the photo's edge, so the shape of the top, how far the tower stands over it, and the third round window. What is right of the canopy, and the number of doors. The sizes are judged by eye
+- Left out: the film posters, which are plain colors here, the distributor's logo on the board, the peeling paint and the bulbs
+
 **QNB building** (`way/604771022`)
 - [From the west](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_14.jpg), public domain, 2025: five floors, cream walls, green shutters and bay windows around the narrow end. The photo has no position. The bank's sign and the wedge shape in OSM tell which building it is
 

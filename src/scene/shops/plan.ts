@@ -4,6 +4,7 @@ import { hash, pick } from '../../shared/hash.ts';
 import type { Area } from '../../shared/schema.ts';
 import type { Box } from '../details.ts';
 import type { Dressed } from '../geometry/buildings.ts';
+import { AMIR_LATIN, amirSpace } from '../amirPlace.ts';
 import { METRO, metroCorner } from '../cinemaPlace.ts';
 import { METROPOLE } from '../landmarks.ts';
 import { ADDA, ADDA_DOORS, addaDoors } from '../eastPlace.ts';
@@ -92,8 +93,9 @@ export function entrancesOf(building: Dressed['building']): { line: readonly Pt[
 export function shopfronts(dressed: readonly Dressed[], signs: readonly Label[], places: Area['places']): Shopfronts {
   const byId = new Map(places.map((p) => [p.id, p]));
   const boards = signs.filter((s) => s.kind === 'shop');
-  const crowd = boards.map((b): Pt => (b.id === MOVED_BANK.id ? MOVED_BANK.from : [b.at[0], b.at[2]]));
-  const taken = insideAny(dressed.map((d) => d.building.outer));
+  // Amir Cinema has two names, and is one place.
+  const crowd = boards.filter((b) => b.id !== AMIR_LATIN).map((b): Pt => (b.id === MOVED_BANK.id ? MOVED_BANK.from : [b.at[0], b.at[2]]));
+  const taken = insideAny([...dressed.map((d) => d.building.outer), ...amirSpace(dressed)]);
   const found: Shopfronts = { shops: [], boxes: [], tall: new Set(), bare: new Set(), pieces: [] };
 
   for (const { building, facade } of dressed) {

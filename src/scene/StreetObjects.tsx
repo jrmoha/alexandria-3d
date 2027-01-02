@@ -3,6 +3,8 @@ import { type BufferGeometry, CylinderGeometry, Float32BufferAttribute, SphereGe
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash, pick } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
+import { amirLight, amirModel } from './amir.ts';
+import { AMIR, amirFront } from './amirPlace.ts';
 import { chamberColumn, chamberColumns } from './chamber.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
 import { NOISE, WORN_PAINT } from './glsl.ts';
@@ -164,6 +166,7 @@ export function StreetObjects({ area, places, lamps }: { area: Area; places: Str
       ...set(places.kiosks, kiosk, 0.1, kioskLight), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
       ...set(places.bins, bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
       ...set(MASTS, mast), ...set(MASTS, mastLights, 0.1, () => SIGNAL),
+      ...area.buildings.filter((b) => b.id === AMIR).map(amirFront).flatMap(({ at, turn }) => amirModel().map((g) => lamplit(g, amirLight).rotateY(turn).translate(at[0], 0, at[1]))),
       ...chamberColumns(area).flatMap(({ at, turn, tall }) => chamberColumn(tall).map((g) => lamplit(g, none).rotateY(turn).translate(at[0], 0, at[1]))),
       ...set(places.stops.map((s) => ({ key: s.id, at: [s.at[0], s.at[2]], turn: s.turn })), posts, 0),
     ]);
