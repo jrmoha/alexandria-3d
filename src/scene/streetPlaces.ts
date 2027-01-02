@@ -5,6 +5,7 @@ import { distToTram } from '../shared/tram.ts';
 import { lampPositions } from './lampPositions.ts';
 import { type Label, namesBehind } from './labels.ts';
 import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { REAL_SHOPS } from './shops/real.ts';
 import { sidewalks } from './sidewalks.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
 import { wallsOf } from './walls.ts';
@@ -121,6 +122,11 @@ export function streetPlaces(area: Area, signs: readonly Label[]): StreetPlaces 
       sign.at[0] + Math.cos(sign.turn) * along + Math.sin(sign.turn) * out, sign.at[2] - Math.sin(sign.turn) * along + Math.cos(sign.turn) * out,
     ];
     const half = (sign.maxWidth + 0.25) / 2;
+    if (REAL_SHOPS.get(sign.id)?.cloth) {
+      // Street photo 5 shows plants on both sides of this door, and no tables.
+      for (const s of [-1, 1]) add(found.pots, { at: front(s * 1.4, 0.6), turn: 0, key: `${sign.id}/${s}` }, 0.32, 0, 0.3);
+      continue;
+    }
     for (const s of [-1, 1]) {
       add(found.pots, { at: front(s * (half - 0.2), 0.75), turn: 0, key: `${sign.id}/${s}` }, 0.32, 0, 0.3);
       add(found.tables, { at: front(s * Math.max(0.95, half - 1), 2), turn: sign.turn + s * 0.3, key: `${sign.id}/${s}` }, 0.8, 0, 0.8);

@@ -19,6 +19,10 @@ export type RealShop = {
   tiles?: true;
   /** A row of sash windows with small panes, in this color, see paned.ts. */
   panes?: string;
+  /** The name on three plates between slats, over a door and two windows with cloth in this color, see slatted.ts. */
+  cloth?: string;
+  /** The place whose lights it shares at night, when this is another side of the same shop. */
+  lights?: string;
   /** What you see inside, when the kind of place in OSM doesn't fit. */
   inside?: Room | 'closed';
   /** The name as the sign has it, when that is more than the map's name. */
@@ -153,6 +157,10 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'photo/brazilian': { bays: 3, board: '#2f9a86', text: '#2a1f1c', clad: '#5a3a28', awning: ['#2f8f6c', '#efeee6'] },
   // إيليت: a blue wooden front with white sash windows, and red letters. Street photo 7.
   'node/9652132261': { bays: 3, board: '#24519a', text: '#b3282c', clad: '#2a58a0', panes: '#e9ecef', inside: 'cafe', sign: 'Elite إيليت', letters: 0.64 },
+  // تريانون: a cream front with slats, its name three times in dark letters, and dark red cloth. Street photo 5
+  // shows the side on Saad Zaghloul Street. The other side has the same band, see landmarks.ts.
+  'node/6591808485': { bays: 3, board: '#f3e8c9', text: '#34211f', clad: '#f0dfb0', cloth: '#522129', sign: 'Trianon', letters: 0.52, faces: [0.73, 0.68] },
+  'sign/trianon': { bays: 3, board: '#f3e8c9', text: '#34211f', clad: '#f0dfb0', cloth: '#522129', lights: 'node/6591808485' },
   // بنك مصر beside Metro Cinema: pale letters on dark red, in a grey frame. Street photo 9 shows it closed, with its metal doors down.
   'node/3053266391': { bays: 2, board: '#98303c', text: '#f4f0ea', clad: '#7c8186', inside: 'closed', sign: 'BANQUE MISR بنك مصر' },
   // هادر: a black sign with gold letters on pale stone, and dark wood.

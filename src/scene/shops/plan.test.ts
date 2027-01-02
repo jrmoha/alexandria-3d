@@ -13,6 +13,7 @@ import { FRONT, METRO, metroCorner } from '../cinemaPlace.ts';
 import { mayHaveAwning, ROOMS, SHOP_KINDS, shopKind } from './kinds.ts';
 import { entrancesOf, type Shop, shopfronts } from './plan.ts';
 import { REAL_SHOPS } from './real.ts';
+import { WOOD } from './slatted.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')) as unknown;
 const area = areaSchema.parse(read('raml'));
@@ -146,6 +147,11 @@ test('shops known from photos exist on the map and get their own look', () => {
     if (real.panes) {
       const around = shops.filter((s) => s.turn === board!.turn && s.color === real.clad && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < board!.maxWidth * 0.75);
       expect([around.length > 3, around.filter((s) => !s.part).length, new Set(around.map((s) => `${s.look} ${s.wall}`)).size], id).toEqual([true, 1, 1]);
+      continue;
+    }
+    // Dark wood around the glass, in a front of another color.
+    if (real.cloth) {
+      expect(own.map((s) => s.color), id).toEqual([WOOD]);
       continue;
     }
     expect(own.map((s) => s.color), id).toEqual(real.tall ? [real.clad ?? real.board, real.clad ?? real.board] : [real.clad ?? real.board]);

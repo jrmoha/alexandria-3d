@@ -11,6 +11,7 @@ import { FOUNTAINS, TAPS } from './osmObjects.ts';
 import { lampCaster, type Post } from './lampPosts.ts';
 import { night } from './night.ts';
 import { kioskLight } from './shops/lit.ts';
+import { REAL_SHOPS } from './shops/real.ts';
 import { FOUNTAIN_RADIUS, type Placed, type StreetPlaces } from './streetPlaces.ts';
 import { change, surfaceOf } from './materials.ts';
 import { mast, mastLights } from './trafficLights.ts';
@@ -86,8 +87,10 @@ const table = (): BufferGeometry[] => [
   drum(0.36, 0.36, 0.71, 0.75, '#e3ddcf'), drum(0.03, 0.03, 0.05, 0.72, '#33363a', 0, 0, 6), drum(0.22, 0.18, 0, 0.06, '#33363a'),
   ...chair(-0.66, 0, Math.PI / 2), ...chair(0.66, 0, -Math.PI / 2),
 ];
+/** Yellow, or brown clay where a photo shows that. */
+const potColors = (key: string) => (REAL_SHOPS.get(key.slice(0, key.lastIndexOf('/')))?.cloth ? ['#7d5140', '#8a5b48'] as const : ['#d9b32a', '#e0bb34'] as const);
 const pot = ({ key }: Placed): BufferGeometry[] => [
-  drum(0.17, 0.13, 0, 0.14, '#d9b32a'), drum(0.13, 0.3, 0.14, 0.55, '#e0bb34'), drum(0.33, 0.33, 0.55, 0.62, '#e0bb34'),
+  drum(0.17, 0.13, 0, 0.14, potColors(key)[0]), drum(0.13, 0.3, 0.14, 0.55, potColors(key)[1]), drum(0.33, 0.33, 0.55, 0.62, potColors(key)[1]),
   ...[[0, 0.86, 0, 0.3], [0.14, 0.74, 0.08, 0.2], [-0.13, 0.76, -0.07, 0.21]].map(([x = 0, y = 0, z = 0, r = 0], i) =>
     painted(new SphereGeometry(r, 7, 5).translate(x, y + pick(key, `leaf${i}`, 0, 8) / 100, z), i ? '#4f7f3a' : '#3f6f33')),
 ];

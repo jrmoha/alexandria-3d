@@ -7,6 +7,7 @@ import { scriptOf } from '../shared/scriptRuns.ts';
 import { storeys } from '../shared/storeys.ts';
 import { bayCount } from './kit/layout.ts';
 import { REAL_SHOPS } from './shops/real.ts';
+import { PLATE, plateSpots } from './shops/slatted.ts';
 import { wallsOf } from './walls.ts';
 import { hasOwnShape } from './worshipPlace.ts';
 
@@ -185,12 +186,23 @@ export function shopSigns({ places, buildings, plain }: Pick<Area, 'places' | 'b
   }
   return signs;
 }
+/** One shop can have its name on a few plates. Each is a sign of its own, whose id starts with the id of the shop. */
+const PART = '#';
+export const placeOf = (sign: string) => sign.split(PART)[0]!;
+export const plates = (signs: readonly Label[]): Label[] => signs.flatMap((s) => {
+  if (!REAL_SHOPS.get(s.id)?.cloth) return [s];
+  return plateSpots(s.maxWidth).map((along, i) => ({
+    ...s, id: `${s.id}${PART}${i}`, maxWidth: PLATE.wide - 0.25, at: [s.at[0] + Math.cos(s.turn) * along, s.at[1], s.at[2] - Math.sin(s.turn) * along],
+  }));
+});
+
 /** The board and lettering colors of a sign, fixed per place. */
 const BOARDS: [board: string, text: string][] = [
   ['#1f4e5f', '#fff6df'], ['#e9e6dc', '#a5231f'], ['#7a2424', '#fff6df'], ['#1c1c1e', '#f0d9a0'], ['#e3dfd2', '#1f3d78'],
   ['#2f5d3a', '#fff6df'], ['#c9a227', '#2a2016'], ['#2a2d55', '#fff6df'], ['#8a4a1f', '#fbe9c6'], ['#17181a', '#f4f4f0'],
 ];
-export function signColors(id: string): [board: string, text: string] {
+export function signColors(sign: string): [board: string, text: string] {
+  const id = placeOf(sign);
   const real = REAL_SHOPS.get(id);
   return real ? [real.board, real.text] : BOARDS[pick(id, 'board', 0, BOARDS.length - 1)]!;
 }

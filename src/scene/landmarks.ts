@@ -10,7 +10,7 @@ import { bayCount } from './kit/layout.ts';
 import type { Label } from './labels.ts';
 import { GATE, gateBlocks, HALL_FRONT, hallBlocks } from './operaPlace.ts';
 import { RIO, rioBuilding } from './rioPlace.ts';
-import { type Wall, wallsOf } from './walls.ts';
+import { rounded, type Wall, wallsOf } from './walls.ts';
 
 type Building = Area['buildings'][number];
 
@@ -21,6 +21,9 @@ const TRIOMPHE = 'way/1050646530';
 /** The dark brown arcaded building across the side street from the hotel. It fills two generated plots. */
 const EAVES: ReadonlySet<string> = new Set(['gen/way/687668605/9/r/0', 'gen/way/97409612/1/r/6']);
 const QNB = 'way/604771022';
+export const METROPOLE = 'way/559460421';
+/** As in data/facades.json. */
+const METROPOLE_CORNER = 3.5;
 const K_TRAVEL = 'way/1050646538';
 const OMAR = 'way/263558577';
 /** Alexa Tower stands on two generated plots, side by side along Safia Zaghloul Street. */
@@ -306,6 +309,13 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
       const bays = bayCount(wall.length, bay);
       return [{ ...sign(wall, ((Math.floor(bays / 2) + 0.5) * wall.length) / bays, (building.height * 5.9) / 6, 0.3), id: 'sign/triomphe', name: 'Triomphe Hotel', size: 0.6, maxWidth: 5 }];
     }
+    if (building.id === METROPOLE) {
+      // The side on Safia Zaghloul Street, near the corner.
+      const wall = wallsOf(rounded(building, METROPOLE_CORNER), []).filter((w) => w.length > 20).reduce((best, w) => (w.normal[0] - w.normal[1] > best.normal[0] - best.normal[1] ? w : best));
+      const each = wall.length / bayCount(wall.length);
+      const along = wall.dir[1] > 0 ? wall.length - each * 1.5 : each * 1.5;
+      return [{ ...sign(wall, along, 3.48), id: TRIANON_SIDE.id, name: TRIANON_SIDE.name, size: 0.52, maxWidth: each * 3 - 0.41 }];
+    }
     if (building.id === CECIL) {
       const wall = squareSide(building.outer);
       const along = doorAlong(wall, wall.length / bayCount(wall.length, bay));
@@ -324,6 +334,8 @@ export function landmarkSigns({ buildings }: Pick<Area, 'buildings'>, bay = 3.4)
     return [];
   });
 }
+/** Trianon's second side. OSM has the café as one point. */
+export const TRIANON_SIDE = { id: 'sign/trianon', name: 'Trianon', kind: 'cafe', at: [67.4, -56.2] as Pt };
 /** What the sign on Omar Effendi's tram side belongs to. OSM has the shop's name on the other side only. */
 export const OMAR_SIGN = { id: 'sign/omar-effendi', name: 'OMAR EFFENDI', kind: 'houseware', at: [7.3, -29] as Pt };
 

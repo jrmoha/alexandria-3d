@@ -16,16 +16,18 @@ export const TONES: readonly [warm: Light, cool: Light] = [[1.15, 0.92, 0.66], [
 /** Where the light of a shop lies between the two. The shop material uses the same rule, so window and ground match. */
 export const toneOf = ({ seed }: Pick<Shop, 'seed'>): number => (seed * 23) % 1;
 
-/** The middle and the width of a shop: of its one opening, or from its door to the last of its windows. */
+/** The middle and the width of a shop: of its one opening, or of its door and all its windows, on either side. */
 function reachOf(shop: Shop, i: number, shops: readonly Shop[]): { at: Pool['at']; across: number } {
-  let last = i;
-  while (shops[last + 1]?.part) last++;
-  const [end, size] = [shops[last]!, shop.size[0]];
-  const [dx, dz] = [end.at[0] - shop.at[0], end.at[2] - shop.at[2]];
-  const long = Math.hypot(dx, dz);
-  if (!long) return { at: [shop.at[0], shop.at[2]], across: size };
-  const shift = (long + (end.size[0] - size) / 2) / 2 / long;
-  return { at: [shop.at[0] + dx * shift, shop.at[2] + dz * shift], across: long + (size + end.size[0]) / 2 };
+  const dir = [Math.cos(shop.turn), -Math.sin(shop.turn)] as const;
+  let [low, high] = [-shop.size[0] / 2, shop.size[0] / 2];
+  for (let k = i + 1; shops[k]?.part; k++) {
+    const { at, size } = shops[k]!;
+    const along = (at[0] - shop.at[0]) * dir[0] + (at[2] - shop.at[2]) * dir[1];
+    low = Math.min(low, along - size[0] / 2);
+    high = Math.max(high, along + size[0] / 2);
+  }
+  const middle = (low + high) / 2;
+  return { at: [shop.at[0] + dir[0] * middle, shop.at[2] + dir[1] * middle], across: high - low };
 }
 
 /** Of the shops with their lights on, this share also lights its sign. */

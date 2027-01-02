@@ -60,3 +60,15 @@ test('a shop with a row of windows lights the ground in front of all of them, on
   expect(new Set(shines)).toEqual(new Set([0, 1]));
   expect(litSigns([{ ...sign, at: [-9, 3, 5.2] }], shops(shines.indexOf(1) / 50)).size).toBe(0);
 });
+
+test('a door between two windows lights the ground in front of all three', () => {
+  const turn = Math.PI / 2;
+  // Facing east, the wall runs along z.
+  const door: Shop = { kind: 'cafe', at: [5, 0, 20], size: [2, 3], turn, color: '#fff', seed: 0.5, shutter: 'none', look: 0, wall: 0, upper: false };
+  expect(isLit(door)).toBe(true);
+  const [pool, ...more] = lightPools([door, { ...door, part: true, upper: true, at: [5, 0, 17], size: [3, 2] }, { ...door, part: true, upper: true, at: [5, 0, 23], size: [3, 2] }], []);
+  expect(more).toEqual([]);
+  expect(pool!.at[0]).toBeCloseTo(5);
+  expect(pool!.at[1]).toBeCloseTo(20);
+  expect(pool!.wide).toBeCloseTo(9 + 2.4);
+});

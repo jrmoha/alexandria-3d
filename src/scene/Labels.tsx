@@ -3,9 +3,10 @@ import { Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } fro
 import { BoxGeometry, Color, InstancedBufferAttribute, type InstancedMesh, Object3D } from 'three';
 import type { Area } from '../shared/schema.ts';
 import {
-  assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, signColors, stationSign, streetLabels,
+  assignSlots, BOARD_HEIGHT, type Label, MAX_LABELS, nearestLabels, placeOf, plates, signColors, stationSign, streetLabels,
 } from './labels.ts';
 import { NOISE, WORN_PAINT } from './glsl.ts';
+import { PLATE } from './shops/slatted.ts';
 import { NameText } from './NameText.tsx';
 import { useClock } from '../state/clock.ts';
 import { skyAt } from './sun.ts';
@@ -46,11 +47,12 @@ const boardMaterial = surfaceOf({ color: '#1d4f91', roughness: 0.5 });
 const CHECK_EVERY_S = 0.25;
 const EMPTY: (string | null)[] = Array.from({ length: MAX_LABELS }, () => null);
 
-export function Labels({ area, signs, lit }: { area: Area; signs: Label[]; lit: ReadonlySet<string> }) {
-  const { byId, all } = useMemo(() => {
-    const labels = [...signs, ...streetLabels(area)];
-    return { all: labels, byId: new Map(labels.map((l) => [l.id, l])) };
-  }, [area, signs]);
+export function Labels({ area, signs: shops, lit }: { area: Area; signs: Label[]; lit: ReadonlySet<string> }) {
+  const { byId, all, signs } = useMemo(() => {
+    const boards = plates(shops);
+    const labels = [...boards, ...streetLabels(area)];
+    return { all: labels, signs: boards, byId: new Map(labels.map((l) => [l.id, l])) };
+  }, [area, shops]);
   const [slots, setSlots] = useState(EMPTY);
   /** Names whose sharp letters are on screen. Until then the printed name stays, so nothing blinks. */
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
@@ -109,7 +111,7 @@ const isPale = (hex: string) => new Color(hex).getHSL({ h: 0, s: 0, l: 0 }).l > 
 
 /** The boards behind all shop signs, in one draw call. */
 function Boards({ signs, lit }: { signs: Label[]; lit: ReadonlySet<string> }) {
-  const box = useMemo(() => new BoxGeometry().setAttribute('lit', new InstancedBufferAttribute(Float32Array.from(signs, (s) => (lit.has(s.id) ? (isPale(signColors(s.id)[1]) ? 0.6 : 1) : 0)), 1)), [signs, lit]);
+  const box = useMemo(() => new BoxGeometry().setAttribute('lit', new InstancedBufferAttribute(Float32Array.from(signs, (s) => (lit.has(placeOf(s.id)) ? (isPale(signColors(s.id)[1]) ? 0.6 : 1) : 0)), 1)), [signs, lit]);
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     if (!mesh.current) return;
@@ -118,7 +120,7 @@ function Boards({ signs, lit }: { signs: Label[]; lit: ReadonlySet<string> }) {
     signs.forEach((s, i) => {
       place.position.set(...s.at);
       place.rotation.y = s.turn;
-      place.scale.set(s.maxWidth + 0.25, s.kind === 'blade' ? 0.56 : BOARD_HEIGHT, s.kind === 'blade' ? 0.07 : 0.24);
+      place.scale.set(s.maxWidth + 0.25, s.kind === 'blade' ? 0.56 : s.id === placeOf(s.id) ? BOARD_HEIGHT : PLATE.high, s.kind === 'blade' ? 0.07 : 0.24);
       place.updateMatrix();
       mesh.current!.setMatrixAt(i, place.matrix);
       mesh.current!.setColorAt(i, color.set(signColors(s.id)[0]));
