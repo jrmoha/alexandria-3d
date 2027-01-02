@@ -11,6 +11,8 @@ export const RIO_PLACE = 'node/9656178642';
 const BACK = 2.6;
 export const RIO_WALL = 16.5;
 const PIECES = 14;
+/** The grey shop beside the entrance: the angle where it starts on the curve, how far it goes along the side wall, and how far its posts stand out. */
+export const SHOP = { from: 0.655, side: 6.4, out: 0.4 };
 
 /** The entrance is on Al Horeya Road, to the north. */
 const roadWall = (building: Building): Wall => wallsOf(building, []).reduce((best, w) => (w.normal[1] < best.normal[1] ? w : best));
@@ -36,4 +38,19 @@ export function rioBuilding(building: Building): Building {
   const start = ring.indexOf(wall.a);
   const next = (start + 1) % ring.length;
   return { ...building, height: RIO_WALL, outer: ring.flatMap((p, i) => (i === start ? curve : i === next ? [] : [p])) };
+}
+
+/** The grey shop's outline, for the player. */
+export function rioOutlines(area: Area): Pt[][] {
+  const building = area.buildings.find((b) => b.id === RIO);
+  if (!building) return [];
+  const { at, turn, radius, angle } = rioFront(building);
+  const { from, side, out } = SHOP;
+  const curve = (r: number) => [0, 0.5, 1].map((k): Pt => {
+    const t = from + (angle - from) * k;
+    return [Math.sin(t) * r, Math.cos(t) * r - radius];
+  });
+  const [half, end] = curve(radius)[2]!;
+  const ring: Pt[] = [...curve(radius + out), [half + out, end], [half + out, end - side], [half, end - side], ...curve(radius).toReversed()];
+  return [ring.map(([x, z]) => [at[0] + Math.cos(turn) * x + Math.sin(turn) * z, at[1] - Math.sin(turn) * x + Math.cos(turn) * z])];
 }

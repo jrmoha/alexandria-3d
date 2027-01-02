@@ -235,6 +235,7 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 
 **Cinema Rio** (`gen/way/1050790097/1/l/8`, `src/scene/Rio.tsx`)
 - [By day](https://commons.wikimedia.org/wiki/File:EWUG_visit_to_Alexandria,_April_2025_-_13.jpg), public domain, 2025, [at night](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_01.jpg) and [from the corner](https://commons.wikimedia.org/wiki/File:Cinema_Rio_in_Alexandria_02_corner_view.jpg), CC BY 4.0, 2022: a round stone front with a stepped top, three tall windows with iron balconies, a wide canopy, brown granite around the dark way in, and old light boxes on both sides
+- Street photos 16 and 17 show a grey shop to the right of the entrance: two metal doors, the left one half open with lit shelves behind it, a long dark window above, and a wide grey roof edge. Its name can't be read, so the map has none. It goes on around the corner. The generated plot leaves only about 2 m for it at the front, so on the map it is narrower than in the photo, and its roof edge is lower, so that it stays under the first-floor windows. How far it goes around the corner, and its three equal parts there, are a guess
 - OSM has the cinema as a point only, so it stands on a generated plot, with its street side bent into a curve. The film board shows plain colors
 
 **Amir Cinema** (`way/604771021`, `src/scene/amir.ts` and `src/scene/amirPlace.ts`)

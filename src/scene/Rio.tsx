@@ -8,7 +8,7 @@ import { painted } from './geometry/painted.ts';
 import { grimy } from './grime.ts';
 import { NameText } from './NameText.tsx';
 import { night } from './night.ts';
-import { RIO, RIO_WALL, rioFront } from './rioPlace.ts';
+import { RIO, RIO_WALL, rioFront, SHOP } from './rioPlace.ts';
 import { surfaceOf } from './materials.ts';
 
 // Read from the photos listed in docs/reference/buildings.md. Heights are estimates. Everything is placed by its
@@ -18,6 +18,61 @@ const [STONE, PALE, GRANITE, GLASS, RUST] = ['#d3cab6', '#e2dac8', '#5c3733', '#
 /** Plain colored sheets. The real film posters stay out of the app. */
 const POSTER = ['#8a7430', '#a89040', '#7d5a2c', '#a33a30', '#5a4a34'];
 const RED = '#b5322c';
+
+/**
+ * The grey shop to the right of the entrance, in street photos 16 and 17: two metal doors, one half open, under a wide roof edge.
+ * The map has less room there, so its front is narrower than the real one.
+ */
+function shop(around: (t: number, pieces: BufferGeometry[]) => BufferGeometry[], radius: number, angle: number) {
+  const [PANEL, LIGHT, DOOR, RIB, SLAB, PANE, GOLD] = ['#6f7275', '#a9abab', '#84868a', '#6a6c71', '#8d9092', '#3c4347', '#b98a3a'];
+  const { from, side: SIDE } = SHOP;
+  /** A strip along the curve, in flat pieces that have an underside too. */
+  const strip = (low: number, high: number, back: number, front: number, hex: string, start = from) => {
+    const step = (angle - start) / 4;
+    return Array.from({ length: 4 }, (_, i) => around(start + (i + 0.5) * step, [block(0, (radius + front) * step + 0.02, low, high, back, front, hex)])).flat();
+  };
+  /** The same on the straight wall around the corner, from its front end. */
+  const half = Math.sin(angle) * radius;
+  const end = (Math.cos(angle) - 1) * radius;
+  const side = (pieces: BufferGeometry[]) => pieces.map((p) => p.rotateY(Math.PI / 2).translate(half, 0, end - SIDE / 2));
+  /** Fills the corner between the two, as far out as the strips on both sides. */
+  const turnStep = (Math.PI / 2 - angle) / 3;
+  const corner = (low: number, high: number, out: number, hex: string) => [0.5, 1.5, 2.5].map((i) =>
+    block(0, 2 * out * Math.tan(turnStep / 2) + 0.02, low, high, 0, out, hex).rotateY(angle + i * turnStep).translate(half, 0, end));
+  const wide = (angle - from) * radius;
+  // The right one is wider, as in the photo.
+  const [door, other] = [(wide - 0.34) * 0.45, (wide - 0.34) * 0.55];
+  /** Where something is across the front, from its left end. */
+  const at = (x: number) => from + x / radius;
+  const [left, right] = [at(0.17 + door / 2), at(0.17 + door + other / 2)];
+  const ribs = (across: number, low: number, high: number) => Array.from({ length: Math.round((high - low) / 0.17) }, (_, i) => block(0, across - 0.06, low + i * 0.17, low + i * 0.17 + 0.05, 0.2, 0.24, RIB));
+  const solid = [
+    ...strip(0, 2.75, 0, 0.1, PANEL), ...strip(2.75, 4.4, 0, 0.22, PANEL), ...strip(0, 0.24, 0, 0.5, '#2b2c2e'),
+    // The doors. Behind the left one it is dark, with lit shelves.
+    ...around(left, [block(0, door, 0.24, 1.75, 0.05, 0.12, '#15130f'), block(0, door - 0.04, 1.72, 2.75, 0.1, 0.2, DOOR), ...ribs(door, 1.72, 2.75)]),
+    ...around(right, [block(0, other - 0.04, 0.24, 2.75, 0.1, 0.2, DOOR), ...ribs(other, 0.24, 2.75)]),
+    ...around(at(0.17 + door), [block(0, 0.07, 0.24, 2.75, 0.1, 0.27, '#5b3a30')]),
+    ...[0.08, wide - 0.08].flatMap((x) => around(at(x), [block(0, 0.17, 0.24, 2.75, 0.1, 0.3, LIGHT)])),
+    // A plain grey band, a pale metal edge, and a dusty window over it.
+    ...strip(2.75, 3.16, 0, 0.3, PANEL), ...strip(3.16, 3.28, 0, 0.46, LIGHT), ...strip(3.38, 4.28, 0, 0.26, PANE), ...[0.1, wide - 0.1].flatMap((x) => around(at(x), [block(0, 0.24, 3.28, 4.4, 0, 0.32, LIGHT)])),
+    // The wide roof edge. It starts where the canopy ends.
+    ...strip(4.4, 4.64, 0, 1.25, SLAB, 0.7), ...strip(4.64, 4.7, 0, 1.3, '#55585b', 0.7),
+    ...corner(0, 4.4, 0.32, PANEL), ...corner(0, 0.24, 0.46, '#2b2c2e'), ...corner(2.75, 3.28, 0.48, LIGHT), ...corner(4.4, 4.64, 1.25, SLAB), ...corner(4.64, 4.7, 1.3, '#55585b'),
+    ...side([
+      block(0, SIDE, 0, 4.4, 0, 0.32, PANEL), block(0, SIDE, 0, 0.24, 0, 0.44, '#2b2c2e'), block(0, SIDE, 2.75, 3.28, 0, 0.5, LIGHT),
+      block(0, SIDE, 4.4, 4.64, 0, 1.25, SLAB), block(0, SIDE, 4.64, 4.7, 0, 1.3, '#55585b'),
+      ...[-2.1, 0, 2.1].flatMap((x) => [block(x, 1.5, 0.3, 2.8, 0.3, 0.35, '#5c5f62'), block(x, 1.6, 3.38, 4.28, 0.3, 0.35, PANE)]),
+      ...[-3.1, -1.05, 1.05, 3.1].map((x) => block(x, 0.2, 0.14, 4.4, 0.3, 0.4, '#b3b1ab')),
+    ]),
+  ];
+  // Goods on lit shelves, each a little different.
+  const glow = around(left, Array.from({ length: 24 }, (_, i) => {
+    const [row, col] = [Math.floor(i / 4), i % 4];
+    const low = 0.34 + row * 0.23;
+    return block(door * (col * 0.11 - 0.42), door * 0.085, low, low + 0.09 + ((i * 7) % 4) * 0.02, 0.12, 0.15, [GOLD, '#8f6426', '#6f4a1c', '#a5702e', '#7d3f22'][(i * 3) % 5]!);
+  }));
+  return { solid, glow };
+}
 
 function model(radius: number, angle: number) {
   /** Turns pieces to their place on the curve. */
@@ -30,6 +85,7 @@ function model(radius: number, angle: number) {
     ...[-0.25, 0, 0.25].map((k) => block(k * wide, 0.06, low, high, 0.1, 0.16, '#c9c1b0')), block(0, wide, high - 0.75, high - 0.68, 0.1, 0.16, '#c9c1b0'),
   ];
   const door = 0.62;
+  const grey = shop(around, radius, angle);
   const solid = [
     // The top rises in two steps, and the heavy edge below it stops in the middle.
     band(-angle, angle, RIO_WALL, RIO_WALL + 0.7, 0.04, STONE), band(-0.62, 0.62, RIO_WALL + 0.7, RIO_WALL + 2, 0.04, STONE), band(-0.42, 0.42, RIO_WALL + 2, RIO_WALL + 2.9, 0.04, STONE),
@@ -69,10 +125,12 @@ function model(radius: number, angle: number) {
     band(-door, door, 0, 4.7, 0.14, GRANITE), ...SIDES.map((s) => around(s * 0.45, [block(0, 0.9, 0, 3.5, 0, 0.36, '#6b423c')])).flat(),
     block(0, 4.3, 0, 3.5, -0.6, 0.2, '#141113'), block(0, 0.12, 0, 3.5, 0.1, 0.26, '#8d8a86'), ...SIDES.map((s) => block(s * 1.6, 0.9, 0.7, 2.6, 0.1, 0.24, '#2d3438')),
     ...[0, 1, 2].map((i) => block(0, 4.3, 0, 0.16 * (i + 1), 0.1, 0.95 - i * 0.28, '#7a5c55')),
+    ...grey.solid,
   ];
   const glow = [
     ...Array.from({ length: 9 }, (_, i) => around((i - 4) * 0.13, [block(0, 0.12, 4.6, 4.66, 1.05, 1.17, '#ffe9b8')])).flat(),
     ...SIDES.flatMap((s) => around(s * 0.93, [8, 9.7, 11.4].map((y) => block(0, 0.34, y - 0.35, y + 0.85, 0.6, 1.8, RUST)))),
+    ...grey.glow,
   ];
   return { solid: mergeGeometries(solid), glow: mergeGeometries(glow) };
 }

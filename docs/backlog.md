@@ -670,12 +670,18 @@ Result: PASS, with one difference from "Done when". code FLAG and map FLAG after
 - Outside the list: `StreetObjects.tsx`, so that a lamp with one arm casts the shadow of one arm.
 - Not looked at: that shadow by day. No picture shows it clearly.
 
-### P4 [todo] The shop beside Cinema Rio
+### P4 [done] The shop beside Cinema Rio
 Street photos 16 and 17 show a grey shop beside the entrance of Cinema Rio. Draw it.
 Files: `src/scene/Rio.tsx`, `docs/reference/buildings.md`.
 Speed: at most 2,000 triangles.
 Changes: close-ups from the spots of photos 16 and 17, by day and at night.
 Done when: the look reviewer sees the grey shop, and the rest of the cinema comes out the same. `npm run perf` passes.
+Result: PASS. code FLAG, map FLAG after a BLOCK for a false sentence in the notes, look FLAG after a BLOCK for a roof through the first-floor windows, all fixed in round 2. Measured together with the other changes after P3: 191/192 draw calls, 7.75/7.88 million triangles, without `WEBGL_multi_draw` 197 and 7.95 million, 55 to 60 fps, 2.68 MB at the start. The shop adds 1,380 triangles and no draw call.
+- It stands right of the entrance, with two metal doors, one half open with lit shelves, a dark window above and a wide roof edge. Its name can't be read, so it has none.
+- Differences from photos 16 and 17: the front is about 2 m wide, because the generated plot has no more room, and the roof edge is lower. How far it goes around the corner is a guess.
+- After the code review the shop became solid for the player, so the camera no longer slips into its wall. A test walks toward it. The reviewer didn't see this fix.
+- Outside the list: `rioPlace.ts`.
+- Left as it is: at night the shelves light nothing around them.
 
 ### P5 [todo] Small faults
 Two litter bins from OSM are missing (`node/9407937908`, `node/11645472081`), and one stands half inside a wall (`node/9641958550`). Two air conditioners reach into a balcony around the corner, at `gob/8G3F5VWX+M9V5` and `gob/8G3F6W24+4PHP`. You can walk through the columns of the Chamber of Commerce.
