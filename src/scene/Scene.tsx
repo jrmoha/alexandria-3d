@@ -75,7 +75,7 @@ export function Scene({ area, facades, scan }: { area: Area; facades: Facades; s
       <Near at={where.rio}><Rio area={area} /></Near>
       <Near at={where.east}><East area={area} /></Near>
       <Fort />
-      <StreetObjects places={objects} lamps={lampPosts(area)} />
+      <StreetObjects area={area} places={objects} lamps={lampPosts(area)} />
       <ContactShade area={area} />
       <Trees area={area} />
       <Lamps area={area} />

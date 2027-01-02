@@ -534,12 +534,16 @@ Result: PASS. code FLAG, look FLAG after a BLOCK in the first round, map not nee
 - Not shown in a picture with both sides: 03, 05, 07, 08, 09, 11, 12, 13, 16 and 17 in the order of the list. Some of them have a wall without the kit beside them that no street sees.
 - Frame rates were 41 to 60 this time, because another program used the graphics card. The version before N3, timed in turn with this one, was as slow (44 to 50 and 41 to 50).
 
-### N4 [doing] The Chamber of Commerce up close
+### N4 [done] The Chamber of Commerce up close
 The stone blocks of `way/1104033793` look like stretched planks, and its columns are smooth, though our notes say fluted. Draw even blocks and fluted columns. Change the door only as far as the free photo shows it.
 Files: the code that draws this building, `docs/reference/buildings.md`.
 Speed: no draw call, and at most 5,000 triangles.
 Changes: `photo-3`, and close-ups by day and at night.
 Done when: the look reviewer sees even blocks that aren't stretched, and fluted columns, by day and at night. Other buildings with the same stone don't get worse. `npm run perf` passes.
+Result: PASS. code FLAG, look PASS after a BLOCK for a missing picture, map FLAG. Even rows of blocks, and two columns with 24 grooves and two rows of leaves. 191/192 draw calls, 7.73/7.86 million triangles, without `WEBGL_multi_draw` 197 and 7.93 million, 2.67 MB at the start. The columns take under 5,000 triangles, with their shadows. The night limits hold: those pictures changed by one pixel at most.
+- The door stays as it was, because a white cloth hides it in the photo.
+- After the code and map reviews: 24 grooves instead of 20, darker at the bottom, pointed leaves, and corrected notes in `docs/reference/buildings.md`. The look reviewer saw these changes, the other two didn't. The speed check is from just before them, and the columns have fewer triangles since.
+- Not checked: whether the grooves shimmer while you walk.
 
 ## Ideas
 
@@ -549,7 +553,8 @@ Things noticed along the way. Not approved.
 - The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.
 - Two air conditioners reach into a balcony of the wall around the corner: `gob/8G3F5VWX+M9V5` at -138, 406 and `gob/8G3F6W24+4PHP` at 680, 1. And at inner corners open shutters may stand very close to a balcony, such as at `way/1173027063`. Found by the reviewers in N2.
 - At the Cecil Hotel a lantern covers the last letter of the sign, seen from about 120 m. Found by the look reviewer in M3.
-- Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Similar streaks are on the right wall in the view `photo-3`. Found by the look reviewer in M1.
+- Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Found by the look reviewer in M1. In pictures from there, taken for the plan of batch N, no such wall was found. The one on the right in `photo-3` was the Chamber of Commerce, see N4.
+- From the reviews of N4: you can walk into the columns of the Chamber of Commerce, because they are not in the player's list of solid things. In the photo they stand farther apart, back in an opening, and there are a coat of arms and carved brackets. Question for Mostafa: do its two long sides really have no windows or doors? The photo doesn't show them. And the brown posts of a bay window on the white house near -20, 2 show a zigzag pattern from there.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
 - Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
