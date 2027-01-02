@@ -513,14 +513,17 @@ Changes: close-ups of the three bins, before and after.
 Done when: a test finds no bin in a roadway, and the other five are where OSM has them. The look reviewer sees the three bins on the sidewalk.
 Result: PASS. code PASS, look FLAG, map PASS. The bins moved 1.0, 2.5 and 2.75 m, each to its own side of the street, and nothing else on the sidewalks moved. 191/192 draw calls, 7.69/7.81 million triangles, 2.67 MB at the start. Left as it is: the bin near Safia Zaghloul Street stands at the curb in front of a shop's glass door, because that is the nearest free spot. Mostafa approved the batch in chat on 2027-01-02.
 
-### N2 [doing] No balconies through each other
+### N2 [done] No balconies through each other
 On houses with the old front, balconies of two walls go through each other at inner corners, at about 45 houses by a rough count. Leave out the made-up one on the shorter wall, as M4 did for the kit. Balconies known from photos stay.
 Files: `src/scene/kit/front.ts`, `src/scene/kit/front.test.ts`, `docs/reference/kit.md`.
 Speed: a little less to draw.
 Changes: close-ups of at least four of these corners, before and after.
 Done when: a test finds no balconies through each other on the whole map, except any that stay because of a photo, which are listed here. The two waiting buildings come out the same. `npm run perf` passes.
+Result: PASS. code PASS, look FLAG, map not needed. 44 houses changed, and no made-up balconies go through each other now. 191/192 draw calls, 7.68/7.81 million triangles, without `WEBGL_multi_draw` 197 and 7.88 million, 2.67 MB at the start. The night limits hold: their pictures are the same as after M5, but for 4 pixels in one.
+- Stay because of photos, though they touch or cross: `way/1071216936` (2 places), `way/1181773835` (18), `way/614226126` (1), and `way/1113132943` (33), whose balconies go around the house and meet at its corners on purpose.
+- Found by both reviewers and fixed: 14 air conditioners under freed windows stuck into the balcony of the other wall. The code reviewer looked at the fix, the look reviewer didn't. The speed check is from just before it, and the fix only takes air conditioners away.
 
-### N3 [todo] The last 20 corner walls
+### N3 [doing] The last 20 corner walls
 Give the kit to the 20 walls in `SIDES_LEFT_OUT` that had no room in M4. The box test counts only what the map draws, without the boxes behind shops. In a trial the map drew 73,583 boxes with them, and 7.85 million triangles, or 7.91 without `WEBGL_multi_draw`.
 Files: `src/scene/kit/streets.ts`, `src/scene/kit/front.test.ts`, `src/scene/kit/street.test.ts`, `docs/reference/kit.md`, `docs/performance.md`, and if needed `front.ts`, `street.ts` and `wear.ts` beside them.
 Raised on purpose, approved by Mostafa: the test limits for side walls, pieces from 6,600 to 7,000 and marks from 10,800 to 11,500. The limit of 75,000 boxes stays.
@@ -539,6 +542,7 @@ Things noticed along the way. Not approved.
 
 - Two litter bins from OSM are missing from the map: `node/9407937908` at about 404, 308 and `node/11645472081` at about 787, 192. Found by the map checker in N1.
 - The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.
+- Two air conditioners reach into a balcony of the wall around the corner: `gob/8G3F5VWX+M9V5` at -138, 406 and `gob/8G3F6W24+4PHP` at 680, 1. And at inner corners open shutters may stand very close to a balcony, such as at `way/1173027063`. Found by the reviewers in N2.
 - At the Cecil Hotel a lantern covers the last letter of the sign, seen from about 120 m. Found by the look reviewer in M3.
 - Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Similar streaks are on the right wall in the view `photo-3`. Found by the look reviewer in M1.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
@@ -551,6 +555,6 @@ Things noticed along the way. Not approved.
 - From I4: at 17:30 the strip of orange light beside the front bench in `corniche` is still there, because it is right: it is the glare of the low sun on the paving, and the shadows of the sea wall and the bench cut it off.
 - From the look review of J4: litter on the square stays out.
 - From the review of M5: the name board over the station's middle door still has one faint streak, although it is under the roof.
-- From M4: a wall that the map takes as covered by its neighbor gets no kit, even if you see part of it, such as the 3.9 m wide one of `gob/8G3F5WW2+GC2C` at 101, 448. And balconies go through each other at inner corners between walls with the old front: `way/1050646546`, `gob/8G3F5WX2+VFP8`, `gob/8G3F5WW2+P9XW` and `gob/8G3F5WW2+MC8Q`.
+- From M4: a wall that the map takes as covered by its neighbor gets no kit, even if you see part of it, such as the 3.9 m wide one of `gob/8G3F5WW2+GC2C` at 101, 448.
 - From the reviews of K1: past a second corner, 20 walls on Nabi Daniel, Mohamed Talaat Noaman and Dr Hassan Fadaly streets still change to the older front, see M4. So do Le Metropole and the Triomphe Hotel's building, which wait for Mostafa's answer. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
 - From the look review of L1: from about 87 m up over the middle of the map, the lawn of Saad Zaghloul Square and the sea vanish under the paving, and distant roads get jagged edges. It was there before L1. Visitors can't get up there.

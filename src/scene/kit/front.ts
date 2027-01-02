@@ -53,7 +53,8 @@ export function buildFront(building: Building, facade: Facade, others: readonly 
   const front: Front & StreetExtras = { boxes: [], parts: [], shades: [], pieces: [], marks: [], cables: [], plates: [] };
   const near = neighbors(building, others);
   const walls = wallsOf(building, near);
-  for (const wall of walls) dressWall(front, building, facade, wall, walls, near, covered, bare);
+  const house: House = { id: building.id, facade, walls, others: near, known: new Map() };
+  for (const wall of walls) dressWall(front, building, facade, wall, house, covered, bare);
   // Some real outlines overlap a little, and small parts would then stick into the neighbor.
   return { ...front, boxes: inSight(front.boxes, building), parts: front.parts.filter(({ at: [x, , z] }) => !near.some((o) => inRing([x, z], o.outer))) };
 }
@@ -72,15 +73,63 @@ function standing({ a, dir, normal }: Wall, middle: number, wide: number, deep: 
   return [[-wide / 2, 0.02], [wide / 2, 0.02], [wide / 2, deep], [-wide / 2, deep]].map(([s, o]) => [a[0] + dir[0] * (middle + s!) + normal[0] * o!, a[1] + dir[1] * (middle + s!) + normal[1] * o!]);
 }
 const meet = (p: readonly Pt[], q: readonly Pt[]) => touched(p, q) || touched(q, p);
-/** Where the balconies of a wall are. Ones around a whole house meet at its corners on purpose. */
-function balconiesOn(id: string, facade: Facade, wall: Wall): Pt[][] {
+type Span = { middle: number; width: number; first: number; count: number };
+/** One house while its front is made. Walls ask each other about balconies, so each answer is kept. */
+type House = { id: string; facade: Facade; walls: readonly Wall[]; others: readonly Building[]; known: Map<Wall, { stay: Span[]; gone: Span[] }> };
+
+/** The balconies of a wall without the kit: their middle, width and bays. */
+function spansOn({ balcony: { where }, bay: own, windows }: Facade, length: number, bays: number): Span[] {
+  const bay = length / Math.max(1, bays);
+  return balconySpans(where, bays, length).map(([first, count]) => ({
+    middle: (first + count / 2) * bay,
+    width: where === 'ends' ? length + 0.1 : where === 'every' ? windowOf({ windows, bay: own }).half * 2 * bay + (own ? 1.2 : 0.5) : count * bay - 0.6,
+    first, count,
+  })).filter((s) => s.width > 0.8);
+}
+const depthOf = ({ balcony: { where } }: Facade) => (where === 'every' ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT);
+/** Whether nothing of another house stands where something on this wall would reach. */
+const clearOf = ({ a, dir, normal }: Wall, others: readonly Building[]) => (from: number, to: number, out: number) =>
+  [0, 0.5, 1].every((t) => [0.3, out + 0.1].every((d) => {
+    const along = from + (to - from) * t;
+    return !others.some((o) => inRing([a[0] + dir[0] * along + normal[0] * d, a[1] + dir[1] * along + normal[1] * d], o.outer));
+  }));
+
+/**
+ * The balconies of a wall without the kit. At an inner corner two walls can want one in the same place. Then the made-up one on the shorter wall
+ * is `gone`, or the one beside a front whose kit is set by hand from photos. Ones from photos stay, and ones around a whole house meet at its corners on purpose.
+ */
+function oldBalconies(house: House, wall: Wall): { stay: Span[]; gone: Span[] } {
+  const known = house.known.get(wall);
+  if (known) return known;
+  const { id, facade, walls, others } = house;
+  const deep = depthOf(facade);
+  const clear = clearOf(wall, others);
+  const spans = spansOn(facade, wall.length, bayCount(wall.length, facade.bay)).filter((s) => clear(s.middle - s.width / 2, s.middle + s.width / 2, deep));
+  let taken: Pt[][] = [];
+  if (spans.length && facade.source !== 'photo' && facade.balcony.where !== 'ends') {
+    const first = walls.filter((w) => {
+      if (w === wall || !w.open) return false;
+      const kit = streetFront(id, facade, w);
+      return kit ? !kit.fromWall : w.length > wall.length || (w.length === wall.length && walls.indexOf(w) < walls.indexOf(wall));
+    });
+    taken = first.flatMap((w) => balconiesOn(house, w));
+  }
+  const gone = spans.filter((s) => taken.some((other) => meet(standing(wall, s.middle, s.width, deep), other)));
+  const found = { stay: spans.filter((s) => !gone.includes(s)), gone };
+  house.known.set(wall, found);
+  return found;
+}
+
+/** Where the balconies of a wall are, seen from above. Ones around a whole house meet at its corners on purpose. */
+function balconiesOn(house: House, wall: Wall): Pt[][] {
+  const { id, facade } = house;
   const { where } = facade.balcony;
   const bays = bayCount(wall.length, facade.bay);
   if (!bays || where === 'ends') return [];
   const bay = wall.length / bays;
   const kit = streetFront(id, facade, wall);
   if (kit) return kit.balconies.map((b) => standing(wall, (b.first + b.count / 2) * bay, b.width, b.kind === 'own' && where !== 'every' ? BIG_OUT : 1));
-  return balconySpans(where, bays, wall.length).map(([first, count]) => standing(wall, (first + count / 2) * bay, where === 'every' ? windowOf(facade).half * 2 * bay + 0.5 : count * bay - 0.6, where === 'every' ? SMALL_OUT : BIG_OUT));
+  return oldBalconies(house, wall).stay.map((s) => standing(wall, s.middle, s.width, depthOf(facade)));
 }
 
 /** Whether a side of the ring passes through the area between these corners. A ledge across a recess has its ends in the house, and the rest of it is in the open. */
@@ -135,7 +184,8 @@ function extent(ring: readonly Pt[]) {
   return found;
 }
 
-function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, walls: readonly Wall[], others: readonly Building[], covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
+function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Front & StreetExtras, building: Building, facade: Facade, wall: Wall, house: House, covered: ReadonlySet<string>, bare: ReadonlySet<string>) {
+  const { walls, others } = house;
   const { a, dir, normal, length, turn, open, seed } = wall;
   const { height } = building;
   const { floors, each } = floorsOf(building, facade);
@@ -151,14 +201,10 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     boxes.push({ at: place(along, up, out), size, turn, color, ...(color === GLASS && { glass: true, worn: 'curtains' }) });
   const shadow = (start: number, end: number, y: number, drop: number, dark: number) =>
     shades.push({ from: place(start, y, 0.02), to: place(end, y, 0.02), drop, dark });
-  const clear = (from: number, to: number, out: number) =>
-    [0, 0.5, 1].every((t) => [0.3, out + 0.1].every((d) => {
-      const [x, , z] = place(from + (to - from) * t, 0, d);
-      return !others.some((o) => inRing([x, z] as Pt, o.outer));
-    }));
+  const clear = clearOf(wall, others);
 
   const kit = streetFront(building.id, facade, wall);
-  const taken = kit?.fromWall ? walls.filter((w) => w !== wall && w.open && (w.length > length || !streetFront(building.id, facade, w))).flatMap((w) => balconiesOn(building.id, facade, w)) : [];
+  const taken = kit?.fromWall ? walls.filter((w) => w !== wall && w.open && (w.length > length || !streetFront(building.id, facade, w))).flatMap((w) => balconiesOn(house, w)) : [];
   roofEdge();
   if (!open) return;
   const bays = bayCount(length, facade.bay);
@@ -201,7 +247,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
 
   const { rail, where, from } = facade.balcony;
   const small = where === 'every';
-  const out = small ? SMALL_OUT : where === 'ends' ? WRAP_OUT : BIG_OUT;
+  const out = depthOf(facade);
 
   if (kit && bays) {
     const front = { ...kit, balconies: kit.balconies.filter((b) => {
@@ -229,13 +275,7 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
     return;
   }
 
-  const spans = balconySpans(where, bays, length)
-    .map(([first, count]) => {
-      const middle = (first + count / 2) * bay;
-      const width = where === 'ends' ? length + 0.1 : small ? windowOf(facade).half * 2 * bay + (facade.bay ? 1.2 : 0.5) : count * bay - 0.6;
-      return { middle, width, first, count };
-    })
-    .filter((s) => s.width > 0.8 && clear(s.middle - s.width / 2, s.middle + s.width / 2, out));
+  const { stay: spans, gone } = oldBalconies(house, wall);
   for (let floor = from; floor < floors; floor++) for (const s of spans) if (!hidden(floor, s.first, s.count)) balcony(s.middle, s.width, floor * each, facade.balcony.lattice?.includes(floor));
 
   const { half, low, high } = windowOf(facade);
@@ -263,7 +303,8 @@ function dressWall({ boxes, parts, shades, pieces, marks, cables, plates }: Fron
         add('leaf', middle + width / 2, bottom, 0.05, [width / 2, tall, 1], color, closed ? 0 : ajar - Math.PI);
         add('leaf', middle - width / 2, bottom, 0.05, [width / 2, tall, 1], color, closed ? Math.PI : -ajar);
       }
-      const onBalcony = floor >= from && spans.some((s) => i >= s.first && i < s.first + s.count);
+      // Where one is gone, the balcony of the other wall is too close for an air conditioner.
+      const onBalcony = floor >= from && [...spans, ...gone].some((s) => i >= s.first && i < s.first + s.count);
       const cooled = typical && pick(`${building.id}/${seed}/${floor}/${i}`, 'cooler', 0, 99) < 14;
       if ((state === 10 || cooled) && !onBalcony && floor > 0) add('cooler', middle, bottom - 0.45, 0.06, [1, 1, 1], AC);
     }
