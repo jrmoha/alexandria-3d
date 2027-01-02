@@ -198,6 +198,12 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 
 ## The new part of the map: cinemas, the opera square and four shops
 
+**The junction at Trianon** (near 86, -56, `src/scene/trianonPlace.ts` and `src/scene/trafficLights.ts`)
+- Street photos 3 and 4: traffic lights on three posts with an arm over the road, red between the white stripes of the crossings, and a yellow box with a cross. The posts stand on the island between the two lanes on the sea side, at the corner across from Trianon before KFC, and in front of the hotel. The first has a countdown, and the last probably has one too, seen from behind
+- The lights face the cars that come toward them. The one-way streets in OSM agree with the photos: from Saad Zaghloul Street for the island, and from the sea for the other two
+- The crossing in front in photo 4, over Safia Zaghloul Street, was missing on the map and is added. The other four come from the general rule for crossings. The one over Al Iskandar Al Akbar Street is beside the yellow box in photo 3, about 10 m from where the map has it
+- Guesses: the exact spots and directions of the posts, the length of the arms, the size of the yellow box, and which light is on. The post in front of the hotel may be 10 m off, because a kiosk hides its foot. The lights don't change. Left out: the advertising boards, the kiosk, the smaller posts and the signs
+
 **Metro Cinema** (`way/301228009`, `src/scene/Cinema.tsx`)
 - [By day](https://commons.wikimedia.org/wiki/File:Metro_Cinema_in_Alexandria.jpg), CC BY 4.0, 2022, and [at night](https://commons.wikimedia.org/wiki/File:شوارع_الإسكندرية.jpg), CC BY-SA 4.0, 2024: a black canopy with posters around the corner, a tall cream front with three thin columns under a round roof, red letters, and a tall upright sign
 - The outline is from OSM. The heights, about 15 m for the front and 17 m for the sign, are estimates. The upright sign really has its letters stacked one above the other; here the words are turned on their side. The posters are plain colors

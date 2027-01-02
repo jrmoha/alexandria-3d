@@ -26,6 +26,7 @@ import { cables } from './cables.ts';
 import { station } from './station.ts';
 import { Statue } from './Statue.tsx';
 import { manholes, roadPaint } from './pavement.ts';
+import { onCrossing } from './trianonPlace.ts';
 import { edgeLines } from './edgeLines.ts';
 import { sidewalks } from './sidewalks.ts';
 import { change, surfaceOf } from './materials.ts';
@@ -77,9 +78,13 @@ const lidMaterial = change(surfaceOf({ color: '#55585c', roughness: 0.6, metalne
 });
 function lids(at: readonly Pt[]) {
   const corners = at.map((p) => disc(p, LID.frame, 24));
-  return flatGeometry(corners.flat()).setAttribute('inLid', new Float32BufferAttribute(corners.flatMap((c, i) => c.flatMap(([x, z]) => [x - at[i]![0], z - at[i]![1]])), 2));
+  const geometry = flatGeometry(corners.flat());
+  // One lies on top of the paint, see trianonPlace.ts.
+  corners.flatMap((c, i) => c.map(() => onCrossing(at[i]!))).forEach((over, i) => over && geometry.getAttribute('position').setY(i, 0.006));
+  return geometry.setAttribute('inLid', new Float32BufferAttribute(corners.flatMap((c, i) => c.flatMap(([x, z]) => [x - at[i]![0], z - at[i]![1]])), 2));
 }
-const paintMaterial = surfaceOf({ color: '#d8d5c8', roughness: 0.7 });
+const WHITE = '#d8d5c8';
+const paintMaterial = surfaceOf({ vertexColors: true, roughness: 0.7 });
 
 const wireGeometry = (points: [number, number, number][]) =>
   new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points.flat(), 3));
@@ -115,8 +120,8 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
     const walk = sidewalks(area);
     const stop = station(area);
     const shaded = new Set(area.places.filter(mayHaveAwning).map((p) => p.id));
-    const flat = [...roadPaint(area, streetLabels(area)), ...edgeLines(area)].flatMap(({ at, dir, length, width }): Pt[] =>
-      ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width));
+    const lines = [...roadPaint(area, streetLabels(area)), ...edgeLines(area)].map(({ at, dir, length, width, color = WHITE }) =>
+      ({ color, corners: ribbon([-0.5, 0.5].map((k): Pt => [at[0] + dir[0] * length * k, at[1] + dir[1] * length * k]), width) }));
     return {
       parts: fronts.flatMap((f) => f.parts),
       pieces: [...built.flatMap((f) => f.pieces), ...shopfronts.pieces],
@@ -134,7 +139,10 @@ export function Details({ area, dressed, signs, fronts: shopfronts }: Props) {
       slabs: slabGeometry(walk.slabs),
       fills: slabGeometry(walk.fills),
       iron: lids(manholes(area)),
-      paint: flatGeometry(flat),
+      paint: flatGeometry(lines.flatMap((l) => l.corners)).setAttribute('color', new Float32BufferAttribute(lines.flatMap(({ color, corners }) => {
+        const rgb = new Color(color).toArray();
+        return corners.flatMap(() => rgb);
+      }), 3)),
       wires: wireGeometry([...cables(area), ...stop.wires]),
     };
   }, [area, dressed, signs, shopfronts]);

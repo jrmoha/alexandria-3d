@@ -13,6 +13,8 @@ import { night } from './night.ts';
 import { kioskLight } from './shops/lit.ts';
 import { FOUNTAIN_RADIUS, type Placed, type StreetPlaces } from './streetPlaces.ts';
 import { change, surfaceOf } from './materials.ts';
+import { mast, mastLights } from './trafficLights.ts';
+import { MASTS } from './trianonPlace.ts';
 
 // Everything is modeled around x = z = 0, standing on y = 0, with its front toward +z.
 const SIDES = [-1, 1];
@@ -119,6 +121,8 @@ function lamplit(g: BufferGeometry, light: (x: number, y: number, z: number) => 
   return g.setAttribute('lamp', new Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => light(at.getX(i), at.getY(i), at.getZ(i))), 1));
 }
 
+/** Traffic lights shine brighter than what a lamp lights. */
+const SIGNAL = 0.9;
 /** In place of the lamp light: this part is left out of the picture, and only casts a shadow. */
 const SHADOW_ONLY = -1;
 
@@ -148,7 +152,7 @@ if (vWear.x > 0.5) {
 export function StreetObjects({ area, places, lamps }: { area: Area; places: StreetPlaces; lamps: readonly Post[] }) {
   const geometry = useMemo(() => {
     const none = () => 0;
-    const set = (list: Placed[], make: (p: Placed) => BufferGeometry[], y = 0.1, light: typeof kioskLight = none) => list.flatMap((p) =>
+    const set = <P extends Placed>(list: readonly P[], make: (p: P) => BufferGeometry[], y = 0.1, light: typeof kioskLight = none) => list.flatMap((p) =>
       make(p).map((g) => lamplit(g, light).rotateY(p.turn).translate(p.at[0], y, p.at[1])));
     const real = (map: ReadonlyMap<string, [number, number]>): Placed[] => [...map].map(([key, at]) => ({ key, at, turn: 0 }));
     const caster = lampCaster();
@@ -156,6 +160,7 @@ export function StreetObjects({ area, places, lamps }: { area: Area; places: Str
       ...set(lamps.map(({ at, turn }) => ({ key: '', at, turn })), () => [caster.clone()], 0, () => SHADOW_ONLY),
       ...set(places.kiosks, kiosk, 0.1, kioskLight), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
       ...set(places.bins, bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
+      ...set(MASTS, mast), ...set(MASTS, mastLights, 0.1, () => SIGNAL),
       ...chamberColumns(area).flatMap(({ at, turn, tall }) => chamberColumn(tall).map((g) => lamplit(g, none).rotateY(turn).translate(at[0], 0, at[1]))),
       ...set(places.stops.map((s) => ({ key: s.id, at: [s.at[0], s.at[2]], turn: s.turn })), posts, 0),
     ]);

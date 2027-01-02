@@ -9,6 +9,7 @@ import { sidewalks } from './sidewalks.ts';
 import { PLATFORMS, SHELTERS, wirePoles } from './station.ts';
 import { wallsOf } from './walls.ts';
 import { terminalOutlines } from './terminal.ts';
+import { MASTS } from './trianonPlace.ts';
 import { worshipFronts, worshipOutlines } from './worshipPlace.ts';
 
 export const FOUNTAIN_RADIUS = 2.2;
@@ -26,7 +27,7 @@ function createRoom(area: Area) {
   const rings = [...worshipOutlines(area), ...terminalOutlines(area), ...PLATFORMS.values()];
   const taken: { at: Pt; r: number }[] = [
     ...lamps.map((at) => ({ at, r: 0.5 })), ...poles.map((at) => ({ at, r: 0.5 })), ...area.trees.map((at) => ({ at, r: 0.8 })),
-    ...[...SHELTERS.values()].map((at) => ({ at, r: 2.6 })), ...[...FOUNTAINS.values()].map((at) => ({ at, r: FOUNTAIN_RADIUS + 0.5 })),
+    ...MASTS.map(({ at }) => ({ at, r: 0.5 })), ...[...SHELTERS.values()].map((at) => ({ at, r: 2.6 })), ...[...FOUNTAINS.values()].map((at) => ({ at, r: FOUNTAIN_RADIUS + 0.5 })),
     ...[...[...BINS.values()].filter((at) => !onRoad(at, area.streets)), ...TAPS.values()].map((at) => ({ at, r: 0.5 })),
     ...worshipFronts(area).map(({ spot, place }) => ({ at: spot(...place.board), r: 2.2 })),
   ];
@@ -157,7 +158,7 @@ export function streetOutlines({ kiosks, tables }: StreetPlaces): Pt[][] {
     at[0] + (Math.cos(turn) * i + Math.sin(turn) * j) * half, at[1] + (-Math.sin(turn) * i + Math.cos(turn) * j) * half,
   ]);
   return [
-    ...kiosks.map((k) => square(k, 1.1)), ...tables.map((t) => square(t, 0.35)),
+    ...MASTS.map((m) => square(m, 0.25)), ...kiosks.map((k) => square(k, 1.1)), ...tables.map((t) => square(t, 0.35)),
     ...[...FOUNTAINS.values()].map((at) => Array.from({ length: 12 }, (_, i): Pt =>
       [at[0] + Math.cos((i / 6) * Math.PI) * FOUNTAIN_RADIUS, at[1] + Math.sin((i / 6) * Math.PI) * FOUNTAIN_RADIUS])),
   ];
