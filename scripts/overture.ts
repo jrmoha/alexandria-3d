@@ -14,6 +14,8 @@ export type Overture = z.infer<typeof overtureSchema>;
 
 /** Overture is at least this sure that the place exists. */
 const SURE = 0.7;
+/** Less sure in Overture, but a street photo shows the shop and Mostafa agreed on 2027-01-02. */
+const CONFIRMED = new Set(['50a76657-4ae5-405e-81bf-e196497db388']);
 /** The same name this close is the same shop. Overture is often this far off. */
 const SAME = 150;
 /** This many places on exactly one spot means that nobody knew the real one. */
@@ -64,7 +66,6 @@ const LEFT_OUT = new Map([
   ['Lail Caffe and Restaurant', 'OSM has it as ليل'],
   ['Steigenberger Cecil Hotel', 'more than 300 m from the real one, which the map has'],
   ['Le Jardin at Sofitel Alexandria', "an old name of the Cecil's café"],
-  ['محمصة مفيد فرع محطة الرمل', 'street photo 3 shows Baskin Robbins at its spot, and where it is instead is not known'],
   ['نادي وفندق محطة الرمل للقوات المسلحة', 'a club of the armed forces, not a shop'],
 ]);
 const EAT = new Set(['cafe', 'restaurant', 'fast_food', 'ice_cream', 'pastry', 'bakery']);
@@ -133,7 +134,7 @@ export function overtureShops(raw: Overture, known: readonly Place[], barred: (p
   for (const p of raw.toSorted((a, b) => b.confidence - a.confidence || (a.id < b.id ? -1 : 1))) {
     const kind = KINDS[p.detail ?? ''];
     const name = signName(p.name);
-    if (!kind || p.confidence < SURE || (p.status && p.status !== 'open') || piles.get(spot(p))! >= PILE) continue;
+    if (!kind || (p.confidence < SURE && !CONFIRMED.has(p.id)) || (p.status && p.status !== 'open') || piles.get(spot(p))! >= PILE) continue;
     if (LEFT_OUT.has(p.name) || name.length < 2 || name.length > LONGEST || NO_SHOP.test(p.name)) continue;
     const at = project(p.at);
     if (barred(at)) continue;

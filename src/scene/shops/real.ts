@@ -102,8 +102,11 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/6591779089': { bays: 4, board: '#55585c', text: '#f4f4f2', clad: '#55585c', tall: true, faces: [-1, -1], sign: 'KFC دجاج كنتاكي', letters: 0.6 },
   // Baskin Robbins: white letters on dark purple, beside KFC.
   'ovt/50e6504d-05a9-4d1a-8d15-67278ac18f04': { bays: 1, board: '#3b2f68', text: '#f4f2f4', faces: [-1, -1] },
-  // العزبى at the junction: white letters on blue, with its metal doors down. Its big board and the names above it are in strand.ts.
-  'sign/ezaby': { bays: 2, board: '#1f3f9a', text: '#ffffff', inside: 'closed' },
+  // محمصة مفيد: pale letters on brown stone, with a red awning. بـ لبن: white letters on blue. That its blue awning is open is a guess. Both are after KFC.
+  'ovt/b8d2c5a2-f742-4c5e-8f7a-591446be465a': { bays: 1, board: '#7a6244', text: '#f0e8d6', clad: '#927753', faces: [-1, -1], awning: ['#98222e'], letters: 0.85 },
+  'ovt/50a76657-4ae5-405e-81bf-e196497db388': { bays: 1, board: '#3c4590', text: '#f2f2f6', clad: '#4d5aa6', faces: [-1, -1], awning: ['#4d5aa6'], sign: 'بـ لبن', letters: 0.6 },
+  // العزبى at the junction: white letters on blue. Its big board and the names above it are in strand.ts.
+  'sign/ezaby': { bays: 2, board: '#1f3f9a', text: '#ffffff' },
   'sign/ezaby-board': { bays: 1, board: '#1f3f9a', text: '#ffffff', painted: true },
   'sign/strand': { bays: 1, board: '#d6d7da', text: '#756b57', painted: true },
   'sign/santos': { bays: 1, board: '#d6d7da', text: '#b02a5c', painted: true },

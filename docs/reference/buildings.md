@@ -93,15 +93,16 @@ The outlines are generated, so where each building starts and ends is a guess. T
 
 ## The old cinema at the Trianon junction (`gen/way/178125339/1/r/6`)
 
-Street photo 3 shows the corner of Al Iskandar Al Akbar and Safia Zaghloul Streets, and the row beside it. From the corner: سينما ستراند, العزبى, Baskin Robbins, KFC, and farther on Taverna.
+Street photo 3 shows the corner of Al Iskandar Al Akbar and Safia Zaghloul Streets, and the row beside it. From the corner: سينما ستراند, العزبى, Baskin Robbins, KFC, محمصة مفيد, بـ لبن and Taverna.
 
 - White panels with a round corner, wide dark windows, and the letters of Santos on the roof. Under it a slab on round columns, a stone base with a railing, and a closed, dark ground floor
 - سينما ستراند is in faded letters over the corner, and some are missing. Overture has the cinema by this name, about 30 m from the middle of this building. The map has the whole name
-- العزبى has a big blue board. This branch is in neither of our sources, so its spot comes from the photo alone. Its metal doors are down, as in the photo. There one is light grey, with a solid blue door beside it, and the map has two blue ones. Most of the lower blue sign is hidden, and it may show a phone number: the name there is our choice
+- العزبى has a big blue board. This branch is in neither of our sources, so its spot comes from the photo alone. Its metal doors are down in the photo, but Mostafa said on 2027-01-02 that it is still open, so the map has open windows. What they look like is a guess. Most of the lower blue sign is hidden, and it may show a phone number: the name there is our choice
 - Baskin Robbins and Santos Cafe are from Overture, and moved to where the photo has them, see `moved` in `data/overrides.json`
-- محمصة مفيد is off the map: Overture has it where the photo shows Baskin Robbins. It may be the brown shop with a red awning after KFC, but its sign can't be read for sure
+- محمصة مفيد is the brown shop with a red awning after KFC. Its sign can't be read for sure, but Mostafa said so on 2027-01-02. Overture has it where the photo shows Baskin Robbins, and lists it as an ice cream shop, although its name says roastery. What it looks like inside is a guess. Its real sign has more than the name, and the map has one pale name
+- بـ لبن is the blue shop beside it. Overture has it as B Laban, 69% sure, and its sign can be read in the photo. Whether its awning is open can't be seen, and the map has an open one. The map has both shops in KFC's building, and in the photo they are in the next one
 - Guesses: the outline, which is generated, all sizes, the stone base in front of Baskin Robbins, which a car hides, and the side on Safia Zaghloul Street beyond what the photo shows
-- Left out: logos, the advertising boards, the posters, a round black sign near the top, the writing on the slab, satellite dishes on the windows, and between KFC and Taverna a dark grey sign, the brown shop and a blue shop
+- Left out: logos, the advertising boards, the posters, a round black sign near the top, the writing on the slab, satellite dishes on the windows, and a dark grey sign between KFC and محمصة مفيد
 
 ## Alexa Tower (`gen/way/42316059/16/r/4` and `17/r/2`)
 

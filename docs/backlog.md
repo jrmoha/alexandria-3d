@@ -655,6 +655,7 @@ Result: PASS. code FLAG, map FLAG after a BLOCK for a wrong spelling, look FLAG 
 - Three tests changed: two more landmarks are counted, the rule about plain bays skips the old cinema and counts the space behind its columns as inside, and one title. `strand.test.ts` checks the corner.
 - Files outside the list: `labels.ts`, `landmarks.ts`, `arrange.ts`, `StreetObjects.tsx`, `ContactShade.tsx`, `Player.tsx`, `scripts/area.ts`, `scripts/overture.ts`, decision 009 (a dated note), and the new `strand.ts` and `strandPlace.ts`.
 - Left as it is: a wire ends on the cinema's name box without a bracket, the wall over the wooden boards is flat and dark, and the name is faint by day.
+- Mostafa answered on 2027-01-02: the brown shop after KFC is محمصة مفيد, العزبى is still open, and بـ لبن should be added. All three are on the map now.
 
 ### P3 [done] Lamps and a crossing on Safia Zaghloul Street
 Street photos 9, 11 and 13 show street lamps with one curved arm and one lantern there, and the map draws two. The crossing over Al Iskandar Al Akbar Street stands about 10 m from its place in photo 3: it moves next to the yellow box.
@@ -688,7 +689,8 @@ Done when: tests find the three bins, no air conditioner in a balcony at the two
 Things noticed along the way. Not approved.
 
 - From P3, for Mostafa: do the lamps on Safia Zaghloul Street have one arm all the way from Trianon to Metro Cinema, and past Al Horeya Road? Should the ones on at least the first 50 m of Al Iskandar Al Akbar Street get one arm too, as in photo 3?
-- From P2, for Mostafa: is the brown shop with the red awning after KFC محمصة مفيد? Is العزبى at the junction still open? Should بـ لبن beside Taverna be added? Its sign can be read in photo 3, and Overture is 69% sure of it, just under our limit of 70%.
+- From the map check of P4: street photo 16 shows light blue-grey stone around Cinema Rio's entrance, and the map has brown granite, from photos of 2022 and 2025. Question for Mostafa: which one is there now? And `docs/reference/buildings.md` still says that thirty-six shops follow the street photos, which is an old number.
+- From P2, for Mostafa: does محمصة مفيد sell nuts and coffee, or ice cream as Overture says?
 - Two litter bins from OSM are missing from the map: `node/9407937908` at about 404, 308 and `node/11645472081` at about 787, 192. Found by the map checker in N1.
 - The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.
 - Two air conditioners reach into a balcony of the wall around the corner: `gob/8G3F5VWX+M9V5` at -138, 406 and `gob/8G3F6W24+4PHP` at 680, 1. And at inner corners open shutters may stand very close to a balcony, such as at `way/1173027063`. Found by the reviewers in N2.

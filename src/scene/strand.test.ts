@@ -22,7 +22,7 @@ test('the plot is a rectangle with its corner at the junction', () => {
 
 test('the shops stand in the order of street photo 3, each once', () => {
   const at = (id: string) => signs.filter((s) => s.id === id).map((s) => away([s.at[0], s.at[2]]));
-  const row = ['sign/strand', EZABY.id, BASKIN_ROBBINS, 'node/6591779089', 'node/9663860002'].map(at);
+  const row = ['sign/strand', EZABY.id, BASKIN_ROBBINS, 'node/6591779089', 'ovt/b8d2c5a2-f742-4c5e-8f7a-591446be465a', 'ovt/50a76657-4ae5-405e-81bf-e196497db388', 'node/9663860002'].map(at);
   for (const found of row) expect(found).toHaveLength(1);
   expect(row.flat()).toEqual(row.flat().toSorted((a, b) => a - b));
   expect(signs.filter((s) => s.id === SANTOS_PLACE)).toEqual([]);
