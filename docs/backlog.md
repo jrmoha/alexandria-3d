@@ -545,6 +545,51 @@ Result: PASS. code FLAG, look PASS after a BLOCK for a missing picture, map FLAG
 - After the code and map reviews: 24 grooves instead of 20, darker at the bottom, pointed leaves, and corrected notes in `docs/reference/buildings.md`. The look reviewer saw these changes, the other two didn't. The speed check is from just before them, and the columns have fewer triangles since.
 - Not checked: whether the grooves shimmer while you walk.
 
+## Batch O: what the street photos show
+
+Approved: no
+New packages: none
+From 17 street photos, for looking only: see [decision 010](decisions/010-photos-with-permission.md). Draw only what a photo shows. What is estimated, such as an exact spot, is marked as an estimate in the notes.
+Limits at the start: 191 of 200 draw calls by day and 192 at night, 7.73 and 7.86 of 8 million triangles in `npm run perf`, 2.67 of 2.7 MB at the start. Without `WEBGL_multi_draw` 197 draw calls and 7.93 million triangles.
+This batch may add no draw calls, at most 30,000 triangles in all five tasks together, and at most 0.02 MB at the start.
+The night limits of E4 and F4 hold in every task: the wall in `station-night` under 80, the dark road in `talaat-noaman-night` at 20 or more, and at most 5% of the sidewalk at 180-400, 690-750 in `saad-east-night` burnt out.
+The Triomphe Hotel's building (`way/1050646530`) and Le Metropole (`way/559460421`) still wait for Mostafa's answer. Their walls, windows and balconies don't change. O4 only changes the shop on Le Metropole's ground floor.
+
+### O1 [todo] Elite once, with its real front
+Elite is on the map twice, about 55 m apart: from OSM (`node/9652132261`) and from us (`photo/elite`, known only to about 20 m). Keep the one from OSM and take ours out. Give it the front of street photo 7: a blue wooden front, a blue board with red letters, white windows with small panes, and white awnings. The drawn head on the board stays out, because it is a logo.
+Files: `data/overrides.json`, `public/data/raml.json` through `npm run data`, the code for shop fronts in `src/scene/shops`, `docs/decisions/004-shops-from-photos.md`, `docs/reference/buildings.md`.
+Speed: at most 3,000 triangles.
+Changes: close-ups of both spots, by day and at night.
+Done when: a test finds Elite once. The look reviewer sees the blue front with white windows. The map checker agrees that the spot from OSM fits the photos. `npm run perf` passes.
+
+### O2 [todo] Metro Cinema's building and its bank
+In street photos 9, 11 and 13 the building of Metro Cinema (`way/301228009`) is cream, with long rows of dark windows between plain bands of wall, and Banque Misr is right beside the cinema. On the map it has separate windows and clothes shops, and the bank (`node/3053266391`) is in the next building. Draw the rows of windows, and move the bank in `data/overrides.json`. In photo 9 a notice says that the branch has moved for now, so its metal doors are down.
+Files: `data/facades.json`, `data/overrides.json`, `public/data/raml.json` through `npm run data`, `src/scene/Cinema.tsx`, `src/scene/kit/front.ts` if the rows need it, `docs/reference/buildings.md`.
+Speed: at most 5,000 triangles.
+Changes: close-ups from the spots of photos 9 and 13, by day and at night.
+Done when: the look reviewer sees the long rows of windows and the bank beside the cinema. The map checker agrees with the new spot. No other building changes. `npm run perf` passes.
+
+### O3 [todo] The junction at Trianon
+Street photos 3, 4 and 5 show the junction of Safia Zaghloul Street and Al Iskandar Al Akbar Street, near 86, -56. Add what they show: traffic lights on posts with an arm over the road and a countdown, red bands between the white stripes of its crossings, and the yellow box with a cross on the road. Posts stand only where a photo shows one. The lights don't change, so nothing is updated per frame.
+Files: `src/scene/pavement.ts`, `src/scene/StreetObjects.tsx`, `src/scene/streetPlaces.ts`, a new module for the traffic lights, their tests, `src/player/Player.tsx` so that you can't walk through the posts, `docs/reference/buildings.md`.
+Speed: no draw call, and at most 8,000 triangles.
+Changes: close-ups from the spots of photos 3 and 4, `photo-1`, `shopping`, by day and at night.
+Done when: a test finds every post off the road and out of the walls. The look reviewer sees the lights, the red bands and the yellow box, by day and at night. Crossings elsewhere don't change. `npm run perf` passes.
+
+### O4 [todo] Trianon's front
+Trianon is a teal shop with Arabic letters on the map. Street photo 5 shows a cream front with slats, "Trianon" in dark letters on three plates, dark red awnings, and plants beside the door. Draw that, with a font we already have.
+Files: the code for shop fronts in `src/scene/shops`, `data/overrides.json` if the name needs it, `docs/reference/buildings.md`.
+Speed: at most 4,000 triangles.
+Changes: `photo-1`, and a close-up from the spot of photo 5, by day and at night.
+Done when: the look reviewer sees the cream front, the three plates and the awnings. Le Metropole's walls, windows and balconies come out the same. `npm run perf` passes.
+
+### O5 [todo] Amir Cinema
+OSM has the cinema as a point only (`node/3051887859`), and the map shows plain houses there. Street photo 15 shows its front: a wide, deep canopy on two slanted piers, a pale ribbed wall, red-brown stone at the side, and a green board with the name. Draw the front on the generated plot beside the point, as with Cinema Rio. The posters are plain colors. What lies above the photo's edge is a guess, and the notes say so.
+Files: a new `src/scene/Amir.tsx` with its place and a test, `src/scene/Scene.tsx`, `docs/reference/buildings.md`.
+Speed: no draw call, so it joins a mesh that is already there, and at most 8,000 triangles.
+Changes: a close-up from the spot of photo 15, one from across the junction, by day and at night.
+Done when: a test finds the front on its plot and off the road. The look reviewer sees the canopy, the piers and the name. The map checker agrees with the spot. `npm run perf` passes.
+
 ## Ideas
 
 Things noticed along the way. Not approved.
@@ -556,7 +601,7 @@ Things noticed along the way. Not approved.
 - Near -150, 40, looking west, a long tan wall has no windows and shows streaks that look stretched. Found by the look reviewer in M1. In pictures from there, taken for the plan of batch N, no such wall was found. The one on the right in `photo-3` was the Chamber of Commerce, see N4.
 - From the reviews of N4: you can walk into the columns of the Chamber of Commerce, because they are not in the player's list of solid things. In the photo they stand farther apart, back in an opening, and there are a coat of arms and carved brackets. Question for Mostafa: do its two long sides really have no windows or doors? The photo doesn't show them. And the brown posts of a bay window on the white house near -20, 2 show a zigzag pattern from there.
 - Questions for Mostafa from the map check of D4: should the balconies of the Triomphe Hotel's building (`way/1050646530`) be green? Our notes say so, and the map draws all iron nearly black. Does `way/1050646536` have balconies on Mohamed Talaat Noaman Street? The map has none there. Is "Dr Hassan Fadaly" the spelling you want? OSM has "Al Doctor Hassn Fadali".
-- Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge.
+- Le Metropole got cables and folding shutters by rule. No note says that it has them, so Mostafa should judge. Street photo 5 shows cables above Trianon, and what look like folded grey shutters beside the balcony doors.
 - With cars switched on, `?still` hides the parked ones too, so the pictures never show them, but you still bump into them.
 - The new materials of cars and people were not looked at, because both are switched off.
 - From the reviews of F3: the path of light on the sea is still pale for such an orange sun, and at 17:30 the long shadow of a bench is fainter than before.
@@ -569,3 +614,5 @@ Things noticed along the way. Not approved.
 - From the reviews of K1: Le Metropole and the Triomphe Hotel's building keep the older front on their sides, until Mostafa answers. Seven strips from 1.5 to 2.4 m wide between walls with the kit stay plain, because it has no windows that narrow: see `SIDES_LEFT_OUT`.
 - From N3: on other houses with small iron balconies the kit may hang them so high that the window sill sticks out below, as it did at `gen/way/1283326434/1/r/61`. Among them are the two buildings that wait for an answer.
 - From the look review of L1: from about 87 m up over the middle of the map, the lawn of Saad Zaghloul Square and the sea vanish under the paving, and distant roads get jagged edges. It was there before L1. Visitors can't get up there.
+- From the street photos, left out of batch O: the street lamps on Safia Zaghloul Street have one curved arm with one lantern (photos 9, 11 and 13), and the map draws two. KFC's grey front with red bands, العزبي pharmacy and the old cinema with Santos above it stand at the junction at Trianon (photo 3). Le Metropole has an iron canopy on its corner (photo 4). Cinema Rio has a grey shop beside its entrance (photos 16 and 17).
+- Questions for Mostafa about the street photos: on which street is the row of shops in photo 6 (أمير, ساعاتي الأمانة, Hamasat)? Where are the furniture shop in photo 18, Chuan Chin in photo 19, and the junction with the palms in photo 14?

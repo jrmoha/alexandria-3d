@@ -7,6 +7,7 @@ Date: 2026-12-26. Approved by Mostafa with the realism plan.
 **Decision**
 - Heights come from Google Open Buildings 2.5D (2023, CC BY 4.0) where OSM has none. `heightSource` gains `'satellite'`.
 - Fronts are described per building in `data/facades.json`, from openly licensed photos that are used **for looking only**. No photo of a real building goes into the app or this repository. The one exception, since 2026-12-28, is Mostafa's own scans: see [007](007-scan-pilot.md).
+- Since 2027-01-02, 17 photos without a free license may be looked at too, with their owner's permission: see [010](010-photos-with-permission.md).
 - Repeating CC0 surfaces (plaster, stone, asphalt) are allowed. `HANDOFF.md` excluded photo textures before.
 - Nothing comes from Google Maps or Street View.
 
