@@ -209,7 +209,7 @@ test('nothing outside these streets uses the kit', () => {
   expect(pieces.length).toBeGreaterThan(900);
   const onSide = pieces.filter((p) => walls.some((w) => w.street === SIDE && Math.abs(w.wall.turn - p.turn) < 0.01 && on(w, [p]).length)).length;
   expect(pieces.length - onSide).toBeLessThan(5000);
-  expect(onSide).toBeLessThan(6600);
+  expect(onSide).toBeLessThan(7000);
   const lost = pieces.filter((p) => !walls.some((w) => on(w, [p]).length));
   expect(lost).toEqual([]);
 });
@@ -351,7 +351,7 @@ test('rain marks and dirt are the same on every build, and only on these streets
   expect(floating).toEqual([]);
   const onSide = marks.filter((m) => walls.some((w) => w.street === SIDE && w.wall.dir[0] === m.dir[0] && w.wall.dir[1] === m.dir[1] && on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length)).length;
   expect(marks.length - onSide).toBeLessThan(8000);
-  expect(onSide).toBeLessThan(10800);
+  expect(onSide).toBeLessThan(11500);
   expect(marks.filter((m) => !walls.some((w) => on(w, [{ at: [m.at[0] + m.dir[0] * m.size[0] / 2, 1, m.at[2] + m.dir[1] * m.size[0] / 2] as const }], 0.6).length))).toEqual([]);
 });
 
@@ -506,6 +506,55 @@ test('cables along the first floor hang above the shutters', () => {
   }
 });
 
+test('cable boxes of one house do not touch at an inner corner', () => {
+  let near = 0;
+  for (const { boxes } of built) {
+    const cased = boxes.filter((b) => b.size[0] === 0.24 && b.size[1] === 0.34);
+    for (const [i, a] of cased.entries()) for (const b of cased.slice(i + 1)) {
+      const [dx, dy, dz] = [b.at[0] - a.at[0], b.at[1] - a.at[1], b.at[2] - a.at[2]];
+      if (Math.hypot(dx, dz) > 0.6 || Math.abs(dy) >= 0.34) continue;
+      near++;
+      // Apart along one of the sides of either box.
+      const gap = Math.max(...[a.turn, a.turn + Math.PI / 2, b.turn, b.turn + Math.PI / 2].map((turn) => {
+        const reach = [a, b].reduce((sum, box) => sum + (Math.abs(Math.cos(box.turn - turn)) * box.size[0] + Math.abs(Math.sin(box.turn - turn)) * box.size[2]) / 2, 0);
+        return Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn)) - reach;
+      }));
+      expect(gap, a.at.map((v) => v.toFixed(1)).join()).toBeGreaterThan(0.01);
+    }
+  }
+  expect(near).toBeGreaterThan(0);
+});
+
+test('the sills of windows do not stick out under a balcony around a whole house', () => {
+  const { building, facade } = dressed.find((d) => d.building.id === 'gen/way/1283326434/1/r/61')!;
+  const { boxes, parts } = built[dressed.findIndex((d) => d.building.id === building.id)]!;
+  const under = boxes.filter((b) => b.size[1] === 0.14 && b.size[2] === 1.4).map((b) => b.at[1] - 0.07);
+  const { low, high } = windowOf(facade);
+  // The sill reaches 11% of the window's height below it, see the frame in parts.ts.
+  const sills = parts.filter((p) => p.kind === 'frame' && p.at[1] > 3).map((p) => p.at[1] - p.scale[1] * 0.11);
+  expect(high - low).toBeGreaterThan(0);
+  expect(under.length).toBeGreaterThan(3);
+  for (const floor of under) expect(sills.filter((y) => y < floor - 0.02 && y > floor - 0.5)).toEqual([]);
+});
+
+test.each(['way/1008650744', 'way/1138756359'])('no pillar between windows of %s reaches over a window', (id) => {
+  const { building, facade } = dressed.find((d) => d.building.id === id)!;
+  const ribs = built[dressed.findIndex((d) => d.building.id === building.id)]!.boxes.filter((b) => b.size[2] === 0.14 && b.size[1] > 10);
+  let seen = 0;
+  for (const wall of wallsOf(building, []).map((w) => ({ id, height: building.height, wall: w, street: SIDE, along: 0, side: 1 as const }))) {
+    const bays = bayCount(wall.wall.length, facade.bay);
+    if (!bays) continue;
+    const bay = wall.wall.length / bays;
+    const half = windowOf(facade).half * bay;
+    for (const { thing, along } of on(wall, ribs)) {
+      if (Math.abs(thing.turn - wall.wall.turn) > 0.01) continue;
+      seen++;
+      for (let i = 0; i < bays; i++) expect(Math.abs((i + 0.5) * bay - along)).toBeGreaterThan(half + thing.size[0] / 2);
+    }
+  }
+  expect(seen).toBeGreaterThan(10);
+});
+
 test('no cable box sits in a window head', () => {
   const heads = upper.filter((p) => p.kind.includes('-head/'));
   let boxes = 0;
@@ -515,7 +564,8 @@ test('no cable box sits in a window head', () => {
       // A ledge over a window is a plain slab.
       ...on(wall, plain.filter((b) => b.size[1] === 0.15 && b.size[2] === 0.2)).map(({ thing: { at, size }, along }): Box => ({ name: 'ledge', from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 })),
     ];
-    const cased = on(wall, plain.filter((b) => b.size[0] === 0.24 && b.size[1] === 0.34), 0.6).map(({ thing: { at, size }, along }): Box => ({ name: 'cable box', from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 }));
+    // Not the ones on the wall of a neighbor, which can hang in front of this one at a corner.
+    const cased = on(wall, plain.filter((b) => b.size[0] === 0.24 && b.size[1] === 0.34 && Math.abs(b.turn - wall.wall.turn) < 0.01), 0.6).map(({ thing: { at, size }, along }): Box => ({ name: 'cable box', from: along - size[0] / 2, to: along + size[0] / 2, low: at[1] - size[1] / 2, high: at[1] + size[1] / 2 }));
     boxes += cased.length;
     expect(cased.flatMap((b) => own.filter((h) => meet(b, h, 0)).map((h) => `${wall.id}: ${h.name}, box ${b.from.toFixed(2)} to ${b.to.toFixed(2)}, head ${h.from.toFixed(2)} to ${h.to.toFixed(2)}, up ${b.low.toFixed(2)} to ${b.high.toFixed(2)} and ${h.low.toFixed(2)} to ${h.high.toFixed(2)}`))).toEqual([]);
   }

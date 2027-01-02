@@ -39,6 +39,8 @@ const NO_WINDOW: Mark['cells'] = { from: [0, 0], size: [0, 0], window: [0, 0, 0]
 
 /** The first cable box of a wall, between the rain pipe and the head of the first window. */
 const BESIDE_PIPE = 0.495;
+/** In an inner corner the boxes of two walls would touch, so one of them moves over. */
+const ASIDE = 0.06;
 
 type Place = (along: number, up: number, out: number) => Piece['at'];
 export type Weathered = {
@@ -52,13 +54,15 @@ export type Weathered = {
   eaves: boolean;
   /** Whether a cable may come down at the end of a run too, close to a window. */
   endsHang: boolean;
+  /** Whether another wall with cables comes out toward the street where this one starts. */
+  inner: boolean;
 };
 
 /** A number for the n-th mark of a wall that no other mark on the street has. */
 const seedOf = (house: number, n: number, foot = false) => house * 8.3 + n * 0.37 + (foot ? 0.185 : 0);
 
 /** What rain, sun and time did to the wall above the shops, and the cables on it. */
-export function weather({ id, wall, wear, bays, floors, each, work, place, window, proud, pipe, eaves, endsHang }: Weathered): Wear {
+export function weather({ id, wall, wear, bays, floors, each, work, place, window, proud, pipe, eaves, endsHang, inner }: Weathered): Wear {
   const found: Wear = { marks: [], cables: [], boxes: [] };
   const bay = wall.length / bays;
   const height = floors * each;
@@ -150,7 +154,7 @@ export function weather({ id, wall, wear, bays, floors, each, work, place, windo
   const lowest = (1 + window[2]) * each + 0.08;
   const free: [from: number, to: number][] = [];
   // The six houses described by hand have no window head this close, and keep their boxes where they were.
-  const first = endsHang ? (pipe ? 0.7 : 0.35) : pipe ? BESIDE_PIPE : 0.32;
+  const first = (endsHang ? (pipe ? 0.7 : 0.35) : pipe ? BESIDE_PIPE : 0.32) + (inner && !endsHang && !pipe ? ASIDE : 0);
   let start = 0;
   // On a narrow wall the window head reaches almost to the corner.
   for (const { from, to } of [...work.covered, ...work.rooms, { from: wall.length, to: wall.length }].toSorted((a, b) => a.from - b.from)) {

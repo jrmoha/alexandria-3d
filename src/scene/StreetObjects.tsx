@@ -2,10 +2,12 @@ import { useMemo } from 'react';
 import { type BufferGeometry, CylinderGeometry, Float32BufferAttribute, SphereGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash, pick } from '../shared/hash.ts';
+import type { Area } from '../shared/schema.ts';
+import { chamberColumn, chamberColumns } from './chamber.ts';
 import { painted, paintedBox as box } from './geometry/painted.ts';
 import { NOISE, WORN_PAINT } from './glsl.ts';
 import { grimy } from './grime.ts';
-import { BINS, FOUNTAINS, TAPS } from './osmObjects.ts';
+import { FOUNTAINS, TAPS } from './osmObjects.ts';
 import { lampCaster, type Post } from './lampPosts.ts';
 import { night } from './night.ts';
 import { kioskLight } from './shops/lit.ts';
@@ -142,8 +144,8 @@ if (vWear.x > 0.5) {
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.76, 0.46) * vLamp * uNight * 0.75;');
 });
 
-/** Kiosks, bus stops, fountains, bins, café tables and other small things on the sidewalks, in one draw call. It also casts the shadows of the street lamps. */
-export function StreetObjects({ places, lamps }: { places: StreetPlaces; lamps: readonly Post[] }) {
+/** Kiosks, bus stops, fountains, bins, café tables and other small things on the sidewalks, in one draw call. It also casts the shadows of the street lamps, and has the columns of the Chamber of Commerce. */
+export function StreetObjects({ area, places, lamps }: { area: Area; places: StreetPlaces; lamps: readonly Post[] }) {
   const geometry = useMemo(() => {
     const none = () => 0;
     const set = (list: Placed[], make: (p: Placed) => BufferGeometry[], y = 0.1, light: typeof kioskLight = none) => list.flatMap((p) =>
@@ -153,9 +155,10 @@ export function StreetObjects({ places, lamps }: { places: StreetPlaces; lamps: 
     return mergeGeometries([
       ...set(lamps.map(({ at, turn }) => ({ key: '', at, turn })), () => [caster.clone()], 0, () => SHADOW_ONLY),
       ...set(places.kiosks, kiosk, 0.1, kioskLight), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
-      ...set(real(BINS), bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
+      ...set(places.bins, bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
+      ...chamberColumns(area).flatMap(({ at, turn, tall }) => chamberColumn(tall).map((g) => lamplit(g, none).rotateY(turn).translate(at[0], 0, at[1]))),
       ...set(places.stops.map((s) => ({ key: s.id, at: [s.at[0], s.at[2]], turn: s.turn })), posts, 0),
     ]);
-  }, [places, lamps]);
+  }, [area, places, lamps]);
   return <mesh geometry={geometry} material={material} castShadow receiveShadow />;
 }

@@ -3,22 +3,30 @@ import { expect, test } from 'vitest';
 import { facadesSchema } from '../../shared/facades.ts';
 import { distToLine, inRing, type Pt } from '../../shared/geometry.ts';
 import { areaSchema } from '../../shared/schema.ts';
+import { arrange } from '../arrange.ts';
 import { dress } from '../dress.ts';
 import { rounded } from '../walls.ts';
 import type { Box } from '../details.ts';
 import { buildFront, inSight } from './front.ts';
 import { balconySpans } from './layout.ts';
+import type { PieceKind } from './street.ts';
 
 const read = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
-const { buildings } = areaSchema.parse(read('public/data/raml.json'));
-const dressed = dress(buildings, facadesSchema.parse(read('public/data/facades.json')).facades);
+const area = areaSchema.parse(read('public/data/raml.json'));
+const { buildings } = area;
+const { facades } = facadesSchema.parse(read('public/data/facades.json'));
+const dressed = dress(buildings, facades);
 const others = (id: string) => buildings.filter((o) => o.id !== id);
 const fronts = dressed.map((d) => ({ ...d, ...buildFront(d.building, d.facade, others(d.building.id)) }));
 
 test('fronts are the same every time and stay within budget', () => {
   const { building, facade, boxes, parts, shades, pieces, marks, cables, plates } = fronts[3]!;
   expect(buildFront(building, facade, others(building.id))).toEqual({ boxes, parts, shades, pieces, marks, cables, plates });
-  expect(fronts.reduce((n, f) => n + f.boxes.length, 0)).toBeLessThan(75_000);
+  // As the map draws them: shops have fronts of their own, so the boxes behind those aren't there.
+  const { dressed: shown, fronts: shops } = arrange(area, facades);
+  const drawn = shown.reduce((n, d) => n + buildFront(d.building, d.facade, others(d.building.id), shops.tall, shops.bare).boxes.length, 0);
+  expect(drawn).toBeGreaterThan(50_000);
+  expect(drawn).toBeLessThan(75_000);
   const count = fronts.reduce((n, f) => n + f.parts.length, 0);
   expect(count).toBeGreaterThan(20_000);
   expect(count).toBeLessThan(290_000);
@@ -89,28 +97,55 @@ test('a house keeps its balconies when its wall gets the kit', () => {
   expect(wide.length).toBeGreaterThanOrEqual(3);
 });
 
-test('balconies of one house do not go through each other at an inner corner of walls with the kit', () => {
-  // These four had it: two walls with an inner corner between them, and a balcony on each.
-  const slabsOf = (id: string) => {
-    const { boxes, pieces } = fronts.find((f) => f.building.id === id)!;
-    const old = boxes.filter((b) => b.size[1] === 0.14 && b.size[2] === 0.95).map((b) => ({ at: b.at, turn: b.turn, wide: b.size[0], from: -0.475, to: 0.475, low: b.at[1] - 0.07, high: b.at[1] + 2 }));
-    const kit = pieces.filter((p) => p.kind.startsWith('iron-balcony/single')).map((p) => ({ at: p.at, turn: p.turn, wide: p.scale[0] * 2.8, from: 0.02, to: 1, low: p.at[1] - 0.1, high: p.at[1] + 1 }));
-    return [...old, ...kit];
-  };
-  let seen = 0;
-  for (const id of ['way/1162853376', 'way/1162853379', 'gob/8G3F5WW2+G9M9', 'gob/8G3F6W22+3446']) {
-    const slabs = slabsOf(id);
-    for (const a of slabs) for (const b of slabs) {
-      if (Math.abs(a.turn - b.turn) < 0.01 || a.high < b.low || b.high < a.low) continue;
-      seen++;
-      const spots = [...Array(21).keys()].flatMap((i) => [0, 0.5, 1].map((t) => [(i / 20 - 0.5) * a.wide, a.from + (a.to - a.from) * t] as const));
-      const through = spots.some(([s, o]) => {
-        const [dx, dz] = [a.at[0] + s * Math.cos(a.turn) + o * Math.sin(a.turn) - b.at[0], a.at[2] - s * Math.sin(a.turn) + o * Math.cos(a.turn) - b.at[2]];
-        const [along, out] = [dx * Math.cos(b.turn) - dz * Math.sin(b.turn), dx * Math.sin(b.turn) + dz * Math.cos(b.turn)];
-        return Math.abs(along) < b.wide / 2 - 0.01 && out > b.from + 0.01 && out < b.to - 0.01;
-      });
-      expect(through, `${id} at ${a.at.map((v) => v.toFixed(1)).join()}`).toBe(false);
-    }
+/** How wide the kit's balconies are, and how far out they reach. */
+const BALCONIES: Partial<Record<PieceKind, { wide: number; out: number }>> = {
+  'iron-balcony/long': { wide: 9.6, out: 1 }, 'iron-balcony/short': { wide: 7.5, out: 1 }, 'iron-balcony/single': { wide: 2.8, out: 1 },
+  'stone-balcony/curved': { wide: 1.7, out: 0.6 }, 'stone-balcony/straight': { wide: 3, out: 0.85 },
+};
+/** Their balconies come from photos. New Capry's go around the house and meet at its corners on purpose. */
+const FROM_PHOTOS = ['way/1071216936', 'way/1113132943', 'way/1181773835', 'way/614226126'];
+
+test('no air conditioner hangs where a balcony gave way to the one around the corner', () => {
+  // Each of these had one that stuck into the other wall's balcony.
+  const places: [string, number, number, number][] = [['way/1162853378', 67.7, 4.3, 427.3], ['gob/8G3F5VXX+CP6P', -48.6, 4.3, 206.5], ['gob/8G3F6W22+GW3P', 239.2, 12.4, -105.3], ['gob/8G3F5WW2+FR57', 213.9, 8.4, 466.4]];
+  for (const [id, x, y, z] of places) {
+    const near = fronts.find((f) => f.building.id === id)!.parts.filter((p) => p.kind === 'cooler' && Math.hypot(p.at[0] - x, p.at[1] - y, p.at[2] - z) < 0.5);
+    expect(near, id).toEqual([]);
   }
-  expect(seen).toBeGreaterThan(10);
+});
+
+test('balconies of one house do not go through each other, except on fronts from photos', () => {
+  type Floor = { at: Box['at']; turn: number; wide: number; from: number; to: number; low: number; high: number };
+  const cornersOf = ({ at, turn, wide, from, to }: Floor) => [[-1, from], [1, from], [1, to], [-1, to]].map(([i, out]) => [
+    at[0] + ((i! * wide) / 2) * Math.cos(turn) + out! * Math.sin(turn), at[2] - ((i! * wide) / 2) * Math.sin(turn) + out! * Math.cos(turn),
+  ] as Pt);
+  // Two rectangles are apart if a line along one of their sides fits between them. Up to 3 cm is a touch.
+  const apart = (p: Pt[], q: Pt[]) => [p, q].some((r) => [0, 1].some((e) => {
+    const side = [r[e + 1]![0] - r[e]![0], r[e + 1]![1] - r[e]![1]] as const;
+    const along = (corners: Pt[]) => corners.map((c) => (c[0] * side[0] + c[1] * side[1]) / Math.hypot(...side));
+    const [u, v] = [along(p), along(q)];
+    return Math.min(Math.max(...u) - Math.min(...v), Math.max(...v) - Math.min(...u)) < 0.03;
+  }));
+  let floors = 0;
+  let kit = 0;
+  const bad = new Set<string>();
+  for (const { building, boxes, pieces } of fronts) {
+    const all: Floor[] = [
+      ...boxes.filter((b) => b.size[1] === 0.14 && [0.5, 0.95, 1.4].includes(b.size[2])).map((b) => ({ at: b.at, turn: b.turn, wide: b.size[0], from: -b.size[2] / 2, to: b.size[2] / 2, low: b.at[1] - 0.07, high: b.at[1] + 2 })),
+      ...pieces.flatMap((p) => {
+        const size = BALCONIES[p.kind];
+        return size ? [{ at: p.at, turn: p.turn, wide: p.scale[0] * size.wide, from: 0.02, to: size.out, low: p.at[1] - 0.1, high: p.at[1] + 1 }] : [];
+      }),
+    ];
+    floors += all.length;
+    kit += pieces.filter((p) => BALCONIES[p.kind]).length;
+    const shapes = all.map(cornersOf);
+    all.forEach((a, i) => all.slice(i + 1).forEach((b, k) => {
+      if (Math.abs(a.turn - b.turn) < 0.01 || a.high < b.low || b.high < a.low) return;
+      if (!apart(shapes[i]!, shapes[i + 1 + k]!)) bad.add(building.id);
+    }));
+  }
+  expect(kit).toBeGreaterThan(800);
+  expect(floors).toBeGreaterThan(17_000);
+  expect([...bad].toSorted()).toEqual(FROM_PHOTOS);
 });

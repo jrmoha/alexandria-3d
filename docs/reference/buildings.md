@@ -39,6 +39,11 @@ Peeling cream plaster, teal slatted shutters, flat window heads on brackets, gre
 
 Stone temple front: two fluted columns, wide triangular gable, no windows.
 
+- **Columns** (N4): a round foot on a square plate, a fluted shaft and a capital with two rows of leaves, in `src/scene/chamber.ts`. That there are 24 grooves is an estimate from the photo. There the columns also stand back in an opening, farther apart (about 7 m, here 5.5 m) and a little thicker, and have joints across the shaft.
+- **Wall** (N4): even rows of blocks with thin joints, whose tones differ a little. That a block is 1.7 by 0.75 m is a guess. The photo shows the front and a sliver of the right side, so the plain long sides are a guess too.
+- **Door:** a white cloth hides it in the photo, so the plain dark door is a guess.
+- **In the photo and not on the map:** the coat of arms above the door, the writing, the steps, the carved brackets along the slopes of the gable and the small teeth below them. Under the gable the map has one row of small plain brackets.
+
 - [Alexandria Chamber of Commerce during restoration in 2024](https://commons.wikimedia.org/wiki/File:Alexandria_Chamber_of_Commerce_during_restoration_in_2024.jpg), Marsupium, CC BY 4.0, 2024
 
 ## New Capry Hotel (`way/1113132943`)

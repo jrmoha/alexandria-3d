@@ -133,6 +133,12 @@ export const SIDES: readonly (readonly [x: number, z: number, id: string])[] = [
   [149.2, 436.9, 'way/1050090373'], [100.1, 470.2, 'way/1050090374'], [69.9, 93, 'gob/8G3F5WX2+Q6WC'], [44.1, 362, 'way/1162853376'],
   [51.1, 380.3, 'way/1162853376'], [61.4, 334.4, 'gob/8G3F5WW2+W67F'], [59.4, 94.5, 'gen/way/178199821/4/r/12'], [43.9, 364.3, 'way/1162853376'],
   [83.1, 420.6, 'way/1162853379'], [86.6, 423.7, 'way/1162853379'], [88.8, 429, 'way/1162853379'], [13.3, 235.7, 'gen/way/1283326434/1/l/22'],
+  // Walls that you see from 30 m of street or less.
+  [7.1, 222.9, 'gen/way/1283326434/1/l/37'], [37.7, 274.1, 'gob/8G3F5WX2+44MM'], [34.6, 57.5, 'gob/8G3F5WX2+V469'], [88.7, 424.7, 'way/1162853379'],
+  [-8.8, 169.8, 'gen/way/1283326434/1/l/90'], [3.8, 89.8, 'gen/way/178199821/1/l/18'], [-132.9, -20.8, 'way/1008650744'], [-190.9, 13.3, 'gen/way/97409640/1/l/24'],
+  [50.5, 214.3, 'gen/way/1283326434/1/r/26'], [37.4, 184.4, 'gen/way/1283326434/1/r/61'], [32.7, 167.3, 'gen/way/1283326434/1/r/76'], [39.5, 200.2, 'gen/way/1283326434/1/r/45'],
+  [130.2, 82.7, 'gob/8G3F5WX2+VFP8'], [140.4, 75.5, 'gob/8G3F5WX2+VFP8'], [50.9, 25.8, 'way/1050646546'], [53.3, 22.4, 'way/1050646546'],
+  [55.6, 19.7, 'way/1050646546'], [-23.1, 128.1, 'gen/way/1283326434/2/l/32'], [-18.8, 155.4, 'gen/way/1283326434/2/l/4'], [50, 27.8, 'way/1050646546'],
 ];
 
 /** Walls of corner houses that are in sight, but keep their old front. Places as in SIDES. */
@@ -156,27 +162,6 @@ export const SIDES_LEFT_OUT: readonly (readonly [x: number, z: number, id: strin
   [122.8, 81.8, 'gob/8G3F5WX2+VFP8', 'It is 1.5 m wide, and the kit is for walls from 2.5 m'],
   [97.1, 460.3, 'way/1050090374', 'It is 2.3 m wide, and the kit is for walls from 2.5 m'],
   [48.6, 29.8, 'way/1050646546', 'It is 1.5 m wide, and the kit is for walls from 2.5 m'],
-  // The map has room for 75,000 plain boxes, as front.test.ts counts them, and these walls would take it over.
-  [7.1, 222.9, 'gen/way/1283326434/1/l/37', 'You see it from 30 m of street only, and there is no room for more boxes'],
-  [37.7, 274.1, 'gob/8G3F5WX2+44MM', 'You see it from 24 m of street only, and there is no room for more boxes'],
-  [34.6, 57.5, 'gob/8G3F5WX2+V469', 'You see it from 21 m of street only, and there is no room for more boxes'],
-  [88.7, 424.7, 'way/1162853379', 'You see it from 21 m of street only, and there is no room for more boxes'],
-  [-8.8, 169.8, 'gen/way/1283326434/1/l/90', 'You see it from 18 m of street only, and there is no room for more boxes'],
-  [3.8, 89.8, 'gen/way/178199821/1/l/18', 'You see it from 18 m of street only, and there is no room for more boxes'],
-  [-132.9, -20.8, 'way/1008650744', 'You see it from 15 m of street only, and there is no room for more boxes'],
-  [-190.9, 13.3, 'gen/way/97409640/1/l/24', 'You see it from 12 m of street only, and there is no room for more boxes'],
-  [50.5, 214.3, 'gen/way/1283326434/1/r/26', 'You see it from 9 m of street only, and there is no room for more boxes'],
-  [37.4, 184.4, 'gen/way/1283326434/1/r/61', 'You see it from 9 m of street only, and there is no room for more boxes'],
-  [32.7, 167.3, 'gen/way/1283326434/1/r/76', 'You see it from 9 m of street only, and there is no room for more boxes'],
-  [39.5, 200.2, 'gen/way/1283326434/1/r/45', 'You see it from 6 m of street only, and there is no room for more boxes'],
-  [130.2, 82.7, 'gob/8G3F5WX2+VFP8', 'You see it from 6 m of street only, and there is no room for more boxes'],
-  [140.4, 75.5, 'gob/8G3F5WX2+VFP8', 'You see it from 6 m of street only, and there is no room for more boxes'],
-  [50.9, 25.8, 'way/1050646546', 'You see it from 6 m of street only, and there is no room for more boxes'],
-  [53.3, 22.4, 'way/1050646546', 'You see it from 6 m of street only, and there is no room for more boxes'],
-  [55.6, 19.7, 'way/1050646546', 'You see it from 6 m of street only, and there is no room for more boxes'],
-  [-23.1, 128.1, 'gen/way/1283326434/2/l/32', 'You see it from 3 m of street only, and there is no room for more boxes'],
-  [-18.8, 155.4, 'gen/way/1283326434/2/l/4', 'You see it from 3 m of street only, and there is no room for more boxes'],
-  [50, 27.8, 'way/1050646546', 'You see it from 3 m of street only, and there is no room for more boxes'],
 ];
 
 /** Houses on these streets that keep their old front, and why. */

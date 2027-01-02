@@ -100,7 +100,10 @@ if (vFacade.x < 0.0) {
   float dice2 = fract(dice * 91.7);
 
   // Plaster: broad patches, rain streaks from above, and dirt near the street.
-  vec2 meters = vFacade.xy * vec2(3.4, 4.0) + vFacade.z * 13.7;
+  // A stone front counts as one tall floor, so its height comes in real meters. Otherwise everything on it would be stretched.
+  float stoneWall = step(1.5, vTrim.a);
+  float up = mix(vFacade.y, vSpot.y / 4.0, stoneWall);
+  vec2 meters = vec2(vFacade.x * 3.4, up * 4.0) + vFacade.z * 13.7;
   vec3 wall = diffuseColor.rgb;
   // Some flats have their own paint, up to a sharp edge.
   float flat2 = fxHash(vec2(floor(id.x * 0.5) * 3.7 + id.z, id.y * 5.3 + 1.0));
@@ -117,13 +120,13 @@ if (vFacade.x < 0.0) {
   wall = mix(wall, vTrim.rgb * 0.96, stripe);
   vec3 flake = texture2D(uPeeling, meters * 0.42).rgb;
   float gone = 1.0 - smoothstep(0.16, 0.36, dot(flake, vec3(0.333)));
-  float worn = smoothstep(0.82 - 0.5 * wear, 1.0 - 0.45 * wear, fxCloud(meters * 0.33 + 5.0) + 0.16 * (1.0 - smoothstep(0.0, 1.6, vFacade.y)));
+  float worn = smoothstep(0.82 - 0.5 * wear, 1.0 - 0.45 * wear, fxCloud(meters * 0.33 + 5.0) + 0.16 * (1.0 - smoothstep(0.0, 1.6, up)));
   float bareWall = gone * worn * uLoaded;
   wall = mix(wall, wall * 0.35 + vec3(0.115, 0.095, 0.07), bareWall * 0.85);
   wallRelief = (texture2D(uRelief, meters * 0.42).xy * 2.0 - 1.0) * (0.25 + 0.9 * worn) * near * uLoaded;
-  wall *= 0.74 + 0.26 * smoothstep(0.0, 0.45, vFacade.y);
+  wall *= 0.74 + 0.26 * smoothstep(0.0, 0.45, up);
   // Soft shade under the ledge above the shops.
-  wall *= 1.0 - 0.3 * smoothstep(0.88, 1.05, vFacade.y) * (1.0 - smoothstep(1.05, 1.07, vFacade.y));
+  wall *= 1.0 - (1.0 - stoneWall) * 0.3 * smoothstep(0.88, 1.05, vFacade.y) * (1.0 - smoothstep(1.05, 1.07, vFacade.y));
 
   float bare = street * step(1.5, vTrim.a);
   // Doors and shop windows are drawn by shops/material.ts, so the wall behind them is plain.
@@ -137,12 +140,13 @@ if (vFacade.x < 0.0) {
   float sill = facadeBox(cell, vec2(lo.x - 0.07, lo.y - 0.055), vec2(hi.x + 0.07, lo.y - 0.015), px) * (1.0 - ground) * hasWindow;
   float under = facadeBox(cell, vec2(lo.x - 0.07, lo.y - 0.13), vec2(hi.x + 0.07, lo.y - 0.055), px) * (1.0 - ground) * hasWindow;
 
-  // Stone blocks where the front has columns.
-  vec2 block = vec2(meters.x / 1.5 + 0.5 * mod(floor(meters.y / 0.75), 2.0), meters.y / 0.75);
-  vec2 joint = abs(fract(block) - 0.5);
-  float stoneWall = step(1.5, vTrim.a);
-  wall *= 1.0 - stoneWall * mix(0.0, 0.3, near) * smoothstep(0.46, 0.49, max(joint.x, joint.y));
-  wall *= 1.0 + stoneWall * 0.16 * (fxHash(floor(block)) - 0.5);
+  // Stone blocks where the front has columns: 1.7 by 0.75 m, each row moved by half a block. Their tones differ, and the joints are thin.
+  vec2 block = vec2(vFacade.x * 2.0 + 0.5 * mod(floor(vSpot.y / 0.75), 2.0), vSpot.y / 0.75);
+  vec2 joint = (0.5 - abs(fract(block) - 0.5)) * vec2(1.7, 0.75);
+  float pixel = max(max(px.x * 3.4, fwidth(vSpot.y)), 0.01);
+  float seam = (1.0 - smoothstep(0.5 * pixel, 1.5 * pixel, min(joint.x, joint.y))) * min(1.0, 0.02 / pixel);
+  wall *= 1.0 - stoneWall * 0.45 * seam;
+  wall *= 1.0 + stoneWall * 0.2 * (fxHash(floor(block) + vFacade.z) - 0.5);
 
   // Glass: the dark room behind it, and thin bars. What it mirrors is added with the light.
   vec3 pane = mix(vec3(0.030, 0.036, 0.040), vec3(0.075, 0.080, 0.078), dice2);
