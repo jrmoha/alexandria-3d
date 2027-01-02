@@ -162,9 +162,9 @@ export function StreetObjects({ area, places, lamps }: { area: Area; places: Str
     const set = <P extends Placed>(list: readonly P[], make: (p: P) => BufferGeometry[], y = 0.1, light: typeof kioskLight = none) => list.flatMap((p) =>
       make(p).map((g) => lamplit(g, light).rotateY(p.turn).translate(p.at[0], y, p.at[1])));
     const real = (map: ReadonlyMap<string, [number, number]>): Placed[] => [...map].map(([key, at]) => ({ key, at, turn: 0 }));
-    const caster = lampCaster();
+    const casters = { 1: lampCaster(1), 2: lampCaster(2) };
     return mergeGeometries([
-      ...set(lamps.map(({ at, turn }) => ({ key: '', at, turn })), () => [caster.clone()], 0, () => SHADOW_ONLY),
+      ...set(lamps.map(({ at, turn, arms }) => ({ key: '', at, turn, arms })), ({ arms }) => [casters[arms].clone()], 0, () => SHADOW_ONLY),
       ...set(places.kiosks, kiosk, 0.1, kioskLight), ...set(places.ads, ad), ...set(places.tables, table), ...set(places.pots, pot),
       ...set(places.bins, bin), ...set(real(TAPS), tap), ...set(real(FOUNTAINS), fountain, 0.04),
       ...set(MASTS, mast), ...set(MASTS, mastLights, 0.1, () => SIGNAL),

@@ -42,6 +42,21 @@ export function frontCrossing(length: number): Paint[] {
   });
 }
 
+/**
+ * The crossing over Al Iskandar Al Akbar Street in photo 3, right beside the yellow box. The general rule would put it about 13 m farther
+ * from the junction. It runs from the island with the post to the corner in front of the old cinema.
+ */
+const SIDE: { dir: Pt; middle: Pt; count: number } = { dir: [0.698, -0.716], middle: [87.4, -56.05], count: 10 };
+export function sideCrossing(length: number): Paint[] {
+  const { dir, middle, count } = SIDE;
+  return Array.from({ length: count }, (_, i): Paint => {
+    const across = i - (count - 1) / 2;
+    return { at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length, width: 0.5 };
+  });
+}
+/** The stripes of the general rule that this one replaces. */
+export const isReplaced = ({ at }: Paint) => Math.hypot(at[0] - 95.9, at[1] + 66.6) < 5;
+
 /** Red between the white stripes of these crossings, and a yellow box with a cross. */
 export function junctionPaint(stripes: readonly Paint[]): Paint[] {
   const own = stripes.filter((s) => near(s.at, 19));

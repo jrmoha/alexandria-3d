@@ -3,7 +3,7 @@ import { hash } from '../shared/hash.ts';
 import type { Area } from '../shared/schema.ts';
 import { distToTram } from '../shared/tram.ts';
 import { estimateWidth, type Label } from './labels.ts';
-import { frontCrossing, junctionPaint } from './trianonPlace.ts';
+import { frontCrossing, isReplaced, junctionPaint, sideCrossing } from './trianonPlace.ts';
 
 type Street = Area['streets'][number];
 
@@ -160,11 +160,11 @@ export function roadPaint(area: Area, names: readonly Label[]): Paint[] {
       for (let across = -road.width / 2 + 0.6; across <= road.width / 2 - 0.5; across += 1) {
         const stripe: Paint = { at: [middle[0] - dir[1] * across, middle[1] + dir[0] * across], dir, length: ZEBRA, width: 0.5 };
         // Two roads side by side can each bring a crossing to the same spot.
-        if (!before.some((p) => overlaps(p, stripe))) paint.push(stripe);
+        if (!isReplaced(stripe) && !before.some((p) => overlaps(p, stripe))) paint.push(stripe);
       }
     }
   }
-  paint.push(...frontCrossing(ZEBRA));
+  paint.push(...frontCrossing(ZEBRA), ...sideCrossing(ZEBRA));
   // No lane line runs through a crossing, or through the yellow box.
   const stripes = paint.filter((p) => p.length === ZEBRA);
   const extra = junctionPaint(stripes);

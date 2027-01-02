@@ -656,12 +656,18 @@ Result: PASS. code FLAG, map FLAG after a BLOCK for a wrong spelling, look FLAG 
 - Files outside the list: `labels.ts`, `landmarks.ts`, `arrange.ts`, `StreetObjects.tsx`, `ContactShade.tsx`, `Player.tsx`, `scripts/area.ts`, `scripts/overture.ts`, decision 009 (a dated note), and the new `strand.ts` and `strandPlace.ts`.
 - Left as it is: a wire ends on the cinema's name box without a bracket, the wall over the wooden boards is flat and dark, and the name is faint by day.
 
-### P3 [todo] Lamps and a crossing on Safia Zaghloul Street
+### P3 [done] Lamps and a crossing on Safia Zaghloul Street
 Street photos 9, 11 and 13 show street lamps with one curved arm and one lantern there, and the map draws two. The crossing over Al Iskandar Al Akbar Street stands about 10 m from its place in photo 3: it moves next to the yellow box.
 Files: `src/scene/lampPosts.ts`, `src/scene/Lamps.tsx`, `src/scene/pavement.ts`, `src/scene/trianonPlace.ts`, their tests, `docs/reference/buildings.md`.
 Speed: no more triangles than before.
 Changes: close-ups from the spots of photos 3 and 9, by day and at night.
 Done when: a test finds one arm on every lamp of that street and two on the others. The look reviewer sees the lamps and the crossing beside the yellow box. Other crossings don't change. `npm run perf` passes.
+Result: PASS, with one difference from "Done when". code FLAG and map FLAG after a BLOCK each, both fixed in round 2. look FLAG without a blocking fault. 191/192 draw calls, 7.75/7.87 million triangles, without `WEBGL_multi_draw` 197 and 7.95 million, 50 to 60 fps, 2.68 MB at the start.
+- The difference: 32 lamps have one arm, from the Trianon junction inland. The ones beside the street toward the sea keep two, because street photo 4 shows two arms there. The test checks both.
+- Photos 9, 11 and 13 were all taken at Metro Cinema, so one arm on the rest of the street is assumed.
+- The crossing moved about 13 m, not 10, and has ten white stripes as in photo 3.
+- Outside the list: `StreetObjects.tsx`, so that a lamp with one arm casts the shadow of one arm.
+- Not looked at: that shadow by day. No picture shows it clearly.
 
 ### P4 [todo] The shop beside Cinema Rio
 Street photos 16 and 17 show a grey shop beside the entrance of Cinema Rio. Draw it.
@@ -681,6 +687,7 @@ Done when: tests find the three bins, no air conditioner in a balcony at the two
 
 Things noticed along the way. Not approved.
 
+- From P3, for Mostafa: do the lamps on Safia Zaghloul Street have one arm all the way from Trianon to Metro Cinema, and past Al Horeya Road? Should the ones on at least the first 50 m of Al Iskandar Al Akbar Street get one arm too, as in photo 3?
 - From P2, for Mostafa: is the brown shop with the red awning after KFC محمصة مفيد? Is العزبى at the junction still open? Should بـ لبن beside Taverna be added? Its sign can be read in photo 3, and Overture is 69% sure of it, just under our limit of 70%.
 - Two litter bins from OSM are missing from the map: `node/9407937908` at about 404, 308 and `node/11645472081` at about 787, 192. Found by the map checker in N1.
 - The bin `node/9641958550` from OSM stands right on the wall line of a building on our map, so about half of it is inside the wall. Found by the code reviewer in N1.

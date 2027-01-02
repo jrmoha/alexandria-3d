@@ -2,12 +2,12 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending, CircleGeometry, Color, CylinderGeometry, type InstancedMesh, type Material,
-  Float32BufferAttribute, MeshBasicMaterial, Object3D, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry, TorusGeometry,
+  Float32BufferAttribute, InstancedBufferAttribute, MeshBasicMaterial, Object3D, type PointLight, ShaderMaterial, SphereGeometry, BufferGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Area } from '../shared/schema.ts';
 import { NOISE } from './glsl.ts';
-import { ARM, LAMP_HEIGHT as HEIGHT, lampPosts, type Post } from './lampPosts.ts';
+import { ARM, armsOf, LAMP_HEIGHT as HEIGHT, lampPosts, type Post } from './lampPosts.ts';
 import { lampPositions } from './lampPositions.ts';
 import { night } from './night.ts';
 import { SOFT_LIGHT } from './softLight.ts';
@@ -33,8 +33,11 @@ const pole = mergeGeometries([
 const poleMaterial = change(surfaceOf({ color: '#a9aeaa', roughness: 0.5, metalness: 0.3, sheen: 0.7 }), 'lamp-post', (shader) => {
   shader.uniforms.uNight = night;
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying float vUp;\nvarying vec2 vRust;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;\nvRust = vec2(position.x + 0.7 * position.z, position.y) + fract(instanceMatrix[3].xz * 0.137) * 40.0;');
+    .replace('#include <common>', '#include <common>\nattribute float arms;\nvarying float vUp;\nvarying vec2 vRust;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+// A lamp with one arm folds the other one into its post, so all posts stay one draw call.
+if (arms < 1.5 && position.x < -0.1 && position.y > ${(HEIGHT - 0.1).toFixed(2)}) transformed = vec3(0.0, ${HEIGHT.toFixed(1)}, 0.0);
+vUp = position.y;\nvRust = vec2(position.x + 0.7 * position.z, position.y) + fract(instanceMatrix[3].xz * 0.137) * 40.0;`);
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\nvarying float vUp;\nvarying vec2 vRust;\nuniform float uNight;\n${NOISE}`)
     .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
@@ -53,7 +56,8 @@ reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.74, 0.45) * 0.1
 reflectedLight.directDiffuse *= shaded;
 reflectedLight.directSpecular *= shaded;`);
 });
-const bulb = mergeGeometries(both((s) => [new SphereGeometry(0.17, 8, 6).translate(s * ARM, HEIGHT + 0.04, 0)]));
+/** One under each lantern, so a lamp with two has two of these. */
+const bulb = new SphereGeometry(0.17, 8, 6);
 const bulbMaterial = new MeshBasicMaterial();
 const pool = new CircleGeometry(7, 24).rotateX(-Math.PI / 2).translate(0, 0.2, 0);
 /** A soft circle of light on the ground under every lamp. Much cheaper than real lights. */
@@ -102,30 +106,31 @@ const glowMaterial = new ShaderMaterial({
   depthWrite: false,
 });
 
-function Instances({ at, geometry, material }: { at: Post[]; geometry: BufferGeometry; material: Material }) {
+function Instances({ at, geometry, material, up = 0 }: { at: Omit<Post, 'arms'>[]; up?: number; geometry: BufferGeometry; material: Material }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const place = new Object3D();
     at.forEach(({ at: [x, z], turn }, i) => {
-      place.position.set(x, 0, z);
+      place.position.set(x, up, z);
       place.rotation.y = turn;
       place.updateMatrix();
       mesh.current?.setMatrixAt(i, place.matrix);
     });
     if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current?.computeBoundingSphere();
-  }, [at]);
+  }, [at, up]);
   return <instancedMesh ref={mesh} args={[geometry, material, at.length]} />;
 }
 
 export function Lamps({ area }: { area: Area }) {
   const lamps = useMemo(() => lampPositions(area), [area]);
   const posts = useMemo(() => lampPosts(area), [area]);
+  const shape = useMemo(() => pole.clone().setAttribute('arms', new InstancedBufferAttribute(new Float32Array(posts.map((p) => p.arms)), 1)), [posts]);
+  const bulbs = useMemo(() => posts.flatMap((p) => armsOf(p).map((s) => ({ turn: p.turn, at: [p.at[0] + Math.cos(p.turn) * s * ARM, p.at[1] - Math.sin(p.turn) * s * ARM] as Post['at'] }))), [posts]);
   const glow = useMemo(() => {
     const points = new BufferGeometry();
-    return points.setAttribute('position', new Float32BufferAttribute(posts.flatMap(({ at: [x, z], turn }) =>
-      [-ARM, ARM].flatMap((s) => [x + Math.cos(turn) * s, HEIGHT + 0.02, z - Math.sin(turn) * s])), 3));
-  }, [posts]);
+    return points.setAttribute('position', new Float32BufferAttribute(bulbs.flatMap(({ at: [x, z] }) => [x, HEIGHT + 0.02, z]), 3));
+  }, [bulbs]);
   const lights = useRef<(PointLight | null)[]>([]);
   const wait = useRef(0);
 
@@ -145,8 +150,8 @@ export function Lamps({ area }: { area: Area }) {
 
   return (
     <>
-      <Instances at={posts} geometry={pole} material={poleMaterial} />
-      <Instances at={posts} geometry={bulb} material={bulbMaterial} />
+      <Instances at={posts} geometry={shape} material={poleMaterial} />
+      <Instances at={bulbs} up={HEIGHT + 0.04} geometry={bulb} material={bulbMaterial} />
       <Instances at={posts} geometry={pool} material={poolMaterial} />
       <points geometry={glow} material={glowMaterial} />
       {Array.from({ length: REAL_LIGHTS }, (_, i) => (

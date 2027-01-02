@@ -7,7 +7,7 @@ import { streetLabels } from './labels.ts';
 import { createRoads, manholes, overlaps, roadPaint } from './pavement.ts';
 import { streetOutlines } from './streetPlaces.ts';
 import { mast, mastLights } from './trafficLights.ts';
-import { MASTS, onCrossing } from './trianonPlace.ts';
+import { MASTS, onCrossing, sideCrossing } from './trianonPlace.ts';
 
 const area = areaSchema.parse(JSON.parse(readFileSync('public/data/raml.json', 'utf8')));
 
@@ -41,6 +41,22 @@ test('the lights hang over the road, high enough, and stay cheap', () => {
 
 test('one manhole cover lies on the added crossing', () => {
   expect(manholes(area).filter(onCrossing).length).toBe(1);
+});
+
+test('the crossing over Al Iskandar Al Akbar Street is right beside the yellow box, on the road, and there once', () => {
+  const { onRoad } = createRoads(area);
+  const stripes = sideCrossing(2.8);
+  const paint = roadPaint(area, streetLabels(area));
+  const box = paint.filter((p) => p.color && p.length > 8);
+  expect(box).toHaveLength(6);
+  for (const { at, dir } of stripes) for (const d of [-1.4, 1.4]) expect(onRoad([at[0] + dir[0] * d, at[1] + dir[1] * d], null)).toBe(true);
+  // One side of the box runs along it.
+  expect(box.some((side) => stripes.every(({ at, dir }) => {
+    const gap = (at[0] - side.at[0]) * dir[0] + (at[1] - side.at[1]) * dir[1] - 1.4;
+    return gap > 0.1 && gap < 1;
+  }))).toBe(true);
+  // The one from the general rule, about 13 m farther out, is gone.
+  expect(paint.filter((p) => p.length === 2.8 && Math.hypot(p.at[0] - 95.9, p.at[1] + 66.6) < 6)).toEqual([]);
 });
 
 test('red bands and the yellow box are only at this junction, and lie on nothing else', () => {
