@@ -46,3 +46,17 @@ test('some signs shine at night, and only those over a shop with its lights on',
   expect(lit.size / open).toBeGreaterThan(0.4);
   expect(lit.size / open).toBeLessThan(0.8);
 });
+
+test('a shop with a row of windows lights the ground in front of all of them, once, and its sign', () => {
+  const part = (x: number, wide: number, rest: Partial<Shop>): Shop => ({
+    kind: 'cafe', at: [x, 0, 5], size: [wide, 3], turn: 0, color: '#fff', seed: 0.5, shutter: 'none', look: 0, wall: 0, upper: false, ...rest,
+  });
+  const pools = lightPools([part(0, 2, {}), part(-3, 2, { upper: true, part: true }), part(-6, 4, { upper: true, part: true }), part(20, 2, {})], []);
+  // From the right side of the door at 1 to the left side of the last window at -8.
+  expect(pools.map(({ at, wide }) => [...at, wide - 2.4].map((n) => Number(n.toFixed(6))))).toEqual([[-3.5, 5, 9], [20, 5, 2]]);
+  const sign: Label = { id: 'wide', name: 'A', kind: 'shop', at: [-3.5, 3, 5.2], turn: 0, size: 0.5, maxWidth: 8 };
+  const shops = (seed: number) => [part(0, 2, { seed }), part(-6, 4, { seed, upper: true, part: true })];
+  const shines = Array.from({ length: 50 }, (_, i) => litSigns([sign], shops(i / 50)).size);
+  expect(new Set(shines)).toEqual(new Set([0, 1]));
+  expect(litSigns([{ ...sign, at: [-9, 3, 5.2] }], shops(shines.indexOf(1) / 50)).size).toBe(0);
+});

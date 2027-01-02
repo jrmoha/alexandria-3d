@@ -1,4 +1,6 @@
-/** What the free 2024 street photos show of a shop. See docs/reference/buildings.md. */
+import type { Room } from './kinds.ts';
+
+/** What photos of the street show of a shop. See docs/reference/buildings.md. */
 export type RealShop = {
   /** How many openings it joins, when the wall has room. */
   bays: number;
@@ -15,6 +17,14 @@ export type RealShop = {
   awning?: [string, string?];
   /** A small tile roof above the sign. */
   tiles?: true;
+  /** A row of sash windows with small panes, in this color, see paned.ts. */
+  panes?: string;
+  /** What you see inside, when the kind of place in OSM doesn't fit. */
+  inside?: Room;
+  /** The name as the sign has it, when that is more than the map's name. */
+  sign?: string;
+  /** The height of its letters in meters, when they fill the board more than usual. */
+  letters?: number;
 };
 
 export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries({
@@ -141,8 +151,8 @@ export const REAL_SHOPS: ReadonlyMap<string, RealShop> = new Map(Object.entries(
   'node/6254476293': { bays: 2, board: '#1b1d1c', text: '#f0372e', clad: '#232826', awning: ['#c96a4a'] },
   // Brazilian Coffee Stores: turquoise tiles with dark letters, and green and white cloth.
   'photo/brazilian': { bays: 3, board: '#2f9a86', text: '#2a1f1c', clad: '#5a3a28', awning: ['#2f8f6c', '#efeee6'] },
-  // إيليت: all blue, with red script letters.
-  'photo/elite': { bays: 3, board: '#3f5488', text: '#b8322c', clad: '#3a4f80' },
+  // إيليت: a blue wooden front with white sash windows, and red letters. Street photo 7.
+  'node/9652132261': { bays: 3, board: '#24519a', text: '#b3282c', clad: '#2a58a0', panes: '#e9ecef', inside: 'cafe', sign: 'Elite إيليت', letters: 0.64 },
   // هادر: a black sign with gold letters on pale stone, and dark wood.
   'photo/hader': { bays: 1, board: '#16171b', text: '#c9a552', clad: '#6b3a22' },
 } satisfies Record<string, RealShop>));

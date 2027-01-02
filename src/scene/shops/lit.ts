@@ -16,14 +16,26 @@ export const TONES: readonly [warm: Light, cool: Light] = [[1.15, 0.92, 0.66], [
 /** Where the light of a shop lies between the two. The shop material uses the same rule, so window and ground match. */
 export const toneOf = ({ seed }: Pick<Shop, 'seed'>): number => (seed * 23) % 1;
 
+/** The middle and the width of a shop: of its one opening, or from its door to the last of its windows. */
+function reachOf(shop: Shop, i: number, shops: readonly Shop[]): { at: Pool['at']; across: number } {
+  let last = i;
+  while (shops[last + 1]?.part) last++;
+  const [end, size] = [shops[last]!, shop.size[0]];
+  const [dx, dz] = [end.at[0] - shop.at[0], end.at[2] - shop.at[2]];
+  const long = Math.hypot(dx, dz);
+  if (!long) return { at: [shop.at[0], shop.at[2]], across: size };
+  const shift = (long + (end.size[0] - size) / 2) / 2 / long;
+  return { at: [shop.at[0] + dx * shift, shop.at[2] + dz * shift], across: long + (size + end.size[0]) / 2 };
+}
+
 /** Of the shops with their lights on, this share also lights its sign. */
 const SIGNS_LIT = 0.6;
 
 /** The ids of the signs that shine at night: some of those over a shop whose lights are on. */
 export function litSigns(signs: readonly Label[], shops: readonly Shop[]): Set<string> {
-  const open = shops.filter((s) => isLit(s) && (s.seed * 37) % 1 < SIGNS_LIT);
-  return new Set(signs.filter((sign) => sign.kind === 'shop' && open.some(({ at, size }) =>
-    Math.hypot(at[0] - sign.at[0], at[2] - sign.at[2]) < size[0] / 2)).map((sign) => sign.id));
+  const open = shops.flatMap((s, i) => (isLit(s) && (s.seed * 37) % 1 < SIGNS_LIT ? [reachOf(s, i, shops)] : []));
+  return new Set(signs.filter((sign) => sign.kind === 'shop' && open.some(({ at, across }) =>
+    Math.hypot(at[0] - sign.at[0], at[1] - sign.at[2]) < across / 2)).map((sign) => sign.id));
 }
 
 /** Light on the ground: it starts at `at`, `wide` meters across, and runs `far` meters the way it faces. `tone` goes from 0 for warm to 1 for cool. */
@@ -33,7 +45,11 @@ export const KIOSK_FRONT = 1;
 
 /** The ground in front of every lit shop and every kiosk. */
 export const lightPools = (shops: readonly Shop[], kiosks: readonly Placed[]): Pool[] => [
-  ...shops.filter(isLit).map(({ at, size, turn, seed }): Pool => ({ at: [at[0], at[2]], turn, wide: size[0] + 2.4, far: 6.4, tone: toneOf({ seed }) })),
+  ...shops.flatMap((shop, i): Pool[] => {
+    if (!isLit(shop)) return [];
+    const { at, across } = reachOf(shop, i, shops);
+    return [{ at, turn: shop.turn, wide: across + 2.4, far: 6.4, tone: toneOf(shop) }];
+  }),
   ...kiosks.map(({ at, turn }): Pool => ({
     at: [at[0] + Math.sin(turn) * KIOSK_FRONT, at[1] + Math.cos(turn) * KIOSK_FRONT], turn, wide: 3.4, far: 3, tone: 0,
   })),

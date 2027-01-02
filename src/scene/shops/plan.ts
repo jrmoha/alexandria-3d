@@ -14,6 +14,7 @@ import { type Wall, wallsOf } from '../walls.ts';
 import { REAL_SHOPS } from './real.ts';
 import { ROOMS, shopKind, type ShopKind } from './kinds.ts';
 import { dressWindows } from './outfits.ts';
+import { panedFront } from './paned.ts';
 
 /** Where a shop has a metal door: nowhere, in the middle between two display windows, or on both sides of one. */
 export type Shutter = 'none' | 'middle' | 'sides';
@@ -34,6 +35,8 @@ export type Shop = {
   wall: number;
   /** The upper half of a shop two floors tall: only a display, without a door. */
   upper: boolean;
+  /** One of several windows of a shop, right after its door in the list. It is drawn without a door too, and shows the same room. */
+  part?: true;
 };
 /** `tall` has the bays with a shop of two floors. `bare` has the first bay of walls that are plain there, so that a rain pipe can reach the ground. */
 export type Shopfronts = { shops: Shop[]; boxes: Box[]; tall: Set<string>; bare: Set<string>; pieces: Piece[] };
@@ -204,6 +207,15 @@ function build({ shops, boxes, tall, pieces }: Shopfronts, building: Dressed['bu
   for (const s of [-1, 1]) boxes.push({ at: place(middle + s * (wide - PILLAR) / 2, top / 2, 0.08), size: [PILLAR, top, 0.2], turn: wall.turn, color: paint });
   boxes.push({ at: place(middle, (high + each * 0.985) / 2, 0.06), size: [wide - 0.03, each * 0.985 - high, 0.14], turn: wall.turn, color: shade(paint, 0.94) });
   boxes.push({ at: place(middle, 0.12, 0.14), size: [count * bay - 0.012, 0.24, 0.32], turn: wall.turn, color: 0x9a948a });
+  if (real?.panes) {
+    // Its parts go from left to right as you look at it, and the wall runs the other way.
+    const front = panedFront(real, inner, high, wall.turn, (along, up, out) => place(middle - along, up, out));
+    boxes.push(...front.boxes);
+    shops.push(...front.openings.map(({ along, up, size, door }): Shop => ({ ...base, kind, at: place(middle - along, up, 0), size, color, shutter: 'none', upper: !door, ...(door ? {} : { part: true }) })));
+    // A thin roof over the sign.
+    boxes.push({ at: place(middle, each * 0.985 + 0.05, 0.11), size: [wide + 0.1, 0.06, 0.26], turn: wall.turn, color: 0x55585a });
+    return;
+  }
   const shutter: Shutter = real ? (real.shutter ?? 'none') : count > 1 && ['shoes', 'clothes', 'bags', 'gowns', 'books', 'cases'].includes(kind) && pick(key, 'shutter', 0, 9) < 5 ? 'middle' : 'none';
   shops.push({ ...base, kind, at: place(middle, 0.24, 0), size: [inner, high - 0.24], color, shutter });
   if (!two) return;

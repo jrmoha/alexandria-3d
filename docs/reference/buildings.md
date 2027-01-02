@@ -1,6 +1,6 @@
 # What the photos show
 
-Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. Mostafa's own scans are separate, see [decision 007](../decisions/007-scan-pilot.md). The values live in `data/facades.json`. Colors are estimated by eye.
+Free photos of the first area, from Wikimedia Commons, read on 2026-12-26. They are **for looking only**: no photo is in the app or in this repository. Mostafa's own scans are separate, see [decision 007](../decisions/007-scan-pilot.md). "Street photo" with a number is one of 17 photos without a free license, used with their owner's permission, see [decision 010](../decisions/010-photos-with-permission.md). The values live in `data/facades.json`. Colors are estimated by eye.
 
 ## Le Metropole (`way/559460421`)
 
@@ -215,7 +215,11 @@ Outlines that start with `gen/` are generated, so only the look of those fronts 
 **Statue of Sayed Darwish** (`node/9656178661`)
 - [At night](https://commons.wikimedia.org/wiki/File:Statue_of_Sayed_Darwish_at_Alexandria_Operat_House_at_night.jpg), CC BY 4.0, 2022: a bronze man on a chair with his oud, on a granite base with a white plate. The way it faces is a guess from the building behind it
 
-**Shops:** إيليت, هادر, Brazilian Coffee Stores and جاد ([photo](https://commons.wikimedia.org/wiki/File:Mostafa_Gad.jpg), CC BY-SA 3.0). The first three have their photo in `data/overrides.json`.
+**Elite** (`node/9652132261`, `src/scene/shops/paned.ts`)
+- Street photo 7 (see [decision 010](../decisions/010-photos-with-permission.md)), and [at night](https://commons.wikimedia.org/wiki/File:Elite_restaurant_in_Safeya_Zaghloul_Street,_Alexandria_at_night.jpg), CC BY-SA 3.0, 2022: a blue wooden front with a glass door on the left, four white sash windows, rolled-up white awnings, and red letters in both languages. The drawn head on the board, the names on the awnings, the small windows with a fan at the right end, and the second sign around the corner are left out
+- The real one is a low building of its own at a corner, with its long front along Safeya Zaghloul Street and higher houses right behind it. OSM has only a point, where our map has no building. Its outline is unknown, so the front is on the wall behind that point, of `gob/8G3F5WX3+9998`, and faces more to the south than the real one. What you see inside is made up
+
+**Shops:** هادر, Brazilian Coffee Stores and جاد ([photo](https://commons.wikimedia.org/wiki/File:Mostafa_Gad.jpg), CC BY-SA 3.0). The first two have their photo in `data/overrides.json`.
 
 **Alexandria Opera House** (`way/1050648007`, `src/scene/Opera.tsx`)
 - [Front](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_1.png), CC BY-SA 4.0, 2017, and [from the court](https://commons.wikimedia.org/wiki/File:Alexandria_Opera_House_011.JPG), CC BY-SA 3.0, 2014: three tall doors in round arches, pairs of white columns, gold masks, a gable with "Theatre Mohamed Aly", and two wings

@@ -173,7 +173,7 @@ export function shopSigns({ places, buildings, plain }: Pick<Area, 'places' | 'b
           taken.set(wall.key, [...others, { s, width, row }]);
           const out = row ? BLADE_OUT : BOARD_OUT;
           signs.push({
-            id: place.id, name: place.name, kind: row ? 'blade' : 'shop', size: row ? 0.4 : SIGN_SIZE,
+            id: place.id, name: real?.sign ?? place.name, kind: row ? 'blade' : 'shop', size: row ? 0.4 : (real?.letters ?? SIGN_SIZE),
             maxWidth: row ? BLADE_WIDTH - 0.2 : width - 0.25,
             at: [x + normal[0] * out, row ? each + 0.55 + (row - 1) * 0.66 : each * 0.87, z + normal[1] * out],
             turn: wall.turn + (row ? Math.PI / 2 : 0),

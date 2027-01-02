@@ -61,6 +61,10 @@ test('every shop from a photo is on the map, and is not in OSM already', () => {
   }
 });
 
+test('Elite is on the map once', () => {
+  expect(area.places.filter((p) => /elite|إيليت/i.test(p.name)).map((p) => p.id)).toEqual(['node/9652132261']);
+});
+
 test('ids are unique and nothing leaves the bounds', () => {
   for (const list of [area.buildings, area.streets, area.places]) {
     expect(new Set(list.map((x) => x.id)).size).toBe(list.length);

@@ -131,6 +131,12 @@ test('shops known from photos exist on the map and get their own look', () => {
     expect(board, id).toBeDefined();
     const own = shops.filter((s) => s.turn === board!.turn && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < 0.3);
     if (own[0]?.kind === 'mosque') continue;
+    // A door and a row of windows, each an opening of its own.
+    if (real.panes) {
+      const around = shops.filter((s) => s.turn === board!.turn && s.color === real.clad && Math.hypot(s.at[0] - board!.at[0], s.at[2] - board!.at[2]) < board!.maxWidth * 0.75);
+      expect([around.length > 3, around.filter((s) => !s.part).length, new Set(around.map((s) => `${s.look} ${s.wall}`)).size], id).toEqual([true, 1, 1]);
+      continue;
+    }
     expect(own.map((s) => s.color), id).toEqual(real.tall ? [real.clad ?? real.board, real.clad ?? real.board] : [real.clad ?? real.board]);
   }
 });
@@ -210,7 +216,7 @@ test('windows with clothes beside each other show nothing twice', () => {
 });
 
 test('shops of one kind beside each other have different shelves', () => {
-  const rooms = shops.filter((s) => isShop(s) && !wears(s));
+  const rooms = shops.filter((s) => isShop(s) && !wears(s) && !s.part);
   const gapOf = (a: Shop, b: Shop) => Math.hypot(a.at[0] - b.at[0], a.at[2] - b.at[2]) - (a.size[0] + b.size[0]) / 2;
   let pairs = 0;
   for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) {
@@ -241,7 +247,7 @@ test('steps of shops beside each other leave no gap that shows the wall', () => 
 });
 
 test('both floors of a two-floor shop have the same back wall, and show other things', () => {
-  const upstairs = shops.filter((s) => s.upper);
+  const upstairs = shops.filter((s) => s.upper && !s.part);
   expect(upstairs.length).toBeGreaterThan(5);
   for (const above of upstairs) {
     const below = shops.find((s) => !s.upper && s.turn === above.turn && Math.hypot(s.at[0] - above.at[0], s.at[2] - above.at[2]) < 0.1)!;
